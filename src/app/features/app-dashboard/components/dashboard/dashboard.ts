@@ -20,11 +20,7 @@ import {
 } from '../../../app-maintenance/models/maintenance.models';
 import { WarnClassPipe } from '../../../app-maintenance/pipes/warn-class/warn-class-pipe';
 import { BikeService } from '../../../app-maintenance/services/bike-service/bike-service';
-import {
-  buildDueList,
-  DueItem,
-  relevantDue,
-} from '../../../app-maintenance/shared/utils/utils';
+import { buildDueList, DueItem, relevantDue } from '../../../app-maintenance/shared/utils/utils';
 import { buildForecast } from '../next-ride/forecast';
 import { NextRide } from '../next-ride/next-ride';
 import { buildVerdict, BikeDue } from './verdict';
@@ -137,7 +133,9 @@ export class Dashboard implements OnInit {
     }
     const today = this.focusDue();
     const keys = new Set(today.map((item) => item.key));
-    const upcoming = this.focusAllDue().filter((item) => notes.has(item.key) && !keys.has(item.key));
+    const upcoming = this.focusAllDue().filter(
+      (item) => notes.has(item.key) && !keys.has(item.key),
+    );
     return [...today, ...upcoming]
       .sort((a, b) => (b.ratio ?? -1) - (a.ratio ?? -1))
       .map((item) => ({ item, note: notes.get(item.key) ?? null }));
@@ -165,7 +163,10 @@ export class Dashboard implements OnInit {
       complete: () => this.ridesLoading.set(false),
       error: () => this.ridesLoading.set(false),
     });
-    this.stravaService.checkOngoingSync().subscribe();
+    // Ohne Strava gibt es keinen Abgleich; die Abfrage endete sonst in einem 403.
+    if (this.user()?.strava_connected) {
+      this.stravaService.checkOngoingSync().subscribe();
+    }
   }
 
   private reload() {
@@ -177,7 +178,10 @@ export class Dashboard implements OnInit {
           this.loadForecasts(active);
           return active.length ? forkJoin(active.map((bike) => this.loadGarage(bike))) : of([]);
         }),
-        map((pairs) => new Map(pairs.filter((pair): pair is [number, AssembliesResponse] => !!pair[1]))),
+        map(
+          (pairs) =>
+            new Map(pairs.filter((pair): pair is [number, AssembliesResponse] => !!pair[1])),
+        ),
       )
       .subscribe({
         next: (garages) => this.garages.set(garages),

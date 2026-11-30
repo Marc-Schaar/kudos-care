@@ -8,6 +8,14 @@ export interface ActivityDetailModel {
   elapsed_time: number | null;
   start_date: string | null;
   bike_name: string | null;
+  bike?: number | null;
+  /** Woher die Fahrt stammt; beim Trennen von Strava wird nur `strava` gelöscht. */
+  source?: 'strava' | 'recorder' | 'file' | 'manual';
+  strava_id?: number | null;
+  strava_upload?: {
+    status: 'pending' | 'processing' | 'done' | 'failed' | 'off';
+    error?: string | null;
+  };
   geo_json_full: { type: string; features: ActivityFeature[] };
   weather_timeline: Partial<WeatherTimeline>;
   /** Regen während der Fahrt in mm/h, dieselbe Zahl wie in Fahrtenliste und Verschleiß. */

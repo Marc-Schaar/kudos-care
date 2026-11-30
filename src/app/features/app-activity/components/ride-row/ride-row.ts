@@ -7,6 +7,14 @@ import { Activity } from '../../../../shared/services/strava-service/strava-serv
 import { formatDuration, rideKm, rideWeather } from '../../models/ride-insights';
 import { RouteGlyph } from '../route-glyph/route-glyph';
 
+/** Kurzname der Herkunft; Strava-Fahrten tragen keine Marke. */
+export const SOURCE_LABELS: Record<string, string | null> = {
+  strava: null,
+  recorder: 'Radcomputer',
+  file: 'Datei',
+  manual: 'Von Hand',
+};
+
 /** Eine Fahrt als Zeile: auf der Startseite und in der Fahrtenliste dieselbe. */
 @Component({
   selector: 'app-ride-row',
@@ -23,6 +31,20 @@ import { RouteGlyph } from '../route-glyph/route-glyph';
           }
           @if (ride().elapsed_time) {
             · {{ duration() }}
+          }
+          @if (sourceLabel(); as label) {
+            <span class="src">{{ label }}</span>
+          }
+          @switch (ride().strava_upload_status) {
+            @case ('pending') {
+              <span class="up"><app-icon name="loader-circle" [size]="13" /> lädt zu Strava</span>
+            }
+            @case ('processing') {
+              <span class="up"><app-icon name="loader-circle" [size]="13" /> lädt zu Strava</span>
+            }
+            @case ('failed') {
+              <span class="up">Upload fehlgeschlagen</span>
+            }
           }
         </span>
       </span>
@@ -82,6 +104,29 @@ import { RouteGlyph } from '../route-glyph/route-glyph';
       clip-path: inset(50%);
     }
 
+    /* Herkunft klein dabei: sie zählt beim Trennen von Strava (von dort Geholtes wird
+       gelöscht, alles andere bleibt). Strava-Fahrten bleiben ohne Marke, sie sind der
+       Normalfall der meisten Listen. */
+    .src {
+      margin-left: 0.4rem;
+      padding: 0 0.3rem;
+      border: 1px solid var(--border);
+      border-radius: var(--r-s);
+      font-family: var(--font-data);
+      font-size: var(--t-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .up {
+      margin-left: 0.4rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-family: var(--font-data);
+      font-size: var(--t-xs);
+    }
+
     .km {
       flex: none;
       min-width: 4.5rem;
@@ -107,4 +152,5 @@ export class RideRow {
   km = computed(() => rideKm(this.ride()));
   duration = computed(() => formatDuration(this.ride().elapsed_time));
   weather = computed(() => rideWeather(this.ride()));
+  sourceLabel = computed(() => SOURCE_LABELS[this.ride().source ?? 'strava'] ?? null);
 }

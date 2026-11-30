@@ -24,19 +24,26 @@
     </div>
 
     <div class="sync">
-      @if (syncing()) {
-        <button type="button" class="g-btn ghost" (click)="cancelSync()">Abbrechen</button>
+      @if (user()?.strava_connected) {
+        @if (syncing()) {
+          <button type="button" class="g-btn ghost" (click)="cancelSync()">Abbrechen</button>
+        }
+        <button
+          type="button"
+          class="g-btn"
+          [class.primary]="!loading() && activeBikes().length === 0"
+          [disabled]="syncing()"
+          (click)="syncNow()"
+        >
+          <app-icon name="refresh-cw" [size]="16" [class.spin]="syncing()" />
+          {{ syncing() ? 'Synchronisiere…' : 'Mit Strava abgleichen' }}
+        </button>
+      } @else {
+        <a class="g-btn" [routerLink]="nav.to.addRide()">
+          <app-icon name="plus" [size]="16" />
+          Fahrt hinzufügen
+        </a>
       }
-      <button
-        type="button"
-        class="g-btn"
-        [class.primary]="!loading() && activeBikes().length === 0"
-        [disabled]="syncing()"
-        (click)="syncNow()"
-      >
-        <app-icon name="refresh-cw" [size]="16" [class.spin]="syncing()" />
-        {{ syncing() ? 'Synchronisiere…' : 'Mit Strava abgleichen' }}
-      </button>
     </div>
   </header>
 
@@ -180,7 +187,12 @@
         </div>
       </div>
     } @else {
-      <p class="g-empty">Noch keine Fahrten. Mit Strava abgleichen holt sie und die Räder dazu.</p>
+      <p class="g-empty">
+        Noch keine Fahrten. Zeichne eine mit dem Radcomputer auf, lade eine Datei hoch oder trag sie
+        von Hand ein{{
+          user()?.strava_connected ? '; „Mit Strava abgleichen“ holt die von dort' : ''
+        }}.
+      </p>
     }
   </section>
 </div>

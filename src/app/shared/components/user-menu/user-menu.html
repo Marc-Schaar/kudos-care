@@ -1,13 +1,10 @@
 @if (user(); as currentUser) {
   <div class="user-menu">
-    <button
-      type="button"
+    <a
       class="avatar-btn"
-      [class.open]="open()"
-      [attr.aria-expanded]="open()"
-      aria-haspopup="menu"
-      aria-label="Benutzermenü"
-      (click)="toggle()"
+      [routerLink]="nav.to.account()"
+      routerLinkActive="open"
+      [attr.aria-label]="attention() ? 'Konto, etwas ist zu erledigen' : 'Konto'"
     >
       <span class="avatar-circle">
         @if (currentUser.firstname?.trim()) {
@@ -17,163 +14,9 @@
         }
       </span>
       <span class="avatar-name">{{ currentUser.firstname?.trim() || 'Konto' }}</span>
-      @if (currentUser.needs_email) {
+      @if (attention()) {
         <span class="avatar-dot" aria-hidden="true"></span>
       }
-    </button>
-
-    @if (open()) {
-      <div class="menu-panel" role="menu">
-        <div class="menu-head">
-          <span class="menu-name">{{ currentUser.firstname ?? 'Athlet' }}</span>
-          @if (currentUser.email) {
-            <span class="menu-email">{{ currentUser.email }}</span>
-          } @else {
-            <span class="menu-email missing">Keine E-Mail hinterlegt</span>
-          }
-        </div>
-
-        @if (editingEmail()) {
-          <form class="menu-form" (ngSubmit)="saveEmail()">
-            <label class="menu-label" for="user-menu-email">E-Mail-Adresse</label>
-            <input
-              id="user-menu-email"
-              class="menu-input"
-              type="email"
-              [(ngModel)]="emailDraft"
-              name="email"
-              placeholder="du@example.de"
-              autocomplete="email"
-            />
-            <p class="menu-hint">Ohne Adresse verschickt Kudos Care keine Wartungs-Warnungen.</p>
-            <div class="menu-form-actions">
-              @if (currentUser.email) {
-                <button type="button" class="menu-btn-ghost" (click)="editingEmail.set(false)">
-                  Abbrechen
-                </button>
-              }
-              <button type="submit" class="menu-btn-primary" [disabled]="saving()">
-                {{ saving() ? 'Speichert…' : 'Speichern' }}
-              </button>
-            </div>
-          </form>
-        } @else {
-          <button type="button" class="menu-item" role="menuitem" (click)="startEditingEmail()">
-            E-Mail ändern
-          </button>
-        }
-
-        <button
-          type="button"
-          class="menu-item toggle-item"
-          role="menuitemcheckbox"
-          [attr.aria-checked]="currentUser.email_notifications_enabled"
-          [disabled]="saving()"
-          (click)="toggleNotifications()"
-        >
-          <span>Benachrichtigungen</span>
-          <span
-            class="menu-switch"
-            [class.on]="currentUser.email_notifications_enabled"
-            aria-hidden="true"
-          >
-            {{ currentUser.email_notifications_enabled ? 'AN' : 'AUS' }}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          class="menu-item toggle-item"
-          role="menuitemcheckbox"
-          [attr.aria-checked]="currentUser.weather_consent"
-          [disabled]="saving()"
-          (click)="toggleConsent('weather_consent')"
-        >
-          <span>Wetter für neue Fahrten</span>
-          <span class="menu-switch" [class.on]="currentUser.weather_consent" aria-hidden="true">
-            {{ currentUser.weather_consent ? 'AN' : 'AUS' }}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          class="menu-item toggle-item"
-          role="menuitemcheckbox"
-          [attr.aria-checked]="currentUser.route_weather_consent"
-          [disabled]="saving() || !currentUser.weather_consent"
-          (click)="toggleConsent('route_weather_consent')"
-        >
-          <span class="toggle-text">
-            <span>Regen entlang der Strecke</span>
-            <small>Auf etwa 1 km gerundete Streckenpunkte gehen an Open-Meteo.</small>
-          </span>
-          <span
-            class="menu-switch"
-            [class.on]="currentUser.route_weather_consent"
-            aria-hidden="true"
-          >
-            {{ currentUser.route_weather_consent ? 'AN' : 'AUS' }}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          class="menu-item toggle-item"
-          role="menuitemcheckbox"
-          [attr.aria-checked]="currentUser.ai_consent"
-          [disabled]="saving()"
-          (click)="toggleConsent('ai_consent')"
-        >
-          <span>KI-Texte</span>
-          <span class="menu-switch" [class.on]="currentUser.ai_consent" aria-hidden="true">
-            {{ currentUser.ai_consent ? 'AN' : 'AUS' }}
-          </span>
-        </button>
-
-        <div class="menu-divider"></div>
-
-        <button type="button" class="menu-item danger" role="menuitem" (click)="logout()">
-          Abmelden
-        </button>
-
-        <!-- Konto löschen: zwei Schritte, weil der Vorgang Fahrten, Bikes und
-             die komplette Verschleiß-Historie unwiderruflich entfernt. -->
-        @if (confirmingDelete()) {
-          <div class="delete-confirm">
-            <p class="delete-warning">
-              Konto endgültig löschen? Alle Fahrten, Bikes und Komponenten werden entfernt. Das
-              lässt sich nicht rückgängig machen.
-            </p>
-            <div class="delete-actions">
-              <button
-                type="button"
-                class="delete-btn"
-                [disabled]="deleting()"
-                (click)="deleteAccount()"
-              >
-                {{ deleting() ? 'Wird gelöscht…' : 'Endgültig löschen' }}
-              </button>
-              <button
-                type="button"
-                class="delete-btn subtle"
-                [disabled]="deleting()"
-                (click)="cancelDelete()"
-              >
-                Abbrechen
-              </button>
-            </div>
-          </div>
-        } @else {
-          <button
-            type="button"
-            class="menu-item subtle-danger"
-            role="menuitem"
-            (click)="requestDelete()"
-          >
-            Konto löschen
-          </button>
-        }
-      </div>
-    }
+    </a>
   </div>
 }

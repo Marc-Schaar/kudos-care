@@ -42,10 +42,19 @@ import { WearImpact } from '../wear-impact/wear-impact';
 import { WearTrace } from '../wear-trace/wear-trace';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
+import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
+import { StravaService } from '../../../../shared/services/strava-service/strava-service';
 
 Chart.register(LineController, LineElement, PointElement, LinearScale, CategoryScale, Tooltip);
 
 type MapMode = 'wind' | 'rain';
+
+const SOURCE_TEXT: Record<string, string> = {
+  strava: 'Von Strava',
+  recorder: 'Mit dem Radcomputer aufgezeichnet',
+  file: 'Aus einer Datei importiert',
+  manual: 'Von Hand eingetragen',
+};
 
 @Component({
   selector: 'app-activity-detail',
@@ -168,6 +177,46 @@ export class ActivityDetail implements OnInit {
       this.wearImpactError.set(null);
       this.activeSegment.set(null);
       this.getActivityDetail(id);
+    });
+  }
+
+  // ── Herkunft, Upload zu Strava, Löschen ─────────────────────────────────────
+  private readonly kudos = inject(StravaService);
+  private readonly notifications = inject(NotificationService);
+  public uploadBusy = signal(false);
+  public confirmingDelete = signal(false);
+
+  public sourceText(source: string | undefined): string {
+    return SOURCE_TEXT[source ?? 'strava'] ?? 'Von Strava';
+  }
+
+  public retryUpload() {
+    if (this.activityId == null) return;
+    const id = this.activityId;
+    this.uploadBusy.set(true);
+    this.kudos.retryStravaUpload(id).subscribe({
+      next: () => {
+        this.uploadBusy.set(false);
+        this.activityService.activityData.update((d) =>
+          d ? { ...d, strava_upload: { status: 'pending' } } : d,
+        );
+      },
+      error: () => this.uploadBusy.set(false),
+    });
+  }
+
+  public deleteRide() {
+    if (this.activityId == null) return;
+    this.kudos.deleteRide(this.activityId).subscribe({
+      next: (res) => {
+        this.notifications.show(
+          res.still_on_strava
+            ? 'Fahrt gelöscht. Auf Strava liegt sie noch und käme beim nächsten Abgleich zurück.'
+            : 'Fahrt gelöscht.',
+          'success',
+        );
+        this.nav.goTo(this.nav.to.activities());
+      },
     });
   }
 

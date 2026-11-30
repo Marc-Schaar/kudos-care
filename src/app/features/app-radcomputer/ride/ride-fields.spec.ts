@@ -5,7 +5,7 @@ import { TrackPoint } from '../core/models';
 import { TrackAccumulator, liveClimb } from '../core/ride-metrics';
 import { emptyDraft } from '../core/ride-sync';
 import { sunTimes } from '../core/sun';
-import { tagsFor } from '../menu/save-page';
+import { parseDuration } from '../../app-activity/components/add-ride/add-ride';
 import {
   DEFAULT_PAGES,
   FIELDS,
@@ -184,11 +184,26 @@ describe('Kompass', () => {
   });
 });
 
-describe('Tags beim Speichern', () => {
-  it('schickt nur, was vom Standard abweicht', () => {
-    expect(tagsFor(emptyDraft())).toEqual({});
-    expect(
-      tagsFor({ ...emptyDraft('b12'), sportType: 'GravelRide', hideFromHome: true, commute: true }),
-    ).toEqual({ sport_type: 'GravelRide', gear_id: 'b12', hide_from_home: true });
+describe('Entwurf beim Speichern', () => {
+  it('startet ohne Rad und ohne eigene Strava-Wahl (dann gilt das Konto)', () => {
+    const draft = emptyDraft();
+    expect(draft.bikeId).toBeNull();
+    expect(draft.uploadToStrava).toBeNull();
+    expect(emptyDraft(7).bikeId).toBe(7);
+  });
+});
+
+describe('Dauer einer Fahrt von Hand', () => {
+  it('liest h:mm und reine Minuten', () => {
+    expect(parseDuration('1:42')).toBe(6120);
+    expect(parseDuration('0:22')).toBe(1320);
+    expect(parseDuration('45')).toBe(2700);
+  });
+
+  it('lehnt Unsinn und null ab', () => {
+    expect(parseDuration('')).toBeNull();
+    expect(parseDuration('1:75')).toBeNull();
+    expect(parseDuration('0:00')).toBeNull();
+    expect(parseDuration('abc')).toBeNull();
   });
 });

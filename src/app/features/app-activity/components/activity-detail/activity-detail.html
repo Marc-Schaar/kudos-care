@@ -29,6 +29,47 @@
       @if (verdict()) {
         <p class="verdict">{{ verdict() }}</p>
       }
+      <p class="origin">
+        <span class="src">{{ sourceText(data.source) }}</span>
+        @if (data.strava_id) {
+          <a
+            class="g-link-btn"
+            [href]="'https://www.strava.com/activities/' + data.strava_id"
+            target="_blank"
+            rel="noopener"
+          >
+            Auf Strava ansehen
+          </a>
+        } @else {
+          @switch (data.strava_upload?.status) {
+            @case ('pending') {
+              <span class="up"
+                ><app-icon name="loader-circle" [size]="14" /> wird zu Strava hochgeladen</span
+              >
+            }
+            @case ('processing') {
+              <span class="up"
+                ><app-icon name="loader-circle" [size]="14" /> Strava verarbeitet die Fahrt</span
+              >
+            }
+            @case ('failed') {
+              <span class="up"
+                >Upload fehlgeschlagen{{
+                  data.strava_upload?.error ? ': ' + data.strava_upload?.error : ''
+                }}</span
+              >
+              <button
+                type="button"
+                class="g-link-btn"
+                [disabled]="uploadBusy()"
+                (click)="retryUpload()"
+              >
+                Erneut hochladen
+              </button>
+            }
+          }
+        }
+      </p>
     </header>
 
     <dl class="g-stats stats">
@@ -243,6 +284,29 @@
         }
       </section>
     </div>
+
+    @if (data.source && data.source !== 'strava') {
+      <section class="g-section g-danger-zone">
+        @if (confirmingDelete()) {
+          <p class="g-hint">
+            Fahrt löschen? Die Kilometer verschwinden von den Teilen, die sie gefahren haben.
+            @if (data.strava_id) {
+              Auf Strava bleibt sie liegen.
+            }
+          </p>
+          <div class="g-actions">
+            <button type="button" class="g-btn" (click)="confirmingDelete.set(false)">
+              Abbrechen
+            </button>
+            <button type="button" class="g-btn danger" (click)="deleteRide()">Löschen</button>
+          </div>
+        } @else {
+          <button type="button" class="g-link-btn quiet" (click)="confirmingDelete.set(true)">
+            Fahrt löschen
+          </button>
+        }
+      </section>
+    }
   } @else if (!loading() && !error()) {
     <p class="g-empty">Diese Fahrt gibt es nicht.</p>
   }

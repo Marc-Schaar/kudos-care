@@ -2,8 +2,9 @@
 
 ## Was ist Kudos Care?
 
-Wartungs-Tracking-App für Fahrräder/Motorräder mit Strava-Integration. Login via
-Strava-OAuth, Sync von Aktivitäten/Bikes, Verschleiß-Tracking von Bike-Komponenten
+Wartungs-Tracking-App für Fahrräder/Motorräder, **mit oder ohne Strava**. Login per
+E-Mail-Link, Passwort oder Strava-OAuth; Fahrten aus dem Radcomputer, als GPX/FIT/TCX, von
+Hand oder per Strava-Sync, selbst erfasste auf Wunsch zu Strava hochgeladen, Verschleiß-Tracking von Bike-Komponenten
 (Status `ok`/`warn`/`critical`/`unknown`). UI-Sprache ist **Deutsch**
 (`LOCALE_ID: 'de'`, deutsche Fehlermeldungen/Toasts). Zugehöriges Backend:
 `kudos_care_backend` (Django/DRF), Port 8000 in Dev, siehe dessen `claude.md`.
@@ -102,10 +103,21 @@ features/
     Agreement eine ausdrückliche Zustimmung. Wetter: unvorausgewähltes Kästchen im Login, reist
     über den OAuth-`state` durch den Strava-Roundtrip. KI: das Backend antwortet mit 403
     `ai_consent_required`, `aiConsentInterceptor` zeigt `ai-consent-dialog` und wiederholt die
-    Anfrage; KI-Aufrufstellen wissen davon nichts. Beides im Benutzermenü widerrufbar.
+    Anfrage; KI-Aufrufstellen wissen davon nichts. Beides auf der Konto-Seite widerrufbar.
     **Schriften** sind selbst gehostet (`@fontsource`), nicht zurück zu Google Fonts wechseln.
-  app-login/                   — Login (`/app/login`), Strava-OAuth-Callback
-    (`/app/strava-callback`), authGuard. login.html verlinkt auf `/` (Landing-Page).
+  app-login/                   — Login (`/app/login`: Anmeldelink als Hauptweg, Passwort,
+    Strava), Link-Seite (`/app/login/link?token=`, löst den Mail-Link ein, entfernt den Token
+    aus der Adresszeile; neues Konto → Begrüßung mit optionalem Passwort, „Passwort
+    vergessen" → Passwortfeld), Strava-OAuth-Callback (`/app/strava-callback`), authGuard.
+    **Callback-Regel:** ist schon jemand angemeldet, verbindet er Strava mit diesem Konto
+    (`POST /strava/connect/`), sonst meldet er an (`/strava/auth/`) — darüber laufen Login,
+    „Strava verbinden" im Konto und „Upload freischalten" im Radcomputer gleichermaßen
+    (`StravaService.stravaAuthorizeUrl(state)`, `state` = Rückweg). login.html verlinkt auf
+    `/` (Landing-Page).
+  app-account/                 — Konto-Seite (`/app/konto`): Adresse und ihre Bestätigung,
+    Passwort, Strava verbinden/trennen (Rückfrage nennt die Zahl der Strava-Fahrten, die
+    gelöscht werden, und dass der Verschleiß bleibt), Auto-Upload, Einwilligungen,
+    Benachrichtigungen, Abmelden, Konto löschen. War ein Dropdown im Benutzermenü.
   app-dashboard/                — Startseite nach Login. Oben **ein Befund-Satz**
     (`verdict.ts::buildVerdict`, getestet): zählt überfällige *Dinge*, nicht Räder (vorher
     "1 überfällig" neben "6 überfällig" auf der Rad-Seite). Darunter die Werkstattzeichnung
@@ -391,11 +403,11 @@ shared/
                                        die ihre Anzahl ändert, springt); die Id kommt aus
                                        `bikeService.selectedBike`. Den Abstand nach unten
                                        setzt `core/app.css` global über `--nav-height`.
-  components/user-menu               — E-Mail ändern, Benachrichtigungen an/aus, Abmelden,
-                                       **Konto löschen** (`deleteAccount()` → `DELETE
-                                       strava/me/?confirm=true`). Zwei Schritte statt
-                                       eines Dialogs: der erste Klick blendet die Warnung
-                                       mit dem endgültigen Knopf ein, weil Fahrten, Bikes
+  components/user-menu               — Avatar-Link zur Konto-Seite (`app-account`), mit
+                                       Punkt, wenn dort etwas zu tun ist (keine oder
+                                       unbestätigte Adresse). Die Einstellungen selbst
+                                       (früher hier im Dropdown) liegen dort; Konto löschen
+                                       ist dort zweistufig, weil Fahrten, Bikes
                                        und die Verschleiß-Historie unwiderruflich
                                        verschwinden. Der Eintrag ist leiser gesetzt als
                                        „Abmelden" — selten gewollt, nie aus Versehen.
@@ -449,7 +461,15 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
 - **Ein Paket, kein Lazy Loading innerhalb.** `radcomputer.routes.ts` importiert alle Seiten
   statisch: unterwegs ohne Netz darf kein Seitenwechsel an einem fehlenden Chunk scheitern.
 - **Pfade** in `core/paths.ts` (`RC`), analog zum NavigationService.
-- **Strava** über die Kudos-Session (`core/strava.ts` → `/api/radcomputer/*`). Der Login
+- **Speichern geht an Kudos Care, nicht an Strava** (`core/ride-sync.ts::save()` →
+  `POST /api/activities/import/`, `source=recorder`). Je Fahrt eine UUID (`rideId()`, an
+  `startedAt` festgemacht und im `localStorage`, übersteht also einen Neustart): ein zweiter
+  Versuch nach einem Funkloch legt nichts doppelt an. Den Upload zu Strava macht danach das
+  Backend mit derselben UUID; die Fertig-Ansicht fragt bis zu 2 min nach dem Stand
+  (`fetchRideUpload`). Ohne Strava gibt es den Schalter „Auch zu Strava“ nicht, gespeichert
+  wird trotzdem.
+- **Strava** über die Kudos-Session (`core/strava.ts` → `/api/radcomputer/*`, nur noch
+  Routen). Der Login
   fragt `activity:write` und `read_all` direkt mit an (`STRAVA_SCOPE` in
   `strava-service.ts`, von Login und Radcomputer geteilt) — Strava ersetzt die Rechte bei
   jeder Anmeldung, ein Login mit kleinerem Scope nähme die Upload-Freigabe wieder weg.
@@ -460,15 +480,14 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   Angular 22 setzt Safari ≥ 17.2 voraus.
 - **Pause → Stop.** Pausiert wird aus „Runde“ die Taste „Weiter“ und aus der Hauptaste
   „Stop“. Stop beendet nicht sofort, sondern öffnet „Fahrt abschließen“ (`menu/save-page.ts`).
-  Dort: Titel, Rad (aus `maintenance/bikes/`, nur aktive mit `strava_bike_id`, das zuletzt
+  Dort: Titel, Rad (aus `maintenance/bikes/`, alle aktiven, als Kudos-Id; das zuletzt
   gewählte wird vorgeschlagen), Art (`sport_type`, folgt dem Radtyp, bis man sie selbst
-  wählt), Tags (Pendelfahrt, Rolle, Nicht im Feed) und Beschreibung. Der Entwurf liegt in
-  `RideSync.draft`, damit er Seitenwechsel übersteht. Upload: `commute`/`trainer`/
-  `description` gehen mit `/uploads`, der Rest nimmt Stravas Upload nicht an und geht danach
-  über `POST /api/radcomputer/activities/<id>/complete/` — derselbe Aufruf importiert die
-  Fahrt sofort nach Kudos Care (der Webhook läuft nicht zuverlässig). Danach bleibt die
-  Seite stehen und zeigt das Ergebnis (Strecke, Zahlen, gesetzte Tags, Links zu Strava und
-  Kudos Care), statt mit einem Toast auf die leere Fahrtseite zu springen. Bis dahin bleibt
+  wählt), Tags (Pendelfahrt, Rolle, Nicht im Feed), Beschreibung und „Auch zu Strava“. Der
+  Entwurf liegt in `RideSync.draft`, damit er Seitenwechsel übersteht. Alles geht mit dem
+  Import ans Backend; was Stravas Upload nicht kennt (Rad, Art, Feed), setzt das Backend
+  nach dem Upload selbst. Danach bleibt die Seite stehen und zeigt das Ergebnis (Strecke,
+  Zahlen, Tags, Upload-Stand, Links zur Fahrt und zu Strava), statt mit einem Toast auf die
+  leere Fahrtseite zu springen. Bis dahin bleibt
   die Fahrt pausiert und lässt sich mit „Weiter“ fortsetzen. „Rennen“/„Training“ fehlen
   bewusst: `workout_type` ist in Stravas `UpdatableActivity` nicht dokumentiert.
 - **Einstellungen** liegen im Konto (`GET|PUT /api/radcomputer/settings/`, snake_case,
@@ -548,8 +567,8 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   Startseite von `kudoscare.marc-schaar.com`. `landingpage` bleibt als reiner
   Redirect auf `''` bestehen (alte Url).
 - Die eigentliche App liegt komplett unter **`app/`** (eigene Zeile in
-  `app.routes.ts`, `children:`): `''` → redirect `login`, `login`/`strava-callback` →
-  eager, ungeschützt, `dashboard` → eager, `authGuard`, `activities`/`activity/:id` →
+  `app.routes.ts`, `children:`): `''` → redirect `login`, `login`/`strava-callback` → eager,
+  `login/link` → lazy, alle drei ungeschützt, `dashboard` → eager, `authGuard`, `activities`/`activities/neu`/`activity/:id`/`konto` →
   lazy (`loadComponent`), `authGuard`, `maintenance` → `loadChildren` →
   `MAINTENANCE_ROUTES`, `radcomputer` → `loadChildren` → `RADCOMPUTER_ROUTES`, `authGuard`
   (Unterseiten `fahrt`, `menue`, `menue/route|training|speichern|einstellungen`). Kein Template/keine Komponente baut diese Pfade selbst
@@ -599,15 +618,24 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   API-Testskripte gegen `django.test.Client`/`requests` hatten das nie bemerkt, weil sie
   Angulars HttpClient/Interceptor-Kette gar nicht durchlaufen. **Bei "funktioniert lokal
   nicht, in Produktion schon"-Berichten zu POST/PATCH/DELETE zuerst hier nachsehen.**
-- Login: `Login`-Component (`/app/login`) baut Strava-Authorize-URL client-seitig
-  (`redirect_uri` = `environment.redirectUrl + '/app/strava-callback'`) und redirected
-  per `window.location.href`. `StravaCallback` (`/app/strava-callback`) liest
-  `code`/`scope`/`error` aus Query-Params, postet an `${apiUrl}/strava/auth/`, setzt
-  `StravaService.user`-Signal, navigiert nach 2s Delay zu `/app/dashboard`.
-- `StravaService.user` traegt seit dem Usermenue auch `email`,
-  `email_notifications_enabled` und `needs_email` (aus `GET /strava/me/`);
-  `updateSettings()` schreibt sie per `PATCH /strava/me/` zurueck. `firstname` kommt
-  weiterhin nicht vom Backend, sondern aus dem `localStorage`-Cache.
+- Login: `Login`-Component (`/app/login`) schickt per `requestEmailLink()` einen
+  Anmeldelink (zugleich Registrierung; das Backend antwortet für bekannte und unbekannte
+  Adressen gleich), meldet per `passwordLogin()` an oder leitet über
+  `stravaAuthorizeUrl()` zu Strava. `StravaCallback` (`/app/strava-callback`) liest
+  `code`/`scope`/`state`/`error`, verbindet (eingeloggt) oder meldet an (siehe app-login
+  oben). Fehler der Anmelde-Aufrufe zeigen die Seiten selbst (`SKIP_ERROR_TOAST`).
+- `StravaService.user` (aus `GET /strava/me/`) trägt `athlete_id` (`null` ohne Strava),
+  `strava_connected`, `email`, `login_email`, `email_verified`, `has_password`,
+  `auto_upload_to_strava`, die Einwilligungen und `can_upload`/`private_routes`;
+  `updateSettings()` schreibt per `PATCH /strava/me/` zurück. `firstname` kommt weiterhin
+  nicht vom Backend, sondern aus dem `localStorage`-Cache (ohne Strava gibt es keinen).
+  Ohne Strava keine Sync-Aufrufe (Dashboard zeigt dann „Fahrt hinzufügen“), sonst endeten
+  sie in 403 `strava_not_connected`.
+- Fahrten ohne Strava: `AddRide` (`/app/activities/neu`) importiert eine Datei oder legt
+  eine Fahrt von Hand an, mit einer UUID je Seite gegen Doppelanlagen; 409
+  `duplicate_ride` verlinkt die vorhandene Fahrt. Fahrtenliste und Detailseite zeigen die
+  Herkunft (`source`) und den Upload-Stand; auf der Detailseite „Erneut hochladen“ und
+  „Fahrt löschen“ (nur selbst erfasste).
 - `authGuard` (`features/app-login/guard/auth-guard.ts`): wenn `stravaService.user()`
   gesetzt ist → erlaubt; sonst `GET /strava/me/` (via Session-Cookie), Erfolg → erlaubt,
   Fehler → Redirect `/login`.

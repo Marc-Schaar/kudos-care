@@ -1,23 +1,18 @@
+import { HttpContext } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 
+import { SKIP_ERROR_TOAST } from '../../../core/interceptors/error-interceptor/error-interceptor';
+import { RideCreated, StravaService } from '../../../shared/services/strava-service/strava-service';
 import { RideRecorder } from './ride-recorder';
-import { ActivityTags, RideSportType, Strava } from './strava';
+import { store } from './storage';
+import { RideSportType } from './strava';
 import { buildTcx, tcxFileName } from './tcx';
-
-/** Strava braucht meist Sekunden, selten eine Minute: so lange wartet der Knopf. */
-const POLL_TRIES = 30;
-const POLL_MS = 2000;
 
 export type ShareResult = 'shared' | 'downloaded' | 'cancelled' | 'empty';
 
-/** Was beim Hochladen mitgeht. */
-export interface UploadMeta {
-  name: string;
-  description: string;
-  commute: boolean;
-  trainer: boolean;
-  tags: ActivityTags;
-}
+/** Die UUID der laufenden Fahrt, an ihrem Startzeitpunkt festgemacht. */
+const RIDE_ID_KEY = 'radcomputer.rideId';
 
 /**
  * Eingaben auf der Speichern-Seite. Liegt hier statt in der Seite, damit Titel und Tags
@@ -32,11 +27,13 @@ export interface UploadDraft {
   sportType: RideSportType;
   /** Selbst gewählt: dann überschreibt die Radwahl den Typ nicht mehr. */
   sportTypeChosen: boolean;
-  /** Strava-Rad-Id, leer = Standardrad bei Strava */
-  gearId: string;
+  /** Rad in Kudos Care, `null` = keins */
+  bikeId: number | null;
+  /** Zu Strava hochladen; `null` = noch nicht entschieden, Einstellung im Konto gilt. */
+  uploadToStrava: boolean | null;
 }
 
-export const emptyDraft = (gearId = ''): UploadDraft => ({
+export const emptyDraft = (bikeId: number | null = null): UploadDraft => ({
   name: '',
   description: '',
   commute: false,
@@ -44,38 +41,45 @@ export const emptyDraft = (gearId = ''): UploadDraft => ({
   hideFromHome: false,
   sportType: 'Ride',
   sportTypeChosen: false,
-  gearId,
+  bikeId,
+  uploadToStrava: null,
 });
 
-export interface UploadOutcome {
-  /** Gesetzt, sobald Strava die Fahrt verarbeitet hat */
-  activityId: number | null;
-  message: string;
-  /** Hinweis, wenn Radtyp, Rad oder Feed nicht gesetzt werden konnten */
-  tagsProblem: string | null;
-}
-
 /**
- * Export und Upload der Fahrt.
+ * Speichern und Export der Fahrt.
  *
- * Strava verlangt für den Token-Tausch ein Client-Secret, das nicht in den Browser
- * gehört. Der Upload geht deshalb an das eigene Backend, das die Datei an Strava
- * weiterreicht (`app_radcomputer` im Backend).
+ * Gespeichert wird zuerst in Kudos Care (`activities/import/`), mit einer UUID je Fahrt:
+ * geht die Antwort im Funkloch verloren und man tippt noch einmal, erkennt das Backend die
+ * Fahrt wieder, statt sie doppelt anzulegen. Den Upload zu Strava macht danach das Backend
+ * im Hintergrund — mit derselben UUID, sodass die Fahrt auch dort nur einmal ankommt und
+ * beim Zurückmelden nicht verdoppelt wird.
  */
 @Injectable({ providedIn: 'root' })
 export class RideSync {
   private readonly ride = inject(RideRecorder);
-  private readonly strava = inject(Strava);
+  private readonly kudos = inject(StravaService);
 
-  readonly uploading = signal(false);
-  /** Für die Anzeige am Knopf: erst geht die Datei raus, dann wartet Strava aufs Verarbeiten. */
-  readonly phase = signal<'idle' | 'sending' | 'processing' | 'tagging'>('idle');
+  readonly saving = signal(false);
   readonly draft = signal<UploadDraft>(emptyDraft());
 
   private buildFile(): File | null {
     const { track, laps, stats } = this.ride.snapshot();
     const xml = buildTcx(track, laps, stats);
     return xml ? new File([xml], tcxFileName(track[0][0]), { type: 'application/xml' }) : null;
+  }
+
+  /** Dieselbe UUID, solange es dieselbe Fahrt ist (gleicher Start). */
+  rideId(): string {
+    const startedAt = this.ride.stats().startedAt ?? 0;
+    const saved = store.get<{ startedAt: number; id: string }>(RIDE_ID_KEY);
+    if (saved && saved.startedAt === startedAt) return saved.id;
+    const id = crypto.randomUUID();
+    store.set(RIDE_ID_KEY, { startedAt, id });
+    return id;
+  }
+
+  forgetRideId(): void {
+    store.del(RIDE_ID_KEY);
   }
 
   /** Öffnet das Teilen-Menü (iOS: „In Dateien sichern“), sonst lädt der Browser die Datei herunter. */
@@ -102,63 +106,46 @@ export class RideSync {
   }
 
   /**
-   * Schickt die Fahrt über das Backend zu Strava, wartet, bis Strava sie verarbeitet hat,
-   * und trägt dann nach, was der Upload nicht kennt. Wirft mit Klartext, wenn die Fahrt
-   * nicht auf Strava ist; ein Problem nur mit den Tags meldet `tagsProblem`.
+   * Speichert die Fahrt in Kudos Care und stößt, wenn gewünscht, den Upload zu Strava an.
+   * Wirft mit Klartext, wenn die Fahrt nicht gespeichert wurde — dann bleibt sie auf dem Gerät.
    */
-  async upload(meta: UploadMeta): Promise<UploadOutcome> {
+  async save(name: string, draft: UploadDraft): Promise<RideCreated> {
     const file = this.buildFile();
     if (!file) throw new Error('Noch nichts aufgezeichnet.');
 
     const form = new FormData();
     form.append('file', file, file.name);
-    form.append('data_type', 'tcx');
-    form.append('external_id', file.name);
-    form.append('name', meta.name.trim() || 'Radfahrt');
-    form.append('description', meta.description.trim());
-    form.append('commute', meta.commute ? '1' : '0');
-    form.append('trainer', meta.trainer ? '1' : '0');
+    form.append('source', 'recorder');
+    form.append('external_id', this.rideId());
+    form.append('name', name);
+    form.append('timezone', Intl.DateTimeFormat().resolvedOptions().timeZone);
+    if (draft.bikeId != null) form.append('bike', String(draft.bikeId));
+    if (draft.uploadToStrava != null) form.append('upload_to_strava', String(draft.uploadToStrava));
+    if (draft.description.trim()) form.append('description', draft.description.trim());
+    if (draft.commute) form.append('commute', 'true');
+    if (draft.trainer) form.append('trainer', 'true');
+    if (draft.hideFromHome) form.append('hide_from_home', 'true');
+    if (draft.sportType !== 'Ride') form.append('sport_type', draft.sportType);
 
-    this.uploading.set(true);
-    this.phase.set('sending');
+    this.saving.set(true);
     try {
-      let state = await this.strava.upload(form);
-      this.phase.set('processing');
-      // Strava verarbeitet im Hintergrund, meist in wenigen Sekunden.
-      for (
-        let i = 0;
-        i < POLL_TRIES && state.id != null && !state.error && !state.activity_id;
-        i++
-      ) {
-        await new Promise((resolve) => setTimeout(resolve, POLL_MS));
-        state = await this.strava.uploadStatus(state.id);
-      }
-      if (state.error)
-        throw new Error(
-          /duplicate/i.test(state.error)
-            ? 'Diese Fahrt ist schon auf Strava.'
-            : `Strava: ${state.error}`,
-        );
-      if (!state.activity_id) {
-        return {
-          activityId: null,
-          message: 'Fahrt hochgeladen. Strava verarbeitet sie noch.',
-          tagsProblem: Object.keys(meta.tags).length
-            ? 'Radtyp und Rad bitte bei Strava nachtragen: die Fahrt war noch nicht fertig.'
-            : null,
-        };
-      }
-      this.phase.set('tagging');
-      let tagsProblem: string | null = null;
-      try {
-        await this.strava.complete(state.activity_id, meta.tags);
-      } catch (err) {
-        tagsProblem = `Radtyp und Rad nicht gesetzt: ${err instanceof Error ? err.message : 'Fehler'}`;
-      }
-      return { activityId: state.activity_id, message: 'Fahrt ist auf Strava.', tagsProblem };
+      return await firstValueFrom(
+        this.kudos.importRide(form, new HttpContext().set(SKIP_ERROR_TOAST, true)),
+      );
+    } catch (err) {
+      throw new Error(saveError(err));
     } finally {
-      this.uploading.set(false);
-      this.phase.set('idle');
+      this.saving.set(false);
     }
   }
+}
+
+function saveError(err: unknown): string {
+  const e = err as { status?: number; error?: { error?: string; code?: string } };
+  if (e?.status === 0) return 'Keine Verbindung zu Kudos Care. Netz prüfen.';
+  if (e?.error?.code === 'duplicate_ride') {
+    return 'Diese Fahrt ist schon in Kudos Care, etwa weil dein Gerät sie zu Strava geschickt hat.';
+  }
+  if (e?.status === 401 || e?.status === 403) return 'Bitte bei Kudos Care neu anmelden.';
+  return e?.error?.error ?? 'Speichern fehlgeschlagen.';
 }

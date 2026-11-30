@@ -2,7 +2,7 @@
   @if (done(); as d) {
     <!-- Nach dem Speichern: was gespeichert wurde und wie es weitergeht. -->
     <div class="done">
-      <p class="done-badge" [class.local]="!d.activityId">
+      <p class="done-badge" [class.local]="!d.rideId">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
         {{ d.headline }}
       </p>
@@ -51,22 +51,64 @@
         <p class="notice" role="status">{{ d.notice }}</p>
       }
 
+      @if (d.rideId) {
+        <div class="upload-state" role="status">
+          @switch (upload().view) {
+            @case ('pending') {
+              <span class="sense" data-state="busy" aria-hidden="true"></span>
+              <p>
+                <strong>Strava: wird hochgeladen</strong>
+                <span class="hint"
+                  >Läuft im Hintergrund weiter, du kannst die Seite verlassen.</span
+                >
+              </p>
+            }
+            @case ('done') {
+              <span class="sense" data-state="on" aria-hidden="true"></span>
+              <p><strong>Auch auf Strava</strong></p>
+            }
+            @case ('failed') {
+              <span class="sense" data-state="err" aria-hidden="true"></span>
+              <p>
+                <strong>Strava-Upload fehlgeschlagen</strong>
+                <span class="hint">
+                  {{ upload().error || 'Die Fahrt ist trotzdem in Kudos Care.' }}
+                </span>
+              </p>
+              <button type="button" class="btn" (click)="retryUpload()">Erneut</button>
+            }
+            @case ('scope_missing') {
+              <span class="sense" aria-hidden="true"></span>
+              <p>
+                <strong>Nur in Kudos Care</strong>
+                <span class="hint">Für Strava fehlt die Erlaubnis „Aktivitäten hochladen“.</span>
+              </p>
+              <button type="button" class="btn" (click)="strava.grantUpload()">Freischalten</button>
+            }
+            @default {
+              <span class="sense" aria-hidden="true"></span>
+              <p><strong>Nur in Kudos Care</strong></p>
+            }
+          }
+        </div>
+      }
+
       <div class="done-actions">
-        @if (d.activityId) {
-          <a
-            class="btn primary"
-            [href]="'https://www.strava.com/activities/' + d.activityId"
-            target="_blank"
-            rel="noopener"
-          >
-            Auf Strava ansehen
-          </a>
-          <a class="btn" [routerLink]="kudos.to.activities()">In Kudos Care ansehen</a>
-          <p class="hint">
-            In Kudos Care kommen Wetter und Verschleiß in der nächsten Minute dazu.
-          </p>
+        @if (d.rideId) {
+          <a class="btn primary" [routerLink]="kudos.to.activity(d.rideId)">Fahrt ansehen</a>
+          @if (upload().stravaId; as stravaId) {
+            <a
+              class="btn"
+              [href]="'https://www.strava.com/activities/' + stravaId"
+              target="_blank"
+              rel="noopener"
+            >
+              Auf Strava ansehen
+            </a>
+          }
+          <p class="hint">Wetter und Verschleiß sind in der nächsten Minute da.</p>
         }
-        <button type="button" class="btn" [class.primary]="!d.activityId" (click)="newRide()">
+        <button type="button" class="btn" [class.primary]="!d.rideId" (click)="newRide()">
           Zur Fahrtseite
         </button>
       </div>
@@ -115,9 +157,9 @@
     }
 
     @let dr = draft();
-    <form class="stack strava" (submit)="upload($event)">
+    <form class="stack strava" (submit)="save($event)">
       <div class="form-row">
-        <label for="up-name">Titel für Strava</label>
+        <label for="up-name">Titel</label>
         <input
           id="up-name"
           type="text"
@@ -135,24 +177,24 @@
                Teile die Kilometer bekommen, deshalb nicht hinter einem Dropdown. -->
           <fieldset class="bikes">
             <legend>Rad</legend>
-            <label class="bike" [class.on]="!dr.gearId">
+            <label class="bike" [class.on]="dr.bikeId === null">
               <input
                 type="radio"
                 name="up-bike"
                 value=""
-                [checked]="!dr.gearId"
-                (change)="pickBike('')"
+                [checked]="dr.bikeId === null"
+                (change)="pickBike(null)"
               />
-              <span class="bike-name">Standardrad bei Strava</span>
+              <span class="bike-name">Kein Rad</span>
             </label>
             @for (bike of bikes(); track bike.id) {
-              <label class="bike" [class.on]="bike.strava_bike_id === dr.gearId">
+              <label class="bike" [class.on]="bike.id === dr.bikeId">
                 <input
                   type="radio"
                   name="up-bike"
-                  [value]="bike.strava_bike_id"
-                  [checked]="bike.strava_bike_id === dr.gearId"
-                  (change)="pickBike(bike.strava_bike_id ?? '')"
+                  [value]="bike.id"
+                  [checked]="bike.id === dr.bikeId"
+                  (change)="pickBike(bike.id)"
                 />
                 <span class="bike-name">{{ bike.name }}</span>
               </label>
@@ -165,12 +207,9 @@
             <!-- [selected] je Option statt [value] am select: die Optionen entstehen erst
                  nach der Bindung, ein früh gesetzter Wert ginge sonst verloren. -->
             <select id="up-bike" (change)="setBike($event)">
-              <option value="" [selected]="!dr.gearId">Standardrad bei Strava</option>
+              <option value="" [selected]="dr.bikeId === null">Kein Rad</option>
               @for (bike of bikes(); track bike.id) {
-                <option
-                  [value]="bike.strava_bike_id"
-                  [selected]="bike.strava_bike_id === dr.gearId"
-                >
+                <option [value]="bike.id" [selected]="bike.id === dr.bikeId">
                   {{ bike.name }}
                 </option>
               }
@@ -217,48 +256,68 @@
           maxlength="2000"
           [value]="dr.description"
           (input)="setText('description', $event)"
-          placeholder="Wie war's? Erscheint bei Strava unter der Fahrt."
+          placeholder="Wie war's? Geht mit zu Strava, wenn du dort hochlädst."
         ></textarea>
       </div>
 
-      @if (strava.canUpload()) {
-        @if (ride.status() === 'running') {
-          <p class="hint">Die Aufnahme läuft noch. Senden beendet sie.</p>
-        }
-        <button
-          type="submit"
-          class="btn primary send"
-          [class.busy]="sync.uploading()"
-          [disabled]="!ride.hasData() || sync.uploading()"
-        >
-          {{ sendLabel() }}
-        </button>
-        <p class="sr-only" aria-live="polite">{{ sync.uploading() ? sendLabel() : '' }}</p>
-        @if (uploadError(); as err) {
-          <div class="problem" role="alert">
-            <span class="sense" data-state="err" aria-hidden="true"></span>
-            <div>
-              <p class="problem-title">{{ err }}</p>
-              <p class="hint">
-                Die Fahrt bleibt auf dem Gerät. Versuch es noch einmal oder exportiere sie unten als
-                Datei.
-              </p>
-            </div>
+      @if (strava.stravaConnected()) {
+        <div class="toggle-row">
+          <p>
+            <strong>Auch zu Strava hochladen</strong>
+            <span class="hint">
+              @if (strava.canUpload()) {
+                Ist sie dort schon, verknüpfen wir sie nur.
+              } @else {
+                Dafür fehlt die Strava-Erlaubnis „Aktivitäten hochladen“.
+              }
+            </span>
+          </p>
+          @if (strava.canUpload()) {
+            <button
+              type="button"
+              class="tag"
+              [attr.aria-pressed]="uploadOn()"
+              (click)="toggleUpload()"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
+              Strava
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="btn"
+              (click)="strava.grantUpload()"
+              [disabled]="strava.busy()"
+            >
+              Freischalten
+            </button>
+          }
+        </div>
+      }
+
+      @if (ride.status() === 'running') {
+        <p class="hint">Die Aufnahme läuft noch. Speichern beendet sie.</p>
+      }
+      <button
+        type="submit"
+        class="btn primary send"
+        [class.busy]="sync.saving()"
+        [disabled]="!ride.hasData() || sync.saving()"
+      >
+        {{ sendLabel() }}
+      </button>
+      <p class="sr-only" aria-live="polite">{{ sync.saving() ? sendLabel() : '' }}</p>
+      @if (uploadError(); as err) {
+        <div class="problem" role="alert">
+          <span class="sense" data-state="err" aria-hidden="true"></span>
+          <div>
+            <p class="problem-title">{{ err }}</p>
+            <p class="hint">
+              Die Fahrt bleibt auf dem Gerät. Versuch es noch einmal oder exportiere sie unten als
+              Datei.
+            </p>
           </div>
-        }
-      } @else {
-        <button
-          type="button"
-          class="btn primary"
-          (click)="strava.grantUpload()"
-          [disabled]="strava.busy()"
-        >
-          Upload bei Strava freischalten
-        </button>
-        <p class="hint">
-          Bei der Anmeldung nicht erlaubt: Strava fragt noch einmal, ob Kudos Care Aktivitäten
-          hochladen darf.
-        </p>
+        </div>
       }
     </form>
 

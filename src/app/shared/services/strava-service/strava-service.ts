@@ -1,7 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { environment } from './../../../../environments/environment';
-import { interval, switchMap, takeWhile, tap } from 'rxjs';
+import { catchError, interval, map, of, switchMap, takeWhile, tap } from 'rxjs';
+import { SKIP_ERROR_TOAST } from '../../../core/interceptors/error-interceptor/error-interceptor';
 import { NotificationService } from '../notification-service/notification-service';
 import { NavigationService } from '../../../shared/services/navigation-service/navigation-service';
 
@@ -13,6 +14,50 @@ import { NavigationService } from '../../../shared/services/navigation-service/n
  */
 export const STRAVA_SCOPE = 'profile:read_all,activity:read_all,activity:write,read_all';
 
+/** Wohin der Strava-Callback danach führt bzw. was er mitnimmt (OAuth-`state`). */
+export type StravaAuthState = 'weather_consent' | 'radcomputer' | 'account';
+
+/** Herkunft einer Fahrt, wie das Backend sie speichert (`RideSource`). */
+export type RideSource = 'strava' | 'recorder' | 'file' | 'manual';
+
+/** Stand des Uploads einer selbst erfassten Fahrt zu Strava. */
+export type StravaUploadStatus = 'pending' | 'processing' | 'done' | 'failed';
+
+/** Antwort von `activities/import/` und `activities/manual/`. */
+export interface RideCreated {
+  id: number;
+  created: boolean;
+  name: string;
+  source: RideSource;
+  strava_id: number | null;
+  /** `off`: nicht gewünscht; `strava_not_connected`/`scope_missing`: nicht möglich. */
+  strava_upload: {
+    status: StravaUploadStatus | 'off' | 'strava_not_connected' | 'scope_missing';
+    error?: string | null;
+  };
+}
+
+/** Was beim Upload zu Strava mitgeht. `upload_to_strava` leer = Einstellung im Konto. */
+export interface StravaUploadOptions {
+  upload_to_strava?: boolean;
+  description?: string;
+  commute?: boolean;
+  trainer?: boolean;
+  sport_type?: string;
+  hide_from_home?: boolean;
+}
+
+export interface ManualRide extends StravaUploadOptions {
+  name?: string;
+  /** Wanduhrzeit ohne Zone, `YYYY-MM-DDTHH:mm`. */
+  start_date: string;
+  elapsed_time: number;
+  distance_km: number;
+  bike?: number | null;
+  external_id?: string;
+  timezone?: string;
+}
+
 export interface Activity {
   id: number;
   name: string;
@@ -20,6 +65,9 @@ export interface Activity {
   start_date: string | null;
   elapsed_time: number | null;
   bike: number | null;
+  source?: RideSource;
+  strava_id?: number | null;
+  strava_upload_status?: StravaUploadStatus | null;
   /** WKT aus PostGIS, `SRID=4326;LINESTRING (lng lat, ...)`. Null ohne GPS. */
   track?: string | null;
   /** Null, solange keine Wetter-Einwilligung vorliegt oder die Fahrt nicht nachgerechnet ist. */
@@ -56,9 +104,18 @@ export interface SyncProgress {
  * den Dialog beim nächsten Login: ohne Adresse verschickt das Backend gar nichts.
  */
 export interface CurrentUser {
-  athlete_id: number;
+  /** Strava-Athleten-Id, `null` ohne Strava-Verbindung. */
+  athlete_id: number | null;
+  strava_connected: boolean;
   firstname: string | null;
   email: string;
+  /** Bestätigte Adresse, mit der man sich anmeldet (Link oder Passwort). Leer = keine. */
+  login_email: string;
+  /** Die eingetragene `email` ist bestätigt. */
+  email_verified: boolean;
+  has_password: boolean;
+  /** Selbst erfasste Fahrten automatisch zu Strava hochladen. */
+  auto_upload_to_strava: boolean;
   email_notifications_enabled: boolean;
   needs_email: boolean;
   weather_consent: boolean;
@@ -77,7 +134,11 @@ export interface UserSettingsPatch {
   weather_consent?: boolean;
   route_weather_consent?: boolean;
   ai_consent?: boolean;
+  auto_upload_to_strava?: boolean;
 }
+
+/** Eine erwartete Fehlerantwort, die kein Toast werden soll. */
+const quiet = (): HttpContext => new HttpContext().set(SKIP_ERROR_TOAST, true);
 
 @Injectable({
   providedIn: 'root',
@@ -180,7 +241,7 @@ export class StravaService {
     );
   }
 
-  public setLoggedInUser(athleteId: number, firstname: string) {
+  public setLoggedInUser(athleteId: number | null, firstname: string) {
     if (firstname) {
       localStorage.setItem(this.displayNameStorageKey, firstname);
     }
@@ -188,8 +249,13 @@ export class StravaService {
     // bis dahin konservative Defaults (kein voreiliger E-Mail-Dialog).
     this.user.set({
       athlete_id: athleteId,
+      strava_connected: athleteId != null,
       firstname: firstname || null,
       email: '',
+      login_email: '',
+      email_verified: false,
+      has_password: false,
+      auto_upload_to_strava: true,
       email_notifications_enabled: true,
       needs_email: false,
       weather_consent: false,
@@ -230,8 +296,154 @@ export class StravaService {
    */
   public devLogin() {
     return this.http
-      .post<{ athlete: { id: number; firstname: string } }>(`${this.baseUrl}/dev/login/`, {})
+      .post<{ athlete: { id: number | null; firstname: string } }>(`${this.baseUrl}/dev/login/`, {})
       .pipe(tap((res) => this.setLoggedInUser(res.athlete.id, res.athlete.firstname)));
+  }
+
+  // ── Anmelden ohne Strava (app_auth/account.py im Backend) ───────────────────
+
+  /**
+   * Schickt einen Anmeldelink, oder einen Link, der das Konto anlegt. Das Backend antwortet
+   * in beiden Fällen gleich, das Formular verrät nicht, welche Adressen ein Konto haben.
+   */
+  public requestEmailLink(email: string, purpose: 'login' | 'reset', weatherConsent = false) {
+    return this.http.post<{ status: string }>(
+      `${this.baseUrl}/auth/email-link/`,
+      {
+        email,
+        purpose,
+        weather_consent: weatherConsent,
+      },
+      { context: quiet() },
+    );
+  }
+
+  /** Löst einen Link aus der Mail ein: bestätigt die Adresse bei Bedarf und meldet an. */
+  public confirmEmailLink(token: string) {
+    return this.http
+      .post<{
+        status: string;
+        purpose: 'login' | 'verify' | 'reset';
+        new_account: boolean;
+        has_password: boolean;
+      }>(`${this.baseUrl}/auth/email-link/confirm/`, { token }, { context: quiet() })
+      .pipe(switchMap((res) => this.fetchUser().pipe(map(() => res))));
+  }
+
+  public passwordLogin(email: string, password: string) {
+    return this.http
+      .post<{
+        status: string;
+      }>(`${this.baseUrl}/auth/login/`, { email, password }, { context: quiet() })
+      .pipe(switchMap(() => this.fetchUser()));
+  }
+
+  /** Passwort festlegen oder ändern. Direkt nach einer Anmeldung per Link ohne das alte. */
+  public setPassword(password: string, currentPassword = '') {
+    return this.http
+      .post<{
+        has_password: boolean;
+      }>(`${this.baseUrl}/auth/password/`, { password, current_password: currentPassword }, { context: quiet() })
+      .pipe(tap(() => this.user.update((u) => (u ? { ...u, has_password: true } : u))));
+  }
+
+  /** Bestätigungslink für die eingetragene Adresse erneut schicken. */
+  public resendVerification() {
+    return this.http.post<{ status: string }>(`${this.baseUrl}/auth/verify-email/`, {});
+  }
+
+  // ── Strava verbinden / trennen ─────────────────────────────────────────────
+
+  /** Strava-Autorisierung; der Callback meldet an oder verbindet mit dem eingeloggten Konto. */
+  public stravaAuthorizeUrl(state?: StravaAuthState): string {
+    const params = new URLSearchParams({
+      client_id: String(environment.clientID),
+      redirect_uri: `${environment.redirectUrl}/app/strava-callback`,
+      response_type: 'code',
+      approval_prompt: 'auto',
+      scope: STRAVA_SCOPE,
+    });
+    if (state) params.set('state', state);
+    return `https://www.strava.com/oauth/authorize?${params}`;
+  }
+
+  /** Strava mit dem eingeloggten Konto verbinden (oder seine Rechte erneuern). */
+  public connectStrava(code: string, scope?: string) {
+    return this.http
+      .post<{
+        status: string;
+        created: boolean;
+      }>(`${this.baseUrl}/strava/connect/`, { code, scope }, { context: quiet() })
+      .pipe(switchMap((res) => this.fetchUser().pipe(map(() => res))));
+  }
+
+  /**
+   * Trennen. Ohne `confirm` antwortet das Backend mit 400 und der Zahl der Strava-Fahrten,
+   * die dabei gelöscht würden (`strava_rides`) — die Grundlage für die Rückfrage.
+   */
+  public disconnectStrava() {
+    return this.http
+      .delete<{
+        deleted_rides: number;
+        kept_rides: number;
+      }>(`${this.baseUrl}/strava/connection/?confirm=true`)
+      .pipe(switchMap((res) => this.fetchUser().pipe(map(() => res))));
+  }
+
+  /** Wie viele Fahrten von Strava ein Trennen löschen würde, ohne etwas zu tun. */
+  public stravaRideCount() {
+    return this.http.delete(`${this.baseUrl}/strava/connection/`, { context: quiet() }).pipe(
+      map(() => 0),
+      catchError((err) => of((err?.error?.strava_rides as number | undefined) ?? 0)),
+    );
+  }
+
+  // ── Fahrten ohne Strava ────────────────────────────────────────────────────
+
+  /** GPX/TCX/FIT aus dem Radcomputer (`source=recorder`) oder vom Gerät (`file`). */
+  public importRide(form: FormData, context?: HttpContext) {
+    return this.http
+      .post<RideCreated>(`${this.baseUrl}/activities/import/`, form, { context })
+      .pipe(tap(() => this.fetchActivities().subscribe({ error: () => undefined })));
+  }
+
+  public addManualRide(ride: ManualRide) {
+    return this.http
+      .post<RideCreated>(`${this.baseUrl}/activities/manual/`, ride)
+      .pipe(tap(() => this.fetchActivities().subscribe({ error: () => undefined })));
+  }
+
+  /** Upload zu Strava (erneut) anstoßen. */
+  public retryStravaUpload(activityId: number, options: StravaUploadOptions = {}) {
+    return this.http
+      .post<{ status: string }>(`${this.baseUrl}/activities/${activityId}/strava-upload/`, options)
+      .pipe(
+        tap(() =>
+          this.activities.update((list) =>
+            list.map((a) =>
+              a.id === activityId ? { ...a, strava_upload_status: 'pending' as const } : a,
+            ),
+          ),
+        ),
+      );
+  }
+
+  /** Eine selbst erfasste Fahrt löschen (Strava-Fahrten löscht man auf Strava). */
+  public deleteRide(activityId: number) {
+    return this.http
+      .delete<{
+        deleted: boolean;
+        still_on_strava: boolean;
+      }>(`${this.baseUrl}/activities/${activityId}/`)
+      .pipe(tap(() => this.activities.update((list) => list.filter((a) => a.id !== activityId))));
+  }
+
+  /** Nur Name, Rad und Upload-Stand — für das Nachfragen nach dem Speichern. */
+  public fetchRideUpload(activityId: number, context?: HttpContext) {
+    return this.http.get<{
+      strava_id: number | null;
+      strava_upload: { status: StravaUploadStatus | 'off'; error?: string | null };
+    }>(`${this.baseUrl}/activities/${activityId}/`, { context });
   }
 
   public fetchActivities() {
