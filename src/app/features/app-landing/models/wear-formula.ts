@@ -8,6 +8,11 @@
  *
  * Die Gewichte sind heuristische Startwerte und noch nicht an Nutzerdaten kalibriert.
  * Die Seite sagt das auch.
+ *
+ * Regen zählt in Stufen (`road_wetness.py::RAIN_TIERS`), nicht linear in mm/h: nass ist
+ * die Straße schon bei Niesel. Die Nässe vor/nach dem Regen und der nasse Anteil einer
+ * Fahrt brauchen Zeitreihen und fehlen hier; der Rechner nimmt an, dass es die ganze
+ * Fahrt so regnet wie eingestellt.
  */
 
 export type WearCategory = 'drivetrain' | 'brakes' | 'wheels' | 'suspension' | 'cockpit';
@@ -25,8 +30,13 @@ export interface Weather {
 
 type Sensitivity = Record<WeatherDriver, number>;
 
-const RAIN_REF_MM_H = 2.5;
-const RAIN_FACTOR_CAP = 3;
+/** Darunter trocken; danach [Obergrenze mm/h, Faktor], letzter Eintrag gilt für alles darüber. */
+const RAIN_MIN_MM_H = 0.1;
+const RAIN_TIERS: readonly (readonly [number, number])[] = [
+  [1, 1],
+  [4, 1.5],
+  [Infinity, 2],
+];
 const HEAT_THRESHOLD_C = 28;
 const HEAT_REF_DELTA_C = 10;
 const HEAT_FACTOR_CAP = 2;
@@ -36,11 +46,11 @@ const COLD_FACTOR_CAP = 2;
 const WIND_THRESHOLD_KMH = 20;
 const WIND_REF_DELTA_KMH = 20;
 const WIND_FACTOR_CAP = 1;
-const MAX_MULTIPLIER = 2;
+const MAX_MULTIPLIER = 3;
 
 const SENSITIVITY: Record<WearCategory, Sensitivity> = {
   drivetrain: { rain: 0.9, heat: 0.05, cold: 0.05, wind: 0.1 },
-  brakes: { rain: 0.55, heat: 0.05, cold: 0.1, wind: 0.05 },
+  brakes: { rain: 0.9, heat: 0.05, cold: 0.1, wind: 0.05 },
   wheels: { rain: 0.35, heat: 0.55, cold: 0.45, wind: 0.05 },
   suspension: { rain: 0.75, heat: 0.3, cold: 0.25, wind: 0.05 },
   cockpit: { rain: 0.25, heat: 0.1, cold: 0.1, wind: 0 },
@@ -54,11 +64,16 @@ export interface WearResult {
 
 const clamp = (value: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, value));
 
+export function rainTier(precipitation: number): number {
+  if (precipitation < RAIN_MIN_MM_H) return 0;
+  return RAIN_TIERS.find(([upper]) => precipitation < upper)?.[1] ?? 2;
+}
+
 export function rideMultiplier(weather: Weather, category: WearCategory): WearResult {
   const coeff = SENSITIVITY[category];
   const { precipitation, temperature, windSpeed } = weather;
 
-  const rain = clamp(precipitation / RAIN_REF_MM_H, 0, RAIN_FACTOR_CAP);
+  const rain = rainTier(precipitation);
   const heat =
     temperature > HEAT_THRESHOLD_C
       ? clamp((temperature - HEAT_THRESHOLD_C) / HEAT_REF_DELTA_C, 0, HEAT_FACTOR_CAP)

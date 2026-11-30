@@ -22,7 +22,7 @@ describe('Landingpage', () => {
   });
 
   it('nennt im Urteil die Zahlen, die die Beispielsaison wirklich ergibt', () => {
-    expect(page.wearAtEnd).toBe('2.010');
+    expect(page.wearAtEnd).toBe('2.294');
     expect(page.kmAtEnd).toBe('1.540');
     expect(page.kmLeft).toBe('460');
   });
@@ -33,12 +33,12 @@ describe('Landingpage', () => {
   });
 
   it('nennt ohne Eingabe den voreingestellten Regen', () => {
-    expect(page.closingLine()).toBe('Bei 4,0 mm/h Regen zählen 100 km für die Kette wie 200 km.');
+    expect(page.closingLine()).toBe('Bei 4,0 mm/h Regen zählen 100 km für die Kette wie 280 km.');
   });
 
   it('übernimmt das eingestellte Wetter in den Abschluss', () => {
     slide('precipitation', 1);
-    expect(page.closingLine()).toBe('Bei deinem Wetter zählen 100 km für die Kette wie 136 km.');
+    expect(page.closingLine()).toBe('Bei deinem Wetter zählen 100 km für die Kette wie 235 km.');
   });
 
   it('sagt bei neutralem Wetter, dass jeder Kilometer einmal zählt', () => {

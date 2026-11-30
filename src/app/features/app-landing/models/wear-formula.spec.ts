@@ -9,19 +9,27 @@ describe('rideMultiplier', () => {
     expect(rideMultiplier(NEUTRAL, 'drivetrain')).toEqual({ multiplier: 1, driver: null });
   });
 
-  it('rechnet Regen wie das Backend: 1 + 0,9 x 2,5 mm/h / 2,5', () => {
+  it('rechnet Regen in Stufen wie das Backend: 1 + 0,9 x 1,5 bei mäßigem Regen', () => {
     const { multiplier, driver } = rideMultiplier({ ...NEUTRAL, precipitation: 2.5 }, 'drivetrain');
-    expect(multiplier).toBeCloseTo(1.9);
+    expect(multiplier).toBeCloseTo(2.35);
     expect(driver).toBe('rain');
   });
 
-  it('deckelt bei Faktor 2, egal wie stark es regnet', () => {
-    expect(rideMultiplier({ ...NEUTRAL, precipitation: 50 }, 'drivetrain').multiplier).toBe(2);
+  it('zählt Niesel wie leichten Regen, weil die Straße genauso nass ist', () => {
+    expect(rideMultiplier({ ...NEUTRAL, precipitation: 0.2 }, 'drivetrain').multiplier).toBeCloseTo(1.9);
+    expect(rideMultiplier({ ...NEUTRAL, precipitation: 0.05 }, 'drivetrain').multiplier).toBe(1);
+  });
+
+  it('deckelt bei Faktor 3, egal wie stark es regnet', () => {
+    expect(rideMultiplier({ ...NEUTRAL, precipitation: 50 }, 'drivetrain').multiplier).toBeCloseTo(2.8);
+    expect(
+      rideMultiplier({ precipitation: 50, temperature: 40, windSpeed: 60 }, 'suspension').multiplier,
+    ).toBeLessThanOrEqual(3);
   });
 
   it('gewichtet Kategorien unterschiedlich', () => {
-    const rain = { ...NEUTRAL, precipitation: 2.5 };
-    expect(rideMultiplier(rain, 'brakes').multiplier).toBeCloseTo(1.55);
+    const rain = { ...NEUTRAL, precipitation: 0.5 };
+    expect(rideMultiplier(rain, 'brakes').multiplier).toBeCloseTo(1.9);
     expect(rideMultiplier(rain, 'wheels').multiplier).toBeCloseTo(1.35);
     expect(rideMultiplier(rain, 'cockpit').multiplier).toBeCloseTo(1.25);
   });
