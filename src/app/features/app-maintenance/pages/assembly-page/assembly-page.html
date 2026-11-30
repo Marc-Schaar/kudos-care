@@ -1,7 +1,7 @@
 <div class="g-page">
-  <a class="g-back" [routerLink]="nav.to.bike(bikeId())">
+  <a class="g-back" [routerLink]="nav.to.workshop(bikeId())">
     <app-icon name="chevron-left" [size]="16" />
-    {{ bikeName() }}
+    Werkstatt
   </a>
 
   @if (loading() && !garage()) {

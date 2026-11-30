@@ -1,0 +1,34 @@
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Icon } from '../../../../shared/components/icon/icon';
+import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
+import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
+import { GarageSheets } from '../../components/garage-sheets/garage-sheets';
+import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
+import { BikeGarage } from '../../services/bike-garage/bike-garage';
+
+/**
+ * Was gerade nicht am Rad ist: Sätze, die im Keller warten, gute Teile, deren Laufrad
+ * ausgemustert wurde, und das Ausgemusterte selbst. Hier sammelt nichts Kilometer.
+ */
+@Component({
+  selector: 'app-cellar-page',
+  imports: [DatePipe, DecimalPipe, GarageSheets, Icon, RouterLink, Skeleton, WarnClassPipe],
+  providers: [BikeGarage],
+  templateUrl: './cellar-page.html',
+  styleUrl: './cellar-page.css',
+})
+export class CellarPage {
+  readonly nav = inject(NavigationService);
+  readonly g = inject(BikeGarage);
+
+  showRetired = signal(false);
+
+  isEmpty = computed(
+    () =>
+      this.g.board().keller.length === 0 &&
+      this.g.orphans().length === 0 &&
+      this.g.retired().length === 0,
+  );
+}

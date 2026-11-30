@@ -95,11 +95,6 @@ export class AssemblyPage {
     this.addingPartTo.set({ slot, mount: !slot.mounted_component });
   }
 
-  bikeName = computed(() => {
-    const bike = this.bikeService.selectedBike();
-    return bike?.id === this.bikeId() ? bike.name : 'Zurück';
-  });
-
   assembly = computed<BikeAssembly | null>(() => {
     const garage = this.garage();
     if (!garage) return null;
@@ -190,7 +185,7 @@ export class AssemblyPage {
   }
 
   afterDelete() {
-    this.nav.goTo(this.nav.to.bike(this.bikeId()));
+    this.nav.goTo(this.nav.to.workshop(this.bikeId()));
   }
 
   isExpanded(slotId: number): boolean {

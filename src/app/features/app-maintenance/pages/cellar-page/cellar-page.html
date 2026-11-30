@@ -1,0 +1,119 @@
+<div class="g-page">
+  <a class="g-back" [routerLink]="nav.to.workshop(g.bikeId())">
+    <app-icon name="chevron-left" [size]="16" />
+    Werkstatt
+  </a>
+  <header class="head">
+    <h1 class="g-title">Keller</h1>
+    <p class="g-lead">Alles, was gerade nicht am Rad ist. Hier sammelt nichts Kilometer.</p>
+  </header>
+
+  @if (g.loading() && !g.garage()) {
+    <app-skeleton class="first" [count]="3" height="64px" />
+  }
+
+  @if (g.garage()) {
+    @if (isEmpty()) {
+      <p class="g-empty first">
+        Der Keller ist leer. Ein zweiter Laufradsatz landet hier, sobald du ihn unter
+        <a [routerLink]="nav.to.wheels(g.bikeId())">Laufräder</a> anlegst.
+      </p>
+    }
+
+    <!-- Sätze, die aufs Aufziehen warten -->
+    @if (g.board().keller.length > 0) {
+      <section class="g-section">
+        <div class="g-section-head">
+          <h2 class="g-section-title">Wartet aufs Aufziehen</h2>
+          <a class="g-section-link" [routerLink]="nav.to.wheels(g.bikeId())">Zu den Laufrädern</a>
+        </div>
+        <div class="g-shelf g-rows">
+          @for (entry of g.board().keller; track entry.key) {
+            <div class="g-row shelf-row">
+              <span class="g-dot" [class]="entry.status | warnClass"></span>
+              <span class="g-row-main">
+                <span class="g-row-title">{{ entry.name }}</span>
+                <span class="g-row-sub">
+                  @if (entry.instead) {
+                    statt {{ entry.instead }} ·
+                  }
+                  <span class="g-num">{{ entry.target.assembly_km | number: '1.0-0' }} km</span>
+                </span>
+              </span>
+              <button type="button" class="g-btn primary small" (click)="g.switching.set(entry)">
+                <app-icon name="arrow-left-right" [size]="15" />
+                Aufziehen
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Gute Teile, deren Laufrad weg ist -->
+    @if (g.orphans().length > 0) {
+      <section class="g-section">
+        <div class="g-section-head">
+          <h2 class="g-section-title">Im Regal, ohne Platz</h2>
+        </div>
+        <p class="g-hint explain">
+          Noch gut, aber ihre Baugruppe ist ausgemustert. Tippe ein Teil an, um es umzuziehen.
+        </p>
+        <div class="g-shelf g-rows">
+          @for (spare of g.orphans(); track spare.id) {
+            <button type="button" class="g-row" (click)="g.openOrphan(spare.id)">
+              <span class="g-row-main">
+                <span class="g-row-title">{{ spare.label }}</span>
+                <span class="g-row-sub">
+                  {{ spare.slot_name }} ·
+                  <span class="g-num">{{ spare.prior_wear_km | number: '1.0-0' }} km</span>
+                </span>
+              </span>
+              <app-icon class="g-chevron" name="chevron-right" [size]="18" />
+            </button>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Ausgemustert -->
+    @if (g.retired().length > 0) {
+      <section class="g-section">
+        <button
+          type="button"
+          class="g-link-btn quiet"
+          [attr.aria-expanded]="showRetired()"
+          (click)="showRetired.set(!showRetired())"
+        >
+          {{
+            showRetired()
+              ? 'Ausgemustertes ausblenden'
+              : 'Ausgemustert (' + g.retired().length + ')'
+          }}
+        </button>
+        @if (showRetired()) {
+          <div class="g-shelf g-rows">
+            @for (assembly of g.retired(); track assembly.id) {
+              <div class="retired-row">
+                <a class="g-row" [routerLink]="nav.to.assembly(g.bikeId(), assembly.id)">
+                  <span class="g-row-main">
+                    <span class="g-row-title">{{ assembly.display_name }}</span>
+                    <span class="g-row-sub">
+                      <span class="g-num">{{ assembly.assembly_km | number: '1.0-0' }} km</span>
+                      · ausgemustert {{ assembly.retired_at | date: 'dd.MM.yyyy' }}
+                    </span>
+                  </span>
+                </a>
+                <button type="button" class="g-btn small" (click)="g.restore(assembly)">
+                  Zurückholen
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </section>
+    }
+  }
+</div>
+
+<app-garage-sheets />

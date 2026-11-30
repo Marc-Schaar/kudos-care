@@ -1,0 +1,86 @@
+import { DecimalPipe } from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Icon } from '../../../../shared/components/icon/icon';
+import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
+import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
+import { BikeHeader } from '../../components/bike-header/bike-header';
+import { BikeSetupStepperComponent } from '../../components/bike-setup-stepper-component/bike-setup-stepper-component';
+import { DueRow } from '../../components/due-row/due-row';
+import { GarageSheets } from '../../components/garage-sheets/garage-sheets';
+import { WearLegend } from '../../components/wear-meter/wear-meter';
+import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
+import { WarnLabelPipe } from '../../pipes/warn-label/warn-label-pipe';
+import { BikeGarage } from '../../services/bike-garage/bike-garage';
+import { partsLabel, worstStatus } from '../../shared/utils/utils';
+
+/**
+ * Die Werkstatt eines Rads beantwortet "was muss ich tun?". Oben der Zettel mit allem, was dran
+ * ist, jede Zeile mit ihrer Aktion daneben. Darunter die Orte am Rad (Laufräder und die
+ * Bereiche), dann was nicht am Rad ist. Jede Aktion geht als Blatt auf oder führt eine Ebene tiefer.
+ */
+@Component({
+  selector: 'app-workshop-page',
+  imports: [
+    BikeHeader,
+    BikeSetupStepperComponent,
+    DecimalPipe,
+    DueRow,
+    GarageSheets,
+    Icon,
+    RouterLink,
+    Skeleton,
+    WarnClassPipe,
+    WarnLabelPipe,
+    WearLegend,
+  ],
+  providers: [BikeGarage],
+  templateUrl: './workshop-page.html',
+  styleUrl: './workshop-page.css',
+})
+export class WorkshopPage {
+  readonly nav = inject(NavigationService);
+  readonly g = inject(BikeGarage);
+  readonly partsLabel = partsLabel;
+
+  /**
+   * Die Kachel "Laufräder" fasst alles zusammen, was sich an der Linie Rad | Keller wechseln
+   * lässt. Ihre Ampel ist die schlechteste der Sätze, die gerade am Rad sind: was im Keller
+   * liegt, fährt nicht mit.
+   */
+  wheels = computed(() => {
+    const board = this.g.board();
+    const entries = [...board.rad, ...board.keller];
+    if (entries.length === 0) return null;
+    const onBike = board.rad.filter((entry) => entry.kind === 'wheelset');
+    return {
+      label: onBike.length > 0 ? `${onBike.map((e) => e.name).join(', ')} am Rad` : 'Nichts am Rad',
+      inCellar: board.keller.length,
+      status: worstStatus(board.rad.map((entry) => entry.status)),
+    };
+  });
+
+  /**
+   * Je Bereich das Dringendste aus "Als Nächstes dran", für die Kachel: "Kette, 150 km drüber"
+   * sagt mehr als eine Ampel allein. Die Liste ist schon nach Dringlichkeit sortiert.
+   */
+  topByAssembly = computed(() => {
+    const top = new Map<number, string>();
+    for (const item of this.g.due()) {
+      if (!top.has(item.assembly.id)) top.set(item.assembly.id, item.title);
+    }
+    return top;
+  });
+
+  /** Was die Zeile "Keller" verspricht, in Zahlen. */
+  cellarSummary = computed(() => {
+    const parts: string[] = [];
+    const sets = this.g.board().keller.length;
+    const shelf = this.g.orphans().length;
+    const retired = this.g.retired().length;
+    if (sets > 0) parts.push(sets === 1 ? '1 Satz wartet' : `${sets} Sätze warten`);
+    if (shelf > 0) parts.push(shelf === 1 ? '1 Teil im Regal' : `${shelf} Teile im Regal`);
+    if (retired > 0) parts.push(`${retired} ausgemustert`);
+    return parts.length > 0 ? parts.join(', ') : 'Leer';
+  });
+}

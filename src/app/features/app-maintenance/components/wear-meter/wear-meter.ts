@@ -66,8 +66,10 @@ export function formatTimes(ratio: number): string {
       position: absolute;
       inset: auto 0 0.2rem;
       height: 0.35rem;
-      background: var(--border);
+      /* Eingelassen: die Spur ist eine Rille, in der die Füllung läuft. */
+      background: var(--well);
       border-radius: 2px;
+      box-shadow: var(--inset);
     }
 
     .fill,
@@ -86,14 +88,17 @@ export function formatTimes(ratio: number): string {
 
     .fill.status-ok {
       background: var(--ok);
+      box-shadow: var(--glow-ok);
     }
 
     .fill.status-warn {
       background: var(--warn);
+      box-shadow: var(--glow-warn);
     }
 
     .fill.status-critical {
       background: var(--critical);
+      box-shadow: var(--glow-critical);
     }
 
     .surcharge {
@@ -211,7 +216,9 @@ export class WearMeter {
     const part = this.part();
     if (!part?.effective_warn_km || weatherSurplusKm(part) === null) return null;
     const weatherRatio = part.weather_wear_km! / part.effective_warn_km;
-    return Math.abs(weatherRatio - this.overall()) < 0.01 ? part.wear_km / part.effective_warn_km : null;
+    return Math.abs(weatherRatio - this.overall()) < 0.01
+      ? part.wear_km / part.effective_warn_km
+      : null;
   });
 
   solid = computed(() => toPercent(this.kmRatio() ?? this.overall()));

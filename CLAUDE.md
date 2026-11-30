@@ -185,15 +185,13 @@ features/
     steckt Lime (Felgen, Tretlager), in der Zeichnung ist Farbe aber Befund. Radliste und
     Dashboard zeigen dieselben Dateien farbig, deshalb nicht in den SVGs ändern. Die
     Maßlinien heißen nach dem Teil („Kette laut Tacho …", „mit Wetter … (+21 %)"); schmal nur
-    die Kurzform, sonst schneidet die Linie sie ab. Auf der Rad-Seite liegt der Inhalt in
-    einem eigenen Container (`.body`), damit die Baugruppen-Liste genau dann verschwindet,
-    wenn die Zeichnung auf Beschriftung neben dem Rad umschaltet (862px = 860 + Rahmen) —
-    dort stünde sonst jede Baugruppe samt Ampel zweimal.
+    die Kurzform, sonst schneidet die Linie sie ab. Der Rahmen der Zeichnung bleibt 1 px:
+    die Umschaltung auf Beschriftung neben dem Rad hängt an 860 px Innenbreite.
     **Rad | Keller** ist die eine Linie, an der sich Wechseln und Anlegen abspielen
     (Bausteine `.g-axis`/`.g-tag`/`.g-cross-in-*` in `garage.css`): links am Rad (Fläche,
     Lime-Kante), rechts im Keller (nur gestrichelte Kontur), dazwischen eine
-    Strich-Punkt-Achse. `components/rad-keller` steht auf der Rad-Seite in voller Breite
-    unter der Zeichnung; `buildBoard()` (`utils.ts`, getestet) nimmt alle Laufradsätze und
+    Strich-Punkt-Achse. `components/rad-keller` ist der Inhalt der Seite **Laufräder**
+    (`pages/wheels-page`), in der Bedienung unverändert; `buildBoard()` (`utils.ts`, getestet) nimmt alle Laufradsätze und
     **nur die Bereiche, von denen es eine zweite Instanz gibt** (z.B. zwei „Bremse hinten") —
     geparkte Bereiche waren vorher auf der Rad-Seite unsichtbar. Dieselbe Linie wiederholt
     sich als Lage-Leiste auf der Baugruppen-Seite (diese Instanz + ihre Geschwister), als
@@ -212,26 +210,39 @@ features/
     Spitze, 3,5× und 7× sahen gleich aus; mit `[part]` schraffiert der Wetter-Aufschlag hinter dem Tacho-Stand
     (nur wenn die km-Achse die Ampel treibt). `DueItem.remaining` ("noch 709 km",
     "863 km drüber") ist die Zahl, nach der gehandelt wird. `due-row` ist die gemeinsame
-    Zeile für Start und Rad-Seite.
-    Ein Bike hat **zwei Seiten**, bewusst getrennt nach "ansehen" und "ändern":
-    `bike-condition-page` (`bikes/:id`) zeigt nur den Zustand — Statistik-Kacheln,
-    Diagramm, KI-Zustandsbericht, "Als nächstes fällig" und eine Baugruppen-Übersicht,
-    ohne jede Aktion. Teile und Intervalle werden dort auf **dieselbe Kennzahl** gebracht
-    (verbrauchter Anteil der Lebensdauer), damit "als nächstes fällig" wirklich eine
-    Reihenfolge ist statt zweier Listen, die der Nutzer selbst gegeneinander abwägt;
-    Posten ohne Datenbasis landen am Ende, nicht oben. `bike-service-page`
-    (`bikes/:id/werkstatt`) enthält alles Verändernde: Baugruppen-Karten mit Aktionen,
-    ungruppierte Slots, geparkte Sätze, alle Dialoge. Beide teilen sich
-    `bike-header-component`, damit beim Tab-Wechsel nichts springt.
-    `bike-service-page` lädt `GET bikes/<id>/assemblies/` und listet die Baugruppen als
-    **kompakte Zeilen** (Punkt, Name, Teile/Pflege/km, Chevron), die ganze Zeile ist der
-    Link. Jede Baugruppe hat eine **eigene Seite**: `assembly-detail-page` unter
-    `bikes/:id/werkstatt/:assemblyId`. Vorher war das ein **Expansion Panel**
-    (`assembly-card-component`, entfernt), das Kopfzeile, Statistik, Aktionsreihe,
-    Umbenennen, Lösch-Bestätigung, alle Teile und alle Intervalle in eine aufklappbare
-    Karte quetschte — bei sieben Baugruppen sieben davon untereinander. Die Route liegt
-    bewusst **unter** `werkstatt/`, damit der Tab in der unteren Navigation aktiv bleibt
-    (`routerLinkActive` ohne `exact`).
+    Zeile für Start, Showroom und Werkstatt; `[actions]="false"` blendet „Erledigt" aus.
+    **Showroom und Werkstatt:** ein Rad hat zwei Seiten, getrennt nach der Frage, mit der
+    man kommt. Jede Ansicht beantwortet **eine** Frage, je tiefer, desto kleiner.
+    `pages/showroom-page` (`bikes/:id`) beantwortet „kann ich losfahren?" und **verändert
+    nichts**: Zeichnung, ein Befund-Satz (`shared/utils/showroom.ts::bikeVerdict`, getestet;
+    bewusst kein „fahrbereit", das weiß die App nicht), „Nächste Fahrt" (die
+    `app-next-ride` des Dashboards, volle Breite), höchstens drei Dinge, die Aufmerksamkeit
+    brauchen (Zeilen führen zur Baugruppe), Kudos Zustandsbericht. Ein Rad ohne Teile
+    schickt von hier in die Werkstatt.
+    `pages/workshop-page` (`bikes/:id/werkstatt`) beantwortet „was muss ich tun?": oben
+    „Als Nächstes dran" als **Zettel** (`.g-paper`, vollständige Liste mit Aktion je Zeile,
+    die Teile gehen als `part-sheet` auf), daneben die Orte am Rad als Kacheln
+    (`.g-tile`: Laufräder + jeder Bereich, Kachel nennt das Dringendste darin), „Ohne
+    Baugruppe" nur wenn vorhanden, „Nicht am Rad" → Keller. Hier sitzt auch der
+    Setup-Stepper für ein neues Rad (Radliste und Dashboard „Rad einrichten" führen hierher).
+    Darunter `pages/wheels-page` (Rad | Keller) und `pages/cellar-page` (wartende Sätze, Im
+    Regal ohne Platz, Ausgemustertes mit Zurückholen). Die Baugruppen-Seite führt zurück in
+    die Werkstatt. Seltenes (Rad bearbeiten/löschen) bleibt am Stift neben dem Namen.
+    **Ein Zustand, vier Seiten:** `services/bike-garage` hält Laden, Ableitungen
+    (`board`, `areas`, `due`, `openCount`, ...), offene Blätter und Aktionen. Bewusst
+    **nicht** `providedIn: 'root'`, sondern `providers: [BikeGarage]` je Seite — jede lädt
+    beim Öffnen frisch, ein geteilter Stand müsste sonst nach jeder Aktion überall stimmen.
+    `components/garage-sheets` rendert alle Blätter daraus (einmal ans Seitenende hängen),
+    `components/bike-header` ist der Kopf von Showroom und Werkstatt mit dem Umschalter
+    (`.g-seg`); die Zahl daran ist `openCount` (überfällig + bald, Grünes zählt nicht).
+    **Material** (Tokens in `src/styles.css`, beide Farbmodi): Graphit = das Rad
+    (`--card-bg`/`--e-card`, Karten mit Lichtkante), eingelassen = Spuren/Felder/Umschalter
+    (`--well`/`--inset`), Tasten mit Kante, die beim Drücken einsinkt (`--key-bg`/`--e-key`),
+    Hauptaktion mit schrägem Verlauf und Glanz (`--accent-bg`). Zeichenpapier = Aufgaben:
+    `.g-paper` bleibt in beiden Modi hell und setzt dafür die Tokens seines Inhalts auf
+    Papierwerte. Glow (`--glow-*`, `--text-glow-*`) nur auf Status und Hauptaktion, bewusst
+    schwach; im hellen Modus unsichtbar. Diese Tokens nie `none` setzen — sie stehen in
+    Schatten-Listen, dort macht `none` die ganze Deklaration ungültig.
     **Einbaudatum für alle Teile** gibt es an zwei Stellen: auf der Werkstatt-Seite fürs
     ganze Rad, auf der Baugruppen-Detailseite für diese eine Baugruppe (beide über
     `setInstalledAtForAll()`). Gedacht für den häufigsten Fall — das Rad wird angelegt,
@@ -536,13 +547,14 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   (Ausnahme: `login.ts` baut die Strava-`redirect_uri` clientseitig aus
   `environment.redirectUrl + '/app/strava-callback'`, weil das kein Router-Pfad ist).
 - `maintenance` → `loadChildren` → `MAINTENANCE_ROUTES`, flach (Pfade relativ zu
-  `app/maintenance/`): `''` = Bike-Liste,
-  `bikes/:id` = **Zustand**, `bikes/:id/werkstatt` = **Werkstatt**,
-  `bikes/:id/werkstatt/:assemblyId` = **Baugruppen-Detail**. Ein Bike hat also zwei
-  Seiten statt einer — vorher lag beides in einer einzigen `detail-bike-component`. Die
-  Baugruppen-Detailseite liegt bewusst unter `werkstatt/`, damit der Tab in der
-  Navigation aktiv bleibt (`routerLinkActive` ohne `exact`). Ein Shell-Wrapper existiert
-  hier **nicht** mehr: die Navigationsleiste liegt global in `core/app.html`.
+  `app/maintenance/`): `''` = Bike-Liste, `bikes/:id` = **Showroom**,
+  `bikes/:id/werkstatt` = **Werkstatt**, `bikes/:id/werkstatt/laufraeder` = **Laufräder**,
+  `bikes/:id/werkstatt/keller` = **Keller**, `bikes/:id/baugruppen/:assemblyId` =
+  **Baugruppe**. Die alte Adresse `werkstatt/:assemblyId` leitet auf `baugruppen/` um und
+  muss **hinter** `laufraeder`/`keller` stehen, sonst hält sie die beiden für eine Id. Alle
+  Unterseiten liegen unter `bikes/:id`, damit „Mein Rad" in der Navigation aktiv bleibt
+  (`routerLinkActive` ohne `exact`). Ein Shell-Wrapper existiert hier **nicht**: die
+  Navigationsleiste liegt global in `core/app.html`.
   **Achtung:** Parent-Route selbst ist nicht mit `authGuard` versehen — vor Änderungen
   an Maintenance-Routing prüfen, ob das beabsichtigt ist.
 

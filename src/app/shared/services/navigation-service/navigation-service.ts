@@ -43,8 +43,26 @@ export class NavigationService {
 
     /** Bike-Liste im Wartungsbereich. */
     bikes: (): RouteCommands => ['/app/maintenance'],
-    /** Ein Rad: was fällig ist, seine Laufräder und Baugruppen. */
+    /** Ein Rad im Showroom: wie es dasteht, ohne etwas zu verändern. */
     bike: (bikeId: number): RouteCommands => ['/app/maintenance', 'bikes', bikeId],
+    /** Die Werkstatt eines Rads: was zu tun ist, und wo man es tut. */
+    workshop: (bikeId: number): RouteCommands => ['/app/maintenance', 'bikes', bikeId, 'werkstatt'],
+    /** Laufräder wechseln: Am Rad | Im Keller. */
+    wheels: (bikeId: number): RouteCommands => [
+      '/app/maintenance',
+      'bikes',
+      bikeId,
+      'werkstatt',
+      'laufraeder',
+    ],
+    /** Was gerade nicht am Rad ist: geparkte Sätze, Teile im Regal, Ausgemustertes. */
+    cellar: (bikeId: number): RouteCommands => [
+      '/app/maintenance',
+      'bikes',
+      bikeId,
+      'werkstatt',
+      'keller',
+    ],
     /** Eine einzelne Baugruppe mit ihren Plätzen und Teilen. */
     assembly: (bikeId: number, assemblyId: number): RouteCommands => [
       '/app/maintenance',

@@ -53,7 +53,7 @@ import { WearMeter } from '../wear-meter/wear-meter';
       </button>
     }
 
-    @if (item().interval) {
+    @if (item().interval && actions()) {
       <button type="button" class="g-btn small done" (click)="done.emit()">Erledigt</button>
     }
   `,
@@ -92,11 +92,13 @@ import { WearMeter } from '../wear-meter/wear-meter';
     .remaining.soon {
       font-weight: 600;
       color: var(--warn);
+      text-shadow: var(--text-glow-warn);
     }
 
     .remaining.over {
       font-weight: 600;
       color: var(--critical);
+      text-shadow: var(--text-glow-critical);
     }
 
     .weather {
@@ -131,6 +133,8 @@ import { WearMeter } from '../wear-meter/wear-meter';
 export class DueRow {
   item = input.required<DueItem>();
   link = input<RouteCommands | null>(null);
+  /** Ohne Aktionen nur zum Ansehen: der Showroom zeigt, die Werkstatt erledigt. */
+  actions = input(true);
   opened = output<void>();
   done = output<void>();
 

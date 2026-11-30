@@ -15,6 +15,8 @@
   max-width: 76rem;
   margin: 0 auto;
   padding: 0.5rem var(--gutter) 2rem;
+  /* Licht von oben, ausgeblendet bevor es die Seitenränder erreicht. */
+  background: var(--page-light) no-repeat;
 }
 
 @media (min-width: 960px) {
@@ -180,11 +182,246 @@
 
 /* ── Karten und Zeilen ─────────────────────────────────────────────────────── */
 
+/* Graphit: Lichtkante oben, Schlagschatten unten. Die Rahmenlinie bleibt für den hellen Modus,
+   wo der Schatten allein auf Papier zu schwach trennt. */
 .g-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--card-bg);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: var(--r-l);
+  box-shadow: var(--e-card);
+}
+
+/* Eine Kachel ist eine Karte, die ein Ort ist: die ganze Fläche führt hin. */
+.g-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 7.5rem;
+  padding: 0.9rem 1rem;
+  background: var(--card-bg);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: var(--r-l);
+  box-shadow: var(--e-card);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    transform 0.12s var(--ease-out),
+    border-color 0.12s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .g-tile:hover {
+    border-color: var(--border-strong);
+  }
+}
+
+.g-tile:active {
+  transform: translateY(1px);
+}
+
+.g-tile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.g-tile.alarm {
+  border-color: color-mix(in srgb, var(--critical) 35%, transparent);
+}
+
+.g-tile-title {
+  font-family: var(--font-display);
+  font-size: var(--t-lg);
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.g-tile-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.5rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+/* Ein Teilname wie "Schaltung Akku (Di2/AXS) laden" muss in der Kachel umbrechen dürfen. */
+.g-tile-foot .g-pill {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Zeichenpapier: der Zettel an der Werkbank, auf dem steht, was zu tun ist. Er bleibt in beiden
+   Farbmodi hell und setzt dafür die Tokens seines Inhalts auf die Papier-Werte, damit Zeilen,
+   Ampel und Lineal darin ohne eigene Regeln lesbar sind. */
+.g-paper {
+  --text: #16181c;
+  --muted: #4b505a;
+  --border: #b9beb7;
+  --border-strong: #6d727a;
+  --surface2: rgba(22, 24, 28, 0.05);
+  --well: #d6d9d4;
+  --inset: inset 0 1px 2px rgba(40, 44, 40, 0.3), 0 1px 0 rgba(255, 255, 255, 0.75);
+  --ok: #15702f;
+  --warn: #975200;
+  --critical: #be123c;
+  --rain: #03679c;
+  --text-glow-critical: 0 0 0 transparent;
+  --text-glow-warn: 0 0 0 transparent;
+  --glow-critical: 0 0 0 transparent;
+  --glow-warn: 0 0 0 transparent;
+  --glow-ok: 0 0 0 transparent;
+
+  position: relative;
+  padding: 1.35rem 1rem 0.5rem;
+  color: var(--text);
+  background-color: #f0f2ef;
+  background-image:
+    linear-gradient(rgba(22, 24, 28, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(22, 24, 28, 0.055) 1px, transparent 1px);
+  background-size: 16px 16px;
   border-radius: var(--r-m);
-  box-shadow: var(--edge);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+    0 1px 0 rgba(0, 0, 0, 0.35),
+    0 8px 14px -6px rgba(0, 0, 0, 0.45),
+    0 30px 50px -24px rgba(0, 0, 0, 0.8);
+}
+
+/* Die Klammer, die den Zettel hält. */
+.g-paper::before {
+  content: '';
+  position: absolute;
+  top: -0.7rem;
+  left: 50%;
+  width: 5.25rem;
+  height: 1.4rem;
+  margin-left: -2.625rem;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #d7dbe0 0%, #8b9098 55%, #b4b9c0 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+    0 4px 8px rgba(0, 0, 0, 0.45);
+}
+
+.g-paper .g-rows > * + * {
+  border-top: 1px dashed var(--border);
+}
+
+.g-paper .g-row:hover {
+  background: rgba(22, 24, 28, 0.04);
+}
+
+/* Auf Papier sind Tasten immer dunkel: Werkzeug auf dem Zettel. */
+.g-paper .g-btn:not(.primary) {
+  color: #f0f2ef;
+  background: linear-gradient(180deg, #30333a, #16181c);
+  border-color: rgba(0, 0, 0, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 2px 0 #000,
+    0 8px 12px -8px rgba(0, 0, 0, 0.7);
+}
+
+/* Das Regal im Keller: gestrichelte Kontur wie `.g-tag.keller`, da, aber nicht in Gebrauch. */
+.g-shelf {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-l);
+}
+
+.g-shelf.g-rows > * + * {
+  border-top: 1px dashed var(--border);
+}
+
+/* Zwei Ansichten desselben Dings als eingelassene Leiste, die aktive steht als Taste darin. */
+.g-seg {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  padding: 4px;
+  background: var(--well);
+  border-radius: var(--r-l);
+  box-shadow: var(--inset);
+}
+
+.g-seg > a,
+.g-seg > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  background: none;
+  border: 0;
+  border-radius: calc(var(--r-l) - 3px);
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.12s var(--ease-out);
+}
+
+.g-seg > a:hover,
+.g-seg > button:hover {
+  color: var(--text);
+}
+
+.g-seg > .active,
+.g-seg > [aria-pressed='true'] {
+  color: var(--text);
+  background: var(--key-bg);
+  box-shadow: var(--e-key);
+}
+
+.g-seg > a:focus-visible,
+.g-seg > button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Zähler an einem Ziel: wie viel dort wartet. */
+.g-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--warn);
+  color: var(--accent-ink);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  box-shadow: var(--glow-warn);
+}
+
+.g-count.critical {
+  background: var(--critical);
+  box-shadow: var(--glow-critical);
+}
+
+/* Auf der Hauptaktion: dunkel auf Lime statt Ampel, die Farbe gehört dort dem Knopf. */
+.g-count.on-accent {
+  background: var(--accent-ink);
+  color: var(--accent);
+  box-shadow: none;
+  text-shadow: none;
+}
+
+.g-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .g-list {
@@ -319,10 +556,12 @@
 
 .g-pill.status-warn {
   color: var(--warn);
+  text-shadow: var(--text-glow-warn);
 }
 
 .g-pill.status-critical {
   color: var(--critical);
+  text-shadow: var(--text-glow-critical);
 }
 
 /* ── Zahlenleiste ──────────────────────────────────────────────────────────── */
@@ -374,9 +613,11 @@
   gap: 0.4rem;
   min-height: 2.75rem;
   padding: 0.5rem 1rem;
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: var(--r-s);
+  /* Eine Taste: Licht oben, Kante unten. Gedrückt sinkt sie um die Kante ein. */
+  background: var(--key-bg);
+  border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+  border-radius: var(--r-m);
+  box-shadow: var(--e-key);
   color: var(--text);
   font: inherit;
   font-size: var(--t-sm);
@@ -386,7 +627,8 @@
   cursor: pointer;
   transition:
     border-color 0.12s var(--ease-out),
-    background-color 0.12s var(--ease-out),
+    box-shadow 0.1s var(--ease-out),
+    filter 0.12s var(--ease-out),
     transform 0.1s var(--ease-out);
 }
 
@@ -395,7 +637,8 @@
 }
 
 .g-btn:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: translateY(2px);
+  box-shadow: var(--e-key-pressed);
 }
 
 .g-btn:disabled {
@@ -404,19 +647,31 @@
 }
 
 .g-btn.primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-bg);
+  border-color: rgba(0, 0, 0, 0.2);
+  box-shadow: var(--e-accent);
   color: var(--accent-ink);
   font-weight: 600;
+  text-shadow: var(--accent-emboss);
 }
 
 .g-btn.primary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--accent) 88%, var(--text));
-  border-color: transparent;
+  border-color: rgba(0, 0, 0, 0.2);
+  filter: brightness(1.05) saturate(1.06);
 }
 
+.g-btn.primary:active:not(:disabled) {
+  box-shadow: var(--e-accent-pressed);
+}
+
+/* Zweitrangig: liegt flach auf, wird beim Drücken trotzdem eingedrückt. */
 .g-btn.ghost {
   background: transparent;
+  box-shadow: none;
+}
+
+.g-btn.ghost:active:not(:disabled) {
+  box-shadow: var(--inset);
 }
 
 .g-btn.danger {
@@ -503,8 +758,11 @@
 /* Umschalter: zwei bis drei Zustände derselben Ansicht. */
 .g-switch {
   display: inline-flex;
-  border: 1px solid var(--border);
-  border-radius: var(--r-s);
+  gap: 2px;
+  padding: 3px;
+  background: var(--well);
+  border-radius: var(--r-m);
+  box-shadow: var(--inset);
 }
 
 .g-switch button {
@@ -512,6 +770,7 @@
   padding: 0 0.75rem;
   background: none;
   border: 0;
+  border-radius: calc(var(--r-m) - 2px);
   color: var(--muted);
   font: inherit;
   font-size: var(--t-sm);
@@ -532,9 +791,11 @@
 
 .g-switch button.active,
 .g-switch button[aria-pressed='true'] {
-  background: var(--surface2);
+  background: var(--key-bg);
   color: var(--text);
-  box-shadow: inset 0 -2px 0 var(--accent);
+  box-shadow:
+    inset 0 -2px 0 var(--accent),
+    var(--e-key);
 }
 
 /* ── Formulare ─────────────────────────────────────────────────────────────── */
@@ -561,9 +822,11 @@
   width: 100%;
   min-height: 2.75rem;
   padding: 0.5rem 0.7rem;
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: var(--r-s);
+  /* Eingelassen: ein Feld ist eine Vertiefung, in die man etwas legt. */
+  background: var(--well);
+  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  border-radius: var(--r-m);
+  box-shadow: var(--inset);
   color: var(--text);
   font: inherit;
   font-size: 16px;
@@ -648,12 +911,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  background: var(--bg);
+  width: 2.25rem;
+  height: 2.25rem;
+  background: var(--key-bg);
   border: 1px solid var(--border-strong);
   border-radius: 50%;
-  color: var(--muted);
+  /* Der Ring in Seitenfarbe trennt den Knopf von der Achse, die durch ihn hindurchläuft. */
+  box-shadow:
+    0 0 0 4px var(--bg),
+    var(--e-key);
+  color: var(--accent);
 }
 
 .g-side-title {
@@ -675,12 +942,13 @@
 
 .g-tag {
   position: relative;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--r-m);
+  background: var(--card-bg);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+  border-radius: var(--r-l);
   box-shadow:
     inset 2px 0 0 var(--accent),
-    var(--edge);
+    var(--e-card),
+    var(--glow-accent);
 }
 
 .g-tag.keller {

@@ -36,6 +36,7 @@ export class BikeListPage implements OnInit {
 
   onCreated(bikeId: number | null) {
     this.creating.set(false);
-    if (bikeId != null) this.nav.goTo(this.nav.to.bike(bikeId));
+    // Ein neues Rad hat noch keine Teile: eingerichtet wird in der Werkstatt.
+    if (bikeId != null) this.nav.goTo(this.nav.to.workshop(bikeId));
   }
 }

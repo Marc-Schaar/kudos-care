@@ -1,0 +1,59 @@
+.drawing {
+  display: block;
+  margin-top: 1.25rem;
+}
+
+.verdict {
+  margin-top: 1.75rem;
+  max-width: 46rem;
+}
+
+/* Kleiner als auf der Startseite: dort trägt der Satz die ganze Seite, hier steht die
+   Zeichnung darüber. */
+.headline {
+  font-size: var(--t-2xl);
+}
+
+.tone-critical .headline {
+  text-shadow: var(--text-glow-critical);
+}
+
+.verdict .g-lead {
+  margin-top: 0.4rem;
+}
+
+.setup {
+  margin-top: 1.5rem;
+  max-width: 28rem;
+}
+
+.next-ride {
+  display: block;
+  margin-top: 2rem;
+}
+
+.to-workshop {
+  margin-top: 1.25rem;
+}
+
+.all-good {
+  padding: 1rem 0.9rem;
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+
+.report {
+  padding: 1rem 1.1rem;
+}
+
+.explain {
+  margin-bottom: 0.75rem;
+}
+
+.spark {
+  color: var(--accent);
+}
+
+.on-bike {
+  margin-top: 1.5rem;
+}

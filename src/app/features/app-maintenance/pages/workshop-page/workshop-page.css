@@ -1,0 +1,42 @@
+.first {
+  display: block;
+  margin-top: 1.5rem;
+}
+
+/* Die Klammer sitzt über der Oberkante, der Zettel braucht Luft nach oben. */
+.due {
+  margin-top: 2.25rem;
+}
+
+.legend {
+  margin-top: 0.75rem;
+}
+
+.all-good {
+  padding: 1rem 0;
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+  gap: 0.75rem;
+}
+
+.add {
+  margin-top: 0.75rem;
+}
+
+.row-icon {
+  flex: none;
+  color: var(--muted);
+}
+
+/* Unter 1160 px stehen beide Spalten untereinander: dann ist das Am Rad der zweite Abschnitt
+   und braucht den normalen Abstand. Daneben beginnt es auf Höhe des Zettels. */
+@media (min-width: 1160px) {
+  .first-col {
+    margin-top: 2.25rem;
+  }
+}

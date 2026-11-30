@@ -1,9 +1,11 @@
 import { Routes } from '@angular/router';
 
 /**
- * Routen des Wartungsbereichs: drei Ebenen, die dem entsprechen, wie man über sein Rad
- * nachdenkt — Räder, ein Rad, eine Baugruppe. Verändert wird dort, wo man gerade ist, per
- * Bottom Sheet über der Seite; es gibt keine getrennten Seiten zum Ansehen und Ändern mehr.
+ * Routen des Wartungsbereichs. Ein Rad hat zwei Seiten, getrennt nach der Frage, mit der man
+ * kommt: der **Showroom** (`bikes/:id`) beantwortet "kann ich losfahren?" und verändert nichts,
+ * die **Werkstatt** (`bikes/:id/werkstatt`) beantwortet "was muss ich tun?". Unter der Werkstatt
+ * liegen die Orte, an denen man etwas tut: Laufräder wechseln und der Keller. Eine Baugruppe
+ * hat ihre eigene Seite; einzelne Aktionen gehen als Bottom Sheet über der Seite auf.
  *
  * Die Navigationsleiste liegt bewusst NICHT hier, sondern in der App-Shell
  * (`shared/components/main-nav`): sobald sie auf Fahrten und Start verweist, muss sie
@@ -18,7 +20,26 @@ export const MAINTENANCE_ROUTES: Routes = [
   {
     path: 'bikes/:id',
     loadComponent: () =>
-      import('../features/app-maintenance/pages/bike-page/bike-page').then((m) => m.BikePage),
+      import('../features/app-maintenance/pages/showroom-page/showroom-page').then(
+        (m) => m.ShowroomPage,
+      ),
+  },
+  {
+    path: 'bikes/:id/werkstatt',
+    loadComponent: () =>
+      import('../features/app-maintenance/pages/workshop-page/workshop-page').then(
+        (m) => m.WorkshopPage,
+      ),
+  },
+  {
+    path: 'bikes/:id/werkstatt/laufraeder',
+    loadComponent: () =>
+      import('../features/app-maintenance/pages/wheels-page/wheels-page').then((m) => m.WheelsPage),
+  },
+  {
+    path: 'bikes/:id/werkstatt/keller',
+    loadComponent: () =>
+      import('../features/app-maintenance/pages/cellar-page/cellar-page').then((m) => m.CellarPage),
   },
   {
     path: 'bikes/:id/baugruppen/:assemblyId',
@@ -27,7 +48,7 @@ export const MAINTENANCE_ROUTES: Routes = [
         (m) => m.AssemblyPage,
       ),
   },
-  // Alte Adressen, die in Lesezeichen stehen können.
-  { path: 'bikes/:id/werkstatt', redirectTo: 'bikes/:id' },
+  // Alte Adresse, die in Lesezeichen stehen kann. Steht hinter laufraeder/keller, sonst
+  // hielte sie die beiden für eine Baugruppen-Id.
   { path: 'bikes/:id/werkstatt/:assemblyId', redirectTo: 'bikes/:id/baugruppen/:assemblyId' },
 ];

@@ -37,9 +37,14 @@
     <div class="progress" role="status">
       @if (progress.total) {
         <div class="progress-track">
-          <div class="progress-fill" [style.width.%]="(progress.current / progress.total) * 100"></div>
+          <div
+            class="progress-fill"
+            [style.width.%]="(progress.current / progress.total) * 100"
+          ></div>
         </div>
-        <span class="g-num progress-label">{{ progress.current }} / {{ progress.total }} neue Fahrten</span>
+        <span class="g-num progress-label"
+          >{{ progress.current }} / {{ progress.total }} neue Fahrten</span
+        >
       } @else {
         <span class="g-num progress-label">{{ progress.current }} neue Fahrten</span>
       }
@@ -95,7 +100,9 @@
             <p class="g-text">
               Trag ein, was an diesem Rad verbaut ist. Kudo kann dir die Teile vorschlagen.
             </p>
-            <a class="g-btn primary setup-cta" [routerLink]="nav.to.bike(bike.id)">Rad einrichten</a>
+            <a class="g-btn primary setup-cta" [routerLink]="nav.to.workshop(bike.id)"
+              >Rad einrichten</a
+            >
           </div>
         </div>
       }

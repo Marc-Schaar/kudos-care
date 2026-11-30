@@ -1,0 +1,148 @@
+<div class="g-page">
+  <app-bike-header />
+
+  @if (g.loading() && !g.garage()) {
+    <app-skeleton class="first" [count]="3" height="72px" />
+  }
+
+  @if (g.garage(); as data) {
+    @if (g.needsSetup() && g.bike(); as current) {
+      <app-bike-setup-stepper-component
+        class="first"
+        [bikeId]="current.id"
+        [bikeType]="current.bike_type"
+        (done)="g.setupDismissed.set(true); g.reload()"
+      />
+    } @else {
+      <div class="g-split">
+        <div>
+          <!-- Der Zettel an der Werkbank: alles, was dran ist, mit der Aktion daneben -->
+          <section class="g-paper due" aria-labelledby="due-title">
+            <div class="g-section-head">
+              <h2 class="g-section-title" id="due-title">Als Nächstes dran</h2>
+              @if (g.criticalCount() > 0 || g.warnCount() > 0) {
+                <span class="g-sub">
+                  @if (g.criticalCount() > 0) {
+                    {{ g.criticalCount() }} überfällig
+                  }
+                  @if (g.criticalCount() > 0 && g.warnCount() > 0) {
+                    ·
+                  }
+                  @if (g.warnCount() > 0) {
+                    {{ g.warnCount() }} bald
+                  }
+                </span>
+              }
+            </div>
+            <div class="g-rows">
+              @for (item of g.due(); track item.key) {
+                <app-due-row
+                  [item]="item"
+                  (opened)="g.openDue(item)"
+                  (done)="item.interval && g.markDone(item.interval)"
+                />
+              } @empty {
+                <p class="all-good">
+                  Alles im grünen Bereich. Nichts, worum du dich kümmern müsstest.
+                </p>
+              }
+            </div>
+          </section>
+          <app-wear-legend class="legend" />
+        </div>
+
+        <div>
+          <!-- Die Orte am Rad -->
+          <section class="g-section first-col">
+            <div class="g-section-head">
+              <h2 class="g-section-title">Am Rad</h2>
+            </div>
+            <div class="tiles">
+              @if (wheels(); as set) {
+                <a class="g-tile" [routerLink]="nav.to.wheels(g.bikeId())">
+                  <span class="g-tile-title">Laufräder</span>
+                  <span class="g-row-sub">{{ set.label }}</span>
+                  <span class="g-tile-foot">
+                    <span class="g-pill" [class]="set.status | warnClass">
+                      {{ set.status | warnLabel }}
+                    </span>
+                    @if (set.inCellar > 0) {
+                      <span class="g-sub">{{ set.inCellar }} im Keller</span>
+                    }
+                  </span>
+                </a>
+              }
+              @for (assembly of g.areas(); track assembly.id) {
+                <a
+                  class="g-tile"
+                  [class.alarm]="assembly.worst_status === 'critical'"
+                  [routerLink]="nav.to.assembly(g.bikeId(), assembly.id)"
+                >
+                  <span class="g-tile-title">{{ assembly.display_name }}</span>
+                  <span class="g-row-sub">
+                    {{ partsLabel(assembly.slots.length) }}
+                    @if (assembly.intervals.length > 0) {
+                      · {{ assembly.intervals.length }} Pflege
+                    }
+                  </span>
+                  <span class="g-tile-foot">
+                    <span class="g-pill" [class]="assembly.worst_status | warnClass">
+                      {{ topByAssembly().get(assembly.id) ?? (assembly.worst_status | warnLabel) }}
+                    </span>
+                  </span>
+                </a>
+              }
+            </div>
+            <button type="button" class="g-btn wide ghost add" (click)="g.addingAssembly.set(true)">
+              <app-icon name="plus" [size]="16" />
+              Baugruppe hinzufügen
+            </button>
+          </section>
+
+          <!-- Alt-Plätze ohne Baugruppe -->
+          @if (g.ungrouped().length > 0) {
+            <section class="g-section">
+              <div class="g-section-head">
+                <h2 class="g-section-title">Ohne Baugruppe</h2>
+              </div>
+              <div class="g-card g-rows">
+                @for (slot of g.ungrouped(); track slot.id) {
+                  <button type="button" class="g-row" (click)="g.openUngrouped(slot)">
+                    <span class="g-dot" [class]="slot.warn_status | warnClass"></span>
+                    <span class="g-row-main">
+                      <span class="g-row-title">{{ slot.display_name }}</span>
+                      @if (slot.mounted_component; as part) {
+                        <span class="g-row-sub">
+                          {{ part.label }} ·
+                          <span class="g-num">{{ part.wear_km | number: '1.0-0' }} km</span>
+                        </span>
+                      }
+                    </span>
+                  </button>
+                }
+              </div>
+            </section>
+          }
+
+          <section class="g-section">
+            <div class="g-section-head">
+              <h2 class="g-section-title">Nicht am Rad</h2>
+            </div>
+            <div class="g-card g-rows">
+              <a class="g-row" [routerLink]="nav.to.cellar(g.bikeId())">
+                <app-icon class="row-icon" name="archive" [size]="20" />
+                <span class="g-row-main">
+                  <span class="g-row-title">Keller</span>
+                  <span class="g-row-sub">{{ cellarSummary() }}</span>
+                </span>
+                <app-icon class="g-chevron" name="chevron-right" [size]="18" />
+              </a>
+            </div>
+          </section>
+        </div>
+      </div>
+    }
+  }
+</div>
+
+<app-garage-sheets />

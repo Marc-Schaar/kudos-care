@@ -1,0 +1,27 @@
+.head .g-lead {
+  margin-top: 0.4rem;
+}
+
+.first {
+  display: block;
+  margin-top: 1.75rem;
+}
+
+.explain {
+  margin-bottom: 0.75rem;
+}
+
+.shelf-row {
+  cursor: default;
+}
+
+.retired-row {
+  display: flex;
+  align-items: center;
+  padding-right: 0.75rem;
+}
+
+.retired-row .g-row {
+  flex: 1;
+  min-width: 0;
+}

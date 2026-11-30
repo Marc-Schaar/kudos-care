@@ -1,0 +1,116 @@
+<div class="g-page">
+  <app-bike-header />
+
+  @if (g.loading() && !g.garage()) {
+    <app-skeleton class="drawing" height="clamp(14rem, 34vw, 26rem)" />
+  }
+
+  @if (g.garage(); as data) {
+    @if (hasDrawing()) {
+      <app-bike-blueprint
+        class="drawing"
+        [bikeId]="g.bikeId()"
+        [bikeType]="g.bike()?.bike_type ?? 'other'"
+        [assemblies]="data.assemblies"
+      />
+    }
+
+    <section class="verdict" [class]="'tone-' + verdict().tone" aria-live="polite">
+      <h2 class="g-verdict headline">{{ verdict().headline }}</h2>
+      <p class="g-lead">{{ verdict().lead }}</p>
+    </section>
+
+    @if (g.needsSetup()) {
+      <a class="g-btn primary wide setup" [routerLink]="nav.to.workshop(g.bikeId())">
+        <app-icon name="wrench" [size]="16" />
+        In der Werkstatt einrichten
+      </a>
+    } @else {
+      <!-- Volle Breite: die Prognose bringt ihr eigenes Raster mit (Satz, Prüfliste, Wetter). -->
+      @if (hasDrawing() && forecast(); as next) {
+        <app-next-ride
+          class="next-ride"
+          [bikeId]="g.bikeId()"
+          [forecast]="next"
+          [due]="g.allDue()"
+        />
+      }
+
+      <div class="g-split">
+        <div>
+          <section class="g-section">
+            <div class="g-section-head">
+              <h2 class="g-section-title">Braucht Aufmerksamkeit</h2>
+              @if (g.due().length > attention().length) {
+                <a class="g-section-link" [routerLink]="nav.to.workshop(g.bikeId())">
+                  alle {{ g.due().length }} in der Werkstatt
+                </a>
+              }
+            </div>
+            <div class="g-card g-rows">
+              @for (item of attention(); track item.key) {
+                <app-due-row [item]="item" [link]="rowLink(item)" [actions]="false" />
+              } @empty {
+                <p class="all-good">Nichts, worum du dich gerade kümmern müsstest.</p>
+              }
+            </div>
+          </section>
+
+          <a class="g-btn primary wide to-workshop" [routerLink]="nav.to.workshop(g.bikeId())">
+            In die Werkstatt
+            @if (g.openCount() > 0) {
+              <span class="g-count on-accent g-num">{{ g.openCount() }}</span>
+            }
+          </a>
+        </div>
+
+        <div>
+          <!-- KI-Zustandsbericht -->
+          <section class="g-section">
+            <div class="g-section-head">
+              <h2 class="g-section-title">Zustandsbericht</h2>
+              @if (g.report(); as text) {
+                <span class="g-sub g-num">{{ text.generatedAt | date: 'dd.MM.yyyy' }}</span>
+              }
+            </div>
+            @if (g.report(); as text) {
+              <div class="g-card report">
+                <p class="g-text">{{ text.text }}</p>
+              </div>
+              <button
+                type="button"
+                class="g-link-btn"
+                [disabled]="g.reportLoading()"
+                (click)="g.loadReport(true)"
+              >
+                {{ g.reportLoading() ? 'Kudo schreibt…' : 'Neu schreiben lassen' }}
+              </button>
+            } @else {
+              <p class="g-hint explain">
+                Kudo fasst den Stand aller Teile in ein paar Sätzen zusammen.
+              </p>
+              <button
+                type="button"
+                class="g-btn wide"
+                [disabled]="g.reportLoading()"
+                (click)="g.loadReport()"
+              >
+                <app-icon class="spark" name="sparkles" [size]="16" />
+                {{ g.reportLoading() ? 'Kudo schreibt…' : 'Zustandsbericht von Kudo' }}
+              </button>
+            }
+          </section>
+
+          @if (onBike().length > 0) {
+            <p class="g-hint on-bike">
+              Am Rad: {{ onBike().join(', ') }}. Wechseln geht in der
+              <a [routerLink]="nav.to.wheels(g.bikeId())">Werkstatt</a>.
+            </p>
+          }
+        </div>
+      </div>
+    }
+  }
+</div>
+
+<app-garage-sheets />
