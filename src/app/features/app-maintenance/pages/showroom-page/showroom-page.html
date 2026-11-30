@@ -1,5 +1,5 @@
 <div class="g-page">
-  <app-bike-header />
+  <app-bike-header [onBike]="onBike()" />
 
   @if (g.loading() && !g.garage()) {
     <app-skeleton class="drawing" height="clamp(14rem, 34vw, 26rem)" />
@@ -15,17 +15,29 @@
       />
     }
 
+    <!-- Der Befund und der Weg dorthin, wo man etwas tut. Die Liste dazu ist der Zettel in der
+         Werkstatt; hier stehen nur die Namen im Satz. -->
     <section class="verdict" [class]="'tone-' + verdict().tone" aria-live="polite">
-      <h2 class="g-verdict headline">{{ verdict().headline }}</h2>
-      <p class="g-lead">{{ verdict().lead }}</p>
+      <div class="verdict-text">
+        <h2 class="g-verdict headline">{{ verdict().headline }}</h2>
+        <p class="g-lead">{{ verdict().lead }}</p>
+      </div>
+      @if (g.needsSetup()) {
+        <a class="g-btn primary verdict-action" [routerLink]="nav.to.workshop(g.bikeId())">
+          <app-icon name="wrench" [size]="16" />
+          In der Werkstatt einrichten
+        </a>
+      } @else {
+        <a class="g-btn primary verdict-action" [routerLink]="nav.to.workshop(g.bikeId())">
+          In die Werkstatt
+          @if (g.openCount() > 0) {
+            <span class="g-count on-accent g-num">{{ g.openCount() }}</span>
+          }
+        </a>
+      }
     </section>
 
-    @if (g.needsSetup()) {
-      <a class="g-btn primary wide setup" [routerLink]="nav.to.workshop(g.bikeId())">
-        <app-icon name="wrench" [size]="16" />
-        In der Werkstatt einrichten
-      </a>
-    } @else {
+    @if (!g.needsSetup()) {
       <!-- Volle Breite: die Prognose bringt ihr eigenes Raster mit (Satz, Prüfliste, Wetter). -->
       @if (hasDrawing() && forecast(); as next) {
         <app-next-ride
@@ -37,80 +49,159 @@
       }
 
       <div class="g-split">
-        <div>
-          <section class="g-section">
+        <!-- Die Bilanz des Jahres -->
+        <section class="g-section" aria-labelledby="year-title">
+          @if (stats(); as year) {
             <div class="g-section-head">
-              <h2 class="g-section-title">Braucht Aufmerksamkeit</h2>
-              @if (g.due().length > attention().length) {
-                <a class="g-section-link" [routerLink]="nav.to.workshop(g.bikeId())">
-                  alle {{ g.due().length }} in der Werkstatt
-                </a>
-              }
+              <h2 class="g-section-title" id="year-title">{{ year.year }} bisher</h2>
             </div>
-            <div class="g-card g-rows">
-              @for (item of attention(); track item.key) {
-                <app-due-row [item]="item" [link]="rowLink(item)" [actions]="false" />
-              } @empty {
-                <p class="all-good">Nichts, worum du dich gerade kümmern müsstest.</p>
-              }
-            </div>
-          </section>
+            <div class="g-card year">
+              @if (year.ride_count === 0) {
+                <p class="g-hint">
+                  In diesem Jahr noch keine Fahrt mit diesem Rad. Sobald Strava eine meldet, steht
+                  hier die Bilanz.
+                </p>
+              } @else {
+                <dl class="figures">
+                  <div>
+                    <dt>gefahren</dt>
+                    <dd class="g-num">{{ year.distance_km | number: '1.0-0' }} km</dd>
+                  </div>
+                  <div>
+                    <dt>Fahrten</dt>
+                    <dd class="g-num">{{ year.ride_count }}</dd>
+                  </div>
+                  <div>
+                    <dt>davon nass</dt>
+                    <dd class="g-num wet">{{ year.wet_ride_count }}</dd>
+                  </div>
+                </dl>
 
-          <a class="g-btn primary wide to-workshop" [routerLink]="nav.to.workshop(g.bikeId())">
-            In die Werkstatt
-            @if (g.openCount() > 0) {
-              <span class="g-count on-accent g-num">{{ g.openCount() }}</span>
-            }
-          </a>
-        </div>
-
-        <div>
-          <!-- KI-Zustandsbericht -->
-          <section class="g-section">
-            <div class="g-section-head">
-              <h2 class="g-section-title">Zustandsbericht</h2>
-              @if (g.report(); as text) {
-                <span class="g-sub g-num">{{ text.generatedAt | date: 'dd.MM.yyyy' }}</span>
+                @if (balance(); as b) {
+                  <div class="balance">
+                    <p class="balance-text">
+                      Am stärksten traf das Wetter {{ b.subject }}:
+                      <span class="g-num extra">+{{ b.extraKm | number: '1.0-0' }} km</span>
+                      zusätzlicher Verschleiß.
+                    </p>
+                    <ul class="bars" aria-label="Wodurch der Verschleiß entstand">
+                      @for (bar of b.bars; track bar.driver) {
+                        <li class="bar">
+                          <span class="bar-label">{{ bar.label }}</span>
+                          <span class="bar-track" aria-hidden="true">
+                            <span
+                              class="bar-fill"
+                              [class]="'driver-' + bar.driver"
+                              [style.width.%]="bar.pct"
+                            ></span>
+                          </span>
+                          <span class="g-num bar-km">+{{ bar.km | number: '1.0-0' }} km</span>
+                        </li>
+                      }
+                    </ul>
+                    @if (b.others) {
+                      <p class="g-hint">Danach: {{ b.others }}.</p>
+                    }
+                  </div>
+                } @else {
+                  <p class="g-hint balance">
+                    Das Wetter hat in diesem Jahr keinen zusätzlichen Verschleiß gekostet.
+                  </p>
+                }
               }
             </div>
-            @if (g.report(); as text) {
-              <div class="g-card report">
-                <p class="g-text">{{ text.text }}</p>
-              </div>
-              <button
-                type="button"
-                class="g-link-btn"
-                [disabled]="g.reportLoading()"
-                (click)="g.loadReport(true)"
-              >
-                {{ g.reportLoading() ? 'Kudo schreibt…' : 'Neu schreiben lassen' }}
-              </button>
+          } @else {
+            <app-skeleton height="14rem" />
+          }
+        </section>
+
+        <!-- Was zuletzt am Rad passiert ist -->
+        <section class="g-section" aria-labelledby="recent-title">
+          <div class="g-section-head">
+            <h2 class="g-section-title" id="recent-title">Zuletzt am Rad</h2>
+            <a class="g-section-link" [routerLink]="nav.to.history(g.bikeId())">Ganzer Verlauf</a>
+          </div>
+          @if (recent(); as events) {
+            @if (events.length > 0) {
+              <ol class="g-card g-rows recent">
+                @for (event of events; track $index) {
+                  <li>
+                    @if (event.assembly_id) {
+                      <a
+                        class="g-row event"
+                        [routerLink]="nav.to.assembly(g.bikeId(), event.assembly_id)"
+                      >
+                        <ng-container *ngTemplateOutlet="eventRow; context: { $implicit: event }" />
+                      </a>
+                    } @else {
+                      <div class="g-row event">
+                        <ng-container *ngTemplateOutlet="eventRow; context: { $implicit: event }" />
+                      </div>
+                    }
+                  </li>
+                }
+              </ol>
             } @else {
-              <p class="g-hint explain">
-                Kudo fasst den Stand aller Teile in ein paar Sätzen zusammen.
+              <p class="g-empty">
+                Noch nichts passiert. Sobald du in der Werkstatt etwas einbaust, prüfst oder
+                erledigst, steht es hier.
               </p>
-              <button
-                type="button"
-                class="g-btn wide"
-                [disabled]="g.reportLoading()"
-                (click)="g.loadReport()"
-              >
-                <app-icon class="spark" name="sparkles" [size]="16" />
-                {{ g.reportLoading() ? 'Kudo schreibt…' : 'Zustandsbericht von Kudo' }}
-              </button>
             }
-          </section>
+          } @else {
+            <app-skeleton [count]="3" height="56px" />
+          }
+        </section>
+      </div>
 
-          @if (onBike().length > 0) {
-            <p class="g-hint on-bike">
-              Am Rad: {{ onBike().join(', ') }}. Wechseln geht in der
-              <a [routerLink]="nav.to.wheels(g.bikeId())">Werkstatt</a>.
-            </p>
+      <!-- KI-Zustandsbericht -->
+      <section class="g-section report-section">
+        <div class="g-section-head">
+          <h2 class="g-section-title">Zustandsbericht von Kudo</h2>
+          @if (g.report(); as text) {
+            <span class="g-sub g-num">{{ text.generatedAt | date: 'dd.MM.yyyy' }}</span>
           }
         </div>
-      </div>
+        @if (g.report(); as text) {
+          <div class="g-card report">
+            <p class="g-text">{{ text.text }}</p>
+          </div>
+          <button
+            type="button"
+            class="g-link-btn"
+            [disabled]="g.reportLoading()"
+            (click)="g.loadReport(true)"
+          >
+            {{ g.reportLoading() ? 'Kudo schreibt…' : 'Neu schreiben lassen' }}
+          </button>
+        } @else {
+          <p class="g-hint explain">
+            Kudo fasst den Stand aller Teile in ein paar Sätzen zusammen.
+          </p>
+          <button
+            type="button"
+            class="g-btn report-btn"
+            [disabled]="g.reportLoading()"
+            (click)="g.loadReport()"
+          >
+            <app-icon class="spark" name="sparkles" [size]="16" />
+            {{ g.reportLoading() ? 'Kudo schreibt…' : 'Zustandsbericht von Kudo' }}
+          </button>
+        }
+      </section>
     }
   }
 </div>
+
+<ng-template #eventRow let-event>
+  <time class="g-num event-date" [attr.datetime]="event.date">{{
+    event.date | date: 'd. MMM'
+  }}</time>
+  <span class="g-row-main">
+    <span class="g-row-title">{{ describe(event) }}</span>
+    @if (event.where) {
+      <span class="g-row-sub">{{ event.where }}</span>
+    }
+  </span>
+</ng-template>
 
 <app-garage-sheets />

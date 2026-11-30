@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
@@ -7,21 +7,24 @@ import { NavigationService } from '../../../../shared/services/navigation-servic
 import { NextRide } from '../../../app-dashboard/components/next-ride/next-ride';
 import { BikeBlueprint } from '../../components/bike-blueprint/bike-blueprint';
 import { BikeHeader } from '../../components/bike-header/bike-header';
-import { DueRow } from '../../components/due-row/due-row';
 import { GarageSheets } from '../../components/garage-sheets/garage-sheets';
-import { NextRideForecast } from '../../models/maintenance.models';
+import { BikeYearStats, HistoryEvent, NextRideForecast } from '../../models/maintenance.models';
 import { BikeGarage } from '../../services/bike-garage/bike-garage';
 import { BikeService } from '../../services/bike-service/bike-service';
-import { bikeVerdict } from '../../shared/utils/showroom';
-import { DueItem } from '../../shared/utils/utils';
+import { describeEvent } from '../../shared/utils/history';
+import { bikeVerdict, weatherBalance } from '../../shared/utils/showroom';
 
-/** Mehr steht im Showroom nicht: die vollständige Liste ist der Zettel in der Werkstatt. */
-const ATTENTION_LIMIT = 3;
+/** Mehr Einträge zeigt der Showroom nicht: der ganze Verlauf hat seine eigene Seite. */
+const RECENT_LIMIT = 3;
 
 /**
- * Der Showroom eines Rads beantwortet "kann ich losfahren?" und verändert nichts: die Zeichnung,
- * ein Satz zum Zustand, die nächste Fahrt mit Wetter, höchstens drei Dinge, die Aufmerksamkeit
- * brauchen, und der Zustandsbericht von Kudo. Jede Zeile führt dorthin, wo man etwas tut.
+ * Der Showroom eines Rads beantwortet "wie steht es da, und was hat es hinter sich?" und
+ * verändert nichts: die Zeichnung, ein Satz zum Zustand mit dem Weg in die Werkstatt, die
+ * nächste Fahrt mit Wetter, die Bilanz des Jahres, was zuletzt am Rad passiert ist, und der
+ * Zustandsbericht von Kudo.
+ *
+ * Bewusst keine Liste fälliger Teile: die ist der Zettel in der Werkstatt. Vorher standen hier
+ * deren erste drei Zeilen, und das dringendste Teil erschien auf beiden Seiten zusammen sechs Mal.
  */
 @Component({
   selector: 'app-showroom-page',
@@ -29,7 +32,8 @@ const ATTENTION_LIMIT = 3;
     BikeBlueprint,
     BikeHeader,
     DatePipe,
-    DueRow,
+    DecimalPipe,
+    NgTemplateOutlet,
     GarageSheets,
     Icon,
     NextRide,
@@ -45,12 +49,19 @@ export class ShowroomPage {
   readonly g = inject(BikeGarage);
   private readonly bikeService = inject(BikeService);
 
-  /** Zugabe, getrennt geladen: sie darf die Zeichnung nicht aufhalten. */
+  /** Zugaben, getrennt geladen: sie dürfen die Zeichnung nicht aufhalten. */
   forecast = signal<NextRideForecast | null>(null);
-  private forecastFor = 0;
+  stats = signal<BikeYearStats | null>(null);
+  recent = signal<HistoryEvent[] | null>(null);
+  private loadedFor = 0;
 
   verdict = computed(() => bikeVerdict(this.g.allDue()));
-  attention = computed(() => this.g.due().slice(0, ATTENTION_LIMIT));
+  balance = computed(() => {
+    const stats = this.stats();
+    return stats ? weatherBalance(stats) : null;
+  });
+
+  readonly describe = describeEvent;
 
   /** Was gerade am Rad läuft, für die Zeile unten: "Am Rad: Sommer-Satz". */
   onBike = computed(() =>
@@ -63,29 +74,35 @@ export class ShowroomPage {
   hasDrawing = computed(() => (this.g.garage()?.assemblies.length ?? 0) > 0);
 
   constructor() {
-    // Einmal je Rad, nicht nach jeder Aktion: die Prognose hängt an den Fahrten, nicht an den Teilen.
+    // Einmal je Rad, nicht nach jeder Aktion: Prognose und Bilanz hängen an den Fahrten, und
+    // aus dem Showroom heraus ändert sich am Verlauf nichts.
     effect(() => {
       const bikeId = this.g.bikeId();
-      untracked(() => this.loadForecast(bikeId));
+      untracked(() => this.loadExtras(bikeId));
     });
   }
 
-  rowLink(item: DueItem) {
-    return this.nav.to.assembly(this.g.bikeId(), item.assembly.id);
-  }
-
-  private loadForecast(bikeId: number) {
-    if (!bikeId || bikeId === this.forecastFor) return;
-    this.forecastFor = bikeId;
+  private loadExtras(bikeId: number) {
+    if (!bikeId || bikeId === this.loadedFor) return;
+    this.loadedFor = bikeId;
     this.forecast.set(null);
+    this.stats.set(null);
+    this.recent.set(null);
+
+    // Kam inzwischen ein anderes Rad, gehört eine Antwort nicht mehr hierher. Fehler lassen den
+    // Abschnitt einfach weg: alles hier ist Zugabe zum Befund darüber.
+    const ours = () => this.loadedFor === bikeId;
     this.bikeService.fetchNextRide(bikeId).subscribe({
-      // Kam inzwischen ein anderes Rad, gehört die Antwort nicht mehr hierher.
-      next: (forecast) => {
-        if (this.forecastFor === bikeId) this.forecast.set(forecast);
-      },
-      error: () => {
-        if (this.forecastFor === bikeId) this.forecast.set(null);
-      },
+      next: (forecast) => ours() && this.forecast.set(forecast),
+      error: () => ours() && this.forecast.set(null),
+    });
+    this.bikeService.fetchYearStats(bikeId).subscribe({
+      next: (stats) => ours() && this.stats.set(stats),
+      error: () => ours() && this.stats.set(null),
+    });
+    this.bikeService.fetchHistory(bikeId).subscribe({
+      next: (events) => ours() && this.recent.set(events.slice(0, RECENT_LIMIT)),
+      error: () => ours() && this.recent.set([]),
     });
   }
 }

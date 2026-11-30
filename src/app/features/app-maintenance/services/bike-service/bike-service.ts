@@ -11,6 +11,7 @@ import {
   BikeConditionReport,
   BikeDetail,
   BikeList,
+  BikeYearStats,
   BulkInstalledAtResult,
   CheckInstructions,
   ComponentCheckPayload,
@@ -87,6 +88,12 @@ export class BikeService {
   /** Prognose fürs Dashboard: wann fährt man wieder, was wird bis dahin fällig. */
   fetchNextRide(bikeId: number) {
     return this.http.get<NextRideForecast>(`${this.baseUrl}/bikes/${bikeId}/next-ride/`);
+  }
+
+  /** Jahresbilanz eines Rads: km, Fahrten, nasse Fahrten, Wetteraufschlag je Kategorie. */
+  fetchYearStats(bikeId: number, year?: number) {
+    const params = year ? `?year=${year}` : '';
+    return this.http.get<BikeYearStats>(`${this.baseUrl}/bikes/${bikeId}/stats/${params}`);
   }
 
   /** Der Verlauf eines Rads, neueste zuerst. */
@@ -242,10 +249,12 @@ export class BikeService {
     year: number | null,
     spec = '',
   ) {
-    return this.http.post<KudoSetupSuggestion>(
-      `${this.baseUrl}/bikes/${bikeId}/assistant/setup/`,
-      { manufacturer, model, year, spec },
-    );
+    return this.http.post<KudoSetupSuggestion>(`${this.baseUrl}/bikes/${bikeId}/assistant/setup/`, {
+      manufacturer,
+      model,
+      year,
+      spec,
+    });
   }
 
   // ── Baugruppen ─────────────────────────────────────────────────────────────

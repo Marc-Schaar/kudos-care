@@ -213,12 +213,20 @@ features/
     Zeile für Start, Showroom und Werkstatt; `[actions]="false"` blendet „Erledigt" aus.
     **Showroom und Werkstatt:** ein Rad hat zwei Seiten, getrennt nach der Frage, mit der
     man kommt. Jede Ansicht beantwortet **eine** Frage, je tiefer, desto kleiner.
-    `pages/showroom-page` (`bikes/:id`) beantwortet „kann ich losfahren?" und **verändert
-    nichts**: Zeichnung, ein Befund-Satz (`shared/utils/showroom.ts::bikeVerdict`, getestet;
-    bewusst kein „fahrbereit", das weiß die App nicht), „Nächste Fahrt" (die
-    `app-next-ride` des Dashboards, volle Breite), höchstens drei Dinge, die Aufmerksamkeit
-    brauchen (Zeilen führen zur Baugruppe), Kudos Zustandsbericht. Ein Rad ohne Teile
-    schickt von hier in die Werkstatt.
+    `pages/showroom-page` (`bikes/:id`) beantwortet „wie steht das Rad da, und was hat es
+    hinter sich?" und **verändert nichts**: Zeichnung, ein Befund-Satz mit dem Knopf „In die
+    Werkstatt" daneben (`shared/utils/showroom.ts::bikeVerdict`, getestet; bewusst kein
+    „fahrbereit", das weiß die App nicht; nennt die bald fälligen Dinge beim Namen),
+    „Nächste Fahrt" (die `app-next-ride` des Dashboards, volle Breite), die **Jahresbilanz**
+    (`GET bikes/<id>/stats/`: km, Fahrten, nasse Fahrten, Wetteraufschlag der am stärksten
+    getroffenen Kategorie je Treiber, Sätze in `showroom.ts::weatherBalance`), **„Zuletzt am
+    Rad"** (die letzten drei Einträge aus `history/`) und Kudos Zustandsbericht. „Am Rad:
+    Sommer-Satz" steht im Kopf (`bike-header [onBike]`, nur im Showroom gesetzt).
+    **Bewusst keine Liste fälliger Teile** — die ist der Zettel der Werkstatt. Vorher
+    standen hier deren erste drei Zeilen, und das dringendste Teil erschien auf beiden
+    Seiten zusammen sechs Mal (Zeichnung, Befund, Liste, Bericht, Zettel, Kachel). Was neu
+    in den Showroom kommt, sollte etwas zeigen, das die Werkstatt nicht zeigt. Ein Rad ohne
+    Teile schickt von hier in die Werkstatt.
     `pages/workshop-page` (`bikes/:id/werkstatt`) beantwortet „was muss ich tun?": oben
     „Als Nächstes dran" als **Zettel** (`.g-paper`, vollständige Liste mit Aktion je Zeile,
     die Teile gehen als `part-sheet` auf), daneben die Orte am Rad als Kacheln

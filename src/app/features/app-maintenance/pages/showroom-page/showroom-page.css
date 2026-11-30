@@ -3,8 +3,34 @@
   margin-top: 1.25rem;
 }
 
+/* Befund links, der Weg in die Werkstatt rechts daneben; auf dem Handy darunter. Die Kante links
+   trägt die Ampel des Befunds, damit der Knopf nicht allein die Farbe tragen muss. */
 .verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2.5rem;
   margin-top: 1.75rem;
+  padding-left: 1.1rem;
+  border-left: 3px solid var(--border-strong);
+}
+
+.verdict.tone-critical {
+  border-left-color: var(--critical);
+}
+
+.verdict.tone-warn {
+  border-left-color: var(--warn);
+}
+
+.verdict.tone-ok {
+  border-left-color: var(--ok);
+}
+
+.verdict-text {
+  flex: 1 1 26rem;
+  min-width: 0;
   max-width: 46rem;
 }
 
@@ -22,9 +48,14 @@
   margin-top: 0.4rem;
 }
 
-.setup {
-  margin-top: 1.5rem;
-  max-width: 28rem;
+.verdict-action {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 599px) {
+  .verdict-action {
+    flex: 1 1 100%;
+  }
 }
 
 .next-ride {
@@ -32,14 +63,128 @@
   margin-top: 2rem;
 }
 
-.to-workshop {
-  margin-top: 1.25rem;
+/* ── Jahresbilanz ─────────────────────────────────────────────────────────── */
+
+.year {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.1rem 1.2rem 1.25rem;
 }
 
-.all-good {
-  padding: 1rem 0.9rem;
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+/* Zahl oben, Bezeichnung darunter; im Markup bleibt dt vor dd. */
+.figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.figures dt {
   font-size: var(--t-sm);
   color: var(--muted);
+}
+
+.figures dd {
+  margin: 0;
+  font-size: var(--t-xl);
+  line-height: 1.1;
+}
+
+.figures .wet {
+  color: var(--rain);
+}
+
+.balance {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--border);
+}
+
+.balance-text {
+  margin: 0;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.extra {
+  color: var(--warn);
+  white-space: nowrap;
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) 5rem;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: var(--t-sm);
+}
+
+.bar-track {
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--well);
+  box-shadow: var(--inset);
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--muted);
+}
+
+/* Regen in der Regenfarbe der Fahrtenseite; die übrigen Treiber bleiben neutral. */
+.bar-fill.driver-rain {
+  background: var(--rain);
+}
+
+.bar-km {
+  text-align: right;
+}
+
+/* ── Zuletzt am Rad ───────────────────────────────────────────────────────── */
+
+.recent {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event {
+  align-items: baseline;
+}
+
+.event-date {
+  flex: none;
+  width: 4.25rem;
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+
+/* ── Zustandsbericht ──────────────────────────────────────────────────────── */
+
+.report-section {
+  max-width: 46rem;
 }
 
 .report {
@@ -50,10 +195,11 @@
   margin-bottom: 0.75rem;
 }
 
-.spark {
-  color: var(--accent);
+.report-btn {
+  width: 100%;
+  max-width: 28rem;
 }
 
-.on-bike {
-  margin-top: 1.5rem;
+.spark {
+  color: var(--accent);
 }

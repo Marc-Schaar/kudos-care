@@ -536,6 +536,26 @@ export interface HistoryEvent {
   note: string;
 }
 
+export type WeatherDriver = 'rain' | 'cold' | 'heat' | 'wind';
+
+/** Wetteraufschlag eines Jahres für eine Kategorie; die Treiber summieren sich zu `extra_km`. */
+export interface CategoryWeatherWear {
+  category: ComponentCategory;
+  category_display: string;
+  extra_km: number;
+  drivers: Record<WeatherDriver, number>;
+}
+
+/** `GET maintenance/bikes/<id>/stats/?year=`: die Jahresbilanz im Showroom. */
+export interface BikeYearStats {
+  year: number;
+  distance_km: number;
+  ride_count: number;
+  wet_ride_count: number;
+  /** Nur Kategorien mit Aufschlag, größter zuerst. */
+  weather_wear: CategoryWeatherWear[];
+}
+
 /** `GET maintenance/bikes/<id>/next-ride/`. Ohne genug Fahrten ist `predicted_date` null. */
 export interface NextRideForecast {
   min_rides: number;

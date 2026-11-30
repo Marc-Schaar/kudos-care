@@ -90,7 +90,10 @@
                 <span class="g-row-sub">
                   {{ check.item.where }}
                   @if (check.item.remaining) {
-                    · <span class="remaining">jetzt <span class="g-num">{{ check.item.remaining }}</span></span>
+                    ·
+                    <span class="remaining"
+                      >jetzt <span class="g-num">{{ check.item.remaining }}</span></span
+                    >
                   }
                 </span>
               </span>
@@ -102,7 +105,8 @@
         <p class="g-hint nothing">
           Mit dieser Fahrt wird nichts Neues fällig.
           @if (v.alreadyDue > 0) {
-            Was schon jetzt fällig ist, steht unter „Als Nächstes dran“.
+            Was schon jetzt fällig ist, steht in der
+            <a [routerLink]="nav.to.workshop(bikeId())">Werkstatt</a>.
           }
         </p>
       }

@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
@@ -41,6 +41,9 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
           }
           @if (current.retired) {
             · im Ruhestand
+          }
+          @if (onBike().length > 0) {
+            · <span class="on-bike">Am Rad: {{ onBike().join(', ') }}</span>
           }
         </p>
       </header>
@@ -94,6 +97,10 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
       overflow-wrap: anywhere;
     }
 
+    .on-bike {
+      color: var(--text);
+    }
+
     .seg {
       margin-top: 1rem;
       max-width: 28rem;
@@ -103,6 +110,12 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
 export class BikeHeader {
   readonly nav = inject(NavigationService);
   readonly g = inject(BikeGarage);
+
+  /**
+   * Die Laufradsätze, die gerade am Rad sind. Nur der Showroom gibt sie mit: in der Werkstatt
+   * steht dasselbe schon auf der Kachel "Laufräder".
+   */
+  onBike = input<string[]>([]);
 
   openCount = computed(() => this.g.openCount());
 }

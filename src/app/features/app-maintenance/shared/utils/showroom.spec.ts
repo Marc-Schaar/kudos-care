@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { WarnStatus } from '../../models/maintenance.models';
-import { bikeVerdict } from './showroom';
+import { BikeYearStats, WarnStatus } from '../../models/maintenance.models';
+import { bikeVerdict, weatherBalance } from './showroom';
 import { DueItem } from './utils';
 
 function item(
@@ -36,7 +36,28 @@ describe('bikeVerdict', () => {
       item('warn', 0.9, 'Bremsbeläge hinten', 'noch 520 km'),
     ]);
     expect(verdict.headline).toBe('2 Dinge sind überfällig.');
-    expect(verdict.lead).toBe('Zuerst: Dichtmilch, 20 Tage drüber. Dazu eine Sache bald fällig.');
+    expect(verdict.lead).toBe(
+      'Zuerst: Dichtmilch, 20 Tage drüber. Dazu bald fällig: Bremsbeläge hinten.',
+    );
+  });
+
+  it('nennt neben dem Überfälligen die bald fälligen Dinge beim Namen', () => {
+    const verdict = bikeVerdict([
+      item('critical', 1.08, 'Kette', '150 km drüber'),
+      item('warn', 0.9, 'Bremsbeläge', 'noch 310 km'),
+      item('warn', 0.85, 'Kette ölen', 'noch 40 km'),
+    ]);
+    expect(verdict.lead).toBe('150 km drüber. Dazu bald fällig: Bremsbeläge und Kette ölen.');
+  });
+
+  it('kürzt lange Listen ab, statt alles aufzuzählen', () => {
+    const verdict = bikeVerdict([
+      item('critical', 1.08, 'Kette', '150 km drüber'),
+      item('warn', 0.95, 'A'),
+      item('warn', 0.9, 'B'),
+      item('warn', 0.85, 'C'),
+    ]);
+    expect(verdict.lead).toBe('150 km drüber. Dazu bald fällig: A, B und 1 weiteres.');
   });
 
   it('kündigt an, was bald fällig wird', () => {
@@ -58,5 +79,39 @@ describe('bikeVerdict', () => {
   it('behauptet keine Reihenfolge, wenn keine Lebensdauer hinterlegt ist', () => {
     const verdict = bikeVerdict([item('unknown', null, 'Sattel', '')]);
     expect(verdict.lead).toBe('Für die eingetragenen Teile ist noch keine Lebensdauer hinterlegt.');
+  });
+});
+
+function stats(weather_wear: BikeYearStats['weather_wear']): BikeYearStats {
+  return { year: 2026, distance_km: 3240, ride_count: 61, wet_ride_count: 14, weather_wear };
+}
+
+describe('weatherBalance', () => {
+  it('hat ohne Aufschlag nichts zu sagen', () => {
+    expect(weatherBalance(stats([]))).toBeNull();
+  });
+
+  it('nennt die am stärksten getroffene Kategorie und ihre Treiber, größter zuerst', () => {
+    const balance = weatherBalance(
+      stats([
+        {
+          category: 'drivetrain',
+          category_display: 'Antrieb',
+          extra_km: 182,
+          drivers: { rain: 121, cold: 38, heat: 0, wind: 23 },
+        },
+        {
+          category: 'brakes',
+          category_display: 'Bremsen',
+          extra_km: 80,
+          drivers: { rain: 80, cold: 0, heat: 0, wind: 0 },
+        },
+      ]),
+    )!;
+    expect(balance.subject).toBe('den Antrieb');
+    expect(balance.extraKm).toBe(182);
+    expect(balance.bars.map((bar) => bar.label)).toEqual(['Regen', 'Kälte', 'Wind']);
+    expect(balance.bars[0].pct).toBe(100);
+    expect(balance.others).toBe('Bremsen +80 km');
   });
 });
