@@ -89,4 +89,4 @@ src/app/
 **Marc Schaar**
 📧 [kontakt@marc-schaar.com](mailto:kontakt@marc-schaar.com) · 🌐 [marc-schaar.com](https://marc-schaar.com) · 💻 [GitHub](https://github.com/Marc-Schaar)
 
-Dieses Projekt ist ein persönliches Side-Project, das im Alltag zur eigenen Fahrrad-/Motorrad-Wartung genutzt wird – gleichzeitig Teil meines Portfolios als Beispiel für modernes, signal-basiertes Angular ohne UI-Framework.
+Dieses Projekt ist ein persönliches Side-Project, das im Alltag zur eigenen Fahrrad-Wartung genutzt wird – gleichzeitig Teil meines Portfolios als Beispiel für modernes, signal-basiertes Angular ohne UI-Framework.
