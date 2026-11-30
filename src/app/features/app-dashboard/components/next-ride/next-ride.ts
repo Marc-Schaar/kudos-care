@@ -29,6 +29,8 @@ export class NextRide {
   forecast = input.required<NextRideForecast>();
   /** Alle Posten des Rads (ungefiltert), aus denen Titel, Baugruppe und Restwert kommen. */
   due = input.required<DueItem[]>();
+  /** Ohne eigene Prüfliste: die Startseite führt sie mit "Zu tun" zusammen. */
+  showChecks = input(true);
 
   view = computed(() => buildForecast(this.forecast(), this.due()));
   weather = computed(() => buildWeather(this.forecast().weather));

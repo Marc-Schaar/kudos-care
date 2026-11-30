@@ -30,6 +30,9 @@ import { WearMeter } from '../wear-meter/wear-meter';
           }
         </span>
         <span class="g-row-sub">
+          @if (note(); as text) {
+            <span class="note">{{ text }}</span> ·
+          }
           {{ item().where }} · {{ item().detail }}
           @if (weatherKm(); as km) {
             · <span class="weather">mit Wetter {{ km | number: '1.0-0' }} km</span>
@@ -101,6 +104,11 @@ import { WearMeter } from '../wear-meter/wear-meter';
       text-shadow: var(--text-glow-critical);
     }
 
+    .note {
+      color: var(--warn);
+      font-weight: 500;
+    }
+
     .weather {
       color: var(--rain);
       white-space: nowrap;
@@ -135,6 +143,8 @@ export class DueRow {
   link = input<RouteCommands | null>(null);
   /** Ohne Aktionen nur zum Ansehen: der Showroom zeigt, die Werkstatt erledigt. */
   actions = input(true);
+  /** Kurzer Zusatz vor dem Ort, z. B. warum ein noch gutes Teil schon in der Liste steht. */
+  note = input<string | null>(null);
   opened = output<void>();
   done = output<void>();
 

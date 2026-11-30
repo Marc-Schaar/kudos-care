@@ -14,6 +14,10 @@
   .layout {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   }
+
+  .layout.single {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .sentence {

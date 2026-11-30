@@ -1,18 +1,25 @@
+<!--
+  Reihenfolge nach der Frage, mit der man kommt: Muss ich mich kümmern? (Satz) → Um welches Rad
+  geht es? (Leiste + Zeichnung) → Was genau, jetzt und bis zur nächsten Fahrt? (eine Liste neben
+  der Prognose) → Was bin ich gefahren? Jedes Teil steht dabei genau einmal als Zeile.
+-->
 <div class="g-page">
   <header class="hero">
     <div class="hero-text">
       <p class="g-eyebrow">
         @if (user()?.firstname; as name) {
-          Hallo {{ name }} ·
+          Hallo {{ name }},
         }
         {{ today | date: 'EEEE, d. MMMM' }}
       </p>
       @if (loading()) {
         <app-skeleton height="3.25rem" width="min(30rem, 100%)" />
-        <app-skeleton variant="bar" height="1.25rem" width="min(22rem, 80%)" />
       } @else {
         <h1 class="g-verdict">{{ verdict().headline }}</h1>
-        <p class="g-lead">{{ verdict().lead }}</p>
+        <!-- Der Untertitel nennt das erste fällige Teil. Steht die Liste darunter, wäre das doppelt. -->
+        @if (focusAssemblies().length === 0) {
+          <p class="g-lead">{{ verdict().lead }}</p>
+        }
       }
     </div>
 
@@ -51,13 +58,13 @@
     </div>
   }
 
-  <!-- Das Rad als Zeichnung -->
   @if (loading()) {
     <app-skeleton class="drawing-skeleton" height="clamp(14rem, 34vw, 26rem)" />
   } @else if (focusBike(); as bike) {
-    <section class="drawing" [attr.aria-label]="'Zustand von ' + bike.name">
-      <div class="drawing-head">
-        <div class="drawing-title">
+    <!-- Die Leiste gilt für alles darunter: Zeichnung, Liste und Prognose zeigen dieses Rad. -->
+    <section class="bike" [attr.aria-label]="bike.name">
+      <div class="bike-bar">
+        <div class="bike-title">
           <a class="bike-link" [routerLink]="nav.to.bike(bike.id)">
             <h2 class="g-section-title">{{ bike.name }}</h2>
             <app-icon class="g-chevron" name="chevron-right" [size]="18" />
@@ -65,7 +72,7 @@
           <span class="g-sub">
             {{ bike.bike_type_display }}
             @if (bike.total_distance_km != null) {
-              · <span class="g-num">{{ bike.total_distance_km | number: '1.0-0' }} km</span>
+              , <span class="g-num">{{ bike.total_distance_km | number: '1.0-0' }} km</span>
             }
           </span>
         </div>
@@ -89,10 +96,52 @@
 
       @if (focusAssemblies().length > 0) {
         <app-bike-blueprint
+          class="drawing"
           [bikeId]="bike.id"
           [bikeType]="bike.bike_type"
           [assemblies]="focusAssemblies()"
         />
+
+        <div class="g-split now-and-next">
+          <section class="g-section">
+            <div class="g-section-head">
+              <h2 class="g-section-title">Zu tun</h2>
+              @if (moreDue() > 0) {
+                <a class="g-section-link" [routerLink]="nav.to.workshop(bike.id)">
+                  {{ moreDue() }} weitere in der Werkstatt
+                  <app-icon name="chevron-right" [size]="16" />
+                </a>
+              }
+            </div>
+            <div class="g-card g-rows">
+              @for (entry of due(); track entry.item.key) {
+                <app-due-row
+                  [item]="entry.item"
+                  [note]="entry.note"
+                  [link]="dueLink(entry.item)"
+                  (done)="entry.item.interval && markDone(entry.item.interval)"
+                />
+              } @empty {
+                <p class="all-good">Nichts, auch nicht nach der nächsten Fahrt.</p>
+              }
+            </div>
+            <app-wear-legend class="legend" />
+          </section>
+
+          @if (focusForecast(); as forecast) {
+            <section class="g-section">
+              <div class="g-section-head">
+                <h2 class="g-section-title">Nächste Fahrt</h2>
+              </div>
+              <app-next-ride
+                [bikeId]="bike.id"
+                [forecast]="forecast"
+                [due]="focusAllDue()"
+                [showChecks]="false"
+              />
+            </section>
+          }
+        </div>
       } @else {
         <div class="g-card setup">
           <img class="setup-art" alt="" [src]="'bike-illustrations/' + bike.bike_type + '.svg'" />
@@ -108,71 +157,30 @@
       }
     </section>
   } @else {
-    <a class="g-btn primary" [routerLink]="nav.to.bikes()">Rad anlegen</a>
+    <a class="g-btn primary first-bike" [routerLink]="nav.to.bikes()">Rad anlegen</a>
   }
 
-  @if (focusBike(); as bike) {
-    @if (focusAssemblies().length > 0 && focusForecast(); as forecast) {
-      <app-next-ride
-        class="next-ride"
-        [bikeId]="bike.id"
-        [forecast]="forecast"
-        [due]="focusAllDue()"
-      />
-    }
-  }
-
-  <div class="g-split">
-    @if (focusBike(); as bike) {
-      @if (focusAssemblies().length > 0) {
-        <section class="g-section">
-          <div class="g-section-head">
-            <h2 class="g-section-title">Als Nächstes dran</h2>
-            @if (moreDue() > 0) {
-              <a class="g-section-link" [routerLink]="nav.to.bike(bike.id)">
-                {{ moreDue() }} weitere
-                <app-icon name="chevron-right" [size]="16" />
-              </a>
-            }
-          </div>
-          <div class="g-card g-rows">
-            @for (item of due(); track item.key) {
-              <app-due-row
-                [item]="item"
-                [link]="dueLink(item)"
-                (done)="item.interval && markDone(item.interval)"
-              />
-            } @empty {
-              <p class="all-good">Nichts, worum du dich gerade kümmern müsstest.</p>
-            }
-          </div>
-          <app-wear-legend class="legend" />
-        </section>
-      }
-    }
-
-    <section class="g-section">
-      <div class="g-section-head">
-        <h2 class="g-section-title">Gefahren</h2>
-        <a class="g-section-link" [routerLink]="nav.to.activities()">
-          Alle Fahrten
-          <app-icon name="chevron-right" [size]="16" />
-        </a>
-      </div>
-      @if (ridesLoading()) {
-        <app-skeleton variant="row" [count]="4" height="3.25rem" />
-      } @else if (activities().length > 0) {
-        <app-ride-tally class="tally" [activities]="activities()" />
+  <section class="g-section rides">
+    <div class="g-section-head">
+      <h2 class="g-section-title">Gefahren</h2>
+      <a class="g-section-link" [routerLink]="nav.to.activities()">
+        Alle Fahrten
+        <app-icon name="chevron-right" [size]="16" />
+      </a>
+    </div>
+    @if (ridesLoading()) {
+      <app-skeleton variant="row" [count]="4" height="3.25rem" />
+    } @else if (activities().length > 0) {
+      <div class="rides-layout">
+        <app-ride-tally [activities]="activities()" />
         <div class="g-card g-rows">
           @for (ride of recentRides(); track ride.id) {
             <app-ride-row [ride]="ride" />
           }
         </div>
-      } @else {
-        <p class="g-empty">
-          Noch keine Fahrten. Mit Strava abgleichen holt sie und die Räder dazu.
-        </p>
-      }
-    </section>
-  </div>
+      </div>
+    } @else {
+      <p class="g-empty">Noch keine Fahrten. Mit Strava abgleichen holt sie und die Räder dazu.</p>
+    }
+  </section>
 </div>

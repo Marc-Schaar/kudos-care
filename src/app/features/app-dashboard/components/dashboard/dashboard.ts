@@ -25,6 +25,7 @@ import {
   DueItem,
   relevantDue,
 } from '../../../app-maintenance/shared/utils/utils';
+import { buildForecast } from '../next-ride/forecast';
 import { NextRide } from '../next-ride/next-ride';
 import { buildVerdict, BikeDue } from './verdict';
 
@@ -119,8 +120,30 @@ export class Dashboard implements OnInit {
     const bike = this.focusBike();
     return (bike && this.forecasts().get(bike.id)) || null;
   });
-  public due = computed(() => this.focusDue().slice(0, DUE_LIMIT));
-  public moreDue = computed(() => this.focusDue().length - this.due().length);
+  /**
+   * Die eine Liste "Zu tun": was heute fällig ist, und davor einsortiert, was die nächste Fahrt
+   * über eine Grenze schiebt. Vorher standen beide als eigene Listen untereinander, oft mit
+   * denselben Teilen, und der Satz oben nannte das erste davon ein drittes Mal.
+   */
+  private todo = computed<{ item: DueItem; note: string | null }[]>(() => {
+    const forecast = this.focusForecast();
+    const view = forecast ? buildForecast(forecast, this.focusAllDue()) : null;
+    const notes = new Map<string, string>();
+    if (view?.kind === 'ready') {
+      const day = new Date(view.date).toLocaleDateString('de-DE', { weekday: 'short' });
+      for (const check of view.checks) {
+        notes.set(check.item.key, `nach der Fahrt am ${day} ${check.change.replace('dann ', '')}`);
+      }
+    }
+    const today = this.focusDue();
+    const keys = new Set(today.map((item) => item.key));
+    const upcoming = this.focusAllDue().filter((item) => notes.has(item.key) && !keys.has(item.key));
+    return [...today, ...upcoming]
+      .sort((a, b) => (b.ratio ?? -1) - (a.ratio ?? -1))
+      .map((item) => ({ item, note: notes.get(item.key) ?? null }));
+  });
+  public due = computed(() => this.todo().slice(0, DUE_LIMIT));
+  public moreDue = computed(() => this.todo().length - this.due().length);
 
   public recentRides = computed(() =>
     [...this.activities()]

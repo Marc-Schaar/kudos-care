@@ -2,7 +2,7 @@
 @if (v.kind === 'pending') {
   <p class="g-empty pending">{{ v.sentence }}</p>
 } @else {
-  <div class="layout">
+  <div class="layout" [class.single]="!showChecks()">
     <div class="forecast">
       <h2 class="g-title sentence">{{ v.sentence }}</h2>
 
@@ -78,6 +78,7 @@
       <p class="g-hint basis">{{ v.basis }}</p>
     </div>
 
+    @if (showChecks()) {
     <div class="checks">
       <h3 class="checks-title">Vor der nächsten Fahrt prüfen</h3>
       @if (v.checks.length > 0) {
@@ -111,5 +112,6 @@
         </p>
       }
     </div>
+    }
   </div>
 }

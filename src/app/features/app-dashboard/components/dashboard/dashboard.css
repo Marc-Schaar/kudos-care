@@ -81,27 +81,32 @@
   color: var(--muted);
 }
 
-/* ── Zeichnung ─────────────────────────────────────────────────────────────── */
+/* ── Rad ───────────────────────────────────────────────────────────────────
+   Die Leiste mit Name und Umschalter steht über allem, was dieses Rad betrifft, und trennt es
+   mit einer Linie vom Satz oben, der für alle Räder gilt. */
 
-.drawing {
-  margin-top: 2rem;
-}
-
-.drawing-skeleton {
+.bike,
+.drawing-skeleton,
+.first-bike {
   display: block;
-  margin-top: 2rem;
+  margin-top: 2.5rem;
 }
 
-.drawing-head {
+.first-bike {
+  display: inline-flex;
+}
+
+.bike-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.25rem 1rem;
-  margin-bottom: 0.5rem;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
 }
 
-.drawing-title {
+.bike-title {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -130,10 +135,20 @@
   gap: 0.4rem;
 }
 
+.drawing {
+  display: block;
+  margin-top: 1rem;
+}
+
+.now-and-next {
+  margin-top: 1.5rem;
+}
+
 .setup {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  margin-top: 1rem;
   padding: 1.25rem;
 }
 
@@ -154,8 +169,6 @@
   }
 }
 
-/* ── Spalten ───────────────────────────────────────────────────────────────── */
-
 .all-good {
   padding: 1rem 0.9rem;
   font-size: var(--t-sm);
@@ -163,15 +176,26 @@
 }
 
 .legend {
+  display: block;
   margin-top: 0.6rem;
 }
 
-.tally {
-  margin-bottom: 1rem;
+/* ── Gefahren ──────────────────────────────────────────────────────────────
+   Bilanz und letzte Fahrten nebeneinander: die Zahl fasst zusammen, die Zeilen belegen sie. */
+
+.rides {
+  margin-top: 3rem;
 }
 
-/* ── Nächste Fahrt ─────────────────────────────────────────────────────────── */
+.rides-layout {
+  display: grid;
+  gap: 1rem;
+}
 
-.next-ride {
-  margin-top: 2.5rem;
+@media (min-width: 1160px) {
+  .rides-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 3rem;
+    align-items: start;
+  }
 }
