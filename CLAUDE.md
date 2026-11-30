@@ -226,7 +226,10 @@ features/
     Baugruppe" nur wenn vorhanden, „Nicht am Rad" → Keller. Hier sitzt auch der
     Setup-Stepper für ein neues Rad (Radliste und Dashboard „Rad einrichten" führen hierher).
     Darunter `pages/wheels-page` (Rad | Keller) und `pages/cellar-page` (wartende Sätze, Im
-    Regal ohne Platz, Ausgemustertes mit Zurückholen). Die Baugruppen-Seite führt zurück in
+    Regal ohne Platz, Ausgemustertes mit Zurückholen) und `pages/history-page` (**Verlauf**,
+    `GET bikes/<id>/history/`: nach Monat gruppiert, Filter Alle/Tausch/Prüfung/Pflege,
+    Zeilen führen zur Baugruppe; Sätze und Filter in `shared/utils/history.ts`, getestet —
+    der Server liefert nur Daten). Die Baugruppen-Seite führt zurück in
     die Werkstatt. Seltenes (Rad bearbeiten/löschen) bleibt am Stift neben dem Namen.
     **Ein Zustand, vier Seiten:** `services/bike-garage` hält Laden, Ableitungen
     (`board`, `areas`, `due`, `openCount`, ...), offene Blätter und Aktionen. Bewusst
@@ -549,9 +552,10 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
 - `maintenance` → `loadChildren` → `MAINTENANCE_ROUTES`, flach (Pfade relativ zu
   `app/maintenance/`): `''` = Bike-Liste, `bikes/:id` = **Showroom**,
   `bikes/:id/werkstatt` = **Werkstatt**, `bikes/:id/werkstatt/laufraeder` = **Laufräder**,
-  `bikes/:id/werkstatt/keller` = **Keller**, `bikes/:id/baugruppen/:assemblyId` =
-  **Baugruppe**. Die alte Adresse `werkstatt/:assemblyId` leitet auf `baugruppen/` um und
-  muss **hinter** `laufraeder`/`keller` stehen, sonst hält sie die beiden für eine Id. Alle
+  `bikes/:id/werkstatt/keller` = **Keller**, `bikes/:id/werkstatt/verlauf` = **Verlauf**,
+  `bikes/:id/baugruppen/:assemblyId` = **Baugruppe**. Die alte Adresse
+  `werkstatt/:assemblyId` leitet auf `baugruppen/` um und muss **hinter**
+  `laufraeder`/`keller`/`verlauf` stehen, sonst hält sie die drei für eine Id. Alle
   Unterseiten liegen unter `bikes/:id`, damit „Mein Rad" in der Navigation aktiv bleibt
   (`routerLinkActive` ohne `exact`). Ein Shell-Wrapper existiert hier **nicht**: die
   Navigationsleiste liegt global in `core/app.html`.

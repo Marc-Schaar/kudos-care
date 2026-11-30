@@ -21,6 +21,7 @@ import {
   CreateComponentPayload,
   CreateIntervalPayload,
   CreateTemplatePayload,
+  HistoryEvent,
   IntervalLogPayload,
   KudoModelCandidate,
   KudoSetupSuggestion,
@@ -86,6 +87,13 @@ export class BikeService {
   /** Prognose fürs Dashboard: wann fährt man wieder, was wird bis dahin fällig. */
   fetchNextRide(bikeId: number) {
     return this.http.get<NextRideForecast>(`${this.baseUrl}/bikes/${bikeId}/next-ride/`);
+  }
+
+  /** Der Verlauf eines Rads, neueste zuerst. */
+  fetchHistory(bikeId: number): Observable<HistoryEvent[]> {
+    return this.http
+      .get<{ events: HistoryEvent[] }>(`${this.baseUrl}/bikes/${bikeId}/history/`)
+      .pipe(map((response) => response.events));
   }
 
   fetchConditionReport(bikeId: number, refresh = false) {
@@ -303,7 +311,10 @@ export class BikeService {
   // ── Wartungs-Intervalle (Verbrauchsmaterial / Pflege) ──────────────────────
 
   addInterval(bikeId: number, payload: CreateIntervalPayload) {
-    return this.http.post<MaintenanceInterval>(`${this.baseUrl}/bikes/${bikeId}/intervals/`, payload);
+    return this.http.post<MaintenanceInterval>(
+      `${this.baseUrl}/bikes/${bikeId}/intervals/`,
+      payload,
+    );
   }
 
   updateInterval(intervalId: number, patch: Partial<MaintenanceInterval>) {

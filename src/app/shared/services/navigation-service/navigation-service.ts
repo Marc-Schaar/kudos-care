@@ -55,6 +55,14 @@ export class NavigationService {
       'werkstatt',
       'laufraeder',
     ],
+    /** Was am Rad wann passiert ist: Einbau, Prüfung, Pflege, Wechsel. */
+    history: (bikeId: number): RouteCommands => [
+      '/app/maintenance',
+      'bikes',
+      bikeId,
+      'werkstatt',
+      'verlauf',
+    ],
     /** Was gerade nicht am Rad ist: geparkte Sätze, Teile im Regal, Ausgemustertes. */
     cellar: (bikeId: number): RouteCommands => [
       '/app/maintenance',

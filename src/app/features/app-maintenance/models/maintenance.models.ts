@@ -510,6 +510,32 @@ export interface NextRideItem {
   status_then: WarnStatus;
 }
 
+/** Was im Verlauf eines Rads passiert sein kann (`api/history.py` im Backend). */
+export type HistoryEventKind =
+  | 'installed'
+  | 'retired'
+  | 'checked'
+  | 'done'
+  | 'mounted'
+  | 'parked'
+  | 'assembly_retired';
+
+/**
+ * Ein Eintrag aus `GET maintenance/bikes/<id>/history/`. Der Server liefert Daten, keine
+ * Sätze; formuliert wird in `shared/utils/history.ts`.
+ */
+export interface HistoryEvent {
+  date: string;
+  kind: HistoryEventKind;
+  /** Das Ding, um das es geht: Teil, Pflege oder Baugruppe. */
+  title: string;
+  /** Wo es sitzt; leer, wenn das Ding selbst die Baugruppe ist. */
+  where: string;
+  assembly_id: number | null;
+  condition_pct: number | null;
+  note: string;
+}
+
 /** `GET maintenance/bikes/<id>/next-ride/`. Ohne genug Fahrten ist `predicted_date` null. */
 export interface NextRideForecast {
   min_rides: number;

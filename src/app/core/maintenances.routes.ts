@@ -42,13 +42,20 @@ export const MAINTENANCE_ROUTES: Routes = [
       import('../features/app-maintenance/pages/cellar-page/cellar-page').then((m) => m.CellarPage),
   },
   {
+    path: 'bikes/:id/werkstatt/verlauf',
+    loadComponent: () =>
+      import('../features/app-maintenance/pages/history-page/history-page').then(
+        (m) => m.HistoryPage,
+      ),
+  },
+  {
     path: 'bikes/:id/baugruppen/:assemblyId',
     loadComponent: () =>
       import('../features/app-maintenance/pages/assembly-page/assembly-page').then(
         (m) => m.AssemblyPage,
       ),
   },
-  // Alte Adresse, die in Lesezeichen stehen kann. Steht hinter laufraeder/keller, sonst
-  // hielte sie die beiden für eine Baugruppen-Id.
+  // Alte Adresse, die in Lesezeichen stehen kann. Steht hinter laufraeder/keller/verlauf,
+  // sonst hielte sie die drei für eine Baugruppen-Id.
   { path: 'bikes/:id/werkstatt/:assemblyId', redirectTo: 'bikes/:id/baugruppen/:assemblyId' },
 ];

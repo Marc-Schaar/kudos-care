@@ -1,0 +1,85 @@
+<div class="g-page">
+  <a class="g-back" [routerLink]="nav.to.workshop(bikeId())">
+    <app-icon name="chevron-left" [size]="16" />
+    Werkstatt
+  </a>
+  <header class="head">
+    <h1 class="g-title">Verlauf</h1>
+    <p class="g-lead">
+      Was {{ bikeName() ? 'am ' + bikeName() : 'am Rad' }} wann passiert ist: getauscht, geprüft,
+      gepflegt.
+    </p>
+  </header>
+
+  <div class="g-seg filter" role="group" aria-label="Verlauf filtern">
+    @for (option of filters; track option.value) {
+      <button
+        type="button"
+        [attr.aria-pressed]="filter() === option.value"
+        (click)="filter.set(option.value)"
+      >
+        {{ option.label }}
+      </button>
+    }
+  </div>
+
+  @if (failed()) {
+    <div class="g-note warn first">
+      Der Verlauf ließ sich nicht laden.
+      <button type="button" class="g-link-btn" (click)="load()">Noch einmal versuchen</button>
+    </div>
+  } @else if (events() === null) {
+    <app-skeleton class="first" [count]="4" height="56px" />
+  } @else if (months().length === 0) {
+    <p class="g-empty first">
+      @if (filter() === 'all') {
+        Noch nichts passiert. Sobald du in der Werkstatt etwas einbaust, prüfst oder erledigst,
+        steht es hier.
+      } @else {
+        Dazu gibt es noch keinen Eintrag.
+      }
+    </p>
+  } @else {
+    @for (month of months(); track month.key) {
+      <section class="g-section month" [attr.aria-labelledby]="'m-' + month.key">
+        <h2 class="g-section-title month-title" [id]="'m-' + month.key">{{ month.label }}</h2>
+        <ol class="g-card g-rows events">
+          @for (event of month.events; track $index) {
+            <li>
+              @if (event.assembly_id) {
+                <a class="g-row" [routerLink]="nav.to.assembly(bikeId(), event.assembly_id)">
+                  <ng-container *ngTemplateOutlet="row; context: { $implicit: event }" />
+                </a>
+              } @else {
+                <div class="g-row static">
+                  <ng-container *ngTemplateOutlet="row; context: { $implicit: event }" />
+                </div>
+              }
+            </li>
+          }
+        </ol>
+      </section>
+    }
+  }
+</div>
+
+<ng-template #row let-event>
+  <span class="mark" [class]="'kind-' + event.kind">
+    <app-icon [name]="icon(event.kind)" [size]="16" />
+  </span>
+  <span class="g-row-main">
+    <span class="g-row-title">{{ describe(event) }}</span>
+    @if (event.where || event.note) {
+      <span class="g-row-sub">
+        {{ event.where }}
+        @if (event.where && event.note) {
+          ·
+        }
+        @if (event.note) {
+          „{{ event.note }}“
+        }
+      </span>
+    }
+  </span>
+  <time class="g-num when" [attr.datetime]="event.date">{{ event.date | date: 'dd.MM.' }}</time>
+</ng-template>

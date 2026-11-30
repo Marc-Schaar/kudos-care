@@ -1,0 +1,87 @@
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Icon } from '../../../../shared/components/icon/icon';
+import { IconName } from '../../../../shared/components/icon/icons';
+import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
+import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
+import { HistoryEvent, HistoryEventKind } from '../../models/maintenance.models';
+import { BikeService } from '../../services/bike-service/bike-service';
+import {
+  describeEvent,
+  filterHistory,
+  groupByMonth,
+  HistoryFilter,
+} from '../../shared/utils/history';
+
+const ICONS: Record<HistoryEventKind, IconName> = {
+  installed: 'wrench',
+  retired: 'x',
+  assembly_retired: 'x',
+  checked: 'gauge',
+  done: 'check',
+  mounted: 'arrow-left-right',
+  parked: 'archive',
+};
+
+/**
+ * Was am Rad wann passiert ist, neueste zuerst und nach Monat gruppiert. Der Filter trennt die
+ * drei Fragen, mit denen man sucht: wann wurde etwas getauscht, wann geprüft, wann gepflegt?
+ * Liest nur, verändert nichts; jede Zeile führt zur Baugruppe, an der es passiert ist.
+ */
+@Component({
+  selector: 'app-history-page',
+  imports: [DatePipe, Icon, NgTemplateOutlet, RouterLink, Skeleton],
+  templateUrl: './history-page.html',
+  styleUrl: './history-page.css',
+})
+export class HistoryPage {
+  readonly nav = inject(NavigationService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly bikeService = inject(BikeService);
+
+  readonly filters: { value: HistoryFilter; label: string }[] = [
+    { value: 'all', label: 'Alle' },
+    { value: 'swap', label: 'Tausch' },
+    { value: 'check', label: 'Prüfung' },
+    { value: 'care', label: 'Pflege' },
+  ];
+
+  bikeId = signal(0);
+  events = signal<HistoryEvent[] | null>(null);
+  failed = signal(false);
+  filter = signal<HistoryFilter>('all');
+
+  months = computed(() => groupByMonth(filterHistory(this.events() ?? [], this.filter())));
+
+  bikeName = computed(() => {
+    const bike = this.bikeService.selectedBike();
+    return bike?.id === this.bikeId() ? bike.name : null;
+  });
+
+  readonly describe = describeEvent;
+
+  constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      this.bikeId.set(Number(params.get('id')));
+      this.load();
+    });
+  }
+
+  icon(kind: HistoryEventKind): IconName {
+    return ICONS[kind];
+  }
+
+  load() {
+    this.events.set(null);
+    this.failed.set(false);
+    const bikeId = this.bikeId();
+    this.bikeService.fetchHistory(bikeId).subscribe({
+      next: (events) => {
+        if (bikeId === this.bikeId()) this.events.set(events);
+      },
+      error: () => this.failed.set(true),
+    });
+  }
+}
