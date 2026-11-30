@@ -1,6 +1,6 @@
 # 🚴 Kudos Care
 
-**Wartungs-Tracking-App für Fahrräder/Motorräder mit Strava-Integration**, gebaut mit Angular 21 (Standalone Components, Signals) und Tailwind CSS.
+**Wartungs-Tracking-App für Fahrräder mit Strava-Integration**, gebaut mit Angular 21 (Standalone Components, Signals) und Tailwind CSS.
 
 ![Angular](https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
