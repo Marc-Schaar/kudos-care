@@ -36,8 +36,8 @@
         </h1>
         <div class="kc-hero__l">
           <p data-sc-cue="0 0.46 0 0.55">
-            Kudos Care holt deine Fahrten aus Strava und rechnet das Wetter in den Verschleiß jedes
-            Teils ein.
+            Kudos Care liest deine Strava-Fahrten samt Wetter und sagt dir, wann welches Teil fällig
+            ist.
           </p>
           <a
             class="kc-cta"
@@ -49,6 +49,11 @@
         </div>
         <p class="kc-hero__r on-paper" data-sc-cue="0 0.46 0 0.55">Er kennt nur Kilometer.</p>
       </header>
+
+      <!-- Sagt, dass Scrollen hier Fahren heißt. Steht bis zum Vergleich, dann schrumpft das Papier. -->
+      <p class="kc-hint" data-hint aria-hidden="true">
+        <span class="kc-hint__run"></span><span>Scrollen: eine Saison fahren</span>
+      </p>
 
       <!-- Die beiden Zähler. Die Zahlen stehen ausgeschrieben im Urteil weiter unten. -->
       <div class="kc-beat" aria-hidden="true">
@@ -77,7 +82,7 @@
       <!-- Trockene Fahrten -->
       <section class="kc-beat">
         <p class="kc-say kc-l" data-sc-cue="0.85 1.9 0.2 0.2">
-          Trockene Fahrten: Jeder Kilometer zählt einmal.
+          Trocken und mild: Ein Kilometer ist ein Kilometer.
         </p>
         <p class="kc-say kc-r on-paper" data-sc-cue="0.85 1.9 0.2 0.2">Da sind sich beide einig.</p>
       </section>
@@ -86,7 +91,7 @@
 
       <section class="kc-beat">
         <p class="kc-say kc-l" data-sc-cue="3.5 5.05 0.14 0.12">
-          Bei Regen zählt die Kette bis zu doppelt.
+          Nasser Dreck schleift. Bei Regen zählt die Kette bis zu doppelt.
         </p>
         <p class="kc-say kc-r on-paper" data-sc-cue="3.5 5.05 0.14 0.12">
           Der Tacho merkt davon nichts.
@@ -98,6 +103,9 @@
         <div class="kc-verdict kc-l" data-sc-cue="5.1 6.2 0.22 0.1">
           <h2 class="kc-verdict__big">Fällig.</h2>
           <p>Dieselbe Kette: {{ wearAtEnd }} km Verschleiß auf {{ kmAtEnd }} km Strecke.</p>
+          <p class="kc-verdict__note">
+            Kudos Care zeigt das als Ampel: grün, gelb ab 80&nbsp;%, rot ab 100&nbsp;%.
+          </p>
         </div>
         <div class="kc-verdict kc-r on-paper" data-sc-cue="5.1 6.2 0.22 0.1">
           <p class="kc-verdict__big">Noch {{ kmLeft }} km.</p>
@@ -109,6 +117,7 @@
       <section class="kc-beat">
         <div class="kc-control kc-l" data-sc-cue="6.15 7.7 0.14 0.1">
           <h2 class="kc-h2">Dreh am Wetter.</h2>
+          <p class="kc-control__lead">Regen, Hitze, Kälte und Wind treffen jedes Teil anders.</p>
           <div class="kc-sliders">
             <label>
               <span
@@ -208,8 +217,8 @@
         <h2 class="kc-close__title">Wissen, wann es dran ist.</h2>
         <p class="kc-close__weather">{{ closingLine() }}</p>
         <p>
-          Teile einmal anlegen, der Assistent schlägt sie zu deinem Modell vor. Danach zählt jede
-          Strava-Fahrt von selbst.
+          Mit Strava verbinden. Rad anlegen, Kudo schlägt die Teile zu deinem Modell vor.
+          Losfahren: Jede Fahrt zählt von selbst, mit ihrem Wetter.
         </p>
         <a
           class="kc-cta kc-cta--lg"
@@ -217,7 +226,9 @@
           [attr.data-focus-at]="endOfStage"
           >{{ ctaLabel }}</a
         >
-        <p class="kc-foot">Kudos Care · Wartungs-Tracking fürs Fahrrad</p>
+        <p class="kc-foot">
+          Wetterdaten nur mit deiner Einwilligung · Konto jederzeit löschbar
+        </p>
       </section>
 
       <ul class="kc-parts" aria-label="Zustand der Teile am Ende der Beispielsaison">

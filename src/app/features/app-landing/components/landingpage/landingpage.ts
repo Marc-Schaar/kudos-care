@@ -71,6 +71,8 @@ const STATUS_COLORS = { ok: '#c8f060', warn: '#f59e0b', critical: '#f43f5e' } as
 
 /** Wechselt in `landingpage.css` an derselben Breite die Aufteilung von Spalten auf Stapel. */
 const STACKED_QUERY = '(max-width: 760px)';
+/** Bis hier gibt es noch etwas zu scrollen. Danach schrumpft das Papier, auf dem der Hinweis steht. */
+const HINT_END = 9.0;
 
 const de = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
 const de1 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -231,12 +233,16 @@ export class Landingpage implements AfterViewInit, OnDestroy {
       right: 'Zählt keine Tage.',
     },
     {
-      left: 'Der zweite Laufradsatz im Keller sammelt keine Kilometer.',
+      left: 'Wechselst du den Laufradsatz, zählt nur der, der gerade drin ist.',
       right: 'Kennt keinen Keller.',
     },
     {
-      left: 'Meldet sich per E-Mail, wenn ein Teil fällig wird.',
+      left: 'Schreibt dir, bevor ein Teil fällig wird, auch vor deiner nächsten Fahrt.',
       right: 'Schweigt.',
+    },
+    {
+      left: 'Kennt deinen Fahrrhythmus und sagt, was bis zur nächsten Fahrt dran ist.',
+      right: 'Weiß nicht, wann du wieder fährst.',
     },
   ].map((row, i, all) => {
     const start = COMPARE_START + 0.08 + (i * (COMPARE_END - COMPARE_START - 0.2)) / all.length;
@@ -315,6 +321,8 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   private barKm!: HTMLElement;
   private chainOld: HTMLElement | null = null;
   private chainNew: HTMLElement | null = null;
+  private hint: HTMLElement | null = null;
+  private hintGone = false;
 
   private stackedNow = false;
   private shots: ResolvedShot[] = [];
@@ -383,6 +391,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
 
     const canvas = root.querySelector<HTMLCanvasElement>('[data-rain]');
     if (canvas) this.rain = new RainLayer(canvas);
+    this.hint = root.querySelector<HTMLElement>('[data-hint]');
     this.rainCanvas = canvas;
 
     this.stackedQuery = window.matchMedia(STACKED_QUERY);
@@ -653,6 +662,13 @@ export class Landingpage implements AfterViewInit, OnDestroy {
       // Vererbt sich auf die ganze Bühne, also nur schreiben, wenn sie sich wirklich bewegt.
       this.lastDiv = div;
       this.stage.style.setProperty('--div', div.toFixed(4));
+    }
+
+    // Der Hinweis bleibt die ganze Fahrt über stehen und geht erst, wenn das Papier schrumpft.
+    const hintGone = t > HINT_END;
+    if (this.hint && hintGone !== this.hintGone) {
+      this.hintGone = hintGone;
+      this.hint.classList.toggle('is-gone', hintGone);
     }
 
     this.applyCamera(t);

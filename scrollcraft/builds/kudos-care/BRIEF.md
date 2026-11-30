@@ -147,3 +147,13 @@ Wort je Akt, erst danach mit der Kurve oben verglichen.
 | 5 | Kontrolle | zuerst Unruhe | Rad tritt jetzt vor den Reglern zurück, Regen hinter den Text |
 | 6 | Gewissheit | Gewissheit, mit Humor | keine |
 | 7 | Erleichterung | Erleichterung | Regen hört vor dem letzten Bild auf, neue Kette statt Rot |
+
+## Nachtrag: Scroll-Hinweis und Erklärtexte
+
+Auf ausdrücklichen Wunsch des Auftraggebers, gegen die Skill-Regel „kein Scroll-Cue“: eine
+Beschriftung `Scrollen: eine Saison fahren` unten auf dem Papier, ohne Pfeil. Daneben läuft
+ein kurzer Strich wie eine Fahrbahnmarkierung nach unten. Sie erscheint nach 1,2 s und bleibt
+stehen, bis das Papier schrumpft (`HINT_END`, Ende des Vergleichs). Bei reduzierter Bewegung
+entfällt sie, dort scrollt die Seite normal.
+Die Nebentexte erklären jetzt den Ablauf (Strava, Kudo, Ampel, Vorhersage-Mail, Einwilligung);
+der fünfte Vergleich (Fahrrhythmus) bekommt seine Cue-Zeit aus derselben Verteilung.

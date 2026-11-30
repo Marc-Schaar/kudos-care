@@ -238,3 +238,10 @@
     margin: 1.5rem var(--gutter) 0;
   }
 }
+
+/* Ohne gepinnte Bühne scrollt die Seite wie jede andere, ein Hinweis wäre Rauschen. */
+@media (prefers-reduced-motion: reduce) {
+  .kc-hint {
+    display: none;
+  }
+}
