@@ -94,8 +94,17 @@
     translate: 0 calc((var(--div) - var(--div0)) * 100svh);
   }
 
+  /* Titel und Absatz im Fluss statt beide absolut: der Absatz stand vorher bei
+     `3rem + --hero-size * 2.04`, also fest hinter genau zwei Titelzeilen. Bricht der Titel
+     anders um (WebKit misst die Schrift anders als Chromes Emulation), lag er über dem Text. */
+  .kc-hero {
+    display: flex;
+    flex-direction: column;
+    padding-top: 3rem;
+  }
   .kc-hero__title {
-    top: 3rem;
+    position: relative;
+    top: auto;
     display: block;
     padding-inline: var(--gutter);
     font-size: var(--hero-size);
@@ -126,12 +135,10 @@
   }
   .kc-hero__l {
     position: static;
+    padding-inline: var(--gutter);
   }
   .kc-hero__l p {
-    position: absolute;
-    top: calc(3rem + var(--hero-size) * 2.04 + 0.55rem);
-    left: var(--gutter);
-    right: var(--gutter);
+    margin-top: 0.55rem;
   }
   /* Liegt auf dem Papier, deshalb hier dunkel statt Lime. */
   .kc-hero__l .kc-cta {
