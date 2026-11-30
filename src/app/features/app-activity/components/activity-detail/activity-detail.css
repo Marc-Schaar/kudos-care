@@ -102,3 +102,22 @@
   position: relative;
   height: 15rem;
 }
+
+.origin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.5rem;
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+.origin .up {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.origin .g-link-btn {
+  min-height: 2.75rem;
+  text-decoration: none;
+}

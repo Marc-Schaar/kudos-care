@@ -36,7 +36,12 @@ export class NavigationService {
     login: (): RouteCommands => ['/app/login'],
     dashboard: (): RouteCommands => ['/app/dashboard'],
 
+    /** Konto: Anmeldung, Strava-Verbindung, Einwilligungen, Benachrichtigungen. */
+    account: (): RouteCommands => ['/app/konto'],
+
     activities: (): RouteCommands => ['/app/activities'],
+    /** Fahrt ohne Strava: Datei (GPX/FIT/TCX) oder von Hand. */
+    addRide: (): RouteCommands => ['/app/activities', 'neu'],
     /** Radcomputer am Lenker: eigener Vollbild-Bereich, seine Unterseiten führt er selbst. */
     radcomputer: (): RouteCommands => ['/app/radcomputer'],
     activity: (activityId: number): RouteCommands => ['/app/activity', activityId],

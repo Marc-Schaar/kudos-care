@@ -1,3 +1,13 @@
+.list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.list-head .g-btn {
+  text-decoration: none;
+}
+
 .tally {
   display: block;
   margin-top: 1.25rem;

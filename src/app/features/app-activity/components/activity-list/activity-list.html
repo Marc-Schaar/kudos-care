@@ -1,5 +1,11 @@
 <div class="g-page">
-  <h1 class="g-title">Fahrten</h1>
+  <header class="list-head">
+    <h1 class="g-title">Fahrten</h1>
+    <a class="g-btn primary" [routerLink]="nav.to.addRide()">
+      <app-icon name="plus" [size]="16" />
+      Fahrt
+    </a>
+  </header>
 
   @if (loading()) {
     <app-skeleton class="tally" height="5rem" />
@@ -25,7 +31,8 @@
     }
   } @else {
     <p class="g-empty empty">
-      Noch keine Fahrten. Auf der Startseite holt "Mit Strava abgleichen" sie dazu.
+      Noch keine Fahrten. Zeichne eine mit dem Radcomputer auf, lade eine GPX-, FIT- oder TCX-Datei
+      hoch, trag sie von Hand ein — oder verbinde im Konto Strava.
     </p>
   }
 </div>

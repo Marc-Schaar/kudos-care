@@ -1,0 +1,159 @@
+<div class="g-page add">
+  <a class="g-back" [routerLink]="nav.to.activities()">
+    <app-icon name="chevron-left" [size]="16" />
+    Alle Fahrten
+  </a>
+  <h1 class="g-title">Fahrt hinzufügen</h1>
+
+  <div class="g-seg tabs" role="group" aria-label="Art der Erfassung">
+    <button type="button" [attr.aria-pressed]="tab() === 'file'" (click)="setTab('file')">
+      Datei
+    </button>
+    <button type="button" [attr.aria-pressed]="tab() === 'manual'" (click)="setTab('manual')">
+      Von Hand
+    </button>
+  </div>
+
+  <form class="g-form" (ngSubmit)="save()">
+    @if (tab() === 'file') {
+      <label class="drop g-card" for="ride-file">
+        <app-icon name="file" [size]="26" />
+        <span class="drop-text">
+          @if (file(); as f) {
+            <span class="g-num">{{ f.name }}</span>
+            <span class="g-hint">Andere Datei wählen</span>
+          } @else {
+            <span class="drop-title">GPX, FIT oder TCX wählen</span>
+            <span class="g-hint">Vom Garmin, Wahoo oder einer anderen App, bis 25 MB.</span>
+          }
+        </span>
+        <input
+          id="ride-file"
+          class="g-visually-hidden"
+          type="file"
+          accept=".gpx,.fit,.tcx,application/gpx+xml,application/vnd.garmin.tcx+xml"
+          (change)="pickFile($event)"
+        />
+      </label>
+      <p class="g-hint">
+        Die Datei wird aufbewahrt und mit der Fahrt gelöscht. Zeit, Strecke und Ort kommen aus der
+        Datei.
+      </p>
+    } @else {
+      <div class="grid">
+        <div class="g-field">
+          <label class="g-label" for="m-date">Datum</label>
+          <input id="m-date" class="g-input" type="date" name="date" [(ngModel)]="date" />
+        </div>
+        <div class="g-field">
+          <label class="g-label" for="m-time">Start</label>
+          <input id="m-time" class="g-input" type="time" name="time" [(ngModel)]="time" />
+        </div>
+        <div class="g-field">
+          <label class="g-label" for="m-km">Strecke in km</label>
+          <input
+            id="m-km"
+            class="g-input"
+            type="number"
+            inputmode="decimal"
+            min="0.1"
+            step="0.1"
+            name="km"
+            [(ngModel)]="km"
+          />
+        </div>
+        <div class="g-field">
+          <label class="g-label" for="m-dur">Dauer (h:mm)</label>
+          <input
+            id="m-dur"
+            class="g-input"
+            type="text"
+            inputmode="numeric"
+            placeholder="0:45"
+            name="duration"
+            [(ngModel)]="duration"
+          />
+        </div>
+      </div>
+      <p class="g-hint">
+        Ohne Ort gibt es kein Wetter. Die Kilometer zählen trotzdem für alle Teile, die gerade am
+        Rad sind.
+      </p>
+    }
+
+    <div class="g-field">
+      <label class="g-label" for="ride-name">Name <span class="muted">(optional)</span></label>
+      <input id="ride-name" class="g-input" type="text" name="name" [(ngModel)]="name" />
+    </div>
+
+    @if (bikes().length) {
+      @if (bikes().length <= maxPlates) {
+        <fieldset class="plates">
+          <legend class="g-label">Rad</legend>
+          @for (bike of bikes(); track bike.id) {
+            <label class="plate" [class.on]="bikeId() === bike.id">
+              <input
+                type="radio"
+                name="bike"
+                class="g-visually-hidden"
+                [checked]="bikeId() === bike.id"
+                (change)="bikeId.set(bike.id)"
+              />
+              {{ bike.name }}
+            </label>
+          }
+        </fieldset>
+      } @else {
+        <div class="g-field">
+          <label class="g-label" for="ride-bike">Rad</label>
+          <select id="ride-bike" class="g-input" (change)="pickBike($event)">
+            <option value="" [selected]="bikeId() === null">Kein Rad</option>
+            @for (bike of bikes(); track bike.id) {
+              <option [value]="bike.id" [selected]="bikeId() === bike.id">{{ bike.name }}</option>
+            }
+          </select>
+        </div>
+      }
+      <p class="g-hint">Bestimmt, welche Teile die Kilometer bekommen.</p>
+    }
+
+    @if (stravaChoice()) {
+      <div class="g-card strava">
+        <div class="g-row-main">
+          <span class="g-row-title">Auch zu Strava hochladen</span>
+          <span class="g-row-sub">
+            @if (canUpload()) {
+              Ist sie dort schon, verknüpfen wir sie nur.
+            } @else {
+              Dafür fehlt die Strava-Erlaubnis „Aktivitäten hochladen“, siehe Konto.
+            }
+          </span>
+        </div>
+        <button
+          type="button"
+          class="toggle"
+          role="switch"
+          [attr.aria-checked]="uploadToStrava()"
+          [class.on]="uploadToStrava()"
+          [disabled]="!canUpload()"
+          (click)="uploadToStrava.set(!uploadToStrava())"
+        >
+          {{ uploadToStrava() ? 'AN' : 'AUS' }}
+        </button>
+      </div>
+    }
+
+    @if (error(); as message) {
+      <p class="error" role="alert">
+        {{ message }}
+        @if (duplicateId(); as id) {
+          <a class="g-link-btn" [routerLink]="nav.to.activity(id)">Zur vorhandenen Fahrt</a>
+        }
+      </p>
+    }
+
+    <button type="submit" class="g-btn primary save" [disabled]="busy()">
+      {{ busy() ? 'Speichert …' : 'Fahrt speichern' }}
+    </button>
+  </form>
+</div>

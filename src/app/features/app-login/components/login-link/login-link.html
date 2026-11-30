@@ -1,0 +1,87 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="header-eyebrow">KudosCare</div>
+
+    @switch (stage()) {
+      @case ('checking') {
+        <app-skeleton variant="bar" />
+        <h1 class="auth-title">Link wird <span class="title-accent">geprüft</span></h1>
+      }
+
+      @case ('error') {
+        <h1 class="auth-title">Das hat <span class="title-accent">nicht</span> geklappt</h1>
+        <p class="lead" role="alert">{{ errorMessage() }}</p>
+        <a class="btn primary as-link" [routerLink]="nav.to.login()">Neuen Link anfordern</a>
+      }
+
+      @case ('reset') {
+        <h1 class="auth-title">Neues <span class="title-accent">Passwort</span></h1>
+        <p class="lead">Du bist angemeldet. Das alte Passwort brauchst du dafür nicht.</p>
+        <ng-container *ngTemplateOutlet="passwordForm" />
+      }
+
+      @case ('welcome') {
+        <p class="badge"><app-icon name="check" [size]="16" [stroke]="2.2" /> Adresse bestätigt</p>
+        <h1 class="auth-title">Willkommen bei <span class="title-accent">Kudos Care</span></h1>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Passwort festlegen</h2>
+            <span class="optional">Optional</span>
+          </div>
+          <p class="fine">
+            Ohne Passwort meldest du dich jedes Mal per Link an. Mit Passwort geht es auch ohne
+            Postfach.
+          </p>
+          <ng-container *ngTemplateOutlet="passwordForm" />
+        </section>
+
+        <ol class="steps">
+          <li>
+            <strong>Rad anlegen</strong>
+            <span>Hersteller und Modell nennen, Kudo schlägt die Teile vor.</span>
+          </li>
+          <li>
+            <strong>Fahrten erfassen</strong>
+            <span
+              >Mit dem Radcomputer aufzeichnen, als GPX/FIT/TCX hochladen oder von Hand
+              eintragen.</span
+            >
+          </li>
+          <li>
+            <strong>Strava verbinden (optional)</strong>
+            <span
+              >Im Konto. Dann kommen deine Strava-Fahrten dazu, und was du hier aufzeichnest, landet
+              dort.</span
+            >
+          </li>
+        </ol>
+
+        <button type="button" class="btn primary" (click)="continue()">Rad anlegen</button>
+      }
+    }
+  </div>
+</div>
+
+<ng-template #passwordForm>
+  <form class="stack" (ngSubmit)="savePassword()">
+    <div class="field">
+      <label class="field-label" for="new-password">Neues Passwort</label>
+      <input
+        id="new-password"
+        class="field-input"
+        type="password"
+        name="password"
+        autocomplete="new-password"
+        [(ngModel)]="password"
+      />
+      <span class="fine">Mindestens 8 Zeichen, nicht nur Ziffern.</span>
+    </div>
+    @if (passwordError(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+    <button type="submit" class="btn" [class.primary]="stage() === 'reset'" [disabled]="busy()">
+      {{ busy() ? 'Speichert …' : 'Passwort speichern' }}
+    </button>
+  </form>
+</ng-template>

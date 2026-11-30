@@ -1,0 +1,362 @@
+@if (user(); as u) {
+  <div class="g-page account">
+    <header>
+      <h1 class="g-title">Konto</h1>
+    </header>
+
+    <!-- ── Anmeldung ─────────────────────────────────────────────── -->
+    <section class="g-section">
+      <h2 class="group">Anmeldung</h2>
+      <div class="g-card g-rows">
+        @if (editingEmail()) {
+          <form class="g-form pad" (ngSubmit)="saveEmail()">
+            <div class="g-field">
+              <label class="g-label" for="acc-email">E-Mail-Adresse</label>
+              <input
+                id="acc-email"
+                class="g-input"
+                type="email"
+                name="email"
+                autocomplete="email"
+                placeholder="du@example.de"
+                [(ngModel)]="emailDraft"
+              />
+            </div>
+            <p class="g-hint">
+              An diese Adresse gehen Warnungen und Anmeldelinks. Eine neue Adresse bestätigst du per
+              Link, erst dann meldest du dich damit an.
+            </p>
+            <div class="g-actions">
+              <button type="button" class="g-btn" (click)="editingEmail.set(false)">
+                Abbrechen
+              </button>
+              <button type="submit" class="g-btn primary" [disabled]="saving()">Speichern</button>
+            </div>
+          </form>
+        } @else {
+          <div class="g-row">
+            <div class="g-row-main">
+              <span class="g-row-title">{{ u.email || 'Keine E-Mail hinterlegt' }}</span>
+              @if (u.email && u.email_verified) {
+                <span class="g-row-sub verified">
+                  <app-icon name="check" [size]="14" [stroke]="2.4" />
+                  Bestätigt, damit meldest du dich an
+                </span>
+              } @else if (u.email) {
+                <span class="g-row-sub">
+                  Noch nicht bestätigt. Erst danach kannst du dich ohne Strava anmelden.
+                </span>
+              } @else {
+                <span class="g-row-sub">Ohne Adresse gibt es keine Warnungen per Mail.</span>
+              }
+            </div>
+            <button type="button" class="g-link-btn" (click)="startEditingEmail()">
+              {{ u.email ? 'Ändern' : 'Eintragen' }}
+            </button>
+          </div>
+          @if (needsVerification()) {
+            <div class="g-row">
+              <span class="g-row-main g-row-sub">Kein Link bekommen?</span>
+              <button
+                type="button"
+                class="g-link-btn"
+                [disabled]="saving()"
+                (click)="resendVerification()"
+              >
+                Link schicken
+              </button>
+            </div>
+          }
+        }
+
+        @if (editingPassword()) {
+          <form class="g-form pad" (ngSubmit)="savePassword()">
+            @if (u.has_password) {
+              <div class="g-field">
+                <label class="g-label" for="acc-pw-current">Bisheriges Passwort</label>
+                <input
+                  id="acc-pw-current"
+                  class="g-input"
+                  type="password"
+                  name="current"
+                  autocomplete="current-password"
+                  [(ngModel)]="currentPassword"
+                />
+              </div>
+            }
+            <div class="g-field">
+              <label class="g-label" for="acc-pw-new">Neues Passwort</label>
+              <input
+                id="acc-pw-new"
+                class="g-input"
+                type="password"
+                name="password"
+                autocomplete="new-password"
+                [(ngModel)]="password"
+              />
+              <span class="g-hint">Mindestens 8 Zeichen, nicht nur Ziffern.</span>
+            </div>
+            @if (passwordError(); as message) {
+              <p class="error" role="alert">{{ message }}</p>
+            }
+            <div class="g-actions">
+              <button type="button" class="g-btn" (click)="editingPassword.set(false)">
+                Abbrechen
+              </button>
+              <button type="submit" class="g-btn primary" [disabled]="saving()">Speichern</button>
+            </div>
+          </form>
+        } @else {
+          <div class="g-row">
+            <div class="g-row-main">
+              <span class="g-row-title">Passwort</span>
+              <span class="g-row-sub">
+                @if (!u.login_email) {
+                  Geht, sobald deine Adresse bestätigt ist
+                } @else if (u.has_password) {
+                  Gesetzt
+                } @else {
+                  Nicht gesetzt, Anmeldung per Link
+                }
+              </span>
+            </div>
+            <button
+              type="button"
+              class="g-link-btn"
+              [disabled]="!u.login_email"
+              (click)="editingPassword.set(true)"
+            >
+              {{ u.has_password ? 'Ändern' : 'Festlegen' }}
+            </button>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- ── Strava ────────────────────────────────────────────────── -->
+    <section class="g-section">
+      <h2 class="group">Strava</h2>
+      @if (!u.strava_connected) {
+        <div class="g-card pad stack">
+          <span class="g-row-title">Nicht verbunden</span>
+          <p class="g-hint">
+            Verbunden kommen deine Strava-Fahrten dazu, gleichnamige Räder werden zugeordnet, und
+            was du hier aufzeichnest, lädt Kudos Care zu Strava hoch. Doppelt wird dabei nichts.
+          </p>
+          <button type="button" class="strava-btn" (click)="connectStrava()">
+            <img
+              src="strava/btn_strava_connect_with_orange.svg"
+              alt="Connect with Strava"
+              width="237"
+              height="48"
+            />
+          </button>
+        </div>
+      } @else {
+        <div class="g-card g-rows">
+          <div class="g-row">
+            <div class="g-row-main">
+              <span class="g-row-title">Verbunden</span>
+              <span class="g-row-sub g-num">Athlet {{ u.athlete_id }}</span>
+            </div>
+            <button type="button" class="g-btn" (click)="sync()">Abgleichen</button>
+          </div>
+          <div class="g-row">
+            <div class="g-row-main">
+              <span class="g-row-title">Neue Fahrten hochladen</span>
+              <span class="g-row-sub">Radcomputer, Dateien, von Hand. Je Fahrt abwählbar.</span>
+            </div>
+            <button
+              type="button"
+              class="toggle"
+              role="switch"
+              [attr.aria-checked]="u.auto_upload_to_strava"
+              [class.on]="u.auto_upload_to_strava"
+              [disabled]="saving()"
+              (click)="toggle('auto_upload_to_strava')"
+            >
+              {{ u.auto_upload_to_strava ? 'AN' : 'AUS' }}
+            </button>
+          </div>
+          @if (!u.can_upload) {
+            <div class="g-row">
+              <div class="g-row-main">
+                <span class="g-row-title">Erlaubnis „Aktivitäten hochladen“ fehlt</span>
+                <span class="g-row-sub">
+                  Strava ließ sie beim Verbinden abwählen. Ohne sie bleiben neue Fahrten nur hier.
+                </span>
+              </div>
+              <button type="button" class="g-link-btn" (click)="connectStrava()">
+                Bei Strava erlauben
+              </button>
+            </div>
+          }
+          @if (confirmingDisconnect()) {
+            <div class="pad stack confirm" role="alertdialog" aria-labelledby="disc-title">
+              <h3 id="disc-title" class="confirm-title">Strava trennen?</h3>
+              <p class="g-hint">
+                Strava verlangt, dass wir dann alles löschen, was wir von dort bekommen haben. Auf
+                Strava selbst wird nichts gelöscht.
+              </p>
+              <ul class="facts">
+                <li>
+                  <span class="g-num n">{{ stravaRides() ?? '…' }}</span>
+                  <span>
+                    <strong>Fahrten von Strava werden gelöscht</strong>
+                    <span class="g-hint">
+                      Mit Karte, Wetter und Verlauf. Jahresbilanz und Gesamt-km der Räder werden
+                      kleiner.
+                    </span>
+                  </span>
+                </li>
+                <li>
+                  <app-icon class="n" name="check" [size]="20" [stroke]="2.2" />
+                  <span>
+                    <strong>Eigene Fahrten bleiben</strong>
+                    <span class="g-hint">Im Radcomputer aufgezeichnet oder importiert.</span>
+                  </span>
+                </li>
+                <li>
+                  <app-icon class="n" name="check" [size]="20" [stroke]="2.2" />
+                  <span>
+                    <strong>Verschleiß bleibt, wo er ist</strong>
+                    <span class="g-hint">
+                      Kette, Reifen und Intervalle behalten ihre Kilometer und ihre Ampel.
+                    </span>
+                  </span>
+                </li>
+              </ul>
+              <p class="g-hint">Du bekommst eine Bestätigung per Mail.</p>
+              <div class="g-actions">
+                <button type="button" class="g-btn" (click)="confirmingDisconnect.set(false)">
+                  Abbrechen
+                </button>
+                <button
+                  type="button"
+                  class="g-btn danger"
+                  [disabled]="disconnecting()"
+                  (click)="disconnect()"
+                >
+                  {{ disconnecting() ? 'Trennt …' : 'Trennen und löschen' }}
+                </button>
+              </div>
+            </div>
+          } @else {
+            <div class="g-row">
+              <span class="g-row-main g-row-sub">
+                Trennen löscht die Fahrten, die von Strava kommen. Deine eigenen und der
+                Verschleiß-Stand bleiben.
+              </span>
+              <button type="button" class="g-link-btn danger-text" (click)="requestDisconnect()">
+                Trennen
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- ── Daten an Dritte ───────────────────────────────────────── -->
+    <section class="g-section">
+      <h2 class="group">Daten an Dritte</h2>
+      <div class="g-card g-rows">
+        <div class="g-row">
+          <span class="g-row-main g-row-title">Wetter für neue Fahrten</span>
+          <button
+            type="button"
+            class="toggle"
+            role="switch"
+            [attr.aria-checked]="u.weather_consent"
+            [class.on]="u.weather_consent"
+            [disabled]="saving()"
+            (click)="toggle('weather_consent')"
+          >
+            {{ u.weather_consent ? 'AN' : 'AUS' }}
+          </button>
+        </div>
+        <div class="g-row">
+          <div class="g-row-main">
+            <span class="g-row-title">Regen entlang der Strecke</span>
+            <span class="g-row-sub"
+              >Auf etwa 1 km gerundete Streckenpunkte gehen an Open-Meteo.</span
+            >
+          </div>
+          <button
+            type="button"
+            class="toggle"
+            role="switch"
+            [attr.aria-checked]="u.route_weather_consent"
+            [class.on]="u.route_weather_consent"
+            [disabled]="saving() || !u.weather_consent"
+            (click)="toggle('route_weather_consent')"
+          >
+            {{ u.route_weather_consent ? 'AN' : 'AUS' }}
+          </button>
+        </div>
+        <div class="g-row">
+          <span class="g-row-main g-row-title">KI-Texte</span>
+          <button
+            type="button"
+            class="toggle"
+            role="switch"
+            [attr.aria-checked]="u.ai_consent"
+            [class.on]="u.ai_consent"
+            [disabled]="saving()"
+            (click)="toggle('ai_consent')"
+          >
+            {{ u.ai_consent ? 'AN' : 'AUS' }}
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="g-section">
+      <div class="g-card g-rows">
+        <div class="g-row">
+          <div class="g-row-main">
+            <span class="g-row-title">Benachrichtigungen</span>
+            <span class="g-row-sub">Warnungen und Vorhersagen per Mail.</span>
+          </div>
+          <button
+            type="button"
+            class="toggle"
+            role="switch"
+            [attr.aria-checked]="u.email_notifications_enabled"
+            [class.on]="u.email_notifications_enabled"
+            [disabled]="saving()"
+            (click)="toggle('email_notifications_enabled')"
+          >
+            {{ u.email_notifications_enabled ? 'AN' : 'AUS' }}
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="g-section g-danger-zone">
+      <button type="button" class="g-btn" (click)="logout()">Abmelden</button>
+      @if (confirmingDelete()) {
+        <p class="g-hint">
+          Konto endgültig löschen? Alle Fahrten, Räder und Komponenten werden entfernt. Das lässt
+          sich nicht rückgängig machen.
+        </p>
+        <div class="g-actions">
+          <button type="button" class="g-btn" (click)="confirmingDelete.set(false)">
+            Abbrechen
+          </button>
+          <button
+            type="button"
+            class="g-btn danger"
+            [disabled]="deleting()"
+            (click)="deleteAccount()"
+          >
+            {{ deleting() ? 'Löscht …' : 'Endgültig löschen' }}
+          </button>
+        </div>
+      } @else {
+        <button type="button" class="g-link-btn danger-text" (click)="confirmingDelete.set(true)">
+          Konto löschen
+        </button>
+      }
+    </section>
+  </div>
+}

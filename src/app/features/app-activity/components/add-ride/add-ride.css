@@ -1,0 +1,133 @@
+.add {
+  max-width: 36rem;
+}
+
+.tabs {
+  margin: 1.25rem 0;
+}
+
+.drop {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem;
+  border-style: dashed;
+  border-color: var(--border-strong);
+  cursor: pointer;
+}
+.drop app-icon {
+  flex: none;
+  color: var(--accent);
+}
+.drop:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.drop-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.drop-title {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.plates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.plates legend {
+  width: 100%;
+  margin-bottom: 0.3rem;
+}
+.plate {
+  flex: 1 1 7rem;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-m);
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+}
+.plate.on {
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+.plate:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.strava {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+}
+
+/* AN/AUS wie auf der Konto-Seite: Form und Wort, nicht nur Farbe. */
+.toggle {
+  flex: none;
+  min-width: 3rem;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.6rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-data);
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+.toggle::before {
+  content: '';
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+.toggle.on {
+  color: var(--accent);
+}
+.toggle.on::before {
+  background: currentColor;
+}
+.toggle:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.error {
+  margin: 0;
+  color: var(--critical);
+  font-size: var(--t-sm);
+}
+
+.save {
+  width: 100%;
+}

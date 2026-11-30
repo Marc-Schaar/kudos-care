@@ -1,21 +1,31 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { HttpContext } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 
+import { SKIP_ERROR_TOAST } from '../../../core/interceptors/error-interceptor/error-interceptor';
+
 import { NavigationService } from '../../../shared/services/navigation-service/navigation-service';
+import { StravaService } from '../../../shared/services/strava-service/strava-service';
 import { fmtTime, num } from '../core/format';
 import { RC } from '../core/paths';
 import { RideRecorder } from '../core/ride-recorder';
 import { RouteShape, SHAPE_H, SHAPE_W, defaultRideName, routeShape } from '../core/ride-summary';
 import { RideSync, UploadDraft, emptyDraft } from '../core/ride-sync';
 import { store } from '../core/storage';
-import { ActivityTags, KudosBike, RideSportType, Strava } from '../core/strava';
+import { KudosBike, RideSportType, Strava } from '../core/strava';
 import { Toasts } from '../core/toasts';
 import { SubHeader } from './sub-header';
 
 /** So lange bleibt „Verwerfen“ nach dem ersten Tippen scharf. */
 const DISCARD_ARM_MS = 4000;
-/** Zuletzt gewähltes Rad: Wer pendelt, fährt fast immer dasselbe. Nur eine Bequemlichkeit. */
-const LAST_BIKE_KEY = 'radcomputer.lastBike';
+/** Zuletzt gewähltes Rad (Kudos-Id): Wer pendelt, fährt fast immer dasselbe. Nur eine Bequemlichkeit. */
+const LAST_BIKE_KEY = 'radcomputer.lastBikeId';
+/** Nach dem Speichern so oft nach dem Strava-Upload fragen, dann reicht die Fahrtseite. */
+const UPLOAD_POLLS = 30;
+const UPLOAD_POLL_MS = 4000;
+
+/** Wo der Upload zu Strava gerade steht, aus Sicht der Fertig-Seite. */
+export type UploadView = 'off' | 'pending' | 'done' | 'failed' | 'scope_missing';
 
 export const SPORT_TYPES: readonly { value: RideSportType; label: string }[] = [
   { value: 'Ride', label: 'Radfahrt' },
@@ -59,7 +69,8 @@ interface DoneSummary {
   route: RouteShape | null;
   facts: Facts;
   tags: string[];
-  activityId: number | null;
+  /** Die Fahrt in Kudos Care, `null` nach „nur als Datei gesichert“ */
+  rideId: number | null;
   notice: string | null;
 }
 
@@ -82,8 +93,10 @@ export class SavePage {
   protected readonly sync = inject(RideSync);
   protected readonly strava = inject(Strava);
   protected readonly kudos = inject(NavigationService);
+  private readonly account = inject(StravaService);
   private readonly toasts = inject(Toasts);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly viewBox = `0 0 ${SHAPE_W} ${SHAPE_H}`;
   protected readonly armMs = DISCARD_ARM_MS;
@@ -93,6 +106,24 @@ export class SavePage {
   protected readonly uploadError = signal<string | null>(null);
   protected readonly discardArmed = signal(false);
   protected readonly done = signal<DoneSummary | null>(null);
+  protected readonly upload = signal<{
+    view: UploadView;
+    stravaId: number | null;
+    error: string | null;
+  }>({
+    view: 'off',
+    stravaId: null,
+    error: null,
+  });
+  private pollTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** Zu Strava hochladen? Ohne eigene Wahl gilt die Einstellung im Konto. */
+  protected readonly uploadOn = computed(() => {
+    const chosen = this.draft().uploadToStrava;
+    if (chosen != null) return chosen;
+    const user = this.account.user();
+    return !!user?.strava_connected && !!user.auto_upload_to_strava && !!user.can_upload;
+  });
   protected readonly bikes = signal<KudosBike[]>([]);
   /** Bis zu so vielen Rädern stehen alle als Platten da, darüber ein Auswahlfeld. */
   protected readonly maxBikePlates = 4;
@@ -121,21 +152,13 @@ export class SavePage {
     };
   });
 
-  protected readonly sendLabel = computed(() => {
-    switch (this.sync.phase()) {
-      case 'sending':
-        return 'Sendet …';
-      case 'processing':
-        return 'Strava verarbeitet …';
-      case 'tagging':
-        return 'Rad und Art setzen …';
-      default:
-        return 'Zu Strava senden';
-    }
-  });
+  protected readonly sendLabel = computed(() =>
+    this.sync.saving() ? 'Speichert …' : 'Fahrt speichern',
+  );
 
   constructor() {
     void this.loadBikes();
+    this.destroyRef.onDestroy(() => this.stopPolling());
   }
 
   private async loadBikes(): Promise<void> {
@@ -143,11 +166,11 @@ export class SavePage {
       const bikes = await this.strava.bikes();
       this.bikes.set(bikes);
       // Zuletzt benutztes Rad vorschlagen, solange es noch existiert und nichts gewählt ist.
-      const last = store.get<string>(LAST_BIKE_KEY);
-      const bike = bikes.find((b) => b.strava_bike_id === last);
-      if (bike && !this.draft().gearId) this.applyBike(bike);
+      const last = store.get<number>(LAST_BIKE_KEY);
+      const bike = bikes.find((b) => b.id === last) ?? (bikes.length === 1 ? bikes[0] : null);
+      if (bike && this.draft().bikeId == null) this.applyBike(bike);
     } catch {
-      // Ohne Netz oder ohne Räder: Strava nimmt sein Standardrad.
+      // Ohne Netz oder ohne Räder: die Fahrt zählt dann für kein Rad.
       this.bikes.set([]);
     }
   }
@@ -158,19 +181,25 @@ export class SavePage {
   }
 
   protected setBike(event: Event): void {
-    this.pickBike((event.target as HTMLSelectElement).value);
+    const value = (event.target as HTMLSelectElement).value;
+    this.pickBike(value ? Number(value) : null);
   }
 
-  protected pickBike(gearId: string): void {
-    const bike = this.bikes().find((b) => b.strava_bike_id === gearId);
+  protected pickBike(bikeId: number | null): void {
+    const bike = this.bikes().find((b) => b.id === bikeId);
     if (bike) this.applyBike(bike);
-    else this.draft.update((d) => ({ ...d, gearId: '' }));
+    else this.draft.update((d) => ({ ...d, bikeId: null }));
+  }
+
+  protected toggleUpload(): void {
+    const next = !this.uploadOn();
+    this.draft.update((d) => ({ ...d, uploadToStrava: next }));
   }
 
   private applyBike(bike: KudosBike): void {
     this.draft.update((d) => ({
       ...d,
-      gearId: bike.strava_bike_id ?? '',
+      bikeId: bike.id,
       sportType: d.sportTypeChosen ? d.sportType : (SPORT_BY_BIKE_TYPE[bike.bike_type] ?? 'Ride'),
     }));
   }
@@ -192,33 +221,70 @@ export class SavePage {
     if (result === 'downloaded' || result === 'shared') this.exported.set(true);
   }
 
-  /** Ist die Fahrt auf Strava, ist sie abgeschlossen: Ergebnis zeigen, Fahrt zurücksetzen. */
-  protected async upload(event: Event): Promise<void> {
+  /**
+   * Speichert die Fahrt in Kudos Care. Danach ist sie abgeschlossen: Ergebnis zeigen, Fahrt
+   * zurücksetzen. Der Upload zu Strava läuft im Backend weiter; die Seite fragt eine Weile
+   * nach, wie weit er ist.
+   */
+  protected async save(event: Event): Promise<void> {
     event.preventDefault();
-    if (!this.ride.hasData() || this.sync.uploading()) return;
+    if (!this.ride.hasData() || this.sync.saving()) return;
     const d = this.draft();
     const name = d.name.trim() || this.suggestedName();
     this.uploadError.set(null);
     try {
-      const outcome = await this.sync.upload({
-        name,
-        description: d.description,
-        commute: d.commute,
-        trainer: d.trainer,
-        tags: tagsFor(d),
-      });
-      if (d.gearId) store.set(LAST_BIKE_KEY, d.gearId);
+      const res = await this.sync.save(name, { ...d, uploadToStrava: this.uploadOn() });
+      if (d.bikeId != null) store.set(LAST_BIKE_KEY, d.bikeId);
+      this.sync.forgetRideId();
+      const view = uploadView(res.strava_upload.status);
+      this.upload.set({ view, stravaId: res.strava_id, error: null });
       this.complete(true, {
-        headline: outcome.activityId ? 'Auf Strava gespeichert' : 'Hochgeladen',
-        name,
-        activityId: outcome.activityId,
-        notice:
-          outcome.tagsProblem ??
-          (outcome.activityId ? null : 'Strava verarbeitet die Fahrt noch. Sie erscheint gleich.'),
+        headline: res.created ? 'In Kudos Care gespeichert' : 'War schon gespeichert',
+        name: res.name || name,
+        rideId: res.id,
+        notice: null,
       });
+      if (view === 'pending') this.pollUpload(res.id, UPLOAD_POLLS);
     } catch (err) {
-      this.uploadError.set(err instanceof Error ? err.message : 'Upload fehlgeschlagen.');
+      this.uploadError.set(err instanceof Error ? err.message : 'Speichern fehlgeschlagen.');
     }
+  }
+
+  private pollUpload(rideId: number, left: number): void {
+    this.stopPolling();
+    if (left <= 0) return;
+    this.pollTimer = setTimeout(() => {
+      this.account
+        .fetchRideUpload(rideId, new HttpContext().set(SKIP_ERROR_TOAST, true))
+        .subscribe({
+          next: (res) => {
+            const view = res.strava_id ? 'done' : uploadView(res.strava_upload.status);
+            this.upload.set({
+              view,
+              stravaId: res.strava_id,
+              error: res.strava_upload.error ?? null,
+            });
+            if (view === 'pending') this.pollUpload(rideId, left - 1);
+          },
+          error: () => this.pollUpload(rideId, left - 1),
+        });
+    }, UPLOAD_POLL_MS);
+  }
+
+  private stopPolling(): void {
+    if (this.pollTimer) clearTimeout(this.pollTimer);
+    this.pollTimer = null;
+  }
+
+  protected retryUpload(): void {
+    const rideId = this.done()?.rideId;
+    if (rideId == null) return;
+    this.account.retryStravaUpload(rideId).subscribe({
+      next: () => {
+        this.upload.set({ view: 'pending', stravaId: null, error: null });
+        this.pollUpload(rideId, UPLOAD_POLLS);
+      },
+    });
   }
 
   /** Nach dem Export ohne Strava abschließen. */
@@ -226,14 +292,15 @@ export class SavePage {
     this.complete(false, {
       headline: 'Als Datei gesichert',
       name: this.draft().name.trim() || this.suggestedName(),
-      activityId: null,
+      rideId: null,
       notice: null,
     });
+    this.upload.set({ view: 'off', stravaId: null, error: null });
   }
 
   private complete(
     uploaded: boolean,
-    result: Pick<DoneSummary, 'headline' | 'name' | 'activityId' | 'notice'>,
+    result: Pick<DoneSummary, 'headline' | 'name' | 'rideId' | 'notice'>,
   ): void {
     const d = this.draft();
     const startedAt = this.ride.stats().startedAt;
@@ -260,7 +327,7 @@ export class SavePage {
 
   private tagLabels(d: UploadDraft): string[] {
     const labels: string[] = [];
-    const bike = this.bikes().find((b) => b.strava_bike_id === d.gearId);
+    const bike = this.bikes().find((b) => b.id === d.bikeId);
     if (bike) labels.push(bike.name);
     if (d.sportType !== 'Ride') {
       labels.push(SPORT_TYPES.find((t) => t.value === d.sportType)?.label ?? d.sportType);
@@ -270,6 +337,7 @@ export class SavePage {
   }
 
   protected newRide(): void {
+    this.stopPolling();
     this.done.set(null);
     void this.router.navigateByUrl(RC.ride);
   }
@@ -291,11 +359,10 @@ export class SavePage {
   }
 }
 
-/** Nur was vom Standard abweicht, geht an Strava. */
-export function tagsFor(d: UploadDraft): ActivityTags {
-  const tags: ActivityTags = {};
-  if (d.sportType !== 'Ride') tags.sport_type = d.sportType;
-  if (d.gearId) tags.gear_id = d.gearId;
-  if (d.hideFromHome) tags.hide_from_home = true;
-  return tags;
+function uploadView(status: string): UploadView {
+  if (status === 'done') return 'done';
+  if (status === 'failed') return 'failed';
+  if (status === 'scope_missing') return 'scope_missing';
+  if (status === 'pending' || status === 'processing') return 'pending';
+  return 'off';
 }

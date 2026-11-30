@@ -6,31 +6,121 @@
       <div class="loading-bar"></div>
       <h1 class="auth-title">Wird <span class="title-accent">geprüft</span></h1>
       <p class="auth-sub">Sitzung wird geprüft …</p>
+    } @else if (mode() === 'sent') {
+      <h1 class="auth-title">Schau ins <span class="title-accent">Postfach</span></h1>
+      <p class="lead">
+        Wir haben einen Link an <strong>{{ email.trim() }}</strong> geschickt.
+        @if (sentForReset()) {
+          Damit meldest du dich an und legst gleich danach ein neues Passwort fest.
+        } @else {
+          Ein Klick darauf, und du bist drin.
+        }
+      </p>
+      <dl class="validity">
+        <div>
+          <dt class="g-num">15 min</dt>
+          <dd>gilt ein Anmeldelink, und nur einmal.</dd>
+        </div>
+        <div>
+          <dt class="g-num">3 Tage</dt>
+          <dd>gilt der Link, wenn er ein neues Konto anlegt.</dd>
+        </div>
+      </dl>
+      <p class="fine">Nichts angekommen? Schau im Spam-Ordner nach.</p>
+      @if (error(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+      <div class="stack">
+        <button type="button" class="btn" (click)="resend()" [disabled]="busy() || cooldown() > 0">
+          {{ cooldown() > 0 ? 'Erneut schicken (' + cooldown() + ' s)' : 'Erneut schicken' }}
+        </button>
+        <button type="button" class="link-btn" (click)="setMode('link')">
+          Andere Adresse eingeben
+        </button>
+      </div>
     } @else {
       <h1 class="auth-title">Verschleiß im <span class="title-accent">Griff</span></h1>
-      <p class="auth-sub">
-        Verbinde dein Strava-Profil, um den wetterabhängigen Verschleiß deiner Komponenten zu
-        tracken.
-      </p>
+      <p class="lead">Melde dich mit deiner E-Mail-Adresse an. Strava ist optional.</p>
 
-      <label class="consent">
-        <input
-          type="checkbox"
-          [checked]="weatherConsent()"
-          (change)="weatherConsent.set($any($event.target).checked)"
-        />
-        <span>
-          Wetter einrechnen: Startkoordinaten und Datum jeder Fahrt gehen dafür an Open-Meteo. Ohne
-          das zählt jeder Kilometer einmal. Jederzeit im Benutzermenü widerrufbar.
-          <a [routerLink]="nav.to.privacy()">Mehr dazu</a>
-        </span>
-      </label>
+      @if (mode() === 'link') {
+        <form class="stack" (ngSubmit)="sendLink()">
+          <div class="field">
+            <label class="field-label" for="login-email">E-Mail</label>
+            <input
+              id="login-email"
+              class="field-input"
+              type="email"
+              name="email"
+              autocomplete="email"
+              placeholder="du@example.de"
+              [(ngModel)]="email"
+            />
+          </div>
+          <label class="consent">
+            <input
+              type="checkbox"
+              [checked]="weatherConsent()"
+              (change)="weatherConsent.set($any($event.target).checked)"
+            />
+            <span>
+              Wetter einrechnen: Startpunkt und Datum jeder Fahrt gehen an Open-Meteo. Jederzeit im
+              Konto widerrufbar.
+              <a [routerLink]="nav.to.privacy()">Mehr dazu</a>
+            </span>
+          </label>
+          @if (error(); as message) {
+            <p class="form-error" role="alert">{{ message }}</p>
+          }
+          <button type="submit" class="btn primary" [disabled]="busy()">
+            {{ busy() ? 'Wird verschickt …' : 'Anmeldelink schicken' }}
+          </button>
+          <p class="fine center">
+            Noch kein Konto? Der Link legt es an. Ein Passwort brauchst du nicht.
+          </p>
+        </form>
+        <button type="button" class="link-btn" (click)="setMode('password')">
+          Mit Passwort anmelden
+        </button>
+      } @else {
+        <form class="stack" (ngSubmit)="loginWithPassword()">
+          <div class="field">
+            <label class="field-label" for="login-email-pw">E-Mail</label>
+            <input
+              id="login-email-pw"
+              class="field-input"
+              type="email"
+              name="email"
+              autocomplete="username"
+              [(ngModel)]="email"
+            />
+          </div>
+          <div class="field">
+            <label class="field-label" for="login-password">Passwort</label>
+            <input
+              id="login-password"
+              class="field-input"
+              type="password"
+              name="password"
+              autocomplete="current-password"
+              [(ngModel)]="password"
+            />
+          </div>
+          @if (error(); as message) {
+            <p class="form-error" role="alert">{{ message }}</p>
+          }
+          <button type="submit" class="btn primary" [disabled]="busy()">
+            {{ busy() ? 'Meldet an …' : 'Anmelden' }}
+          </button>
+        </form>
+        <div class="row-links">
+          <button type="button" class="link-btn" (click)="sendLink('reset')">
+            Passwort vergessen?
+          </button>
+          <button type="button" class="link-btn" (click)="setMode('link')">Lieber per Link</button>
+        </div>
+      }
 
-      <p class="auth-hint">
-        Strava fragt auch, ob Kudos Care Aktivitäten hochladen und private Routen lesen darf. Das
-        braucht nur der Radcomputer, um aufgezeichnete Fahrten zu Strava zu senden. Du kannst es
-        dort abwählen und später nachholen.
-      </p>
+      <div class="divider" aria-hidden="true"><span>oder</span></div>
 
       <button (click)="connectWithStrava()" class="strava-btn" type="button">
         <img
@@ -40,17 +130,13 @@
           height="48"
         />
       </button>
+      <p class="fine center">
+        Mit Strava kommen deine Fahrten von selbst. Verbinden geht auch später im Konto.
+      </p>
 
       @if (devLoginEnabled) {
         <button (click)="devLogin()" class="dev-login-btn" type="button">Dev-Login (Mock)</button>
       }
-
-      <p class="switch-account-hint">
-        Nicht du oder möchtest ein anderes Strava-Konto verbinden?
-        <a href="https://www.strava.com/logout" target="_blank" rel="noopener"
-          >Zuerst bei Strava abmelden</a
-        >, danach hier erneut verbinden.
-      </p>
     }
 
     <p class="landing-hint">Neu hier? <a [routerLink]="nav.to.landing()">Was ist Kudos Care?</a></p>

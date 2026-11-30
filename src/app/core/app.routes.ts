@@ -30,6 +30,12 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'login', pathMatch: 'full' },
       { path: 'login', component: Login },
+      // Der Link aus der Mail (Anmelden, Konto anlegen, Passwort vergessen).
+      {
+        path: 'login/link',
+        loadComponent: () =>
+          import('../features/app-login/components/login-link/login-link').then((m) => m.LoginLink),
+      },
       { path: 'strava-callback', component: StravaCallback },
       { path: 'dashboard', canActivate: [authGuard], component: Dashboard },
       {
@@ -39,6 +45,18 @@ export const routes: Routes = [
           import('../features/app-activity/components/activity-list/activity-list').then(
             (m) => m.ActivityList,
           ),
+      },
+      {
+        path: 'activities/neu',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('../features/app-activity/components/add-ride/add-ride').then((m) => m.AddRide),
+      },
+      {
+        path: 'konto',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('../features/app-account/account-page/account-page').then((m) => m.AccountPage),
       },
       {
         path: 'activity/:id',

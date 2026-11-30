@@ -1,6 +1,9 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Icon } from '../../../../shared/components/icon/icon';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
+import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { StravaService } from '../../../../shared/services/strava-service/strava-service';
 import { groupByMonth } from '../../models/ride-insights';
 import { RideRow } from '../ride-row/ride-row';
@@ -9,12 +12,13 @@ import { RideTally } from '../ride-tally/ride-tally';
 /** Alle Fahrten: oben die Strichliste der letzten Monate, darunter nach Monaten gegliedert. */
 @Component({
   selector: 'app-activity-list',
-  imports: [DecimalPipe, RideRow, RideTally, Skeleton],
+  imports: [DecimalPipe, Icon, RideRow, RideTally, RouterLink, Skeleton],
   templateUrl: './activity-list.html',
   styleUrl: './activity-list.css',
 })
 export class ActivityList implements OnInit {
   private stravaService = inject(StravaService);
+  readonly nav = inject(NavigationService);
 
   public loading = signal(true);
   public activities = this.stravaService.activities;

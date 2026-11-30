@@ -1,30 +1,48 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
-import {
-  STRAVA_SCOPE,
-  StravaService,
-} from '../../../../shared/services/strava-service/strava-service';
+import { StravaService } from '../../../../shared/services/strava-service/strava-service';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 
 export const WEATHER_CONSENT_STATE = 'weather_consent';
 
+/** So lange wartet „Erneut schicken“, damit niemand das Postfach (und das Limit) zuschüttet. */
+const RESEND_COOLDOWN_S = 60;
+
+type Mode = 'link' | 'password' | 'sent';
+
+/**
+ * Anmelden: per Link (zugleich Registrierung), per Passwort oder mit Strava.
+ *
+ * Der Link ist der Hauptweg, weil er ohne Passwort auskommt und dasselbe Formular ein neues
+ * Konto anlegt. Ob es zur Adresse schon ein Konto gibt, verrät das Formular nicht: das
+ * Backend antwortet in beiden Fällen gleich.
+ */
 @Component({
   selector: 'app-login',
-  imports: [RouterLink],
+  imports: [RouterLink, FormsModule],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
 export class Login implements OnInit {
-  private clientId = environment.clientID;
-  private redirectUri = environment.redirectUrl + '/app/strava-callback';
   readonly nav = inject(NavigationService);
   private readonly stravaService = inject(StravaService);
 
   checking = signal(true);
+  mode = signal<Mode>('link');
+  busy = signal(false);
+  error = signal<string | null>(null);
+  /** Nach „Passwort vergessen“: der Link erlaubt danach ein neues Passwort ohne das alte. */
+  sentForReset = signal(false);
+  cooldown = signal(0);
   /** Bewusst nicht vorausgewählt: eine Einwilligung muss eine aktive Handlung sein. */
   weatherConsent = signal(false);
   devLoginEnabled = environment.devLoginEnabled;
+
+  email = '';
+  password = '';
+  private cooldownTimer: ReturnType<typeof setInterval> | null = null;
 
   ngOnInit() {
     this.stravaService.fetchUser().subscribe({
@@ -33,20 +51,71 @@ export class Login implements OnInit {
     });
   }
 
+  setMode(mode: Mode) {
+    this.error.set(null);
+    this.mode.set(mode);
+  }
+
+  sendLink(purpose: 'login' | 'reset' = 'login') {
+    const email = this.email.trim();
+    if (!email) {
+      this.error.set('Bitte gib deine E-Mail-Adresse ein.');
+      return;
+    }
+    this.busy.set(true);
+    this.error.set(null);
+    this.stravaService.requestEmailLink(email, purpose, this.weatherConsent()).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.sentForReset.set(purpose === 'reset');
+        this.mode.set('sent');
+        this.startCooldown();
+      },
+      error: (err) => {
+        this.busy.set(false);
+        this.error.set(
+          err?.status === 429
+            ? 'Zu viele Versuche. Bitte warte kurz.'
+            : (err?.error?.error ?? 'Der Link konnte nicht verschickt werden.'),
+        );
+      },
+    });
+  }
+
+  resend() {
+    if (this.cooldown() > 0) return;
+    this.sendLink(this.sentForReset() ? 'reset' : 'login');
+  }
+
+  loginWithPassword() {
+    const email = this.email.trim();
+    if (!email || !this.password) {
+      this.error.set('Bitte Adresse und Passwort eingeben.');
+      return;
+    }
+    this.busy.set(true);
+    this.error.set(null);
+    this.stravaService.passwordLogin(email, this.password).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.nav.goToAfterLogin();
+      },
+      error: (err) => {
+        this.busy.set(false);
+        this.password = '';
+        this.error.set(
+          err?.status === 429
+            ? 'Zu viele Versuche. Bitte warte eine Minute.'
+            : (err?.error?.error ?? 'Anmeldung fehlgeschlagen.'),
+        );
+      },
+    });
+  }
+
   connectWithStrava() {
-    const stravaAuthUrl =
-      `https://www.strava.com/oauth/authorize?` +
-      `client_id=${this.clientId}` +
-      `&redirect_uri=${encodeURIComponent(this.redirectUri)}` +
-      `&response_type=code` +
-      `&scope=${STRAVA_SCOPE}`;
-
-    // Über \`state\` übersteht die Antwort den Weg über Strava, auch beim Wechsel in die Strava-App.
-    const stravaAuthUrlWithConsent = this.weatherConsent()
-      ? `${stravaAuthUrl}&state=${WEATHER_CONSENT_STATE}`
-      : stravaAuthUrl;
-
-    window.location.href = stravaAuthUrlWithConsent;
+    window.location.href = this.stravaService.stravaAuthorizeUrl(
+      this.weatherConsent() ? WEATHER_CONSENT_STATE : undefined,
+    );
   }
 
   devLogin() {
@@ -54,5 +123,17 @@ export class Login implements OnInit {
       next: () => this.nav.goToAfterLogin(),
       error: (err) => console.error('Dev-Login fehlgeschlagen', err),
     });
+  }
+
+  private startCooldown() {
+    this.cooldown.set(RESEND_COOLDOWN_S);
+    if (this.cooldownTimer) clearInterval(this.cooldownTimer);
+    this.cooldownTimer = setInterval(() => {
+      this.cooldown.update((s) => Math.max(0, s - 1));
+      if (this.cooldown() === 0 && this.cooldownTimer) {
+        clearInterval(this.cooldownTimer);
+        this.cooldownTimer = null;
+      }
+    }, 1000);
   }
 }

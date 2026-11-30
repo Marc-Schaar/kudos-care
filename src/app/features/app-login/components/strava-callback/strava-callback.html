@@ -13,12 +13,18 @@
           <span class="alert-icon">⚠</span>
           <span>{{ errorMessage }}</span>
         </div>
-        <button (click)="retry()" class="retry-btn" type="button">Zurück zum Login</button>
+        <button (click)="retry()" class="retry-btn" type="button">Zurück</button>
       }
       @case ('success') {
         <div class="status-icon status-ok">✓</div>
         <h1 class="auth-title">Erfolgreich <span class="title-accent">verbunden</span></h1>
-        <p class="auth-sub">Du wirst weitergeleitet zum Dashboard …</p>
+        <p class="auth-sub">
+          {{
+            connected()
+              ? 'Strava ist mit deinem Konto verbunden. Gleich geht es weiter …'
+              : 'Du wirst weitergeleitet …'
+          }}
+        </p>
       }
     }
   </div>
