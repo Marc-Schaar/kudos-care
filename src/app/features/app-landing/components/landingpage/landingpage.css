@@ -161,7 +161,7 @@
   grid-template-columns: 1fr 1fr;
   column-gap: calc(var(--spine) * 2);
   align-items: end;
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: var(--hero-size);
   line-height: 1.02;
@@ -204,7 +204,7 @@
   border-radius: 6px;
   background: var(--lime);
   color: var(--ground-d);
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 1.05rem;
   line-height: 1.2;
@@ -267,7 +267,7 @@
   color: var(--soft-p);
 }
 .kc-read__num {
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(3.6rem, min(10vw, 19svh), 10.5rem);
   line-height: 0.98;
@@ -375,7 +375,7 @@
 }
 .kc-verdict .kc-verdict__big {
   margin: 0;
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(2.4rem, min(5.4vw, 10svh), 5.4rem);
   line-height: 1;
@@ -389,7 +389,7 @@
 /* ── Regler ───────────────────────────────────────────────────────────────── */
 .kc-h2 {
   margin: 0 0 clamp(0.8rem, 2.4svh, 1.5rem);
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(2.1rem, min(4.6vw, 8.6svh), 4.6rem);
   line-height: 0.96;
@@ -466,7 +466,7 @@
 }
 .kc-control-note p.kc-control-note__big {
   margin: 0;
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(3rem, min(7vw, 13svh), 7rem);
   line-height: 1;
@@ -506,7 +506,7 @@
   text-wrap: pretty;
 }
 .kc-row__r {
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font-display);
   font-weight: 600;
   width: max(7.5rem, 16.5vw);
   font-size: clamp(1.25rem, 0.95rem + 1vw, 2rem);
@@ -522,7 +522,7 @@
 }
 .kc-close__title {
   margin: 0 0 1.1rem;
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(2.6rem, min(5.8vw, 11svh), 6rem);
   line-height: 0.92;

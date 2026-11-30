@@ -100,6 +100,22 @@ export class PartSheet {
     return component.effective_warn_km ? component.wear_km / component.effective_warn_km : null;
   });
 
+  /** Die km samt Wetteraufschlag, wie das Lineal der Übersicht sie zeigt. */
+  weatherKmRatio = computed(() => {
+    const component = this.component();
+    return component.effective_warn_km && component.weather_wear_km != null
+      ? component.weather_wear_km / component.effective_warn_km
+      : null;
+  });
+
+  /** Die Farbe der km-Zeile: Wetter-km liegen nie unter dem Tacho, ihre Ampel ist die ehrlichere. */
+  kmStatus = computed(() => {
+    const component = this.component();
+    return component.weather_wear_km != null
+      ? component.warn_status_weather_km
+      : component.warn_status_km;
+  });
+
   daysRatio = computed(() => {
     const component = this.component();
     return component.effective_warn_days && component.wear_days != null

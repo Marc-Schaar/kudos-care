@@ -1,4 +1,5 @@
-import { formatTimes } from './wear-meter';
+import { TestBed } from '@angular/core/testing';
+import { formatTimes, WearMeter } from './wear-meter';
 
 describe('formatTimes', () => {
   it('rundet ab, damit knapp unter 2 nicht als 2× erscheint', () => {
@@ -13,5 +14,32 @@ describe('formatTimes', () => {
   it('wird ab zehn ganzzahlig und deckelt bei 99+', () => {
     expect(formatTimes(10.24)).toBe('10×');
     expect(formatTimes(250)).toBe('99+×');
+  });
+});
+
+describe('WearMeter mit weatherRatio', () => {
+  function render(ratio: number, weatherRatio: number | null) {
+    TestBed.configureTestingModule({ imports: [WearMeter] });
+    const fixture = TestBed.createComponent(WearMeter);
+    fixture.componentRef.setInput('ratio', ratio);
+    fixture.componentRef.setInput('weatherRatio', weatherRatio);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('schraffiert den Wetteraufschlag hinter dem Tacho-Stand', () => {
+    const el = render(0.4, 0.6);
+    expect(el.querySelector('.surcharge')).not.toBeNull();
+    expect(el.querySelector('.rule')?.getAttribute('aria-label')).toBe(
+      '60 % der Lebensdauer verbraucht, davon 40 % laut Tacho',
+    );
+  });
+
+  it('zeichnet ohne Wetterwert nur den Tacho-Stand', () => {
+    const el = render(0.4, null);
+    expect(el.querySelector('.surcharge')).toBeNull();
+    expect(el.querySelector('.rule')?.getAttribute('aria-label')).toBe(
+      '40 % der Lebensdauer verbraucht',
+    );
   });
 });

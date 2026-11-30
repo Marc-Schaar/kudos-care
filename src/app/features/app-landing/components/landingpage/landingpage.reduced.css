@@ -25,7 +25,7 @@
     clip-path: none;
     margin: 0;
     padding: 1.25rem var(--gutter) 0;
-    font-family: 'Barlow Condensed', sans-serif;
+    font-family: var(--font-display);
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;

@@ -227,7 +227,7 @@
   top: clamp(1rem, 3svh, 1.75rem);
   left: 0;
   display: block;
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 1.15rem;
   line-height: 1;

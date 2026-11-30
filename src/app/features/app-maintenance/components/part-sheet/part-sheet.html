@@ -123,7 +123,11 @@
             }
           </div>
           @if (kmRatio() != null) {
-            <app-wear-meter [ratio]="kmRatio()" [status]="component().warn_status_km" />
+            <app-wear-meter
+              [ratio]="kmRatio()"
+              [weatherRatio]="weatherKmRatio()"
+              [status]="kmStatus()"
+            />
           }
         </div>
 

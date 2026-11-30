@@ -16,6 +16,36 @@
 /* Nur innerhalb von .rc wirksam (Vollbild-Radcomputer), siehe Datei. */
 @import './app/features/app-radcomputer/radcomputer.css';
 
+/* Ersatzschrift auf die Breite von Barlow Condensed skaliert. Bis die Webfont da ist (oder wenn
+   sie gar nicht lädt), rendert der Browser die nächste Schrift im Stack, und Arial ist rund 45 %
+   breiter: Die Überschrift der Landing-Page lief dann in drei Zeilen über die Trennlinie und den
+   Absatz darunter. `size-adjust` aus den Laufweiten von "DEINE KETTE ZÄHLT ANDERS ALS DEIN TACHO."
+   gemessen. Zwei Familien, weil `size-adjust` je `@font-face` gilt, nicht je `src`. */
+@font-face {
+  font-family: 'Barlow Condensed Fallback';
+  src: local('Arial Narrow Bold'), local('ArialNarrow-Bold');
+  font-weight: 600 900;
+  size-adjust: 84%;
+}
+@font-face {
+  font-family: 'Barlow Condensed Fallback';
+  src: local('Arial Narrow'), local('ArialNarrow');
+  font-weight: 100 599;
+  size-adjust: 80%;
+}
+@font-face {
+  font-family: 'Barlow Condensed Fallback Arial';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 600 900;
+  size-adjust: 69%;
+}
+@font-face {
+  font-family: 'Barlow Condensed Fallback Arial';
+  src: local('Arial'), local('ArialMT');
+  font-weight: 100 599;
+  size-adjust: 66%;
+}
+
 /* ── Tokens ────────────────────────────────────────────────────────────────────
    Zwei Gründe, dieselben wie auf der Landing-Page: Graphit (dunkel) und Zeichenpapier
    (hell). Jede Farbe hat genau eine Aufgabe: Lime ist die Hauptaktion und "hier bist du",
@@ -48,7 +78,8 @@
 
   /* Barlow trägt den Text, Barlow Condensed die Überschriften. DM Mono nur für Zahlen und
      technische Beschriftung: als Fließtext wiegt alles gleich viel. */
-  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-display:
+    'Barlow Condensed', 'Barlow Condensed Fallback', 'Barlow Condensed Fallback Arial', sans-serif;
   --font-text: 'Barlow', system-ui, sans-serif;
   --font-data: 'DM Mono', ui-monospace, monospace;
 

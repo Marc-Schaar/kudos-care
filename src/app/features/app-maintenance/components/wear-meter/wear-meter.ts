@@ -203,8 +203,17 @@ export class WearMeter {
   status = input<WarnStatus>('unknown');
   /** Das Teil selbst, dann kann das Lineal Tacho und Wetter getrennt zeichnen. */
   part = input<BikeComponent | null>(null);
+  /**
+   * Ohne `part`: der Anteil samt Wetteraufschlag. `ratio` ist dann der Tacho-Stand, das Stück
+   * dazwischen wird schraffiert, wie beim Teil in der Übersicht. Für die km-Zeile im Teil-Blatt,
+   * die nur diese Achse zeigt und daher nicht davon abhängen darf, welche Achse die Ampel treibt.
+   */
+  weatherRatio = input<number | null | undefined>(null);
 
-  private overall = computed(() => this.part()?.wear_ratio ?? this.ratio() ?? 0);
+  private overall = computed(
+    () =>
+      this.part()?.wear_ratio ?? Math.max(this.ratio() ?? 0, this.weatherRatio() ?? 0),
+  );
 
   effectiveStatus = computed(() => this.part()?.warn_status_overall ?? this.status());
 
@@ -214,7 +223,12 @@ export class WearMeter {
    */
   private kmRatio = computed(() => {
     const part = this.part();
-    if (!part?.effective_warn_km || weatherSurplusKm(part) === null) return null;
+    if (!part) {
+      const tacho = this.ratio();
+      const weather = this.weatherRatio();
+      return tacho != null && weather != null && weather - tacho >= 0.005 ? tacho : null;
+    }
+    if (!part.effective_warn_km || weatherSurplusKm(part) === null) return null;
     const weatherRatio = part.weather_wear_km! / part.effective_warn_km;
     return Math.abs(weatherRatio - this.overall()) < 0.01
       ? part.wear_km / part.effective_warn_km
