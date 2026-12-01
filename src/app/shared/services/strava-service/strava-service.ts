@@ -286,6 +286,11 @@ export class StravaService {
    * ein versehentlich abgesetztes DELETE wuerde jahrelange Fahrthistorie
    * unwiederbringlich entfernen.
    */
+  /** Alle Daten des Kontos als JSON (Art. 20 DSGVO), siehe Backend `app_auth/export.py`. */
+  public exportData() {
+    return this.http.get(`${this.baseUrl}/auth/export/`, { responseType: 'blob' });
+  }
+
   public deleteAccount() {
     return this.http.delete<void>(`${this.baseUrl}/strava/me/?confirm=true`);
   }

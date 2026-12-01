@@ -195,6 +195,17 @@ export class ActivityDetail implements OnInit {
     return SOURCE_TEXT[source ?? 'strava'] ?? 'Von Strava';
   }
 
+  /** Stravas API Policy §5.3: keine KI auf Strava-Daten, auch nicht mit Einwilligung. */
+  public readonly stravaNoAi =
+    'Für Fahrten aus Strava schreibt Kudo keine Texte: Stravas Regeln erlauben keine KI auf ' +
+    'Strava-Daten. Die Zahlen rechnet die App selbst, die bleiben.';
+
+  /** Stravas API Policy §4.4: Daten von Garmin-Geräten als solche kennzeichnen. */
+  public garminDevice(data: ActivityDetailModel): string | null {
+    const device = data.device_name?.trim();
+    return device && /^garmin\b/i.test(device) ? device : null;
+  }
+
   public retryUpload() {
     if (this.activityId == null) return;
     const id = this.activityId;

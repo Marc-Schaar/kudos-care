@@ -12,6 +12,8 @@ export interface ActivityDetailModel {
   /** Woher die Fahrt stammt; beim Trennen von Strava wird nur `strava` gelöscht. */
   source?: 'strava' | 'recorder' | 'file' | 'manual';
   strava_id?: number | null;
+  /** Aufzeichnungsgerät laut Strava, etwa „Garmin Edge 530“; leer, wenn unbekannt. */
+  device_name?: string;
   strava_upload?: {
     status: 'pending' | 'processing' | 'done' | 'failed' | 'off';
     error?: string | null;

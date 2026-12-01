@@ -206,6 +206,25 @@ export class AccountPage {
     this.kudos.logout();
   }
 
+  /** Datenexport (Art. 20 DSGVO): die Datei kommt vom Backend, hier wird sie nur gespeichert. */
+  readonly exporting = signal(false);
+
+  exportData() {
+    this.exporting.set(true);
+    this.kudos.exportData().subscribe({
+      next: (blob) => {
+        this.exporting.set(false);
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `kudos-care-export-${new Date().toISOString().slice(0, 10)}.json`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      },
+      error: () => this.exporting.set(false),
+    });
+  }
+
   deleteAccount() {
     this.deleting.set(true);
     this.kudos.deleteAccount().subscribe({
