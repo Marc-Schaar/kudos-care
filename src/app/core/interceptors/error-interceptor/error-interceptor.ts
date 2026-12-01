@@ -15,6 +15,11 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((err: HttpErrorResponse) => {
       if (req.context.get(SKIP_ERROR_TOAST)) return throwError(() => err);
+      // Pro-Funktion ohne Pro: kein Fehler, sondern ein Hinweis, wo es Pro gibt.
+      if (err.error?.code === 'pro_required') {
+        service.show(`${err.error.error} Mehr unter Konto → Kudos Pro.`, 'info');
+        return throwError(() => err);
+      }
       // DRF liefert Feldfehler als { feld: ["Meldung"] } — die erste davon ist die Aussage.
       const fieldError = Object.values(err.error ?? {}).find(Array.isArray)?.[0];
       const msg =

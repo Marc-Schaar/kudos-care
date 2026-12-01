@@ -406,6 +406,19 @@
     </section>
 
     <section class="g-section">
+      <h2 class="group">Kudos Pro</h2>
+      <div class="g-card g-rows">
+        <a class="g-row link-row" [routerLink]="nav.to.pro()">
+          <div class="g-row-main">
+            <span class="g-row-title">{{ u.pro ? 'Pro ist aktiv' : 'Pro holen' }}</span>
+            <span class="g-row-sub">Prognose, Fahrt-Verschleiß, Laufradsätze, Aerodynamik.</span>
+          </div>
+          <app-icon name="chevron-right" [size]="18" />
+        </a>
+      </div>
+    </section>
+
+    <section class="g-section">
       <h2 class="group">Deine Daten</h2>
       <div class="g-card g-rows">
         <div class="g-row">

@@ -1,0 +1,46 @@
+.pro {
+  max-width: 40rem;
+}
+
+.group {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-data);
+  font-size: var(--t-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pad {
+  padding: 1rem 0.9rem;
+}
+
+.notice {
+  margin-top: 1rem;
+}
+
+.list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.plan {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+}
+
+.price {
+  font-family: var(--font-data);
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+}
