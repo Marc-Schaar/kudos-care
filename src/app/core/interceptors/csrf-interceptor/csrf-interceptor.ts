@@ -1,6 +1,8 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 
 import { isApiRequest } from '../api-request';
+import { inject } from '@angular/core';
+import { IS_NATIVE_APP } from '../../native/native';
 
 const COOKIE_NAME = 'csrftoken';
 const HEADER_NAME = 'X-CSRFToken';
@@ -31,7 +33,8 @@ const HEADER_NAME = 'X-CSRFToken';
  * scheiterte.
  */
 export const csrfInterceptor: HttpInterceptorFn = (req, next) => {
-  if (req.headers.has(HEADER_NAME) || !isApiRequest(req.url)) {
+  // Store-App: kein Cookie, kein CSRF — angemeldet wird per Header (appSessionInterceptor).
+  if (req.headers.has(HEADER_NAME) || !isApiRequest(req.url) || inject(IS_NATIVE_APP)) {
     return next(req);
   }
   const token = readCookie(COOKIE_NAME);

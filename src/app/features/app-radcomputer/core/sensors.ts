@@ -1,5 +1,8 @@
 import { Injectable, Signal, computed, inject, signal } from '@angular/core';
 
+import { BleClient } from '@capacitor-community/bluetooth-le';
+
+import { isNativeApp } from '../../../core/native/native';
 import { CrankData, cadenceFrom, parseHeartRate, parsePower, uuid16 } from './ble-parsers';
 import { SensorState } from './models';
 import { Ticker } from './ticker';
@@ -32,13 +35,22 @@ interface Sample {
   at: number;
 }
 
-/** Powermeter und Pulsgurt über Web Bluetooth (auf dem iPhone nur im Bluefy-Browser). */
+/**
+ * Powermeter und Pulsgurt: im Browser über Web Bluetooth (auf dem iPhone nur im
+ * Bluefy-Browser), in der Store-App über das native Bluetooth-Plugin (`connectNative`).
+ */
 @Injectable({ providedIn: 'root' })
 export class Sensors {
   private readonly ticker = inject(Ticker);
   private readonly toasts = inject(Toasts);
 
-  readonly supported = typeof navigator !== 'undefined' && !!navigator.bluetooth;
+  readonly supported = isNativeApp() || (typeof navigator !== 'undefined' && !!navigator.bluetooth);
+  /** Store-App: verbundene Geräte-Ids des nativen Plugins. */
+  private readonly nativeDevices: Record<SensorKey, { id: string; name: string } | null> = {
+    pwr: null,
+    hr: null,
+  };
+  private bleReady?: Promise<void>;
   /** Im Demo-Modus kommen die Werte aus der Simulation. */
   simulated = false;
 
@@ -115,10 +127,15 @@ export class Sensors {
       return;
     }
     if (state() === 'on') {
-      this.toasts.show(`${def.name} verbunden: ${this.devices[key]?.name || 'ohne Namen'}`);
+      const name = this.devices[key]?.name || this.nativeDevices[key]?.name;
+      this.toasts.show(`${def.name} verbunden: ${name || 'ohne Namen'}`);
       return;
     }
     if (state() === 'busy') return;
+    if (isNativeApp()) {
+      await this.connectNative(key);
+      return;
+    }
     if (!navigator.bluetooth) {
       this.toasts.show(
         'Dieser Browser kann kein Web Bluetooth. Auf dem iPhone die Seite in Bluefy öffnen.',
@@ -160,6 +177,59 @@ export class Sensors {
     await characteristic.startNotifications();
     this.retries[key] = 0;
     this.stateSignals[key].set('on');
+  }
+
+  // ── Store-App: natives Bluetooth ────────────────────────────────────────────
+
+  private async connectNative(key: SensorKey): Promise<void> {
+    const def = SENSOR_DEFS[key];
+    const state = this.stateSignals[key];
+    try {
+      state.set('busy');
+      this.bleReady ??= BleClient.initialize({ androidNeverForLocation: true });
+      await this.bleReady;
+      const device = await BleClient.requestDevice({ services: [def.service] });
+      this.nativeDevices[key] = { id: device.deviceId, name: device.name ?? '' };
+      this.retries[key] = 0;
+      await this.openNative(key, device.deviceId);
+      this.toasts.show(`${def.name} verbunden: ${device.name || 'ohne Namen'}`);
+    } catch (err) {
+      state.set('off');
+      const message = err instanceof Error ? err.message : '';
+      // Auswahl abgebrochen ist kein Fehler.
+      if (!/cancel/i.test(message)) {
+        this.toasts.show(`${def.name} nicht verbunden: ${message || 'unbekannter Fehler'}`);
+      }
+    }
+  }
+
+  private async openNative(key: SensorKey, deviceId: string): Promise<void> {
+    const def = SENSOR_DEFS[key];
+    await BleClient.connect(deviceId, () => this.onLostNative(key, deviceId));
+    await BleClient.startNotifications(deviceId, def.service, def.characteristic, (value) => {
+      if (key === 'pwr') this.handlePower(value);
+      else this.handleHeartRate(value);
+    });
+    this.retries[key] = 0;
+    this.stateSignals[key].set('on');
+  }
+
+  private onLostNative(key: SensorKey, deviceId: string): void {
+    if (this.nativeDevices[key]?.id !== deviceId) return;
+    const def = SENSOR_DEFS[key];
+    if (this.retries[key] >= 8) {
+      this.stateSignals[key].set('off');
+      this.toasts.show(`${def.name} getrennt. Zum Verbinden ${def.short} antippen.`);
+      return;
+    }
+    this.stateSignals[key].set('busy');
+    this.retries[key] += 1;
+    setTimeout(
+      () => {
+        this.openNative(key, deviceId).catch(() => this.onLostNative(key, deviceId));
+      },
+      Math.min(1000 * 2 ** this.retries[key], 15000),
+    );
   }
 
   private onLost(key: SensorKey, device: BluetoothDevice): void {

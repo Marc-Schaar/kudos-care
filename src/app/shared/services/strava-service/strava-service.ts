@@ -4,6 +4,7 @@ import { environment } from './../../../../environments/environment';
 import { catchError, interval, map, of, switchMap, takeWhile, tap } from 'rxjs';
 import { SKIP_ERROR_TOAST } from '../../../core/interceptors/error-interceptor/error-interceptor';
 import { NotificationService } from '../notification-service/notification-service';
+import { isNativeApp } from '../../../core/native/native';
 import { NavigationService } from '../../../shared/services/navigation-service/navigation-service';
 
 /**
@@ -376,7 +377,10 @@ export class StravaService {
       scope: STRAVA_SCOPE,
     });
     if (state) params.set('state', state);
-    return `https://www.strava.com/oauth/authorize?${params}`;
+    // In der Store-App öffnet die mobile Seite direkt die Strava-App, falls installiert.
+    // Zurück kommt der Code über den App Link auf `/app/strava-callback`.
+    const page = isNativeApp() ? 'oauth/mobile/authorize' : 'oauth/authorize';
+    return `https://www.strava.com/${page}?${params}`;
   }
 
   /** Strava mit dem eingeloggten Konto verbinden (oder seine Rechte erneuern). */
