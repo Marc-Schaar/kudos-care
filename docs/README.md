@@ -1,5 +1,7 @@
 # Doku
 
+**Was du selbst erledigen musst:** [deine-aufgaben.md](deine-aufgaben.md) — Checkliste für Konten, Schlüssel, Server und Rechtliches.
+
 | Ordner | Inhalt |
 | --- | --- |
 | `plaene/` | Pläne für größere Vorhaben, mit Stand der Umsetzung am Anfang |
