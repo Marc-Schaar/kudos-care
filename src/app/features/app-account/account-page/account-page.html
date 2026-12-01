@@ -405,6 +405,24 @@
       </div>
     </section>
 
+    <section class="g-section">
+      <h2 class="group">Deine Daten</h2>
+      <div class="g-card g-rows">
+        <div class="g-row">
+          <div class="g-row-main">
+            <span class="g-row-title">Alles herunterladen</span>
+            <span class="g-row-sub"
+              >Konto, Räder, Teile, Wartung und alle Fahrten samt Strecken als eine
+              JSON-Datei.</span
+            >
+          </div>
+          <button type="button" class="g-btn small" [disabled]="exporting()" (click)="exportData()">
+            {{ exporting() ? 'Lädt …' : 'Exportieren' }}
+          </button>
+        </div>
+      </div>
+    </section>
+
     <section class="g-section g-danger-zone">
       <button type="button" class="g-btn" (click)="logout()">Abmelden</button>
       @if (confirmingDelete()) {

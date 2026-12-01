@@ -63,4 +63,6 @@ export interface WearImpactResponse {
   ai_unavailable?: boolean;
   /** Der Nutzer hat KI-Texten nicht zugestimmt. */
   ai_consent_required?: boolean;
+  /** Fahrt aus Strava: Stravas API Policy erlaubt keine KI-Texte dazu, die Zahlen bleiben. */
+  strava_data?: boolean;
 }

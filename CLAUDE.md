@@ -104,6 +104,12 @@ features/
     über den OAuth-`state` durch den Strava-Roundtrip. KI: das Backend antwortet mit 403
     `ai_consent_required`, `aiConsentInterceptor` zeigt `ai-consent-dialog` und wiederholt die
     Anfrage; KI-Aufrufstellen wissen davon nichts. Beides auf der Konto-Seite widerrufbar.
+    **Keine KI auf Strava-Daten** (Stravas API Policy §5.3, auch nicht mit Einwilligung):
+    Fahrten mit `source: 'strava'` zeigen statt „Schreiben lassen“ einen Hinweis
+    (`ActivityDetail.stravaNoAi`), `wear-impact` meldet `strava_data: true`, die übrigen
+    KI-Endpoints antworten 403 `strava_data_no_ai` (Meldung kommt vom Backend). Links zu
+    Strava heißen **„View on Strava“** (Brand Guidelines schreiben den Wortlaut vor), Fahrten
+    von Garmin-Geräten nennen das Gerät (`device_name`, Policy §4.4).
     **Schriften** sind selbst gehostet (`@fontsource`), nicht zurück zu Google Fonts wechseln.
   app-login/                   — Login (`/app/login`: Passwort vorn, darunter „Mit
     E-Mail-Link“ und Strava als gleich große Knöpfe; die Wetter-Einwilligung gilt für beide
@@ -119,7 +125,8 @@ features/
   app-account/                 — Konto-Seite (`/app/konto`): Adresse und ihre Bestätigung,
     Passwort, Strava verbinden/trennen (Rückfrage nennt die Zahl der Strava-Fahrten, die
     gelöscht werden, und dass der Verschleiß bleibt), Auto-Upload, Einwilligungen,
-    Benachrichtigungen, Abmelden, Konto löschen. War ein Dropdown im Benutzermenü.
+    Benachrichtigungen, Datenexport (Art. 20, `GET auth/export/` als Blob gespeichert),
+    Abmelden, Konto löschen. War ein Dropdown im Benutzermenü.
   app-dashboard/                — Startseite nach Login. Oben **ein Befund-Satz**
     (`verdict.ts::buildVerdict`, getestet): zählt überfällige *Dinge*, nicht Räder (vorher
     "1 überfällig" neben "6 überfällig" auf der Rad-Seite). Darunter die Werkstattzeichnung
