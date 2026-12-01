@@ -27,6 +27,11 @@ Erkannt wird die App über `isNativeApp()` bzw. das Token `IS_NATIVE_APP`
   nach `android/`. Zum Öffnen und Starten brauchst du Android Studio, das lokal noch nicht
   installiert ist.
 
+**Patch:** `@capacitor-community/background-geolocation` 1.3.2 nutzt noch
+`proguard-android.txt`, was das Android-Build-Werkzeug 9 ablehnt. `patches/` korrigiert das
+beim `npm install` (`patch-package`, `postinstall`). Bei einem Update des Plugins prüfen, ob
+der Patch noch nötig ist. Die Capacitor-CLI braucht Node 24.
+
 ## Bevor die App mit dem Server spricht
 
 1. **CORS.** In der Server-`.env` `https://localhost` zu `CORS_ALLOWED_ORIGINS` hinzufügen
