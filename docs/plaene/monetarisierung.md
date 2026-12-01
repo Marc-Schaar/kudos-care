@@ -255,7 +255,7 @@ passt zur Beta. Danach iOS, dort ist der Gewinn am größten.
 ## 7. Reihenfolge
 
 > **Stand 1. Dezember 2026:** Phase 0 ist live. Strava steht auf 10 Athleten, die Fragen
-> an Strava liegen in `docs/strava-fragen.md`. Phase 2 ist gebaut (Backend `app_billing`,
+> an Strava liegen in `docs/einrichtung/strava-fragen.md`. Phase 2 ist gebaut (Backend `app_billing`,
 > Frontend `/app/pro`), die Sperren greifen aber erst mit `BILLING_ENFORCED=True`.
 > Abweichend vom Plan: Wechseln zwischen vorhandenen Laufradsätzen bleibt kostenlos, nur ein
 > weiterer Satz ist Pro (sonst säße nach dem Abo-Ende einer fest), und Kudo beim Rad-Anlegen

@@ -2,7 +2,7 @@
 
 _To send via the developer support form (https://developers.strava.com) or the Developer
 Program contact. Fill in the Client ID before sending. Background in
-`docs/plan-monetarisierung.md`, section 1._
+`docs/plaene/monetarisierung.md`, section 1._
 
 ---
 

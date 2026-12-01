@@ -122,15 +122,16 @@ features/
     „Strava verbinden" im Konto und „Upload freischalten" im Radcomputer gleichermaßen
     (`StravaService.stravaAuthorizeUrl(state)`, `state` = Rückweg). login.html verlinkt auf
     `/` (Landing-Page).
-  core/native/                  — **Store-App (Capacitor, `android/`, `capacitor.config.ts`)**:
+  core/native/                  — **Store-Apps (Capacitor, `native/android`, `native/ios`, `capacitor.config.ts`)**:
     `isNativeApp()`/`IS_NATIVE_APP` (Token, damit Interceptor-Tests es setzen können),
     `app-session.ts` (Sitzungsschlüssel im localStorage), `app-links.ts` (App Links →
     Route). In der App ersetzt `appSessionInterceptor` Cookie und CSRF durch den Header
     `X-Kudos-Session` (Backend `app_auth/app_session.py`); `Gps` nutzt
     background-geolocation, `Sensors` das native Bluetooth-Plugin, der Strava-Login
     `oauth/mobile/authorize`. Build `npm run build:app` (Konfiguration `app`, absolute
-    `apiUrl` in `environment.app.ts`), APK über den Workflow „Android App“. Einrichtung und
-    offene Punkte: `docs/android-app.md`.
+    `apiUrl` in `environment.app.ts`), APK über den Workflow „Android App“, iPhone über „iOS App“ (macOS-Runner →
+    TestFlight). Einrichtung und offene Punkte: `docs/einrichtung/android-app.md`,
+    `docs/einrichtung/ios-app.md`.
   app-pro/                     — Kudos Pro (`/app/pro`): was Pro bringt, was immer kostenlos
     bleibt, Preise (Anzeige; abgerechnet wird mit den Paddle-Preisen), Abo verwalten.
     `BillingService` lädt `GET billing/status/` und öffnet Paddles Checkout (Paddle.js v2,

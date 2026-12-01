@@ -1,6 +1,6 @@
 # Android-App (Capacitor)
 
-Phase 3 aus `docs/plan-monetarisierung.md`. Die Store-App ist eine Capacitor-Hülle um die
+Phase 3 aus `docs/plaene/monetarisierung.md`. Die Store-App ist eine Capacitor-Hülle um die
 bestehende Angular-App. Die Seiten liegen in der App und funktionieren damit auch ohne Netz
 im Radcomputer, die API bleibt auf dem Server.
 
@@ -24,7 +24,7 @@ Erkannt wird die App über `isNativeApp()` bzw. das Token `IS_NATIVE_APP`
   herunter und installierst es auf dem Handy. Dafür musst du in den Android-Einstellungen
   die Installation aus unbekannten Quellen erlauben.
 - **Lokal:** `npm run build:app` baut die Seiten mit der Konfiguration `app` und kopiert sie
-  nach `android/`. Zum Öffnen und Starten brauchst du Android Studio, das lokal noch nicht
+  nach `native/android/` (und `native/ios/`). Zum Öffnen und Starten brauchst du Android Studio, das lokal noch nicht
   installiert ist.
 
 **Patch:** `@capacitor-community/background-geolocation` 1.3.2 nutzt noch
@@ -95,7 +95,7 @@ Nichts davon ist bisher auf einem echten Gerät gelaufen. Durchgehen:
   - Datenschutz-Angaben (präziser Standort, Fitnessdaten, kein Tracking)
   - Erklärung samt Video für den Standort im Hintergrund
   - geschlossener Test mit mindestens 12 Personen über 14 Tage
-- Kauf in der App über Play Billing (RevenueCat), siehe `docs/pro-einrichten.md`. Bis
+- Kauf in der App über Play Billing (RevenueCat), siehe `docs/einrichtung/pro-paddle.md`. Bis
   dahin zeigt die Pro-Seite in der App den Web-Kauf; vor dem Store-Eintrag muss das
   geklärt sein.
 - Die GPS-Benachrichtigung bleibt, solange die App läuft. Ein „Stopp“ nach dem Speichern
