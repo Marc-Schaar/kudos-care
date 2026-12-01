@@ -34,6 +34,8 @@ export class NavigationService {
     imprint: (): RouteCommands => ['/impressum'],
     privacy: (): RouteCommands => ['/datenschutz'],
     login: (): RouteCommands => ['/app/login'],
+    /** Link zum Zurücksetzen anfordern. Die Adresse geht per Router-State mit, nicht in der URL. */
+    forgotPassword: (): RouteCommands => ['/app/login', 'passwort-vergessen'],
     dashboard: (): RouteCommands => ['/app/dashboard'],
 
     /** Konto: Anmeldung, Strava-Verbindung, Einwilligungen, Benachrichtigungen. */

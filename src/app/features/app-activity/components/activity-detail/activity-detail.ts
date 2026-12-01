@@ -40,6 +40,7 @@ import {
 import { WindProfile } from '../wind-profile/wind-profile';
 import { WearImpact } from '../wear-impact/wear-impact';
 import { WearTrace } from '../wear-trace/wear-trace';
+import { AeroCard } from '../aero-card/aero-card';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
@@ -63,6 +64,7 @@ const SOURCE_TEXT: Record<string, string> = {
     WindProfile,
     WearImpact,
     WearTrace,
+    AeroCard,
     AbsPipe,
     HeadwindLabelPipe,
     DatePipe,
@@ -139,6 +141,8 @@ export class ActivityDetail implements OnInit {
   });
 
   private activityId: number | null = null;
+  /** Für Karten, die selbst laden (Aerodynamik). */
+  public readonly rideId = signal<number | null>(null);
   public rideSummary = signal<RideSummary | null>(null);
   public rideSummaryLoading = signal(false);
   public rideSummaryError = signal<string | null>(null);
@@ -171,6 +175,7 @@ export class ActivityDetail implements OnInit {
     this.route.params.subscribe((params) => {
       const id = +params['id'];
       this.activityId = id;
+      this.rideId.set(id);
       this.rideSummary.set(null);
       this.rideSummaryError.set(null);
       this.wearImpact.set(null);

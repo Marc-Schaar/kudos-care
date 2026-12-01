@@ -158,6 +158,26 @@
 
     @let dr = draft();
     <form class="stack strava" (submit)="save($event)">
+      <div class="stack" role="group" aria-labelledby="up-profile">
+        <span class="group-label" id="up-profile">Profil</span>
+        <div class="tags">
+          @for (profile of profiles; track profile.key) {
+            <button
+              type="button"
+              class="tag profile"
+              [attr.aria-pressed]="dr.profile === profile.key"
+              (click)="pickProfile(profile.key)"
+            >
+              <span aria-hidden="true">{{ profile.emoji }}</span>
+              {{ profile.label }}
+            </button>
+          }
+        </div>
+        <span class="hint"
+          >Setzt Titel, Tags und eine Beschreibung für Strava. Alles änderbar.</span
+        >
+      </div>
+
       <div class="form-row">
         <label for="up-name">Titel</label>
         <input
@@ -252,7 +272,7 @@
         <textarea
           id="up-desc"
           class="description"
-          rows="3"
+          rows="4"
           maxlength="2000"
           [value]="dr.description"
           (input)="setText('description', $event)"

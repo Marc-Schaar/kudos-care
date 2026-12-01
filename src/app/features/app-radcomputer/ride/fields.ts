@@ -1,5 +1,6 @@
 import { Injectable, computed, inject } from '@angular/core';
 
+import { AeroLive } from '../core/aero';
 import { DASH, fmtDistance, fmtTime, kmh, num } from '../core/format';
 import { Gps } from '../core/gps';
 import { Heading } from '../core/heading';
@@ -24,6 +25,7 @@ export type FieldGroup =
   | 'Navigation'
   | 'Training'
   | 'Wetter'
+  | 'Aerodynamik'
   | 'Extras';
 
 export const FIELD_GROUPS: readonly FieldGroup[] = [
@@ -36,6 +38,7 @@ export const FIELD_GROUPS: readonly FieldGroup[] = [
   'Navigation',
   'Training',
   'Wetter',
+  'Aerodynamik',
   'Extras',
 ];
 
@@ -50,7 +53,7 @@ export interface FieldDef {
   group: FieldGroup;
   /** Ein Satz für die Auswahl in den Einstellungen */
   hint?: string;
-  kind?: 'value' | 'wind' | 'bell';
+  kind?: 'value' | 'wind' | 'bell' | 'position';
 }
 
 /** Wert eines Feldes; Beschriftung und Einheit dürfen sich mit dem Wert ändern. */
@@ -180,6 +183,21 @@ export const FIELDS: readonly FieldDef[] = [
     hint: 'Niederschlag der letzten Viertelstunde',
   },
 
+  {
+    key: 'position',
+    label: 'Position',
+    group: 'Aerodynamik',
+    kind: 'position',
+    hint: 'Taste zum Umsitzen: Bremsgriffe, Unterlenker, …',
+  },
+  {
+    key: 'aero',
+    label: 'Aero',
+    unit: '%',
+    group: 'Aerodynamik',
+    hint: 'Abweichung zur Grundposition, in derselben Richtung (braucht Leistungsmesser)',
+  },
+
   { key: 'bell', label: 'Klingel', group: 'Extras', kind: 'bell', hint: 'Tippen klingelt' },
   { key: 'gpsAccuracy', label: 'GPS-Genauigkeit', unit: 'm', group: 'Extras' },
 ];
@@ -247,6 +265,34 @@ export function powerReading(watts: number | null, ftp: number): FieldReading {
   return { value: num(watts), zone: powerZone(watts / ftp) };
 }
 
+/**
+ * Das Aero-Feld. Ohne Bezug in der aktuellen Richtung bleibt es leer, statt gegen die
+ * Gegenrichtung zu vergleichen (siehe `core/aero.ts`).
+ */
+export function aeroReading(
+  state: string,
+  pct: number | null,
+  name: string,
+  baseName: string,
+): FieldReading {
+  const signed = (p: number): string => {
+    const r = Math.round(p);
+    return r === 0 ? '0' : `${r < 0 ? '−' : '+'}${Math.abs(r)}`;
+  };
+  switch (state) {
+    case 'base':
+      return { value: 'Basis', label: name, unit: '' };
+    case 'no-ref':
+      return { value: DASH, label: `Erst kurz in ${baseName}` };
+    case 'settling':
+      return { value: pct == null ? '…' : signed(pct), label: `${name} (wartet)` };
+    case 'ok':
+      return { value: pct == null ? DASH : signed(pct), label: `${name} ggü. ${baseName}` };
+    default:
+      return { value: DASH, label: 'Aero' };
+  }
+}
+
 /** „1:05“: Stunden und Minuten, ohne Sekunden. */
 const hoursMinutes = (ms: number): string => {
   const minutes = Math.floor(ms / 60_000);
@@ -269,6 +315,7 @@ export class RideFields {
   private readonly guide = inject(RouteGuide);
   private readonly player = inject(WorkoutPlayer);
   private readonly wind = inject(Wind);
+  private readonly aero = inject(AeroLive);
 
   /** Ändert sich nur mit der Position auf ein paar Kilometer: einmal je Tag und Ort. */
   private readonly sun = computed(() => {
@@ -311,6 +358,10 @@ export class RideFields {
     const woRunning = this.player.status() === 'running' && step != null;
     const reading = this.wind.current();
     const prev = laps.length > 1 ? laps[laps.length - 2] : null;
+    const aeroState = this.aero.state();
+    const aeroPct = this.aero.pct();
+    const position = this.aero.current();
+    const base = this.aero.base();
 
     const v = (value: string): FieldReading => ({ value });
     return {
@@ -385,6 +436,9 @@ export class RideFields {
       rainNow: v(num(reading?.precipitation_mm == null ? null : reading.precipitation_mm * 4, 1)),
 
       gpsAccuracy: v(num(this.gps.accuracy())),
+
+      position: v(position.name),
+      aero: aeroReading(aeroState, aeroPct, position.name, base.name),
     };
   });
 }

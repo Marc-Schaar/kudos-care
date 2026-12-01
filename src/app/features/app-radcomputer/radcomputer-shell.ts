@@ -25,6 +25,9 @@ import { RouteGuide } from './nav/route-guide';
 import { BellButton } from './ride/bell-button';
 import { LockOverlay } from './ride/lock-overlay';
 import { WindBar } from './wind/wind-bar';
+import { AeroBar } from './wind/aero-bar';
+import { AeroLive } from './core/aero';
+import { AeroTest } from './core/aero-test';
 import { WorkoutPlayer, describeTarget } from './workout/workout-player';
 
 const SENSOR_TEXT: Record<SensorState, string> = {
@@ -51,7 +54,7 @@ interface NavStrip {
  */
 @Component({
   selector: 'rc-shell',
-  imports: [RouterOutlet, RouterLink, CueSign, WindBar, BellButton, LockOverlay],
+  imports: [RouterOutlet, RouterLink, CueSign, WindBar, AeroBar, BellButton, LockOverlay],
   templateUrl: './radcomputer-shell.html',
   styleUrl: './radcomputer-shell.css',
   host: {
@@ -83,6 +86,9 @@ export class RadcomputerShell {
   private readonly router = inject(Router);
   private readonly demo = inject(DemoDriver);
   private readonly wind = inject(Wind);
+  // Im Rahmen erzeugt, damit die Live-Rechnung läuft, solange der Radcomputer offen ist.
+  protected readonly aero = inject(AeroLive);
+  protected readonly aeroTest = inject(AeroTest);
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -121,6 +127,22 @@ export class RadcomputerShell {
 
   /** Windbalken am Rand: auf allen Fahrtseiten, sobald Winddaten vorliegen. */
   protected readonly showWindBar = computed(() => this.onRide() && this.wind.current() != null);
+  /**
+   * Aero-Balken nur mit Bezug zur Grundposition in der aktuellen Richtung (`ok`) oder kurz
+   * danach (`settling`, ausgegraut). Ohne Bezug bleibt er weg, statt falsch zu zeigen.
+   */
+  protected readonly showAeroBar = computed(() => {
+    const state = this.aero.state();
+    return this.onRide() && (state === 'ok' || state === 'settling');
+  });
+  protected readonly aeroTestStrip = computed(() => {
+    const block = this.aeroTest.block();
+    if (!this.aeroTest.active() || !block) return null;
+    return {
+      remaining: fmtTime(this.aeroTest.remainingS() * 1000),
+      text: `Positionstest ${this.aeroTest.index() + 1}/${this.aeroTest.total()}: ${block.name}`,
+    };
+  });
 
   /** Nächster Abbiegehinweis, sichtbar überall außer auf der Kartenseite. */
   protected readonly navStrip = computed<NavStrip | null>(() => {

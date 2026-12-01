@@ -68,7 +68,12 @@ export class BikeService {
 
   updateBike(
     bikeId: number,
-    payload: Partial<{ name: string; bike_type: string; retired: boolean }>,
+    payload: Partial<{
+      name: string;
+      bike_type: string;
+      retired: boolean;
+      weight_kg: number | null;
+    }>,
   ) {
     return this.http
       .patch<BikeDetail>(`${this.baseUrl}/bikes/${bikeId}/`, payload)

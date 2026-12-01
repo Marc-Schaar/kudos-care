@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { map, switchMap } from 'rxjs';
 import { environment } from './../../../../../environments/environment';
 import { StravaService } from '../../../../shared/services/strava-service/strava-service';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
@@ -78,12 +79,15 @@ export class StravaCallback {
 
     this.http
       .post<any>(backendUrl, { code: code, scope: scope, weather_consent: weatherConsent })
+      .pipe(
+        // Erst den echten Stand laden (E-Mail, Einwilligungen, Upload-Recht), dann weiter.
+        switchMap((res) =>
+          this.stravaService.setLoggedInUser(res?.athlete?.firstname ?? '').pipe(map(() => res)),
+        ),
+      )
       .subscribe({
-        next: (res) => {
+        next: () => {
           this.status.set('success');
-          if (res?.athlete) {
-            this.stravaService.setLoggedInUser(res.athlete.id, res.athlete.firstname);
-          }
           const fallback = this.backToRadcomputer
             ? this.nav.to.radcomputer()
             : this.backToAccount

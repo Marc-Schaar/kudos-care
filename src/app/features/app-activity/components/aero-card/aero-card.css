@@ -1,0 +1,194 @@
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.verdict {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-display);
+  font-size: var(--t-xl);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--muted);
+  text-wrap: balance;
+  max-width: 34ch;
+}
+
+.num {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+/* ── Vergleich: Mitte = Grundposition, links aerodynamischer, rechts schlechter ── */
+.compare {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.axis {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.5rem;
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+.axis span:nth-child(2) {
+  color: var(--text);
+}
+.axis span:last-child {
+  text-align: right;
+}
+
+.row-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+.name {
+  font-weight: 600;
+}
+.value {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--t-lg);
+  color: var(--critical);
+}
+.value.better {
+  color: var(--ok);
+}
+.value small {
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+
+.bar {
+  position: relative;
+  height: 0.6rem;
+  margin: 0.35rem 0;
+  border-radius: var(--r-s);
+  background: var(--well);
+  box-shadow: var(--inset);
+}
+.bar .mid {
+  position: absolute;
+  top: -0.2rem;
+  bottom: -0.2rem;
+  left: 50%;
+  width: 2px;
+  background: var(--text);
+}
+.bar .fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-radius: var(--r-s);
+  background: var(--critical);
+}
+.bar .fill.better {
+  left: auto;
+  right: 50%;
+  background: var(--ok);
+}
+
+/* ── Strecke nach Position ── */
+.track {
+  margin: 1rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+.track svg {
+  width: min(100%, 220px);
+  height: auto;
+  max-height: 220px;
+}
+.track path {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.track figcaption {
+  display: grid;
+  gap: 0.35rem;
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+.track i {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.25rem;
+  margin-right: 0.45rem;
+  vertical-align: middle;
+  border-radius: 2px;
+}
+
+/* ── Kennzahlen ── */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.facts div {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-m);
+}
+.facts dt {
+  font-family: var(--font-data);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0.2rem 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.facts small {
+  color: var(--muted);
+}
+
+.assign {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  max-width: 28rem;
+}
+
+.history {
+  margin-top: 1.25rem;
+}
+.history ol {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+.history li {
+  display: grid;
+  grid-template-columns: 4rem 4.5rem 1fr;
+  gap: 0.5rem;
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+.history li.current {
+  color: var(--text);
+}
+.history .date {
+  font-family: var(--font-data);
+}
+.history .rest {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

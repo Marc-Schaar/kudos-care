@@ -49,6 +49,17 @@
       <rc-cue-sign [kind]="nav.kind" [distance]="nav.distance" [text]="nav.text" [off]="nav.off" />
     </button>
   }
+  @if (aeroTestStrip(); as at) {
+    <button
+      type="button"
+      class="strip"
+      (click)="aeroTest.stop()"
+      aria-label="Positionstest beenden"
+    >
+      <span class="wo-remaining digits">{{ at.remaining }}</span>
+      <span class="strip-text">{{ at.text }} · Tippen beendet</span>
+    </button>
+  }
   @if (workoutStrip(); as wo) {
     <button type="button" class="strip" (click)="openRidePage('workout')">
       <span class="wo-remaining digits">{{ wo.remaining }}</span>
@@ -61,6 +72,9 @@
   <div class="outlet">
     <router-outlet />
   </div>
+  @if (showAeroBar()) {
+    <rc-aero-bar />
+  }
   @if (showWindBar()) {
     <rc-wind-bar />
   }

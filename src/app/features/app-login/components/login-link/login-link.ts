@@ -7,6 +7,7 @@ import { NotificationService } from '../../../../shared/services/notification-se
 import { StravaService } from '../../../../shared/services/strava-service/strava-service';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
 import { Icon } from '../../../../shared/components/icon/icon';
+import { PasswordReveal } from '../../../../shared/components/password-reveal/password-reveal';
 
 type Stage = 'checking' | 'welcome' | 'reset' | 'error';
 
@@ -19,7 +20,7 @@ type Stage = 'checking' | 'welcome' | 'reset' | 'error';
  */
 @Component({
   selector: 'app-login-link',
-  imports: [FormsModule, NgTemplateOutlet, RouterLink, Skeleton, Icon],
+  imports: [FormsModule, NgTemplateOutlet, RouterLink, Skeleton, Icon, PasswordReveal],
   templateUrl: './login-link.html',
   styleUrls: ['../login/login.css', './login-link.css'],
 })

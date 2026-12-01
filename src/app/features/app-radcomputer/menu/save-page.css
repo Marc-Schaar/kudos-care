@@ -216,6 +216,11 @@
 .tag[aria-pressed='false'] svg {
   display: none;
 }
+/* Profil: das Emoji ist der Haken, es bleibt in beiden Zuständen stehen. */
+.tag.profile span {
+  font-size: 1.1em;
+  line-height: 1;
+}
 .group-label {
   font-family: var(--digits);
   font-size: var(--t-m);

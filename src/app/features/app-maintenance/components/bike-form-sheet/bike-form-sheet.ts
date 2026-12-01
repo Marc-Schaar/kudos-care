@@ -6,8 +6,9 @@ import { BIKE_TYPE_LABELS, BikeList, BikeType } from '../../models/maintenance.m
 import { BikeService } from '../../services/bike-service/bike-service';
 import { todayIso } from '../../shared/utils/utils';
 import { BottomSheet } from '../bottom-sheet/bottom-sheet';
+import { parseWeight } from '../../../../shared/utils/parse-weight';
 
-/** Rad anlegen oder bearbeiten: Name, Art, Ruhestand, Einbaudatum für alles, löschen. */
+/** Rad anlegen oder bearbeiten: Name, Art, Gewicht, Ruhestand, Einbaudatum für alles, löschen. */
 @Component({
   selector: 'app-bike-form-sheet',
   imports: [BottomSheet, FormsModule],
@@ -31,6 +32,8 @@ export class BikeFormSheet implements OnInit {
   name = signal('');
   bikeType = signal<BikeType>('road');
   retired = signal(false);
+  /** Als Text, damit ein leeres Feld „keine Angabe“ heißt und nicht 0 kg. */
+  weight = signal('');
   installedAt = signal(this.today);
   busy = signal(false);
   confirmingDelete = signal(false);
@@ -45,6 +48,7 @@ export class BikeFormSheet implements OnInit {
       this.name.set(bike.name);
       this.bikeType.set(bike.bike_type);
       this.retired.set(bike.retired);
+      this.weight.set(bike.weight_kg != null ? String(bike.weight_kg).replace('.', ',') : '');
     }
   }
 
@@ -65,11 +69,17 @@ export class BikeFormSheet implements OnInit {
     if (!name) return;
     const bike = this.bike();
     if (bike) {
+      const weight = parseWeight(this.weight());
+      if (weight === undefined) {
+        this.notifications.show('Das Gewicht bitte als Zahl zwischen 3 und 40 kg.', 'error');
+        return;
+      }
       this.run(
         this.bikeService.updateBike(bike.id, {
           name,
           bike_type: this.bikeType(),
           retired: this.retired(),
+          weight_kg: weight,
         }),
         'Gespeichert.',
         () => this.saved.emit(null),

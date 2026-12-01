@@ -5,7 +5,16 @@ import { AudioFeedback } from './audio-feedback';
 import { num, speakDuration } from './format';
 import { haversine } from './geo';
 import { Gps } from './gps';
-import { GpsFix, Lap, RideDisplayState, RideStats, RideStatus, TrackPoint } from './models';
+import {
+  AeroPosition,
+  AeroPositionKey,
+  GpsFix,
+  Lap,
+  RideDisplayState,
+  RideStats,
+  RideStatus,
+  TrackPoint,
+} from './models';
 import { ScreenWake } from './screen-wake';
 import { Sensors } from './sensors';
 import { SettingsStore } from './settings-store';
@@ -33,17 +42,26 @@ const MOVING = 0.8;
 /** Die Auto-Pause endet erst etwas über der Schwelle, damit sie nicht flattert (m/s). */
 const RESUME_MARGIN = 0.3;
 
+/** Umsitzen: ab `t` (Epoch-ms) fährt man in dieser Position. Keine Runde, siehe `setPosition`. */
+export interface PositionMark {
+  t: number;
+  key: AeroPositionKey;
+  name: string;
+}
+
 interface SavedRide {
   status: RideStatus;
   stats: RideStats;
   laps: Lap[];
   track: TrackPoint[];
+  positions?: PositionMark[];
 }
 
 interface SavedMeta {
   status: RideStatus;
   stats: RideStats;
   laps: Lap[];
+  positions?: PositionMark[];
   /** So viele Trackpunkte gehören dazu, verteilt auf `chunks` Stücke. */
   points: number;
   chunks: number;
@@ -99,6 +117,9 @@ export class RideRecorder {
   readonly trackLength = signal(0);
   /** Vom Trainingsmodus gesetzt: entscheidet mit, ob die Auto-Pause greifen darf. */
   readonly workoutActive = signal(false);
+  /** Positionsmarken der Positionstaste, älteste zuerst. */
+  readonly positions = signal<PositionMark[]>([]);
+  readonly currentPosition = computed(() => this.positions().at(-1) ?? null);
 
   readonly displayState = computed<RideDisplayState>(() =>
     this.status() === 'running' && this.autoPaused() ? 'auto' : this.status(),
@@ -166,6 +187,30 @@ export class RideRecorder {
     }
   }
 
+  /**
+   * Umsitzen markieren. Bewusst keine Runde: Runden gehen mit der TCX-Datei zu Strava,
+   * dort stünde sonst für jedes Umsitzen eine. Die Marken gehen nur an Kudos Care
+   * (`aero_positions` beim Speichern, siehe `ride-sync.ts`).
+   */
+  setPosition(position: AeroPosition): void {
+    if (this.currentPosition()?.key === position.key) return;
+    this.positions.update((marks) => [
+      ...marks,
+      { t: Date.now(), key: position.key, name: position.name },
+    ]);
+    this.persist();
+  }
+
+  /** Die Punkte der letzten `seconds` Sekunden, ohne den Track zu kopieren. */
+  recent(seconds: number): TrackPoint[] {
+    const track = this.track;
+    if (!track.length) return [];
+    const from = track[track.length - 1][0] - seconds * 1000;
+    let i = track.length - 1;
+    while (i > 0 && track[i - 1][0] >= from) i--;
+    return track.slice(i);
+  }
+
   labelCurrentLap(label: string): void {
     this.laps.update((laps) =>
       laps.map((lap, i) => (i === laps.length - 1 ? { ...lap, label } : lap)),
@@ -176,6 +221,7 @@ export class RideRecorder {
     this.status.set('idle');
     this.stats.set(emptyStats());
     this.laps.set([newLap(0, emptyStats(), null)]);
+    this.positions.set([]);
     this.autoPaused.set(false);
     this.track = [];
     this.trackLength.set(0);
@@ -186,7 +232,13 @@ export class RideRecorder {
 
   /** Momentaufnahme für Export und Upload. */
   snapshot(): SavedRide {
-    return { status: this.status(), stats: this.stats(), laps: this.laps(), track: this.track };
+    return {
+      status: this.status(),
+      stats: this.stats(),
+      laps: this.laps(),
+      track: this.track,
+      positions: this.positions(),
+    };
   }
 
   /**
@@ -206,6 +258,7 @@ export class RideRecorder {
       status: this.status(),
       stats: this.stats(),
       laps: this.laps(),
+      positions: this.positions(),
       points,
       chunks,
     };
@@ -234,6 +287,7 @@ export class RideRecorder {
       return;
     this.stats.set({ ...emptyStats(), ...saved.stats });
     this.laps.set(saved.laps.map((lap) => ({ ...lap, label: lap.label ?? null })));
+    this.positions.set(Array.isArray(saved.positions) ? saved.positions : []);
     this.track = saved.track;
     this.trackLength.set(saved.track.length);
     this.status.set('paused');
@@ -261,7 +315,7 @@ export class RideRecorder {
     this.storedChunks = meta.chunks;
     // Runden, die hinter einem fehlenden Stück begannen, zeigen sonst ins Leere.
     const laps = meta.laps.filter((lap, i) => i === 0 || lap.trackIdx <= track.length);
-    return { status: meta.status, stats: meta.stats, laps, track };
+    return { status: meta.status, stats: meta.stats, laps, track, positions: meta.positions };
   }
 
   private counting(): boolean {

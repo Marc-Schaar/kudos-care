@@ -1,12 +1,22 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, form, max, min, required } from '@angular/forms/signals';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { StravaService } from '../../../shared/services/strava-service/strava-service';
+import { POSITION_KEYS, POSITION_NAMES, effectivePositions } from '../core/aero';
+import { AeroTest, blockSeconds, testSequence } from '../core/aero-test';
 import { AudioFeedback } from '../core/audio-feedback';
 import { clamp } from '../core/format';
 import { Heading } from '../core/heading';
-import { AudioMode, MapStyle, RoutingProfile, RoutingProvider, Settings } from '../core/models';
+import {
+  AeroPosition,
+  AeroPositionKey,
+  AudioMode,
+  MapStyle,
+  RoutingProfile,
+  RoutingProvider,
+  Settings,
+} from '../core/models';
 import { RC } from '../core/paths';
 import { ScreenWake } from '../core/screen-wake';
 import { Sensors } from '../core/sensors';
@@ -14,7 +24,7 @@ import { DEFAULT_SETTINGS, SettingsStore } from '../core/settings-store';
 import { Strava } from '../core/strava';
 import { Toasts } from '../core/toasts';
 import { Wind } from '../core/wind';
-import { effectivePages } from '../ride/fields';
+import { MAX_PAGES, effectivePages } from '../ride/fields';
 import { SubHeader } from './sub-header';
 
 /** Eine Option einer Schildleiste: kurzer Name auf der Taste, Erklärung darunter. */
@@ -50,6 +60,8 @@ export class SettingsPage {
   private readonly kudos = inject(StravaService);
   protected readonly wind = inject(Wind);
   protected readonly heading = inject(Heading);
+  private readonly aeroTest = inject(AeroTest);
+  private readonly router = inject(Router);
   protected readonly rc = RC;
   protected readonly saving = signal(false);
   protected readonly ftpRange = FTP;
@@ -133,6 +145,77 @@ export class SettingsPage {
         this.toasts.show('Einstellung konnte nicht gespeichert werden.');
       },
     });
+  }
+
+  // ── Aerodynamik ────────────────────────────────────────────────────────────
+
+  /** Alle vier Vorgaben, die verwendeten mit ihrem Namen; die Grundposition steht vorn. */
+  protected readonly aeroRows = computed(() => {
+    const used = effectivePositions(this.settings.value().aeroPositions);
+    return POSITION_KEYS.map((key) => {
+      const own = used.find((p) => p.key === key);
+      return {
+        key,
+        preset: POSITION_NAMES[key],
+        enabled: own != null,
+        name: own?.name ?? POSITION_NAMES[key],
+        base: used[0].key === key,
+      };
+    });
+  });
+
+  protected readonly hasAeroPage = computed(() =>
+    effectivePages(this.settings.value().dataPages).some((p) => p.fields.includes('position')),
+  );
+
+  protected readonly aeroTestMinutes = computed(() => {
+    const positions = effectivePositions(this.settings.value().aeroPositions);
+    return Math.round((testSequence(positions).length * blockSeconds(positions.length)) / 60);
+  });
+
+  private writeAero(list: AeroPosition[]): void {
+    this.settings.patch({ aeroPositions: list });
+  }
+
+  protected toggleAero(key: AeroPositionKey): void {
+    const used = effectivePositions(this.settings.value().aeroPositions);
+    const on = used.some((p) => p.key === key);
+    this.writeAero(
+      on ? used.filter((p) => p.key !== key) : [...used, { key, name: POSITION_NAMES[key] }],
+    );
+  }
+
+  protected renameAero(key: AeroPositionKey, event: Event): void {
+    const name = (event.target as HTMLInputElement).value.trim().slice(0, 20);
+    const used = effectivePositions(this.settings.value().aeroPositions);
+    this.writeAero(
+      used.map((p) => (p.key === key ? { ...p, name: name || POSITION_NAMES[key] } : p)),
+    );
+  }
+
+  /** Die Grundposition steht in der Liste vorn, das Backend liest sie genauso. */
+  protected setAeroBase(key: AeroPositionKey): void {
+    const used = effectivePositions(this.settings.value().aeroPositions);
+    const base = used.find((p) => p.key === key);
+    if (base) this.writeAero([base, ...used.filter((p) => p.key !== key)]);
+  }
+
+  protected addAeroPage(): void {
+    const pages = effectivePages(this.settings.value().dataPages);
+    if (pages.length >= MAX_PAGES) {
+      this.toasts.show(`Es gibt schon ${MAX_PAGES} Datenseiten.`);
+      return;
+    }
+    this.settings.patch({
+      dataPages: [...pages, { name: 'Aero', fields: ['position', 'aero', 'power3s', 'speed'] }],
+    });
+    this.toasts.show('Datenseite „Aero“ angelegt.');
+  }
+
+  protected startAeroTest(): void {
+    if (!this.hasAeroPage()) this.addAeroPage();
+    this.aeroTest.start();
+    void this.router.navigateByUrl(this.rc.ride);
   }
 
   protected testBell(): void {

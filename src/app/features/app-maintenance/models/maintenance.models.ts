@@ -401,6 +401,8 @@ export interface BikeList {
   bike_type: BikeType;
   bike_type_display: string;
   retired: boolean;
+  /** Für die Aero-Auswertung; leer = Vorgabe je Radtyp im Backend. */
+  weight_kg?: number | null;
   total_distance_km: number | null;
   warn_status: WarnStatus;
 }

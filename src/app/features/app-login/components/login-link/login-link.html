@@ -67,14 +67,16 @@
   <form class="stack" (ngSubmit)="savePassword()">
     <div class="field">
       <label class="field-label" for="new-password">Neues Passwort</label>
-      <input
-        id="new-password"
-        class="field-input"
-        type="password"
-        name="password"
-        autocomplete="new-password"
-        [(ngModel)]="password"
-      />
+      <app-password-reveal>
+        <input
+          id="new-password"
+          class="field-input"
+          type="password"
+          name="password"
+          autocomplete="new-password"
+          [(ngModel)]="password"
+        />
+      </app-password-reveal>
       <span class="fine">Mindestens 8 Zeichen, nicht nur Ziffern.</span>
     </div>
     @if (passwordError(); as message) {

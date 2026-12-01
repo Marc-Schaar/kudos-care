@@ -105,8 +105,10 @@ features/
     `ai_consent_required`, `aiConsentInterceptor` zeigt `ai-consent-dialog` und wiederholt die
     Anfrage; KI-Aufrufstellen wissen davon nichts. Beides auf der Konto-Seite widerrufbar.
     **Schriften** sind selbst gehostet (`@fontsource`), nicht zurück zu Google Fonts wechseln.
-  app-login/                   — Login (`/app/login`: Anmeldelink als Hauptweg, Passwort,
-    Strava), Link-Seite (`/app/login/link?token=`, löst den Mail-Link ein, entfernt den Token
+  app-login/                   — Login (`/app/login`: Passwort vorn, darunter „Mit
+    E-Mail-Link“ und Strava als gleich große Knöpfe; die Wetter-Einwilligung gilt für beide
+    Wege, die ein Konto anlegen), „Passwort vergessen“ als eigene Seite
+    (`/app/login/passwort-vergessen`, Adresse per Router-State, nicht in der URL), Link-Seite (`/app/login/link?token=`, löst den Mail-Link ein, entfernt den Token
     aus der Adresszeile; neues Konto → Begrüßung mit optionalem Passwort, „Passwort
     vergessen" → Passwortfeld), Strava-OAuth-Callback (`/app/strava-callback`), authGuard.
     **Callback-Regel:** ist schon jemand angemeldet, verbindet er Strava mit diesem Konto
@@ -141,7 +143,14 @@ features/
     links Lime = heute, rechts die Ampel-Form des Rads am Fahrtag. Bei `is_overdue`
     (Pause) keine Linie und kein "heute", sondern "Nach deinem Rhythmus wärst du schon
     wieder dran". Ohne genug Fahrten ein leiser Hinweis, wie viele noch fehlen.
-  app-activity/                 — Strava Activity List/Detail, Map, Wetter-Overlay
+  app-activity/                 — Strava Activity List/Detail, Map, Wetter-Overlay,
+    Aero-Karte (`components/aero-card`, lädt selbst `GET activities/<id>/aero/`, versteckt
+    sich ohne Leistungsmesser; Hauptaussage ist der Positionsvergleich mit ± und Watt/Zeit,
+    der absolute CdA nur mit `fit_status: 'ok'`, sonst erklärt die Karte warum; erkannte
+    Wechsel lassen sich zuordnen → `PATCH activities/<id>/ {aero_positions}`; Verlauf der
+    Grundposition je Rad über `aero-history/`). Gewicht: Fahrer im Konto
+    (`rider_weight_kg` über `PATCH me/`), Rad im Rad-Formular (`weight_kg`), beide über
+    `shared/utils/parse-weight.ts`.
     pipes/headwind-label, services/activity-service
     `models/ride-insights.ts` liest aus `GET /activities/` (liefert `track` als WKT und
     `weather_data`): Routenform (`route-glyph`), nass ab 0,5 mm/h im Stundenmittel,
@@ -482,7 +491,13 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   „Stop“. Stop beendet nicht sofort, sondern öffnet „Fahrt abschließen“ (`menu/save-page.ts`).
   Dort: Titel, Rad (aus `maintenance/bikes/`, alle aktiven, als Kudos-Id; das zuletzt
   gewählte wird vorgeschlagen), Art (`sport_type`, folgt dem Radtyp, bis man sie selbst
-  wählt), Tags (Pendelfahrt, Rolle, Nicht im Feed), Beschreibung und „Auch zu Strava“. Der
+  wählt), Tags (Pendelfahrt, Rolle, Nicht im Feed), Beschreibung und „Auch zu Strava“.
+  Darüber **Fahrtprofile** (`core/ride-profiles.ts`: Pendeln, Training, Ausfahrt, Locker,
+  Rolle, Rennen): setzen die Strava-Tags, den Titel-Vorschlag und eine Beschreibung aus den
+  Kennzahlen plus Spruch (nach der Startzeit gewählt, nicht zufällig). Eine selbst
+  geschriebene Beschreibung fasst das Profil nicht an (`draft.descriptionAuto`); eine
+  Profil-Beschreibung wird beim Speichern mit dem Endstand neu gebaut. Das zuletzt gewählte
+  Profil wird vorgeschlagen. Der
   Entwurf liegt in `RideSync.draft`, damit er Seitenwechsel übersteht. Alles geht mit dem
   Import ans Backend; was Stravas Upload nicht kennt (Rad, Art, Feed), setzt das Backend
   nach dem Upload selbst. Danach bleibt die Seite stehen und zeigt das Ergebnis (Strecke,
@@ -518,6 +533,28 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   paarweise, ein übriges über die volle Breite (`pageLayout`). Die Ziffern skalieren über
   Container-Einheiten mit dem Feld, nicht mit dem Bildschirm. Musik und Benachrichtigungen
   anderer Apps gibt es als Feld nicht: dafür hat eine Webseite unter iOS keine Schnittstelle.
+- **Aerodynamik live** (`core/aero.ts`, **markierte Kopie** von
+  `kudos_care_backend/app_dashboard/api/aero.py`: Formel, Konstanten und Ruhe-Kriterien
+  dort nachziehen; beide Tests rechnen 250 W/36 km/h → CdA 0,3513). Live gibt es **keinen
+  absoluten CdA**, nur den Vergleich mit der Grundposition: der Fehler des Modellwinds ist
+  ein fester Vektor und kürzt sich nur heraus, wenn beide Positionen **in derselben
+  Richtung** gefahren werden. `AeroLive` sammelt deshalb während der Grundposition je
+  45°-Sektor nicht überlappende ruhige Fenster (≤ 30 min alt) und vergleicht eine andere
+  Position nur gegen den eigenen Sektor; fehlt er, schätzt `fitWindError()` den Windfehler,
+  sobald die Grundposition in mehreren Richtungen gefahren wurde, sonst Zustand `no-ref` und
+  **der Balken bleibt aus** (statt gegen die Gegenrichtung zu vergleichen). Zustände
+  `off`/`base`/`no-ref`/`settling` (ausgegraut)/`ok`; die Anzeige ist geglättet, weil die
+  GPS-Höhe rauscht. **Positionstaste** = Datenfeld `position` (`ride/position-tile.ts`,
+  zwei Positionen: Tipp wechselt, mehr: große Auswahlflächen), Wert-Feld `aero`
+  (`aeroReading()`), Balken `wind/aero-bar.ts` neben dem Windbalken. Marken liegen in
+  `RideRecorder.positions` (mitgesichert und wiederhergestellt), **nicht als Runden** (die
+  gingen mit der TCX zu Strava); `ride-sync.ts` schickt sie als `aero_positions` (Sekunden ab
+  dem ersten Trackpunkt, Grundposition an den Anfang, falls die erste Marke später liegt).
+  Positionsliste in `Settings.aeroPositions` (Einstellungen → Aerodynamik: vier feste
+  Vorgaben, umbenennbar, Grundposition = erste; leer = Bremsgriffe/Unterlenker), dort auch
+  „Datenseite Aero anlegen“ und der **Positionstest** (`core/aero-test.ts`): jede Position
+  zweimal je Hälfte, zweite Hälfte gespiegelt (A-B-A-B | B-A-B-A), zur Halbzeit umdrehen,
+  Ansage und Marke je Block, Streifen oben mit Restzeit (Tippen beendet).
 - **Fahrtrichtung** (`core/heading.ts`): in Fahrt GPS-Kurs, unter ~7 km/h der Kompass des
   Telefons (`webkitCompassHeading`, sonst `deviceorientationabsolute`). Karte, Kompassnadel
   und Wind lesen `Heading.value`, nicht mehr `Gps.heading`. iOS gibt den Kompass erst nach
@@ -624,6 +661,13 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   `stravaAuthorizeUrl()` zu Strava. `StravaCallback` (`/app/strava-callback`) liest
   `code`/`scope`/`state`/`error`, verbindet (eingeloggt) oder meldet an (siehe app-login
   oben). Fehler der Anmelde-Aufrufe zeigen die Seiten selbst (`SKIP_ERROR_TOAST`).
+  **Nach jedem Login den echten User laden** (`setLoggedInUser()` merkt sich nur den Namen
+  und ruft `fetchUser()`): früher stand dort ein Platzhalter-User, den nie jemand ersetzte,
+  weil authGuard und Navigation nur bei leerem `user()` laden — nach dem Strava-Login fehlten
+  dadurch E-Mail, Einwilligungen und `can_upload`. `fetchUser()` ist leise
+  (`SKIP_ERROR_TOAST`), weil er zugleich der Session-Check ist; eine 401 dort ist erwartet.
+  Passwortfelder hüllt `shared/components/password-reveal` ein (Anzeigen-Knopf, das Input
+  bleibt das der Seite).
 - `StravaService.user` (aus `GET /strava/me/`) trägt `athlete_id` (`null` ohne Strava),
   `strava_connected`, `email`, `login_email`, `email_verified`, `has_password`,
   `auto_upload_to_strava`, die Einwilligungen und `can_upload`/`private_routes`;
