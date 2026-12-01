@@ -131,6 +131,14 @@ features/
     `oauth/mobile/authorize`. Build `npm run build:app` (Konfiguration `app`, absolute
     `apiUrl` in `environment.app.ts`), APK über den Workflow „Android App“. Einrichtung und
     offene Punkte: `docs/android-app.md`.
+  app-pro/                     — Kudos Pro (`/app/pro`): was Pro bringt, was immer kostenlos
+    bleibt, Preise (Anzeige; abgerechnet wird mit den Paddle-Preisen), Abo verwalten.
+    `BillingService` lädt `GET billing/status/` und öffnet Paddles Checkout (Paddle.js v2,
+    erst beim Klick nachgeladen) mit `customData.profile_id`; freigeschaltet wird **nur per
+    Webhook im Backend**, die Seite fragt nach `?danke=1` ein paar Mal nach. 403
+    `pro_required` zeigt der `errorInterceptor` als Hinweis statt Fehler; was von selbst lädt
+    (Prognose, Jahresbilanz, Aero), fragt still (`SKIP_ERROR_TOAST`). `CurrentUser.pro` ist
+    ohne `BILLING_ENFORCED` immer true.
   app-account/                 — Konto-Seite (`/app/konto`): Adresse und ihre Bestätigung,
     Passwort, Strava verbinden/trennen (Rückfrage nennt die Zahl der Strava-Fahrten, die
     gelöscht werden, und dass der Verschleiß bleibt), Auto-Upload, Einwilligungen,

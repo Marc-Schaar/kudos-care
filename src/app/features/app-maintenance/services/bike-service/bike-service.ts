@@ -1,7 +1,8 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { map, Observable, tap } from 'rxjs';
 import { environment } from './../../../../../environments/environment';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { SKIP_ERROR_TOAST } from '../../../../core/interceptors/error-interceptor/error-interceptor';
 import {
   ActivationPlan,
   AddAssemblyItemPayload,
@@ -92,13 +93,18 @@ export class BikeService {
    */
   /** Prognose fürs Dashboard: wann fährt man wieder, was wird bis dahin fällig. */
   fetchNextRide(bikeId: number) {
-    return this.http.get<NextRideForecast>(`${this.baseUrl}/bikes/${bikeId}/next-ride/`);
+    // Lädt von selbst (Dashboard, Showroom): ohne Pro still weg statt Fehler-Toast.
+    return this.http.get<NextRideForecast>(`${this.baseUrl}/bikes/${bikeId}/next-ride/`, {
+      context: new HttpContext().set(SKIP_ERROR_TOAST, true),
+    });
   }
 
   /** Jahresbilanz eines Rads: km, Fahrten, nasse Fahrten, Wetteraufschlag je Kategorie. */
   fetchYearStats(bikeId: number, year?: number) {
     const params = year ? `?year=${year}` : '';
-    return this.http.get<BikeYearStats>(`${this.baseUrl}/bikes/${bikeId}/stats/${params}`);
+    return this.http.get<BikeYearStats>(`${this.baseUrl}/bikes/${bikeId}/stats/${params}`, {
+      context: new HttpContext().set(SKIP_ERROR_TOAST, true),
+    });
   }
 
   /** Der Verlauf eines Rads, neueste zuerst. */

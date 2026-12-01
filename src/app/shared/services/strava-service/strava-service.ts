@@ -129,6 +129,8 @@ export interface CurrentUser {
   can_upload?: boolean;
   /** Radcomputer: Strava-Recht read_all erteilt (private Routen) */
   private_routes?: boolean;
+  /** Kudos Pro. Solange der Verkauf nicht läuft (`BILLING_ENFORCED` aus), immer true. */
+  pro?: boolean;
 }
 
 export interface UserSettingsPatch {

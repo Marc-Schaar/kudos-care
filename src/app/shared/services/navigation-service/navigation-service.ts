@@ -40,6 +40,8 @@ export class NavigationService {
 
     /** Konto: Anmeldung, Strava-Verbindung, Einwilligungen, Benachrichtigungen. */
     account: (): RouteCommands => ['/app/konto'],
+    /** Kudos Pro: was es bringt, Preis, Abo verwalten. */
+    pro: (): RouteCommands => ['/app/pro'],
 
     activities: (): RouteCommands => ['/app/activities'],
     /** Fahrt ohne Strava: Datei (GPX/FIT/TCX) oder von Hand. */

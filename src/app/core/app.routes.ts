@@ -60,6 +60,11 @@ export const routes: Routes = [
           import('../features/app-activity/components/add-ride/add-ride').then((m) => m.AddRide),
       },
       {
+        path: 'pro',
+        canActivate: [authGuard],
+        loadComponent: () => import('../features/app-pro/pro-page').then((m) => m.ProPage),
+      },
+      {
         path: 'konto',
         canActivate: [authGuard],
         loadComponent: () =>
