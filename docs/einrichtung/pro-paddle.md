@@ -2,7 +2,7 @@
 
 Checkliste vom Paddle-Konto bis zum Verkaufsstart. Der Code ist fertig (Backend
 `app_billing`, Frontend `/app/pro`), es fehlen nur Konto, Schlüssel und das Einschalten.
-Hintergrund steht in `docs/plan-monetarisierung.md`.
+Hintergrund steht in `docs/plaene/monetarisierung.md`.
 
 **Wichtig vorweg:** Solange `BILLING_ENFORCED` nicht `True` ist, hat jeder Pro. Deployen,
 Testen und Einrichten ändern für die Nutzer also nichts.

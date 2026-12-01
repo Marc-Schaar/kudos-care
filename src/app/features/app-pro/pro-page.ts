@@ -5,7 +5,7 @@ import { NotificationService } from '../../shared/services/notification-service/
 import { BillingService, ProPlan } from '../../shared/services/billing-service/billing-service';
 import { StravaService } from '../../shared/services/strava-service/strava-service';
 
-/** Was Pro freischaltet. Dieselbe Aufteilung wie `docs/plan-monetarisierung.md`, Abschnitt 3. */
+/** Was Pro freischaltet. Dieselbe Aufteilung wie `docs/plaene/monetarisierung.md`, Abschnitt 3. */
 export const PRO_FEATURES = [
   'Prognose für die nächste Fahrt, mit Wetter am Fahrtag und Vorhersage-Mails',
   'Was jede Fahrt gekostet hat: Aufschlüsselung, Verlauf entlang der Strecke, Jahresbilanz',
