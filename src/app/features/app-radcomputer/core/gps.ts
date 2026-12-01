@@ -1,5 +1,9 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
+import { registerPlugin } from '@capacitor/core';
+import type { BackgroundGeolocationPlugin } from '@capacitor-community/background-geolocation';
+
+import { isNativeApp } from '../../../core/native/native';
 import { bearing, haversine } from './geo';
 import { GpsFix, SensorState } from './models';
 import { Ticker } from './ticker';
@@ -10,6 +14,12 @@ const STALE_MS = 4000;
 const MAX_ACCURACY_M = 30;
 
 type FixListener = (fix: GpsFix) => void;
+
+/**
+ * Store-App: GPS über einen Vordergrunddienst, damit die Aufzeichnung bei ausgeschaltetem
+ * Bildschirm weiterläuft. Im Browser beendet das System die Seite dann nach kurzer Zeit.
+ */
+const BackgroundGeolocation = registerPlugin<BackgroundGeolocationPlugin>('BackgroundGeolocation');
 
 @Injectable({ providedIn: 'root' })
 export class Gps {
@@ -49,7 +59,11 @@ export class Gps {
   }
 
   start(): void {
-    if (this.simulated || this.watchId != null) return;
+    if (this.simulated || this.watchId != null || this.nativeWatch != null) return;
+    if (isNativeApp()) {
+      this.startNative();
+      return;
+    }
     if (!('geolocation' in navigator)) {
       this.state.set('err');
       this.toasts.show('Dieser Browser liefert keinen Standort.');
@@ -82,6 +96,52 @@ export class Gps {
       },
       { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 },
     );
+  }
+
+  private nativeWatch: Promise<string> | null = null;
+
+  private startNative(): void {
+    this.state.set('busy');
+    this.nativeWatch = BackgroundGeolocation.addWatcher(
+      {
+        backgroundTitle: 'Kudos Care zeichnet auf',
+        backgroundMessage: 'Der Radcomputer nimmt deine Fahrt auf.',
+        requestPermissions: true,
+        stale: false,
+        distanceFilter: 0,
+      },
+      (location, error) => {
+        if (error) {
+          if (error.code === 'NOT_AUTHORIZED') {
+            this.stopNative();
+            this.state.set('err');
+            this.toasts.show(
+              'Standortzugriff abgelehnt. In den Android-Einstellungen für Kudos Care erlauben, dann GPS antippen.',
+            );
+          } else if (Date.now() - this.lastAnyAt > 10000) {
+            this.state.set('busy');
+          }
+          return;
+        }
+        if (!location) return;
+        this.feed({
+          lat: location.latitude,
+          lon: location.longitude,
+          alt: location.altitude,
+          acc: location.accuracy,
+          altAcc: location.altitudeAccuracy,
+          speed: location.speed,
+          heading: location.bearing,
+          t: location.time ?? Date.now(),
+        });
+      },
+    );
+  }
+
+  private stopNative(): void {
+    const watch = this.nativeWatch;
+    this.nativeWatch = null;
+    void watch?.then((id) => BackgroundGeolocation.removeWatcher({ id }));
   }
 
   /** Nimmt eine Rohposition entgegen (vom Gerät oder aus der Simulation). */

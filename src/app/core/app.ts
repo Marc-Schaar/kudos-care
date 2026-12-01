@@ -1,7 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, NgZone, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { listenForAppLinks } from './native/app-links';
 import { AiConsentDialog } from '../shared/components/ai-consent-dialog/ai-consent-dialog';
 import { EmailPromptDialog } from '../shared/components/email-prompt-dialog/email-prompt-dialog';
 import { LegalLinks } from '../shared/components/legal-links/legal-links';
@@ -32,6 +33,7 @@ export class App {
   protected readonly inApp = computed(() => isAppRoute(this.path()));
 
   constructor() {
+    listenForAppLinks(this.router, inject(NgZone));
     this.router.events
       .pipe(
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),

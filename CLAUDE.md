@@ -122,6 +122,15 @@ features/
     „Strava verbinden" im Konto und „Upload freischalten" im Radcomputer gleichermaßen
     (`StravaService.stravaAuthorizeUrl(state)`, `state` = Rückweg). login.html verlinkt auf
     `/` (Landing-Page).
+  core/native/                  — **Store-App (Capacitor, `android/`, `capacitor.config.ts`)**:
+    `isNativeApp()`/`IS_NATIVE_APP` (Token, damit Interceptor-Tests es setzen können),
+    `app-session.ts` (Sitzungsschlüssel im localStorage), `app-links.ts` (App Links →
+    Route). In der App ersetzt `appSessionInterceptor` Cookie und CSRF durch den Header
+    `X-Kudos-Session` (Backend `app_auth/app_session.py`); `Gps` nutzt
+    background-geolocation, `Sensors` das native Bluetooth-Plugin, der Strava-Login
+    `oauth/mobile/authorize`. Build `npm run build:app` (Konfiguration `app`, absolute
+    `apiUrl` in `environment.app.ts`), APK über den Workflow „Android App“. Einrichtung und
+    offene Punkte: `docs/android-app.md`.
   app-account/                 — Konto-Seite (`/app/konto`): Adresse und ihre Bestätigung,
     Passwort, Strava verbinden/trennen (Rückfrage nennt die Zahl der Strava-Fahrten, die
     gelöscht werden, und dass der Verschleiß bleibt), Auto-Upload, Einwilligungen,
