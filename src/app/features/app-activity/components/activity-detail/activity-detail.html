@@ -231,6 +231,10 @@
       }
     </section>
 
+    @if (rideId(); as id) {
+      <app-aero-card [rideId]="id" [bikeId]="data.bike ?? null" />
+    }
+
     <div class="g-split">
       <section class="g-section">
         <div class="g-section-head">

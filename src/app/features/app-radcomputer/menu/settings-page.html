@@ -72,8 +72,8 @@
       <input type="checkbox" [formField]="form.bellButton" />
     </label>
     <p class="hint">
-      Auch auf der Karte und als Datenfeld. Mischt sich mit Musik; im Stummmodus des iPhones bleibt sie
-      still.
+      Auch auf der Karte und als Datenfeld. Mischt sich mit Musik; im Stummmodus des iPhones bleibt
+      sie still.
     </p>
   </div>
 
@@ -317,6 +317,60 @@
       Warnen, wenn die Leistung vom Ziel abweicht
       <input type="checkbox" [formField]="form.powerAlerts" />
     </label>
+  </div>
+
+  <h3 class="section-title">Aerodynamik</h3>
+  <div class="stack">
+    <p class="hint">
+      Mit Leistungsmesser zeigt der Radcomputer nach dem Umsitzen, wie viel aerodynamischer du
+      sitzt. Verglichen wird mit der Grundposition in derselben Richtung: so kürzt sich der Fehler
+      des Wettermodells heraus. Die Positionstaste legst du als Datenfeld auf eine Seite.
+    </p>
+    <div class="aero-list" role="group" aria-label="Sitzpositionen">
+      @for (row of aeroRows(); track row.key) {
+        <div class="aero-row" [class.off]="!row.enabled">
+          <label class="aero-use">
+            <input
+              type="checkbox"
+              [checked]="row.enabled"
+              [disabled]="row.base"
+              (change)="toggleAero(row.key)"
+            />
+            <span class="sr-only">{{ row.preset }} verwenden</span>
+          </label>
+          <input
+            type="text"
+            class="aero-name"
+            maxlength="20"
+            [value]="row.name"
+            [disabled]="!row.enabled"
+            [attr.aria-label]="'Name für ' + row.preset"
+            (change)="renameAero(row.key, $event)"
+          />
+          <label class="aero-base">
+            <input
+              type="radio"
+              name="aero-base"
+              [checked]="row.base"
+              [disabled]="!row.enabled"
+              (change)="setAeroBase(row.key)"
+            />
+            Grundposition
+          </label>
+        </div>
+      }
+    </div>
+    @if (!hasAeroPage()) {
+      <button type="button" class="btn" (click)="addAeroPage()">Datenseite „Aero“ anlegen</button>
+    }
+    <button type="button" class="btn primary" (click)="startAeroTest()">
+      Positionstest starten ({{ aeroTestMinutes() }} min)
+    </button>
+    <p class="hint">
+      Der Test wechselt die Positionen in Blöcken und sagt jeden Wechsel an. Flache Strecke,
+      gleichmäßig treten, zur Halbzeit umdrehen. Dein Gewicht trägst du im Kudos-Konto ein; für den
+      Vergleich zweier Positionen spielt es kaum eine Rolle.
+    </p>
   </div>
 
   <h3 class="section-title">Konto und Daten</h3>

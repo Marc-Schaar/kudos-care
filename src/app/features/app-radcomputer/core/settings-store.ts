@@ -30,6 +30,7 @@ export const DEFAULT_SETTINGS: Settings = {
   bellButton: true,
   mapStyle: 'cyclosm',
   dataPages: [],
+  aeroPositions: [],
 };
 
 /** Feldnamen im Frontend ↔ in der API (GET|PUT /api/radcomputer/settings/). */
@@ -51,6 +52,7 @@ const API_FIELDS: Record<keyof Settings, string> = {
   bellButton: 'bell_button',
   mapStyle: 'map_style',
   dataPages: 'data_pages',
+  aeroPositions: 'aero_positions',
 };
 
 type ApiSettings = Record<string, unknown> & { stored?: boolean };

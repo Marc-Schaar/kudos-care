@@ -4,7 +4,10 @@ import { firstValueFrom } from 'rxjs';
 
 import { SKIP_ERROR_TOAST } from '../../../core/interceptors/error-interceptor/error-interceptor';
 import { RideCreated, StravaService } from '../../../shared/services/strava-service/strava-service';
-import { RideRecorder } from './ride-recorder';
+import { effectivePositions } from './aero';
+import { PositionMark, RideRecorder } from './ride-recorder';
+import { SettingsStore } from './settings-store';
+import { RideProfileKey } from './ride-profiles';
 import { store } from './storage';
 import { RideSportType } from './strava';
 import { buildTcx, tcxFileName } from './tcx';
@@ -31,6 +34,10 @@ export interface UploadDraft {
   bikeId: number | null;
   /** Zu Strava hochladen; `null` = noch nicht entschieden, Einstellung im Konto gilt. */
   uploadToStrava: boolean | null;
+  /** Gewähltes Fahrtprofil (Pendeln, Training, …), `null` = keins. */
+  profile: RideProfileKey | null;
+  /** Die Beschreibung stammt vom Profil: sie folgt dann Profilwechsel und Endstand der Fahrt. */
+  descriptionAuto: boolean;
 }
 
 export const emptyDraft = (bikeId: number | null = null): UploadDraft => ({
@@ -43,6 +50,8 @@ export const emptyDraft = (bikeId: number | null = null): UploadDraft => ({
   sportTypeChosen: false,
   bikeId,
   uploadToStrava: null,
+  profile: null,
+  descriptionAuto: false,
 });
 
 /**
@@ -58,6 +67,7 @@ export const emptyDraft = (bikeId: number | null = null): UploadDraft => ({
 export class RideSync {
   private readonly ride = inject(RideRecorder);
   private readonly kudos = inject(StravaService);
+  private readonly settings = inject(SettingsStore);
 
   readonly saving = signal(false);
   readonly draft = signal<UploadDraft>(emptyDraft());
@@ -76,6 +86,27 @@ export class RideSync {
     const id = crypto.randomUUID();
     store.set(RIDE_ID_KEY, { startedAt, id });
     return id;
+  }
+
+  /**
+   * Positionsmarken in Sekunden ab dem ersten Trackpunkt — derselbe Nullpunkt wie die
+   * Zeitreihe, die das Backend aus der TCX-Datei liest. Vor dem ersten Umsitzen fuhr man die
+   * Grundposition; die steht dann am Anfang, sonst bliebe der Beginn ohne Position.
+   */
+  private positionMarks(): { t: number; key: string; name: string }[] {
+    const { track, positions } = this.ride.snapshot();
+    if (!track.length || !positions?.length) return [];
+    const start = track[0][0];
+    const marks: PositionMark[] = [...positions];
+    if (marks[0].t > start) {
+      const base = effectivePositions(this.settings.value().aeroPositions)[0];
+      marks.unshift({ t: start, key: base.key, name: base.name });
+    }
+    return marks.map((m) => ({
+      t: Math.max(0, Math.round((m.t - start) / 100) / 10),
+      key: m.key,
+      name: m.name,
+    }));
   }
 
   forgetRideId(): void {
@@ -126,6 +157,8 @@ export class RideSync {
     if (draft.trainer) form.append('trainer', 'true');
     if (draft.hideFromHome) form.append('hide_from_home', 'true');
     if (draft.sportType !== 'Ride') form.append('sport_type', draft.sportType);
+    const marks = this.positionMarks();
+    if (marks.length) form.append('aero_positions', JSON.stringify(marks));
 
     this.saving.set(true);
     try {

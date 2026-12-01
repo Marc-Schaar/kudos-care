@@ -11,6 +11,15 @@ export interface DataPageConfig {
   fields: string[];
 }
 
+/** Feste Vorgaben der Positionstaste (Backend: `aero.POSITION_NAMES`). */
+export type AeroPositionKey = 'hoods' | 'drops' | 'tops' | 'aerobars';
+
+/** Eine Sitzposition der Positionstaste; die erste der Liste ist die Grundposition. */
+export interface AeroPosition {
+  key: AeroPositionKey;
+  name: string;
+}
+
 export interface Settings {
   theme: Theme;
   autoPause: boolean;
@@ -34,6 +43,8 @@ export interface Settings {
   mapStyle: MapStyle;
   /** Eigene Datenseiten; leer = Standardbelegung (`DEFAULT_PAGES` in `ride/fields.ts`) */
   dataPages: DataPageConfig[];
+  /** Sitzpositionen der Positionstaste, die erste ist die Grundposition. Leer = Vorgabe. */
+  aeroPositions: AeroPosition[];
 }
 
 export type RideStatus = 'idle' | 'running' | 'paused';

@@ -116,6 +116,8 @@ export interface CurrentUser {
   has_password: boolean;
   /** Selbst erfasste Fahrten automatisch zu Strava hochladen. */
   auto_upload_to_strava: boolean;
+  /** Fahrergewicht für die Aero-Auswertung, freiwillig. */
+  rider_weight_kg?: number | null;
   email_notifications_enabled: boolean;
   needs_email: boolean;
   weather_consent: boolean;
@@ -135,6 +137,7 @@ export interface UserSettingsPatch {
   route_weather_consent?: boolean;
   ai_consent?: boolean;
   auto_upload_to_strava?: boolean;
+  rider_weight_kg?: number | null;
 }
 
 /** Eine erwartete Fehlerantwort, die kein Toast werden soll. */
@@ -231,37 +234,35 @@ export class StravaService {
    * sondern beim Login einmalig clientseitig gecacht — siehe setLoggedInUser().
    */
   public fetchUser() {
-    return this.http.get<Omit<CurrentUser, 'firstname'>>(`${this.baseUrl}/strava/me/`).pipe(
-      tap((userData) =>
-        this.user.set({
-          ...userData,
-          firstname: localStorage.getItem(this.displayNameStorageKey),
-        }),
-      ),
-    );
+    // Leise: das ist auch der Session-Check (Login-Seite, Strava-Callback, authGuard). Eine
+    // 401 heißt dort nur „noch nicht angemeldet“, der Toast „Nicht eingeloggt“ kam aber
+    // jedes Mal beim Anmelden.
+    return this.http
+      .get<Omit<CurrentUser, 'firstname'>>(`${this.baseUrl}/strava/me/`, { context: quiet() })
+      .pipe(
+        tap((userData) =>
+          this.user.set({
+            ...userData,
+            firstname: localStorage.getItem(this.displayNameStorageKey),
+          }),
+        ),
+      );
   }
 
-  public setLoggedInUser(athleteId: number | null, firstname: string) {
+  /**
+   * Nach einem Login: Namen merken, dann den echten Stand von `me/` laden.
+   *
+   * Früher stand hier ein Platzhalter-User (E-Mail leer, keine Einwilligungen, ohne
+   * `can_upload`), den „gleich danach“ fetchUser() ersetzen sollte. Das tat aber niemand:
+   * authGuard und Navigation laden nur, solange `user()` leer ist. Nach dem Strava-Login
+   * fehlte deshalb die bestätigte E-Mail, der Upload hieß „nicht erlaubt“, und Schalter
+   * zeigten Defaults statt der gespeicherten Werte.
+   */
+  public setLoggedInUser(firstname: string) {
     if (firstname) {
       localStorage.setItem(this.displayNameStorageKey, firstname);
     }
-    // Login-Response kennt E-Mail/Flags nicht — fetchUser() fuellt sie gleich nach,
-    // bis dahin konservative Defaults (kein voreiliger E-Mail-Dialog).
-    this.user.set({
-      athlete_id: athleteId,
-      strava_connected: athleteId != null,
-      firstname: firstname || null,
-      email: '',
-      login_email: '',
-      email_verified: false,
-      has_password: false,
-      auto_upload_to_strava: true,
-      email_notifications_enabled: true,
-      needs_email: false,
-      weather_consent: false,
-      route_weather_consent: false,
-      ai_consent: false,
-    });
+    return this.fetchUser();
   }
 
   /** E-Mail und/oder Benachrichtigungs-Schalter aendern (Usermenue, E-Mail-Dialog). */
@@ -297,7 +298,7 @@ export class StravaService {
   public devLogin() {
     return this.http
       .post<{ athlete: { id: number | null; firstname: string } }>(`${this.baseUrl}/dev/login/`, {})
-      .pipe(tap((res) => this.setLoggedInUser(res.athlete.id, res.athlete.firstname)));
+      .pipe(switchMap((res) => this.setLoggedInUser(res.athlete.firstname).pipe(map(() => res))));
   }
 
   // ── Anmelden ohne Strava (app_auth/account.py im Backend) ───────────────────
@@ -343,7 +344,11 @@ export class StravaService {
     return this.http
       .post<{
         has_password: boolean;
-      }>(`${this.baseUrl}/auth/password/`, { password, current_password: currentPassword }, { context: quiet() })
+      }>(
+        `${this.baseUrl}/auth/password/`,
+        { password, current_password: currentPassword },
+        { context: quiet() },
+      )
       .pipe(tap(() => this.user.update((u) => (u ? { ...u, has_password: true } : u))));
   }
 

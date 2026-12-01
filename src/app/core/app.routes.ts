@@ -36,6 +36,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('../features/app-login/components/login-link/login-link').then((m) => m.LoginLink),
       },
+      {
+        path: 'login/passwort-vergessen',
+        loadComponent: () =>
+          import('../features/app-login/components/forgot-password/forgot-password').then(
+            (m) => m.ForgotPassword,
+          ),
+      },
       { path: 'strava-callback', component: StravaCallback },
       { path: 'dashboard', canActivate: [authGuard], component: Dashboard },
       {

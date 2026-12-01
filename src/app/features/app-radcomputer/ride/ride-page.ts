@@ -10,6 +10,7 @@ import { WorkoutPlayer } from '../workout/workout-player';
 import { WindTile } from '../wind/wind-tile';
 import { BellButton } from './bell-button';
 import { DataField } from './data-field';
+import { PositionTile } from './position-tile';
 import { FieldDef, FieldSize, RideFields, effectivePages, fieldDef, pageLayout } from './fields';
 
 interface PageField {
@@ -34,7 +35,7 @@ const STATE_TEXT: Record<RideDisplayState, string> = {
 
 @Component({
   selector: 'rc-ride-page',
-  imports: [DataField, MapView, WorkoutLive, WindTile, BellButton],
+  imports: [DataField, MapView, WorkoutLive, WindTile, BellButton, PositionTile],
   template: `
     @let current = page();
     <div class="body">
@@ -59,6 +60,9 @@ const STATE_TEXT: Record<RideDisplayState, string> = {
                   }
                   @case ('bell') {
                     <rc-bell variant="tile" />
+                  }
+                  @case ('position') {
+                    <rc-position-tile />
                   }
                   @default {
                     @let r = readings()[field.def.key];

@@ -14,6 +14,21 @@
         </select>
       </label>
       @if (bike()) {
+        <label class="g-field">
+          <span class="g-label">Gewicht (kg, optional)</span>
+          <input
+            class="g-input"
+            name="weight"
+            inputmode="decimal"
+            autocomplete="off"
+            placeholder="z. B. 8,4"
+            [(ngModel)]="weight"
+          />
+          <span class="g-hint">
+            Für die Aero-Auswertung deiner Fahrten. Leer rechnet mit einem üblichen Wert für die
+            Radart.
+          </span>
+        </label>
         <label class="g-check">
           <input type="checkbox" name="retired" [(ngModel)]="retired" />
           <span>
@@ -27,8 +42,8 @@
       </button>
       @if (!bike()) {
         <p class="g-hint">
-          Fahrten kommen nur bei Rädern an, die auch bei Strava stehen. Die erscheinen nach dem
-          Sync von selbst.
+          Fahrten kommen nur bei Rädern an, die auch bei Strava stehen. Die erscheinen nach dem Sync
+          von selbst.
         </p>
       }
     </form>

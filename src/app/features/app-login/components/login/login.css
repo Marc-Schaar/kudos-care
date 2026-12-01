@@ -292,3 +292,59 @@
   height: 1px;
   background: var(--border);
 }
+
+/* ── Weitere Wege: E-Mail-Link bzw. Passwort neben Strava, gleich groß ── */
+.alt-logins {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+.alt-btn {
+  width: 237px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--key-bg);
+  color: var(--text);
+  font: 600 0.9375rem var(--font-text);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    opacity 0.15s;
+}
+.alt-btn:hover {
+  border-color: var(--accent);
+}
+.alt-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.alt-logins + .consent {
+  margin-top: 1.25rem;
+}
+
+.label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.inline-link {
+  min-height: 32px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font: 500 var(--t-xs) var(--font-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.inline-link:hover {
+  color: var(--text);
+}

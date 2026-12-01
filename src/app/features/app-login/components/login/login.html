@@ -37,12 +37,56 @@
         <button type="button" class="link-btn" (click)="setMode('link')">
           Andere Adresse eingeben
         </button>
+        <button type="button" class="link-btn" (click)="setMode('password')">
+          Zurück zur Anmeldung
+        </button>
       </div>
     } @else {
       <h1 class="auth-title">Verschleiß im <span class="title-accent">Griff</span></h1>
-      <p class="lead">Melde dich mit deiner E-Mail-Adresse an. Strava ist optional.</p>
 
-      @if (mode() === 'link') {
+      @if (mode() === 'password') {
+        <form class="stack" (ngSubmit)="loginWithPassword()">
+          <div class="field">
+            <label class="field-label" for="login-email-pw">E-Mail</label>
+            <input
+              id="login-email-pw"
+              class="field-input"
+              type="email"
+              name="email"
+              autocomplete="username"
+              placeholder="du@example.de"
+              [(ngModel)]="email"
+            />
+          </div>
+          <div class="field">
+            <div class="label-row">
+              <label class="field-label" for="login-password">Passwort</label>
+              <button type="button" class="inline-link" (click)="forgotPassword()">
+                Vergessen?
+              </button>
+            </div>
+            <app-password-reveal>
+              <input
+                id="login-password"
+                class="field-input"
+                type="password"
+                name="password"
+                autocomplete="current-password"
+                [(ngModel)]="password"
+              />
+            </app-password-reveal>
+          </div>
+          @if (error(); as message) {
+            <p class="form-error" role="alert">{{ message }}</p>
+          }
+          <button type="submit" class="btn primary" [disabled]="busy()">
+            {{ busy() ? 'Meldet an …' : 'Anmelden' }}
+          </button>
+        </form>
+      } @else {
+        <p class="lead">
+          Ohne Passwort: Wir schicken dir einen Link. Gibt es noch kein Konto, legt er es an.
+        </p>
         <form class="stack" (ngSubmit)="sendLink()">
           <div class="field">
             <label class="field-label" for="login-email">E-Mail</label>
@@ -56,83 +100,52 @@
               [(ngModel)]="email"
             />
           </div>
-          <label class="consent">
-            <input
-              type="checkbox"
-              [checked]="weatherConsent()"
-              (change)="weatherConsent.set($any($event.target).checked)"
-            />
-            <span>
-              Wetter einrechnen: Startpunkt und Datum jeder Fahrt gehen an Open-Meteo. Jederzeit im
-              Konto widerrufbar.
-              <a [routerLink]="nav.to.privacy()">Mehr dazu</a>
-            </span>
-          </label>
           @if (error(); as message) {
             <p class="form-error" role="alert">{{ message }}</p>
           }
           <button type="submit" class="btn primary" [disabled]="busy()">
             {{ busy() ? 'Wird verschickt …' : 'Anmeldelink schicken' }}
           </button>
-          <p class="fine center">
-            Noch kein Konto? Der Link legt es an. Ein Passwort brauchst du nicht.
-          </p>
         </form>
-        <button type="button" class="link-btn" (click)="setMode('password')">
-          Mit Passwort anmelden
-        </button>
-      } @else {
-        <form class="stack" (ngSubmit)="loginWithPassword()">
-          <div class="field">
-            <label class="field-label" for="login-email-pw">E-Mail</label>
-            <input
-              id="login-email-pw"
-              class="field-input"
-              type="email"
-              name="email"
-              autocomplete="username"
-              [(ngModel)]="email"
-            />
-          </div>
-          <div class="field">
-            <label class="field-label" for="login-password">Passwort</label>
-            <input
-              id="login-password"
-              class="field-input"
-              type="password"
-              name="password"
-              autocomplete="current-password"
-              [(ngModel)]="password"
-            />
-          </div>
-          @if (error(); as message) {
-            <p class="form-error" role="alert">{{ message }}</p>
-          }
-          <button type="submit" class="btn primary" [disabled]="busy()">
-            {{ busy() ? 'Meldet an …' : 'Anmelden' }}
-          </button>
-        </form>
-        <div class="row-links">
-          <button type="button" class="link-btn" (click)="sendLink('reset')">
-            Passwort vergessen?
-          </button>
-          <button type="button" class="link-btn" (click)="setMode('link')">Lieber per Link</button>
-        </div>
       }
 
       <div class="divider" aria-hidden="true"><span>oder</span></div>
 
-      <button (click)="connectWithStrava()" class="strava-btn" type="button">
-        <img
-          src="strava/btn_strava_connect_with_orange.svg"
-          alt="Connect with Strava"
-          width="237"
-          height="48"
+      <div class="alt-logins">
+        @if (mode() === 'password') {
+          <button type="button" class="alt-btn" (click)="setMode('link')">
+            <app-icon name="mail" [size]="20" />
+            Mit E-Mail-Link anmelden
+          </button>
+        } @else {
+          <button type="button" class="alt-btn" (click)="setMode('password')">
+            <app-icon name="user" [size]="20" />
+            Mit Passwort anmelden
+          </button>
+        }
+        <button (click)="connectWithStrava()" class="strava-btn" type="button">
+          <img
+            src="strava/btn_strava_connect_with_orange.svg"
+            alt="Connect with Strava"
+            width="237"
+            height="48"
+          />
+        </button>
+      </div>
+
+      <!-- Link und Strava legen ein neues Konto an: die Einwilligung gilt für beide Wege. -->
+      <label class="consent">
+        <input
+          type="checkbox"
+          [checked]="weatherConsent()"
+          (change)="weatherConsent.set($any($event.target).checked)"
         />
-      </button>
-      <p class="fine center">
-        Mit Strava kommen deine Fahrten von selbst. Verbinden geht auch später im Konto.
-      </p>
+        <span>
+          Neues Konto: Wetter einrechnen. Startpunkt und Datum jeder Fahrt gehen an Open-Meteo.
+          Jederzeit im Konto widerrufbar.
+          <a [routerLink]="nav.to.privacy()">Mehr dazu</a>
+        </span>
+      </label>
 
       @if (devLoginEnabled) {
         <button (click)="devLogin()" class="dev-login-btn" type="button">Dev-Login (Mock)</button>

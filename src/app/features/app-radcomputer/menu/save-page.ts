@@ -11,6 +11,13 @@ import { RC } from '../core/paths';
 import { RideRecorder } from '../core/ride-recorder';
 import { RouteShape, SHAPE_H, SHAPE_W, defaultRideName, routeShape } from '../core/ride-summary';
 import { RideSync, UploadDraft, emptyDraft } from '../core/ride-sync';
+import {
+  RIDE_PROFILES,
+  RideProfileKey,
+  profileDescription,
+  profileTitle,
+  rideProfile,
+} from '../core/ride-profiles';
 import { store } from '../core/storage';
 import { KudosBike, RideSportType, Strava } from '../core/strava';
 import { Toasts } from '../core/toasts';
@@ -20,6 +27,8 @@ import { SubHeader } from './sub-header';
 const DISCARD_ARM_MS = 4000;
 /** Zuletzt gewähltes Rad (Kudos-Id): Wer pendelt, fährt fast immer dasselbe. Nur eine Bequemlichkeit. */
 const LAST_BIKE_KEY = 'radcomputer.lastBikeId';
+/** Zuletzt gewähltes Fahrtprofil, aus demselben Grund: wer pendelt, pendelt meistens. */
+const LAST_PROFILE_KEY = 'radcomputer.lastProfile';
 /** Nach dem Speichern so oft nach dem Strava-Upload fragen, dann reicht die Fahrtseite. */
 const UPLOAD_POLLS = 30;
 const UPLOAD_POLL_MS = 4000;
@@ -102,6 +111,7 @@ export class SavePage {
   protected readonly armMs = DISCARD_ARM_MS;
   protected readonly sportTypes = SPORT_TYPES;
   protected readonly tagOptions = TAG_OPTIONS;
+  protected readonly profiles = RIDE_PROFILES;
   protected readonly exported = signal(false);
   protected readonly uploadError = signal<string | null>(null);
   protected readonly discardArmed = signal(false);
@@ -136,7 +146,12 @@ export class SavePage {
     return routeShape(this.ride.snapshot().track);
   });
 
-  protected readonly suggestedName = computed(() => defaultRideName(this.ride.stats().startedAt));
+  /** Titel-Vorschlag: aus dem Profil, sonst nach Tageszeit wie bei Strava. */
+  protected readonly suggestedName = computed(() => {
+    const startedAt = this.ride.stats().startedAt;
+    const profile = rideProfile(this.draft().profile);
+    return profile ? profileTitle(profile, startedAt) : defaultRideName(startedAt);
+  });
 
   protected readonly facts = computed<Facts>(() => {
     const stats = this.ride.stats();
@@ -158,6 +173,7 @@ export class SavePage {
 
   constructor() {
     void this.loadBikes();
+    this.restoreProfile();
     this.destroyRef.onDestroy(() => this.stopPolling());
   }
 
@@ -177,7 +193,52 @@ export class SavePage {
 
   protected setText(key: 'name' | 'description', event: Event): void {
     const value = (event.target as HTMLInputElement | HTMLTextAreaElement).value;
-    this.draft.update((d) => ({ ...d, [key]: value }));
+    this.draft.update((d) => ({
+      ...d,
+      [key]: value,
+      // Selbst geschrieben: ab jetzt fasst das Profil die Beschreibung nicht mehr an.
+      descriptionAuto: key === 'description' ? false : d.descriptionAuto,
+    }));
+  }
+
+  /**
+   * Profil wählen (oder abwählen): setzt die Strava-Tags des Profils und, solange man sie
+   * nicht selbst geschrieben hat, die Beschreibung. Der Titel bleibt ein Vorschlag im
+   * Platzhalter, ein eigener Titel wird nicht überschrieben.
+   */
+  protected pickProfile(key: RideProfileKey): void {
+    const next = this.draft().profile === key ? null : key;
+    this.applyProfile(next);
+    if (next) store.set(LAST_PROFILE_KEY, next);
+    else store.del(LAST_PROFILE_KEY);
+  }
+
+  private applyProfile(key: RideProfileKey | null): void {
+    const profile = rideProfile(key);
+    this.draft.update((d) => {
+      const ownText = !d.descriptionAuto && d.description.trim() !== '';
+      return {
+        ...d,
+        profile: key,
+        commute: profile?.tags.commute ?? false,
+        trainer: profile?.tags.trainer ?? false,
+        hideFromHome: profile?.tags.hideFromHome ?? false,
+        description: ownText
+          ? d.description
+          : profile
+            ? profileDescription(profile, this.ride.stats())
+            : '',
+        descriptionAuto: !ownText && profile != null,
+      };
+    });
+  }
+
+  /** Das zuletzt benutzte Profil vorschlagen, solange auf der Seite noch nichts eingetragen ist. */
+  private restoreProfile(): void {
+    const d = this.draft();
+    if (d.profile || d.name || d.description || !this.ride.hasData()) return;
+    const last = store.get<RideProfileKey>(LAST_PROFILE_KEY);
+    if (rideProfile(last)) this.applyProfile(last);
   }
 
   protected setBike(event: Event): void {
@@ -229,6 +290,8 @@ export class SavePage {
   protected async save(event: Event): Promise<void> {
     event.preventDefault();
     if (!this.ride.hasData() || this.sync.saving()) return;
+    // Die Aufnahme kann bis eben gelaufen sein: eine Profil-Beschreibung nennt den Endstand.
+    if (this.draft().descriptionAuto) this.applyProfile(this.draft().profile);
     const d = this.draft();
     const name = d.name.trim() || this.suggestedName();
     this.uploadError.set(null);
@@ -327,6 +390,8 @@ export class SavePage {
 
   private tagLabels(d: UploadDraft): string[] {
     const labels: string[] = [];
+    const profile = rideProfile(d.profile);
+    if (profile) labels.push(profile.label);
     const bike = this.bikes().find((b) => b.id === d.bikeId);
     if (bike) labels.push(bike.name);
     if (d.sportType !== 'Ride') {

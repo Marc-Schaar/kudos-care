@@ -1,6 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Icon } from '../../../shared/components/icon/icon';
+import { PasswordReveal } from '../../../shared/components/password-reveal/password-reveal';
+import { parseWeight } from '../../../shared/utils/parse-weight';
 import { NotificationService } from '../../../shared/services/notification-service/notification-service';
 import {
   StravaService,
@@ -19,7 +21,7 @@ type Flag = ConsentKey | 'email_notifications_enabled' | 'auto_upload_to_strava'
  */
 @Component({
   selector: 'app-account-page',
-  imports: [FormsModule, Icon],
+  imports: [FormsModule, Icon, PasswordReveal],
   templateUrl: './account-page.html',
   styleUrl: './account-page.css',
 })
@@ -136,6 +138,38 @@ export class AccountPage {
       },
       error: () => this.disconnecting.set(false),
     });
+  }
+
+  // ── Gewicht (Aero-Auswertung) ──────────────────────────────────────────────
+  readonly editingWeight = signal(false);
+  weightDraft = '';
+
+  weightText(kg: number): string {
+    return kg.toLocaleString('de-DE', { maximumFractionDigits: 1 });
+  }
+
+  startEditingWeight() {
+    const kg = this.user()?.rider_weight_kg;
+    this.weightDraft = kg != null ? this.weightText(kg) : '';
+    this.editingWeight.set(true);
+  }
+
+  saveWeight() {
+    const kg = parseWeight(this.weightDraft, 30, 250);
+    if (kg === undefined || kg === null) {
+      this.notifications.show('Bitte eine Zahl zwischen 30 und 250 kg.', 'error');
+      return;
+    }
+    this.patch({ rider_weight_kg: kg }, () => {
+      this.editingWeight.set(false);
+      this.notifications.show('Gewicht gespeichert.', 'success');
+    });
+  }
+
+  clearWeight() {
+    this.patch({ rider_weight_kg: null }, () =>
+      this.notifications.show('Gewicht gelöscht.', 'info'),
+    );
   }
 
   // ── Schalter ───────────────────────────────────────────────────────────────

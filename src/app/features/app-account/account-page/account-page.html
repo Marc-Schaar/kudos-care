@@ -74,26 +74,30 @@
             @if (u.has_password) {
               <div class="g-field">
                 <label class="g-label" for="acc-pw-current">Bisheriges Passwort</label>
-                <input
-                  id="acc-pw-current"
-                  class="g-input"
-                  type="password"
-                  name="current"
-                  autocomplete="current-password"
-                  [(ngModel)]="currentPassword"
-                />
+                <app-password-reveal>
+                  <input
+                    id="acc-pw-current"
+                    class="g-input"
+                    type="password"
+                    name="current"
+                    autocomplete="current-password"
+                    [(ngModel)]="currentPassword"
+                  />
+                </app-password-reveal>
               </div>
             }
             <div class="g-field">
               <label class="g-label" for="acc-pw-new">Neues Passwort</label>
-              <input
-                id="acc-pw-new"
-                class="g-input"
-                type="password"
-                name="password"
-                autocomplete="new-password"
-                [(ngModel)]="password"
-              />
+              <app-password-reveal>
+                <input
+                  id="acc-pw-new"
+                  class="g-input"
+                  type="password"
+                  name="password"
+                  autocomplete="new-password"
+                  [(ngModel)]="password"
+                />
+              </app-password-reveal>
               <span class="g-hint">Mindestens 8 Zeichen, nicht nur Ziffern.</span>
             </div>
             @if (passwordError(); as message) {
@@ -329,6 +333,75 @@
             {{ u.email_notifications_enabled ? 'AN' : 'AUS' }}
           </button>
         </div>
+      </div>
+    </section>
+
+    <section class="g-section">
+      <h2 class="group">Aerodynamik</h2>
+      <div class="g-card g-rows">
+        @if (editingWeight()) {
+          <form class="g-form pad" (ngSubmit)="saveWeight()">
+            <div class="g-field">
+              <label class="g-label" for="acc-weight">Dein Gewicht (kg)</label>
+              <input
+                id="acc-weight"
+                class="g-input"
+                name="weight"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="z. B. 74,5"
+                [(ngModel)]="weightDraft"
+              />
+            </div>
+            <p class="g-hint">
+              Freiwillig. Fahrer und Rad zusammen sind die Masse, mit der die Aero-Auswertung
+              rechnet. Für den Vergleich zweier Sitzpositionen kürzt es sich fast heraus, für den
+              absoluten Luftwiderstand und am Berg zählt es. Bleibt in Kudos Care, geht an niemanden
+              weiter.
+            </p>
+            <div class="g-actions">
+              <button type="button" class="g-btn" (click)="editingWeight.set(false)">
+                Abbrechen
+              </button>
+              <button type="submit" class="g-btn primary" [disabled]="saving()">Speichern</button>
+            </div>
+          </form>
+        } @else {
+          <div class="g-row">
+            <div class="g-row-main">
+              <span class="g-row-title">
+                {{
+                  u.rider_weight_kg != null
+                    ? weightText(u.rider_weight_kg) + ' kg'
+                    : 'Kein Gewicht eingetragen'
+                }}
+              </span>
+              <span class="g-row-sub">
+                @if (u.rider_weight_kg != null) {
+                  Für die Aero-Auswertung deiner Fahrten.
+                } @else {
+                  Die Aero-Auswertung rechnet dann mit 75 kg.
+                }
+              </span>
+            </div>
+            <button type="button" class="g-link-btn" (click)="startEditingWeight()">
+              {{ u.rider_weight_kg != null ? 'Ändern' : 'Eintragen' }}
+            </button>
+          </div>
+          @if (u.rider_weight_kg != null) {
+            <div class="g-row">
+              <span class="g-row-main g-row-sub">Lieber ohne Gewicht?</span>
+              <button
+                type="button"
+                class="g-link-btn"
+                [disabled]="saving()"
+                (click)="clearWeight()"
+              >
+                Löschen
+              </button>
+            </div>
+          }
+        }
       </div>
     </section>
 

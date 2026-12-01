@@ -4,6 +4,8 @@ import { RouterLink } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
 import { StravaService } from '../../../../shared/services/strava-service/strava-service';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
+import { Icon } from '../../../../shared/components/icon/icon';
+import { PasswordReveal } from '../../../../shared/components/password-reveal/password-reveal';
 
 export const WEATHER_CONSENT_STATE = 'weather_consent';
 
@@ -13,15 +15,16 @@ const RESEND_COOLDOWN_S = 60;
 type Mode = 'link' | 'password' | 'sent';
 
 /**
- * Anmelden: per Link (zugleich Registrierung), per Passwort oder mit Strava.
+ * Anmelden: per Passwort, per Link (zugleich Registrierung) oder mit Strava.
  *
- * Der Link ist der Hauptweg, weil er ohne Passwort auskommt und dasselbe Formular ein neues
- * Konto anlegt. Ob es zur Adresse schon ein Konto gibt, verrät das Formular nicht: das
- * Backend antwortet in beiden Fällen gleich.
+ * Das Passwortformular steht vorn, die beiden anderen Wege darunter als gleichrangige Knöpfe.
+ * Der Link legt bei einer unbekannten Adresse ein Konto an; ob es zur Adresse schon eins
+ * gibt, verrät das Formular nicht, das Backend antwortet in beiden Fällen gleich.
+ * „Passwort vergessen“ hat eine eigene Seite (`ForgotPassword`).
  */
 @Component({
   selector: 'app-login',
-  imports: [RouterLink, FormsModule],
+  imports: [RouterLink, FormsModule, Icon, PasswordReveal],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
@@ -30,7 +33,7 @@ export class Login implements OnInit {
   private readonly stravaService = inject(StravaService);
 
   checking = signal(true);
-  mode = signal<Mode>('link');
+  mode = signal<Mode>('password');
   busy = signal(false);
   error = signal<string | null>(null);
   /** Nach „Passwort vergessen“: der Link erlaubt danach ein neues Passwort ohne das alte. */
@@ -54,6 +57,11 @@ export class Login implements OnInit {
   setMode(mode: Mode) {
     this.error.set(null);
     this.mode.set(mode);
+  }
+
+  /** Die eingetippte Adresse geht mit, damit niemand sie zweimal schreibt. */
+  forgotPassword() {
+    this.nav.goTo(this.nav.to.forgotPassword(), { state: { email: this.email.trim() } });
   }
 
   sendLink(purpose: 'login' | 'reset' = 'login') {
