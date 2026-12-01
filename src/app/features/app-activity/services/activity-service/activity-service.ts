@@ -1,4 +1,5 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { SKIP_ERROR_TOAST } from '../../../../core/interceptors/error-interceptor/error-interceptor';
 import { inject, Injectable, signal } from '@angular/core';
 import { tap } from 'rxjs';
 import { ActivityDetailModel } from '../../models/activity-detail-model';
@@ -38,13 +39,17 @@ export class ActivityService {
   /** Aerodynamik dieser Fahrt; serverseitig zwischengespeichert, `refresh` rechnet neu. */
   public getAero(id: number, refresh = false) {
     const params = refresh ? '?refresh=true' : '';
-    return this.http.get<AeroResult>(`${this.baseUrl}/activities/${id}/aero/${params}`);
+    // Lädt von selbst: ohne Pro (403 `pro_required`) bleibt die Karte still weg.
+    return this.http.get<AeroResult>(`${this.baseUrl}/activities/${id}/aero/${params}`, {
+      context: new HttpContext().set(SKIP_ERROR_TOAST, true),
+    });
   }
 
   /** Die Grundposition über die letzten Fahrten eines Rads. */
   public getAeroHistory(bikeId: number) {
     return this.http.get<{ rides: AeroHistoryEntry[] }>(
       `${this.baseUrl}/activities/aero-history/?bike=${bikeId}`,
+      { context: new HttpContext().set(SKIP_ERROR_TOAST, true) },
     );
   }
 

@@ -1,0 +1,105 @@
+<div class="g-page pro">
+  <header>
+    <h1 class="g-title">Kudos Pro</h1>
+    <p class="g-hint">
+      Pro rechnet weiter, wo die kostenlose App aufhört. Was mit Sicherheit, Strava und deinen Daten
+      zu tun hat, bleibt kostenlos.
+    </p>
+  </header>
+
+  @if (waitingForPayment()) {
+    <p class="g-hint notice">Danke! Die Zahlung wird bestätigt, das dauert ein paar Sekunden …</p>
+  }
+
+  @if (entitlement(); as e) {
+    <section class="g-section">
+      <div class="g-card pad">
+        <p class="g-row-title">
+          @switch (e.source) {
+            @case ('grant') {
+              Pro ist dir geschenkt
+            }
+            @case ('web') {
+              Pro {{ e.plan === 'yearly' ? 'jährlich' : 'monatlich' }}
+            }
+            @default {
+              Pro über den App-Store
+            }
+          }
+        </p>
+        @if (e.expires_at) {
+          <p class="g-hint">
+            {{
+              e.status === 'canceled' || e.source === 'grant' ? 'Läuft bis' : 'Verlängert sich am'
+            }}
+            {{ e.expires_at | date: 'dd.MM.yyyy' }}
+          </p>
+        }
+        @if (e.source === 'web') {
+          <div class="g-actions">
+            @if (e.update_payment_url) {
+              <a class="g-link-btn" [href]="e.update_payment_url" target="_blank" rel="noopener"
+                >Zahlungsmittel ändern</a
+              >
+            }
+            @if (e.cancel_url && e.status !== 'canceled') {
+              <a class="g-link-btn danger-text" [href]="e.cancel_url" target="_blank" rel="noopener"
+                >Kündigen</a
+              >
+            }
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  <section class="g-section">
+    <h2 class="group">Mit Pro</h2>
+    <ul class="list">
+      @for (f of proFeatures; track f) {
+        <li>{{ f }}</li>
+      }
+    </ul>
+  </section>
+
+  <section class="g-section">
+    <h2 class="group">Immer kostenlos</h2>
+    <ul class="list">
+      @for (f of freeFeatures; track f) {
+        <li>{{ f }}</li>
+      }
+    </ul>
+  </section>
+
+  @if (entitlement()?.source !== 'web') {
+    <section class="g-section">
+      <h2 class="group">{{ entitlement() ? 'Danach weiter mit' : 'Preis' }}</h2>
+      @if (status()?.checkout?.available) {
+        <div class="plans">
+          @for (plan of plans; track plan) {
+            <div class="g-card plan pad">
+              <span class="g-row-title">{{ prices[plan].label }}</span>
+              <span class="price">{{ prices[plan].price }}</span>
+              <span class="g-hint">{{ prices[plan].hint }}</span>
+              <button
+                type="button"
+                class="g-btn"
+                [class.primary]="plan === 'yearly'"
+                [disabled]="busy() !== null"
+                (click)="buy(plan)"
+              >
+                {{ busy() === plan ? 'Öffnet …' : 'Pro holen' }}
+              </button>
+            </div>
+          }
+        </div>
+        <p class="g-hint">
+          Bezahlt wird bei Paddle, unserem Verkaufspartner. Paddle stellt die Rechnung aus und
+          kümmert sich um Umsatzsteuer und Widerruf.
+        </p>
+      } @else {
+        <p class="g-hint">Der Kauf öffnet in Kürze. Bis dahin ist alles frei.</p>
+      }
+    </section>
+  }
+</div>

@@ -1,5 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { NavigationService } from '../../../shared/services/navigation-service/navigation-service';
 import { Icon } from '../../../shared/components/icon/icon';
 import { PasswordReveal } from '../../../shared/components/password-reveal/password-reveal';
 import { parseWeight } from '../../../shared/utils/parse-weight';
@@ -21,13 +23,14 @@ type Flag = ConsentKey | 'email_notifications_enabled' | 'auto_upload_to_strava'
  */
 @Component({
   selector: 'app-account-page',
-  imports: [FormsModule, Icon, PasswordReveal],
+  imports: [FormsModule, Icon, PasswordReveal, RouterLink],
   templateUrl: './account-page.html',
   styleUrl: './account-page.css',
 })
 export class AccountPage {
   private readonly kudos = inject(StravaService);
   private readonly notifications = inject(NotificationService);
+  readonly nav = inject(NavigationService);
 
   readonly user = this.kudos.user;
   readonly saving = signal(false);

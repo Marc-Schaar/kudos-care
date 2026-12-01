@@ -133,3 +133,8 @@
   font-weight: 600;
   color: var(--text);
 }
+
+.link-row {
+  color: inherit;
+  text-decoration: none;
+}
