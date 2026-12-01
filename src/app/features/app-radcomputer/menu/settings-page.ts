@@ -12,6 +12,7 @@ import {
   AeroPosition,
   AeroPositionKey,
   AudioMode,
+  BellSound,
   MapStyle,
   RoutingProfile,
   RoutingProvider,
@@ -72,6 +73,14 @@ export class SettingsPage {
     { value: 'speech', label: 'Sprache', hint: 'Abbiegen, Runden und Ziele werden angesagt.' },
     { value: 'beep', label: 'Töne', hint: 'Nur Signaltöne, keine Ansagen.' },
     { value: 'off', label: 'Aus', hint: 'Kein Ton. Hinweise erscheinen nur auf dem Display.' },
+  ];
+  protected readonly bellChoices: Choice<BellSound>[] = [
+    { value: 'classic', label: 'Klassisch', hint: 'Zwei helle Anschläge.' },
+    { value: 'single', label: 'Einmal', hint: 'Ein kräftiger Anschlag, dezent.' },
+    { value: 'ding_dong', label: 'Ding-Dong', hint: 'Hoch, dann tief.' },
+    { value: 'triple', label: 'Dreifach', hint: 'Drei schnelle Anschläge, wenn es eilig ist.' },
+    { value: 'brass', label: 'Messing', hint: 'Tiefe Glocke, die lange nachklingt.' },
+    { value: 'rattle', label: 'Drehklingel', hint: 'Schnelles Rasseln wie am Hollandrad.' },
   ];
   protected readonly mapStyleChoices: Choice<MapStyle>[] = [
     { value: 'cyclosm', label: 'CyclOSM', hint: 'Zeigt Radwege, Belag und Radinfrastruktur.' },
@@ -220,6 +229,12 @@ export class SettingsPage {
 
   protected testBell(): void {
     this.audio.bell();
+  }
+
+  /** Wählen spielt den Klang gleich vor. */
+  protected pickBell(sound: BellSound): void {
+    this.pick('bellSound', sound);
+    this.audio.bell(sound);
   }
 
   protected testAudio(): void {

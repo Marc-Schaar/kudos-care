@@ -4,6 +4,8 @@ export type RoutingProvider = 'brouter' | 'osrm';
 export type RoutingProfile = 'trekking' | 'fastbike';
 /** Kartenbild: OSM-Standard, CyclOSM (Radwege, Belag) oder OpenTopoMap (Höhenlinien). */
 export type MapStyle = 'osm' | 'cyclosm' | 'topo';
+/** Klang der Klingel, siehe `BELL_SOUNDS` in `audio-feedback.ts`. */
+export type BellSound = 'classic' | 'single' | 'ding_dong' | 'triple' | 'brass' | 'rattle';
 
 /** Eine frei belegte Datenseite: Name und Feldschlüssel aus `ride/fields.ts`. */
 export interface DataPageConfig {
@@ -40,6 +42,7 @@ export interface Settings {
   showControls: boolean;
   /** Klingel in der Bedienleiste */
   bellButton: boolean;
+  bellSound: BellSound;
   mapStyle: MapStyle;
   /** Eigene Datenseiten; leer = Standardbelegung (`DEFAULT_PAGES` in `ride/fields.ts`) */
   dataPages: DataPageConfig[];

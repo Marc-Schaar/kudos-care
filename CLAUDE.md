@@ -591,7 +591,10 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   Vollbild nur per Feature-Erkennung: iPhone-Browser erlauben es für Seiten nicht.
 - **Klingel**: `AudioFeedback.bell()` (Web Audio, synthetisch; mischt sich mit Musik, bleibt
   im iOS-Stummmodus aber still), als Taste in der Bedienleiste (`bellButton`), auf der Karte
-  und als Datenfeld.
+  und als Datenfeld. Sechs Klänge zur Wahl (`Settings.bellSound`, `BELL_SOUNDS`: klassisch,
+  einmal, Ding-Dong, dreifach, Messing, Drehklingel), je Klang Anschläge × Teiltöne;
+  dieselben Schlüssel wie `RadcomputerSettings.BellSound` im Backend. Wählen in den
+  Einstellungen spielt ihn vor.
 - **Kartenbild** (`nav/map-canvas.ts::TILE_SOURCES`): CyclOSM (Standard), OpenTopoMap, OSM.
   Über der höchsten Stufe eines Dienstes werden dessen Kacheln vergrößert, bei Zoom mit
   Nachkommastellen (Pinch) wird die Kachelstufe gerundet.
