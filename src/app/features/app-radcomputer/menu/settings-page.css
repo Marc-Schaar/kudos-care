@@ -232,6 +232,24 @@ fieldset {
   background: var(--fg);
   color: var(--bg);
 }
+/* Mehr Optionen als in eine Reihe passen (Klingelklänge): drei je Reihe, Trennlinien
+   als Rasterlinien statt nur nach links. */
+.seg.wrap {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  background: var(--edge);
+}
+.seg.wrap label {
+  background: var(--bg);
+  font-size: var(--t-m);
+}
+.seg.wrap label + label {
+  border-left: 0;
+}
+.seg.wrap label.on {
+  background: var(--fg);
+}
 .seg label:active:not(.on) {
   background: var(--panel);
 }
