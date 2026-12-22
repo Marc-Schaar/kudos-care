@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { BikeAssembly, BikeComponent, ComponentSlot } from '../../models/maintenance.models';
-import { anchorFor, buildCallouts, largestWeatherGap, WIDE } from './blueprint';
+import {
+  BikeAssembly,
+  BikeBrakes,
+  BikeComponent,
+  BikeType,
+  ComponentSlot,
+} from '../../models/maintenance.models';
+import { anchorFor, buildCallouts, largestWeatherGap, Point, WIDE } from './blueprint';
 
 function assembly(
   id: number,
@@ -33,7 +39,42 @@ function slotWith(name: string, wearKm: number, weatherKm: number | null): Compo
   } as unknown as ComponentSlot;
 }
 
+const TYPES: BikeType[] = [
+  'road',
+  'gravel',
+  'cx',
+  'triathlon',
+  'mtb',
+  'ebike_road',
+  'ebike_mtb',
+  'city',
+  'ebike_city',
+  'other',
+];
+
+const BRAKES: BikeBrakes[] = (['disc', 'rim'] as const).flatMap((front) =>
+  (['disc', 'rim', 'rim_bb'] as const).map((rear) => ({ front, rear })),
+);
+const VARIANTS = TYPES.flatMap((type) =>
+  BRAKES.map((brakes) => ({ type, brakes, name: `${type} ${brakes.front}/${brakes.rear}` })),
+);
+
 describe('anchorFor', () => {
+  it.each(TYPES)('zeigt bei %s dorthin, wo die Bremse sitzt', (type) => {
+    const at = (position: 'front' | 'rear', brakes: BikeBrakes): Point =>
+      anchorFor('brakes', position, type, brakes)!;
+    const disc: BikeBrakes = { front: 'disc_cable', rear: 'disc' };
+    expect(at('front', disc)).toEqual({ x: 295, y: 130 });
+    expect(at('rear', disc)).toEqual({ x: 105, y: 130 });
+    // Felge: oben am Reifen. Tretlager: unter der Kettenstrebe, hinter der Kurbel.
+    const rim: BikeBrakes = { front: 'rim', rear: 'rim' };
+    expect(at('front', rim).y).toBeLessThan(100);
+    expect(at('rear', rim).y).toBeLessThan(100);
+    const low = at('rear', { front: 'rim', rear: 'rim_bb' });
+    expect(low.y).toBeGreaterThan(130);
+    expect(low.x).toBeLessThan(anchorFor('drivetrain', '', type)!.x);
+  });
+
   it('liest die Seite aus dem Feld, nicht aus dem Namen', () => {
     const front = anchorFor('brakes', 'front', 'road')!;
     const rear = anchorFor('brakes', 'rear', 'road')!;
@@ -42,6 +83,20 @@ describe('anchorFor', () => {
 
   it('gibt Baugruppen ohne festen Ort keinen Punkt', () => {
     expect(anchorFor('accessories', '', 'gravel')).toBeNull();
+  });
+
+  it.each(TYPES)('setzt jeden Punkt bei %s ins Bild, hinten links und vorne rechts', (type) => {
+    for (const category of ['wheels', 'brakes', 'suspension', 'lighting']) {
+      expect(anchorFor(category, 'rear', type)!.x).toBeLessThan(200);
+      expect(anchorFor(category, 'front', type)!.x).toBeGreaterThan(200);
+    }
+    for (const category of ['drivetrain', 'cockpit', 'frame', 'electric', 'lighting']) {
+      const point = anchorFor(category, '', type)!;
+      expect(point.x).toBeGreaterThan(0);
+      expect(point.x).toBeLessThan(400);
+      expect(point.y).toBeGreaterThan(0);
+      expect(point.y).toBeLessThan(200);
+    }
   });
 });
 
@@ -71,6 +126,29 @@ describe('buildCallouts', () => {
       const byLabel = [...column].sort((a, b) => a.labelY - b.labelY).map((c) => c.id);
       const byAnchor = [...column].sort((a, b) => a.anchorWide!.y - b.anchorWide!.y).map((c) => c.id);
       expect(byLabel).toEqual(byAnchor);
+    }
+  });
+
+  it.each(VARIANTS)('kreuzt bei $name keine zwei Hinweislinien', ({ type, brakes }) => {
+    const full = [...bike, assembly(7, 'frame', '')];
+    if (type.startsWith('ebike')) full.push(assembly(8, 'electric', ''));
+    if (type.endsWith('mtb')) full.push(assembly(9, 'suspension', 'front'));
+    if (type.endsWith('city')) {
+      full.push(assembly(10, 'lighting', 'front'), assembly(11, 'lighting', 'rear'));
+    }
+    const lines = buildCallouts(full, type, brakes).map((callout) => {
+      const [, x, y] = callout.leader!.match(/L(\S+) (\S+) L/)!;
+      return { from: { x: +x, y: +y }, to: callout.anchorWide! };
+    });
+    const turn = (a: Point, b: Point, c: Point): number =>
+      Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+    for (const [i, a] of lines.entries()) {
+      for (const b of lines.slice(i + 1)) {
+        const crossing =
+          turn(a.from, a.to, b.from) * turn(a.from, a.to, b.to) < 0 &&
+          turn(b.from, b.to, a.from) * turn(b.from, b.to, a.to) < 0;
+        expect(crossing).toBe(false);
+      }
     }
   });
 

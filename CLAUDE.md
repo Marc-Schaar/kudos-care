@@ -230,12 +230,21 @@ features/
     (`largestWeatherGap`, bewusst nicht Bike-Gesamt-km gegen Teil-km). Der Punkt am Rad kommt
     aus `group_detail.category`/`.position`, **nie aus dem Namen**; Gruppen ohne festen Ort
     (`accessories`) bekommen keine Linie. Unter 860px Containerbreite (Container-Query)
-    Nummern am Rad plus Liste, die zuerst nur Auffälliges zeigt. Landmarken müssen zu den
-    SVGs in `public/bike-illustrations/` passen. Keine `vector-effect: non-scaling-stroke`
-    auf den Linien: Chrome ignoriert damit `pathLength` und die Einzeichen-Animation zerfällt.
-    Die Illustration wird in der Zeichnung per `filter: grayscale(1)` zu Tusche: in den SVGs
-    steckt Lime (Felgen, Tretlager), in der Zeichnung ist Farbe aber Befund. Radliste und
-    Dashboard zeigen dieselben Dateien farbig, deshalb nicht in den SVGs ändern. Die
+    Nummern am Rad plus Liste, die zuerst nur Auffälliges zeigt. Landmarken (`LANDMARKS`,
+    je Radtyp) müssen zu den Bildern in `public/bike-illustrations/` passen. Keine
+    `vector-effect: non-scaling-stroke` auf den Linien: Chrome ignoriert damit `pathLength` und die Einzeichen-Animation zerfällt.
+    **Die Radbilder** (`components/bike-art`, Dateien in `public/bike-illustrations/`, je
+    1200 × 600 mit Alpha, gezeigt als 400 × 200) bestehen aus **zwei Hälften im selben Rahmen**:
+    `<bike_type>-rear-<disc|rim|rim_bb>.webp` unten, `<bike_type>-front-<disc|rim>.webp`
+    darüber. So zeigt jedes Rad seine eigene Bremskombination (`bike.brakes` vom Backend;
+    `disc_cable` nimmt das Scheibenbild, `rim_bb` ist die Felgenbremse hinten am Tretlager).
+    Nie ein Bild direkt einbinden, immer `app-bike-art`. Die Bremspunkte der Zeichnung folgen
+    derselben Angabe (`brakePoint()`: Scheibe an der Nabe, Felge laut `rimBrakes`, Tretlager
+    `CHAINSTAY_BRAKE`). Gesetzt werden die Bremsen im `bike-form-sheet`; davon hängt auch ab,
+    welche Bremsteile der Katalog anbietet (`fetchGroups(bikeId)`). Die Naben liegen
+    in jedem Bild auf (105,130) und (295,130), daran hängen Maßlinien und Bremspunkte. Neue
+    Bilder brauchen dieselbe Lage und bleiben neutral grau: Farbe ist in der App Befund. Der
+    dunkle Modus hebt die schwarzen Reifen über `--bike-art-filter` (styles.css) vom Grund ab. Die
     Maßlinien heißen nach dem Teil („Kette laut Tacho …", „mit Wetter … (+21 %)"); schmal nur
     die Kurzform, sonst schneidet die Linie sie ab. Der Rahmen der Zeichnung bleibt 1 px:
     die Umschaltung auf Beschriftung neben dem Rad hängt an 860 px Innenbreite.

@@ -15,12 +15,7 @@
     <div class="garage">
       @for (bike of activeBikes(); track bike.id) {
         <a class="g-card bike" [routerLink]="nav.to.bike(bike.id)">
-          <img
-            class="bike-art"
-            alt=""
-            loading="lazy"
-            [src]="'bike-illustrations/' + bike.bike_type + '.svg'"
-          />
+          <app-bike-art class="bike-art" [type]="bike.bike_type" [brakes]="bike.brakes" />
           <span class="bike-text">
             <span class="bike-name">{{ bike.name }}</span>
             <span class="g-row-sub">

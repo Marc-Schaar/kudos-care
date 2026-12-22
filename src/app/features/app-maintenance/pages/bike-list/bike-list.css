@@ -45,7 +45,6 @@
 .bike-art {
   grid-column: 1 / -1;
   width: min(100%, 26rem);
-  height: auto;
   margin: 0 auto;
 }
 

@@ -3,8 +3,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
-import { BikeAssembly, BikeType } from '../../models/maintenance.models';
+import { BikeAssembly, BikeBrakes, BikeType, defaultBrakes } from '../../models/maintenance.models';
 import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
+import { BikeArt } from '../bike-art/bike-art';
 import {
   buildCallouts,
   HUB_SPAN,
@@ -25,7 +26,7 @@ import {
  */
 @Component({
   selector: 'app-bike-blueprint',
-  imports: [DecimalPipe, Icon, NgTemplateOutlet, RouterLink, WarnClassPipe],
+  imports: [BikeArt, DecimalPipe, Icon, NgTemplateOutlet, RouterLink, WarnClassPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bike-blueprint.html',
   styleUrl: './bike-blueprint.css',
@@ -35,6 +36,8 @@ export class BikeBlueprint {
 
   bikeId = input.required<number>();
   bikeType = input.required<BikeType>();
+  /** Bild und Bremspunkte hängen daran. Ohne Angabe die Vorgabe der Radart. */
+  brakes = input<BikeBrakes | undefined>();
   /** Nur was gerade am Rad ist. Geparkte Sätze liegen im Keller und nicht in dieser Zeichnung. */
   assemblies = input.required<BikeAssembly[]>();
 
@@ -44,7 +47,13 @@ export class BikeBlueprint {
   /** Die Liste unter der schmalen Fassung: aufgeklappt oder nur mit dem, was ansteht. */
   showAll = signal(false);
 
-  callouts = computed(() => buildCallouts(this.assemblies(), this.bikeType()));
+  callouts = computed(() =>
+    buildCallouts(
+      this.assemblies(),
+      this.bikeType(),
+      this.brakes() ?? defaultBrakes(this.bikeType()),
+    ),
+  );
   private attention = computed(() =>
     this.callouts().filter((callout) => callout.status === 'warn' || callout.status === 'critical'),
   );
@@ -57,7 +66,6 @@ export class BikeBlueprint {
   );
   placed = computed(() => this.callouts().filter((callout) => callout.leader !== null));
   gap = computed(() => largestWeatherGap(this.assemblies()));
-  image = computed(() => `bike-illustrations/${this.bikeType()}.svg`);
 
   readonly wide = WIDE;
   readonly narrow = NARROW;

@@ -41,6 +41,14 @@ export type MaintenanceIntervalKind =
 /** Seite am Rad — ein Feld, kein Wort im Namen (Backend: MountPosition). */
 export type MountPosition = 'front' | 'rear' | '';
 
+/** `rim_bb`: Felgenbremse unter den Kettenstreben am Tretlager, gibt es nur hinten. */
+export type BrakeType = 'disc' | 'disc_cable' | 'rim' | 'rim_bb';
+
+export interface BikeBrakes {
+  front: BrakeType;
+  rear: BrakeType;
+}
+
 /**
  * `assembly` = physische Einheit, am Stück wechselbar (Laufrad). Davon darf es
  * mehrere je Rad geben, eine davon ist aufgezogen.
@@ -66,6 +74,8 @@ export interface ComponentTemplate {
   default_in_group: boolean;
   /** Sitzt nicht auf dem Laufrad, muss aber dazu passen (Bremsbeläge, Scheiben). */
   follows_wheel: boolean;
+  /** Zu welchen Bremsen das Teil passt. Leer = kein Bremsteil. */
+  brake_types?: BrakeType[];
   notes: string;
   group: number | null;
   group_name: string | null;
@@ -419,6 +429,11 @@ export interface BikeList {
   retired: boolean;
   /** Für die Aero-Auswertung; leer = Vorgabe je Radtyp im Backend. */
   weight_kg?: number | null;
+  /** Die Angabe des Nutzers, leer = keine. Angezeigt wird immer `brakes`. */
+  front_brake?: BrakeType | '';
+  rear_brake?: BrakeType | '';
+  /** Womit gerechnet wird: Angabe, sonst aus den Teilen, sonst die Vorgabe der Radart. */
+  brakes?: BikeBrakes;
   total_distance_km: number | null;
   warn_status: WarnStatus;
 }
@@ -427,6 +442,19 @@ export interface BikeDetail extends BikeList {
   slots: ComponentSlot[];
   created_at: string;
   updated_at: string;
+}
+
+export const REAR_BRAKE_LABELS: Record<BrakeType, string> = {
+  disc: 'Scheibe, hydraulisch',
+  disc_cable: 'Scheibe, mit Zug',
+  rim: 'Felge',
+  rim_bb: 'Felge am Tretlager',
+};
+
+/** Vorgabe wie `DEFAULT_BRAKE_BY_TYPE` im Backend. */
+export function defaultBrakes(type: BikeType): BikeBrakes {
+  const brake: BrakeType = type === 'other' ? 'rim' : 'disc';
+  return { front: brake, rear: brake };
 }
 
 export const BIKE_TYPE_LABELS: Record<BikeType, string> = {
