@@ -142,21 +142,7 @@
                         </span>
                         <span class="g-row-sub">
                           {{ part.label }} ·
-                          <span class="nw"
-                            ><span class="g-num">{{ part.wear_km | number: '1.0-0' }} km</span>
-                            @if (part.effective_warn_km) {
-                              von
-                              <span class="g-num"
-                                >{{ part.effective_warn_km | number: '1.0-0' }} km</span
-                              >
-                            }
-                          </span>
-                          @if (part.wear_days != null && part.effective_warn_days) {
-                            ·
-                            <span class="nw"
-                              >{{ part.wear_days }} von {{ part.effective_warn_days }} Tagen</span
-                            >
-                          }
+                          <span class="g-num">{{ detail(part) }}</span>
                         </span>
                         <app-wear-meter class="part-meter" [part]="part" />
                       </span>

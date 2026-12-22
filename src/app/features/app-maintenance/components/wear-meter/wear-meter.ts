@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { BikeComponent, WarnStatus } from '../../models/maintenance.models';
 import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
-import { weatherSurplusKm } from '../../shared/utils/utils';
+import { tachoRatio } from '../../shared/utils/utils';
 
 /** Das Lineal reicht bis 125 %: so bleibt rechts der Grenze Platz, um sie zu überschreiten. */
 const SCALE_MAX = 1.25;
@@ -211,8 +211,7 @@ export class WearMeter {
   weatherRatio = input<number | null | undefined>(null);
 
   private overall = computed(
-    () =>
-      this.part()?.wear_ratio ?? Math.max(this.ratio() ?? 0, this.weatherRatio() ?? 0),
+    () => this.part()?.wear_ratio ?? Math.max(this.ratio() ?? 0, this.weatherRatio() ?? 0),
   );
 
   effectiveStatus = computed(() => this.part()?.warn_status_overall ?? this.status());
@@ -228,11 +227,7 @@ export class WearMeter {
       const weather = this.weatherRatio();
       return tacho != null && weather != null && weather - tacho >= 0.005 ? tacho : null;
     }
-    if (!part.effective_warn_km || weatherSurplusKm(part) === null) return null;
-    const weatherRatio = part.weather_wear_km! / part.effective_warn_km;
-    return Math.abs(weatherRatio - this.overall()) < 0.01
-      ? part.wear_km / part.effective_warn_km
-      : null;
+    return tachoRatio(part);
   });
 
   solid = computed(() => toPercent(this.kmRatio() ?? this.overall()));

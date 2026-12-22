@@ -11,13 +11,7 @@ import {
   ComponentSlot,
   MaintenanceInterval,
 } from '../../models/maintenance.models';
-import {
-  BoardEntry,
-  buildBoard,
-  buildDueList,
-  DueItem,
-  relevantDue,
-} from '../../shared/utils/utils';
+import { BoardEntry, buildBoard, DueItem, garageDue, relevantDue } from '../../shared/utils/utils';
 import { BikeService } from '../bike-service/bike-service';
 
 export interface OpenPart {
@@ -89,7 +83,7 @@ export class BikeGarage {
   );
 
   /** Alles am Rad, nach verbrauchter Lebensdauer. Die Prognose sucht auch darin. */
-  allDue = computed(() => buildDueList(this.garage()?.assemblies ?? []));
+  allDue = computed(() => garageDue(this.garage()));
 
   /** Was wirklich Aufmerksamkeit braucht, Dringendstes zuerst. */
   due = computed(() => relevantDue(this.allDue()));

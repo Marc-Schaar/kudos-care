@@ -27,7 +27,7 @@ export const SOURCE_LABELS: Record<string, string | null> = {
         <span class="g-row-title name">{{ ride().name }}</span>
         <span class="g-row-sub">
           @if (ride().start_date) {
-            {{ ride().start_date | date: 'EEE, d. MMM' }}
+            {{ ride().start_date | date: 'EEE, d. MMM' : 'UTC' }}
           }
           @if (ride().elapsed_time) {
             · {{ duration() }}

@@ -36,6 +36,8 @@ export class NextRide {
   weather = computed(() => buildWeather(this.forecast().weather));
 
   link(item: DueItem) {
-    return this.nav.to.assembly(this.bikeId(), item.assembly.id);
+    return item.assembly
+      ? this.nav.to.assembly(this.bikeId(), item.assembly.id)
+      : this.nav.to.workshop(this.bikeId());
   }
 }

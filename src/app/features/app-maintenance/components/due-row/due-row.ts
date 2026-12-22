@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { RouterLink } from '@angular/router';
 import { RouteCommands } from '../../../../shared/services/navigation-service/navigation-service';
 import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
-import { DueItem, weatherSurplusKm } from '../../shared/utils/utils';
+import { DueItem, tachoRatio } from '../../shared/utils/utils';
 import { WearMeter } from '../wear-meter/wear-meter';
 
 /**
@@ -34,8 +34,8 @@ import { WearMeter } from '../wear-meter/wear-meter';
             <span class="note">{{ text }}</span> ·
           }
           {{ item().where }} · {{ item().detail }}
-          @if (weatherKm(); as km) {
-            · <span class="weather">mit Wetter {{ km | number: '1.0-0' }} km</span>
+          @if (tachoKm(); as km) {
+            · <span class="weather">Tacho {{ km | number: '1.0-0' }} km</span>
           }
         </span>
         @if (item().component; as part) {
@@ -148,8 +148,9 @@ export class DueRow {
   opened = output<void>();
   done = output<void>();
 
-  weatherKm = computed(() => {
+  /** `detail` nennt die km samt Wetter; daneben steht dann, was der Tacho sagt. */
+  tachoKm = computed(() => {
     const part = this.item().component;
-    return part && weatherSurplusKm(part) !== null ? part.weather_wear_km : null;
+    return part && tachoRatio(part) !== null ? part.wear_km : null;
   });
 }

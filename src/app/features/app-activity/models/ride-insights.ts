@@ -140,7 +140,21 @@ export interface MonthGroup {
   km: number;
 }
 
-const monthFormat = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric' });
+/**
+ * `start_date` ist die Ortszeit der Fahrt, als „UTC“ beschriftet (wie Stravas
+ * `start_date_local`). Angezeigt und gruppiert wird deshalb überall in UTC; in der Zone des
+ * Browsers stünde die Fahrt ein bis zwei Stunden zu spät da, am Abend am falschen Tag.
+ */
+const monthFormat = new Intl.DateTimeFormat('de-DE', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+/** Die Wanduhr des Geräts auf derselben Uhr wie `start_date`. */
+export function rideClock(now: Date): number {
+  return now.getTime() - now.getTimezoneOffset() * 60_000;
+}
 
 /** Neueste zuerst. Fahrten ohne Datum landen am Ende in einer eigenen Gruppe. */
 export function groupByMonth(activities: Activity[]): MonthGroup[] {
@@ -150,7 +164,7 @@ export function groupByMonth(activities: Activity[]): MonthGroup[] {
   );
   for (const ride of sorted) {
     const date = ride.start_date ? new Date(ride.start_date) : null;
-    const key = date ? `${date.getFullYear()}-${date.getMonth()}` : 'none';
+    const key = date ? `${date.getUTCFullYear()}-${date.getUTCMonth()}` : 'none';
     const group =
       groups.get(key) ??
       ({
@@ -187,7 +201,7 @@ export interface Tally {
   wetCount: number;
 }
 
-const tickFormat = new Intl.DateTimeFormat('de-DE', { month: 'short' });
+const tickFormat = new Intl.DateTimeFormat('de-DE', { month: 'short', timeZone: 'UTC' });
 
 /**
  * Die Strichliste: jede Fahrt ein Strich auf der Zeitachse, nasse hervorgehoben. Das Fenster endet
@@ -199,7 +213,7 @@ export function buildTally(activities: Activity[], now: Date, months = 6): Tally
   const latest = Math.max(...dated.map((ride) => Date.parse(ride.start_date!)), 0);
   const windowDays = Math.round(months * 30.44);
 
-  let end = now.getTime();
+  let end = rideClock(now);
   if (latest && end - latest > windowDays * DAY_MS) end = latest;
   const start = end - windowDays * DAY_MS;
 
@@ -225,13 +239,13 @@ export function buildTally(activities: Activity[], now: Date, months = 6): Tally
 
   const ticks: Tally['ticks'] = [];
   const cursor = new Date(start);
-  cursor.setDate(1);
-  cursor.setMonth(cursor.getMonth() + 1);
-  cursor.setHours(0, 0, 0, 0);
+  cursor.setUTCDate(1);
+  cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+  cursor.setUTCHours(0, 0, 0, 0);
   while (cursor.getTime() < end) {
     const x = ((cursor.getTime() - start) / (end - start)) * 100;
     if (x > 3 && x < 97) ticks.push({ label: tickFormat.format(cursor).replace('.', ''), x });
-    cursor.setMonth(cursor.getMonth() + 1);
+    cursor.setUTCMonth(cursor.getUTCMonth() + 1);
   }
 
   return {

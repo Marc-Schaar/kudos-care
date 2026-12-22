@@ -115,14 +115,25 @@
         </div>
 
         <!-- Die Zahlen, um die es geht -->
+        @if (sinceCheck(); as check) {
+          <div class="axis">
+            <div class="axis-text">
+              <strong>{{ check.remaining }}</strong>
+              <span>{{ check.detail }}</span>
+            </div>
+            <app-wear-meter [part]="component()" />
+          </div>
+        }
         <div class="axis">
           <div class="axis-text">
             <strong>{{ component().wear_km | number: '1.0-0' }} km</strong>
-            @if (component().effective_warn_km) {
+            @if (sinceCheck()) {
+              <span>insgesamt</span>
+            } @else if (component().effective_warn_km) {
               <span>von {{ component().effective_warn_km | number: '1.0-0' }} km</span>
             }
           </div>
-          @if (kmRatio() != null) {
+          @if (!sinceCheck() && kmRatio() != null) {
             <app-wear-meter
               [ratio]="kmRatio()"
               [weatherRatio]="weatherKmRatio()"
@@ -135,13 +146,13 @@
           <div class="axis">
             <div class="axis-text">
               <strong>{{ component().wear_days }} Tage</strong>
-              @if (component().effective_warn_days) {
+              @if (!sinceCheck() && component().effective_warn_days) {
                 <span>von {{ component().effective_warn_days }} Tagen</span>
               } @else {
                 <span>seit dem ersten Einbau</span>
               }
             </div>
-            @if (daysRatio() != null) {
+            @if (!sinceCheck() && daysRatio() != null) {
               <app-wear-meter [ratio]="daysRatio()" [status]="component().warn_status_days" />
             }
           </div>

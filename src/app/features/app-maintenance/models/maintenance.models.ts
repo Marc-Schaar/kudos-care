@@ -21,6 +21,7 @@ export type ComponentCategory =
   | 'frame'
   | 'electric'
   | 'lighting'
+  | 'accessories'
   | 'other';
 
 export type WarnStatus = 'ok' | 'warn' | 'critical' | 'unknown';
@@ -110,6 +111,19 @@ export interface UsagePeriod {
   km: number;
 }
 
+/**
+ * Die Achse, die den Status bestimmt, in Zahlen. Nach einer Prüfung ab der Prüfung gezählt
+ * und gegen das dabei gewählte „wieder prüfen in“, sonst ab dem Einbau gegen die Lebensdauer.
+ */
+export interface WearBasis {
+  unit: 'km' | 'days';
+  used: number;
+  limit: number;
+  /** Die km samt Wetteraufschlag. */
+  weather: boolean;
+  since_check: boolean;
+}
+
 export interface BikeComponent {
   id: number;
   slot: number;
@@ -134,6 +148,8 @@ export interface BikeComponent {
   wear_days: number | null;
   /** Verbrauchter Anteil der Lebensdauer auf der schlechtesten Achse. */
   wear_ratio: number | null;
+  /** Null ohne Grenze, gegen die man messen könnte. */
+  wear_basis: WearBasis | null;
   warn_status_km: WarnStatus;
   warn_status_days: WarnStatus;
   weather_wear_km: number | null;

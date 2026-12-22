@@ -12,7 +12,13 @@ import {
 import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
 import { WarnLabelPipe } from '../../pipes/warn-label/warn-label-pipe';
 import { BikeService } from '../../services/bike-service/bike-service';
-import { dayParam, moveTargets, todayIso } from '../../shared/utils/utils';
+import {
+  dayParam,
+  moveTargets,
+  partDetail,
+  partRemaining,
+  todayIso,
+} from '../../shared/utils/utils';
 import { BottomSheet } from '../bottom-sheet/bottom-sheet';
 import { PartForm } from '../part-form/part-form';
 import { WearMeter } from '../wear-meter/wear-meter';
@@ -94,6 +100,17 @@ export class PartSheet {
       ({ assembly }) => !assembly.is_retired,
     ),
   );
+
+  /**
+   * Nach einer Prüfung zählt der Status neu. Die Gesamtwerte gegen die Lebensdauer zeigten dann
+   * einen vollen Balken neben „in Ordnung“, deshalb steht dort der Stand seit der Prüfung.
+   */
+  sinceCheck = computed(() => {
+    const component = this.component();
+    return component.wear_basis?.since_check
+      ? { detail: partDetail(component), remaining: partRemaining(component) }
+      : null;
+  });
 
   kmRatio = computed(() => {
     const component = this.component();

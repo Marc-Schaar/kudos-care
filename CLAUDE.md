@@ -254,8 +254,12 @@ features/
     darüber eine **Bruchkante** (unterbrochene Achse) mit dem Vielfachen der Lebensdauer
     (`formatTimes()`: „3,5×“, ab 10 ganzzahlig) — vorher endete alles Überfällige in derselben
     Spitze, 3,5× und 7× sahen gleich aus; mit `[part]` schraffiert der Wetter-Aufschlag hinter dem Tacho-Stand
-    (nur wenn die km-Achse die Ampel treibt). `DueItem.remaining` ("noch 709 km",
-    "863 km drüber") ist die Zahl, nach der gehandelt wird. `due-row` ist die gemeinsame
+    (`tachoRatio()`: nur wenn die Wetter-km die Ampel treiben und seit dem Einbau zählen, nicht ab
+    einer Prüfung). `DueItem.remaining` ("noch 709 km", "863 km drüber") ist die Zahl, nach der
+    gehandelt wird; sie kommt wie `partDetail()` aus **`wear_basis`** vom Backend, nie aus
+    `wear_km` gegen `effective_warn_km` (nach einer Freigabe stünde sonst „drüber“ neben Grün).
+    `garageDue()` baut die Liste aus derselben Menge wie die Ampel, also samt Teilen ohne
+    Baugruppe (`DueItem.assembly` ist dann `null`). `due-row` ist die gemeinsame
     Zeile für Start, Showroom und Werkstatt; `[actions]="false"` blendet „Erledigt" aus.
     **Showroom und Werkstatt:** ein Rad hat zwei Seiten, getrennt nach der Frage, mit der
     man kommt. Jede Ansicht beantwortet **eine** Frage, je tiefer, desto kleiner.
@@ -569,7 +573,10 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   sobald die Grundposition in mehreren Richtungen gefahren wurde, sonst Zustand `no-ref` und
   **der Balken bleibt aus** (statt gegen die Gegenrichtung zu vergleichen). Zustände
   `off`/`base`/`no-ref`/`settling` (ausgegraut)/`ok`; die Anzeige ist geglättet, weil die
-  GPS-Höhe rauscht. **Positionstaste** = Datenfeld `position` (`ride/position-tile.ts`,
+  GPS-Höhe rauscht. Radgewicht und Rollwiderstand kommen vom zuletzt gewählten Rad
+  (`core/ride-bike.ts`, für unterwegs zwischengespeichert). Vergleich und Positionstest sind
+  **Pro** (`AeroLive.locked`, gesperrt nur bei `pro === false`, nicht bei unbekanntem Stand);
+  die Positionstaste bleibt frei. **Positionstaste** = Datenfeld `position` (`ride/position-tile.ts`,
   zwei Positionen: Tipp wechselt, mehr: große Auswahlflächen), Wert-Feld `aero`
   (`aeroReading()`), Balken `wind/aero-bar.ts` neben dem Windbalken. Marken liegen in
   `RideRecorder.positions` (mitgesichert und wiederhergestellt), **nicht als Runden** (die

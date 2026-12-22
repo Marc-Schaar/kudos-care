@@ -8,6 +8,7 @@ import { NavigationService } from '../../../shared/services/navigation-service/n
 import { StravaService } from '../../../shared/services/strava-service/strava-service';
 import { fmtTime, num } from '../core/format';
 import { RC } from '../core/paths';
+import { RideBike } from '../core/ride-bike';
 import { RideRecorder } from '../core/ride-recorder';
 import { RouteShape, SHAPE_H, SHAPE_W, defaultRideName, routeShape } from '../core/ride-summary';
 import { RideSync, UploadDraft, emptyDraft } from '../core/ride-sync';
@@ -25,8 +26,6 @@ import { SubHeader } from './sub-header';
 
 /** So lange bleibt „Verwerfen“ nach dem ersten Tippen scharf. */
 const DISCARD_ARM_MS = 4000;
-/** Zuletzt gewähltes Rad (Kudos-Id): Wer pendelt, fährt fast immer dasselbe. Nur eine Bequemlichkeit. */
-const LAST_BIKE_KEY = 'radcomputer.lastBikeId';
 /** Zuletzt gewähltes Fahrtprofil, aus demselben Grund: wer pendelt, pendelt meistens. */
 const LAST_PROFILE_KEY = 'radcomputer.lastProfile';
 /** Nach dem Speichern so oft nach dem Strava-Upload fragen, dann reicht die Fahrtseite. */
@@ -134,7 +133,8 @@ export class SavePage {
     const user = this.account.user();
     return !!user?.strava_connected && !!user.auto_upload_to_strava && !!user.can_upload;
   });
-  protected readonly bikes = signal<KudosBike[]>([]);
+  private readonly rideBike = inject(RideBike);
+  protected readonly bikes = this.rideBike.bikes;
   /** Bis zu so vielen Rädern stehen alle als Platten da, darüber ein Auswahlfeld. */
   protected readonly maxBikePlates = 4;
   protected readonly draft = this.sync.draft;
@@ -178,17 +178,10 @@ export class SavePage {
   }
 
   private async loadBikes(): Promise<void> {
-    try {
-      const bikes = await this.strava.bikes();
-      this.bikes.set(bikes);
-      // Zuletzt benutztes Rad vorschlagen, solange es noch existiert und nichts gewählt ist.
-      const last = store.get<number>(LAST_BIKE_KEY);
-      const bike = bikes.find((b) => b.id === last) ?? (bikes.length === 1 ? bikes[0] : null);
-      if (bike && this.draft().bikeId == null) this.applyBike(bike);
-    } catch {
-      // Ohne Netz oder ohne Räder: die Fahrt zählt dann für kein Rad.
-      this.bikes.set([]);
-    }
+    await this.rideBike.load();
+    // Zuletzt benutztes Rad vorschlagen, solange es noch existiert und nichts gewählt ist.
+    const bike = this.rideBike.current();
+    if (bike && this.draft().bikeId == null) this.applyBike(bike);
   }
 
   protected setText(key: 'name' | 'description', event: Event): void {
@@ -297,7 +290,7 @@ export class SavePage {
     this.uploadError.set(null);
     try {
       const res = await this.sync.save(name, { ...d, uploadToStrava: this.uploadOn() });
-      if (d.bikeId != null) store.set(LAST_BIKE_KEY, d.bikeId);
+      if (d.bikeId != null) this.rideBike.use(d.bikeId);
       this.sync.forgetRideId();
       const view = uploadView(res.strava_upload.status);
       this.upload.set({ view, stravaId: res.strava_id, error: null });

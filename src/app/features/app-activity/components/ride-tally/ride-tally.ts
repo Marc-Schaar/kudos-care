@@ -37,7 +37,7 @@ import { buildTally, TallyMark } from '../../models/ride-insights';
           <div class="tip" [style.left.%]="clamp(mark.x)">
             <span class="tip-name">{{ mark.name }}</span>
             <span class="tip-meta g-num">
-              {{ mark.date | date: 'd. MMM' }} · {{ mark.km | number: '1.0-1' }} km
+              {{ mark.date | date: 'd. MMM' : 'UTC' }} · {{ mark.km | number: '1.0-1' }} km
               @if (mark.wet) {
                 · nass
               }

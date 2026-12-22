@@ -1,18 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AssembliesResponse,
   BikeAssembly,
   BikeComponent,
   ComponentSlot,
   MaintenanceInterval,
+  WearBasis,
 } from '../../models/maintenance.models';
 import {
   buildBoard,
   buildDueList,
   buildWheelSets,
   dayParam,
+  garageDue,
   moveTargets,
+  partDetail,
+  partRemaining,
   partsLabel,
   ratioPercent,
+  tachoRatio,
   todayIso,
   worstStatus,
 } from './utils';
@@ -185,6 +191,64 @@ describe('buildDueList', () => {
 
   it('kennt keinen leeren Platz', () => {
     expect(buildDueList([wheel(1, { slots: [slot(1, null)] })])).toEqual([]);
+  });
+});
+
+describe('garageDue', () => {
+  // Die Ampel des Rads zählt Teile ohne Baugruppe mit; ohne sie stand „kritisch“ ohne Grund da.
+  it('nimmt Teile ohne Baugruppe auf, geparkte nicht', () => {
+    const items = garageDue({
+      assemblies: [wheel(1, { slots: [slot(1, part(1, 0.2))] })],
+      parked_assemblies: [wheel(2, { slots: [slot(2, part(2, 2))] })],
+      ungrouped_slots: [slot(3, part(3, 1.2))],
+    } as unknown as AssembliesResponse);
+    expect(items.map((item) => item.key)).toEqual(['part-3', 'part-1']);
+    expect(items[0].assembly).toBeNull();
+    expect(items[0].where).toBe('Ohne Baugruppe');
+    expect(garageDue(undefined)).toEqual([]);
+  });
+});
+
+describe('Restwert und Herleitung', () => {
+  const worn = (basis: Partial<WearBasis> | null): BikeComponent =>
+    ({
+      wear_km: 5863,
+      weather_wear_km: 6200,
+      effective_warn_km: 5000,
+      wear_basis: basis && {
+        unit: 'km',
+        used: 6200,
+        limit: 5000,
+        weather: true,
+        since_check: false,
+        ...basis,
+      },
+    }) as unknown as BikeComponent;
+
+  it('rechnet mit der Achse, die auch die Ampel bestimmt', () => {
+    const component = worn({});
+    expect(partRemaining(component)).toBe('1.200 km drüber');
+    expect(partDetail(component)).toBe('6.200 von 5.000 km mit Wetter');
+    expect(tachoRatio(component)).toBeCloseTo(5863 / 5000);
+  });
+
+  // Regressionstest: ein freigegebenes Teil zeigte „863 km drüber“ neben der grünen Ampel.
+  it('zählt nach einer Prüfung ab der Prüfung', () => {
+    const component = worn({ used: 100, limit: 800, weather: false, since_check: true });
+    expect(partRemaining(component)).toBe('noch 700 km');
+    expect(partDetail(component)).toBe('100 von 800 km seit der Prüfung');
+  });
+
+  it('stellt den Tacho-Stand nach einer Prüfung nicht neben die km seit der Prüfung', () => {
+    expect(tachoRatio(worn({ used: 100, since_check: true }))).toBeNull();
+  });
+
+  it('kennt Tage und Teile ohne Grenze', () => {
+    expect(partDetail(worn({ unit: 'days', used: 90, limit: 120, weather: false }))).toBe(
+      '90 von 120 Tagen',
+    );
+    expect(partRemaining(worn(null))).toBe('');
+    expect(partDetail(worn(null))).toBe('5.863 km');
   });
 });
 

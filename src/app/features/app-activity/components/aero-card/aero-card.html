@@ -203,7 +203,7 @@
               <ol>
                 @for (h of history(); track h.id) {
                   <li [class.current]="h.id === rideId()">
-                    <span class="date">{{ h.start_date | date: 'dd.MM.' }}</span>
+                    <span class="date">{{ h.start_date | date: 'dd.MM.' : 'UTC' }}</span>
                     <span class="num">{{ de(h.cda!, 3) }}</span>
                     <span class="rest">
                       @for (p of h.positions; track p.key) {

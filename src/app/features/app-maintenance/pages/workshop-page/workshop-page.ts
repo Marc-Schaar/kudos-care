@@ -67,7 +67,8 @@ export class WorkshopPage {
   topByAssembly = computed(() => {
     const top = new Map<number, string>();
     for (const item of this.g.due()) {
-      if (!top.has(item.assembly.id)) top.set(item.assembly.id, item.title);
+      const id = item.assembly?.id;
+      if (id != null && !top.has(id)) top.set(id, item.title);
     }
     return top;
   });

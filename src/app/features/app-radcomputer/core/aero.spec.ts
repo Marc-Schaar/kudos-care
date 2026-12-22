@@ -1,6 +1,12 @@
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { StravaService, CurrentUser } from '../../../shared/services/strava-service/strava-service';
 import {
+  AeroLive,
   AeroWindow,
   airDensity,
+  bikeMassAndCrr,
   effectivePositions,
   evaluateWindow,
   fitWindError,
@@ -9,8 +15,10 @@ import {
   sector,
   windowPowerBalance,
 } from './aero';
-import { blockSeconds, testSequence } from './aero-test';
+import { AeroTest, blockSeconds, testSequence } from './aero-test';
 import { TrackPoint } from './models';
+import { RideBike } from './ride-bike';
+import { RideRecorder } from './ride-recorder';
 import { aeroReading } from '../ride/fields';
 
 /** Ein Punkt je Sekunde nach Osten, `speed` m/s, flach, konstante Leistung. */
@@ -127,6 +135,65 @@ describe('Vergleich nur in derselben Richtung', () => {
   it('nur eine Richtung: kein Windfehler', () => {
     const base = [0, 1, 2, 3, 4, 5].map((i) => entry(90, 0.32, 1, i * 20_000));
     expect(fitWindError(base)).toBeNull();
+  });
+});
+
+describe('Rad der Aero-Anzeige', () => {
+  it('nimmt das eingetragene Gewicht, sonst die Vorgabe je Typ', () => {
+    expect(bikeMassAndCrr({ bike_type: 'mtb', weight_kg: 11.2 })).toEqual({
+      massKg: 11.2,
+      crr: 0.009,
+    });
+    expect(bikeMassAndCrr({ bike_type: 'gravel', weight_kg: null })).toEqual({
+      massKg: 9.5,
+      crr: 0.006,
+    });
+    expect(bikeMassAndCrr(null)).toEqual({ massKg: 12, crr: 0.006 });
+  });
+
+  it('ist das zuletzt gewählte, sonst das einzige', () => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const rideBike = TestBed.inject(RideBike);
+    const bike = (id: number) => ({
+      id,
+      strava_bike_id: null,
+      name: `Rad ${id}`,
+      bike_type: 'road',
+      retired: false,
+    });
+    expect(rideBike.current()).toBeNull();
+    rideBike.bikes.set([bike(1)]);
+    expect(rideBike.current()?.id).toBe(1);
+    rideBike.bikes.set([bike(1), bike(2)]);
+    expect(rideBike.current()).toBeNull();
+    rideBike.use(2);
+    expect(rideBike.current()?.id).toBe(2);
+    localStorage.clear();
+  });
+});
+
+describe('Aero und Kudos Pro', () => {
+  function setup(pro: boolean | undefined) {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    TestBed.inject(StravaService).user.set({ pro } as CurrentUser);
+    return { live: TestBed.inject(AeroLive), test: TestBed.inject(AeroTest) };
+  }
+
+  it('startet ohne Pro keinen Positionstest und keine Fahrt', () => {
+    const { live, test } = setup(false);
+    expect(live.locked()).toBe(true);
+    expect(test.start()).toBe(false);
+    expect(TestBed.inject(RideRecorder).status()).toBe('idle');
+  });
+
+  it('sperrt nicht, solange der Stand unbekannt ist', () => {
+    expect(setup(undefined).live.locked()).toBe(false);
   });
 });
 

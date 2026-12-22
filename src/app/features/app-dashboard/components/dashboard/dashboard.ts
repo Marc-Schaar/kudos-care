@@ -20,7 +20,7 @@ import {
 } from '../../../app-maintenance/models/maintenance.models';
 import { WarnClassPipe } from '../../../app-maintenance/pipes/warn-class/warn-class-pipe';
 import { BikeService } from '../../../app-maintenance/services/bike-service/bike-service';
-import { buildDueList, DueItem, relevantDue } from '../../../app-maintenance/shared/utils/utils';
+import { DueItem, garageDue, relevantDue } from '../../../app-maintenance/shared/utils/utils';
 import { buildForecast } from '../next-ride/forecast';
 import { NextRide } from '../next-ride/next-ride';
 import { buildVerdict, BikeDue } from './verdict';
@@ -87,7 +87,7 @@ export class Dashboard implements OnInit {
     const garages = this.garages();
     return this.activeBikes().map((bike) => ({
       bike,
-      due: buildDueList(garages?.get(bike.id)?.assemblies ?? []),
+      due: garageDue(garages?.get(bike.id)),
     }));
   });
 
@@ -103,13 +103,18 @@ export class Dashboard implements OnInit {
     return ranked[0]?.bike ?? null;
   });
 
-  public focusAssemblies = computed(() => {
+  private focusGarage = computed(() => {
     const bike = this.focusBike();
-    return (bike && this.garages()?.get(bike.id)?.assemblies) || [];
+    return bike ? this.garages()?.get(bike.id) : undefined;
   });
+  public focusAssemblies = computed(() => this.focusGarage()?.assemblies ?? []);
+  /** Auch ein Rad, das nur Teile ohne Baugruppe hat, ist eingerichtet. */
+  public hasParts = computed(
+    () => this.focusAssemblies().length > 0 || this.focusAllDue().length > 0,
+  );
 
   /** Alles am Rad, ungefiltert: die Prognose sucht darin auch Posten, die heute noch weit weg sind. */
-  public focusAllDue = computed(() => buildDueList(this.focusAssemblies()));
+  public focusAllDue = computed(() => garageDue(this.focusGarage()));
   private focusDue = computed(() => relevantDue(this.focusAllDue()));
 
   public focusForecast = computed(() => {
@@ -219,7 +224,11 @@ export class Dashboard implements OnInit {
 
   public dueLink(item: DueItem) {
     const bike = this.focusBike();
-    return bike ? this.nav.to.assembly(bike.id, item.assembly.id) : null;
+    if (!bike) return null;
+    // Teile ohne Baugruppe stehen in der Werkstatt.
+    return item.assembly
+      ? this.nav.to.assembly(bike.id, item.assembly.id)
+      : this.nav.to.workshop(bike.id);
   }
 
   public markDone(interval: MaintenanceInterval) {

@@ -28,6 +28,8 @@ export interface KudosBike {
   name: string;
   bike_type: string;
   retired: boolean;
+  /** Für die Aero-Anzeige; leer = Vorgabe je Radtyp. */
+  weight_kg?: number | null;
 }
 
 /** Rad-Sportarten bei Strava, wie `activities/import/` sie für den Upload annimmt. */

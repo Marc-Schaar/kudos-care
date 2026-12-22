@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { Activity } from '../../../shared/services/strava-service/strava-service';
-import { buildTally, formatDuration, groupByMonth, rideWeather, routePath } from './ride-insights';
+import {
+  buildTally,
+  formatDuration,
+  groupByMonth,
+  rideClock,
+  rideWeather,
+  routePath,
+} from './ride-insights';
 
 function ride(overrides: Partial<Activity> = {}): Activity {
   return {
@@ -174,6 +181,23 @@ describe('buildTally', () => {
     );
     expect(tally.wetCount).toBe(1);
     expect(buildTally([], now).marks).toEqual([]);
+  });
+});
+
+describe('Uhr der Fahrten', () => {
+  // `start_date` ist Ortszeit mit „Z“: in der Zone des Browsers rutschte die Silvesterfahrt
+  // ins neue Jahr. Unabhängig von der Zone, in der der Test läuft.
+  it('lässt die Fahrt am Monatsletzten in ihrem Monat', () => {
+    const groups = groupByMonth([
+      ride({ id: 1, start_date: '2026-12-31T23:30:00Z' }),
+      ride({ id: 2, start_date: '2027-01-01T00:30:00Z' }),
+    ]);
+    expect(groups.map((group) => group.label)).toEqual(['Januar 2027', 'Dezember 2026']);
+  });
+
+  it('stellt die Wanduhr des Geräts auf dieselbe Uhr', () => {
+    const now = new Date(2026, 7, 10, 18, 5);
+    expect(new Date(rideClock(now)).toISOString()).toBe('2026-08-10T18:05:00.000Z');
   });
 });
 
