@@ -1,10 +1,18 @@
 <div class="g-page pro">
-  <header>
-    <h1 class="g-title">Kudos Pro</h1>
-    <p class="g-hint">
-      Pro rechnet weiter, wo die kostenlose App aufhört. Was mit Sicherheit, Strava und deinen Daten
-      zu tun hat, bleibt kostenlos.
-    </p>
+  <header class="head">
+    <div>
+      <h1 class="g-title">Kudos Pro</h1>
+      <p class="g-lead">
+        Eine Beispielfahrt: {{ rideKm }} km, ab km {{ rainFromKm }} Regen. An vier Stellen rechnet
+        Pro für dich mit.
+      </p>
+    </div>
+    @if (showPrices()) {
+      <p class="head-price">
+        <span class="amount">{{ prices.yearly.price }}</span> im Jahr
+        <span class="g-hint">oder {{ prices.monthly.price }} im Monat</span>
+      </p>
+    }
   </header>
 
   @if (waitingForPayment()) {
@@ -53,53 +61,194 @@
     </section>
   }
 
-  <section class="g-section">
-    <h2 class="group">Mit Pro</h2>
-    <ul class="list">
-      @for (f of proFeatures; track f) {
-        <li>{{ f }}</li>
-      }
-    </ul>
-  </section>
-
-  <section class="g-section">
-    <h2 class="group">Immer kostenlos</h2>
-    <ul class="list">
-      @for (f of freeFeatures; track f) {
-        <li>{{ f }}</li>
-      }
-    </ul>
-  </section>
-
-  @if (entitlement()?.source !== 'web') {
-    <section class="g-section">
-      <h2 class="group">{{ entitlement() ? 'Danach weiter mit' : 'Preis' }}</h2>
-      @if (status()?.checkout?.available) {
-        <div class="plans">
-          @for (plan of plans; track plan) {
-            <div class="g-card plan pad">
-              <span class="g-row-title">{{ prices[plan].label }}</span>
-              <span class="price">{{ prices[plan].price }}</span>
-              <span class="g-hint">{{ prices[plan].hint }}</span>
-              <button
-                type="button"
-                class="g-btn"
-                [class.primary]="plan === 'yearly'"
-                [disabled]="busy() !== null"
-                (click)="buy(plan)"
-              >
-                {{ busy() === plan ? 'Öffnet …' : 'Pro holen' }}
-              </button>
-            </div>
-          }
-        </div>
-        <p class="g-hint">
-          Bezahlt wird bei Paddle, unserem Verkaufspartner. Paddle stellt die Rechnung aus und
-          kümmert sich um Umsatzsteuer und Widerruf.
+  <!-- Die Strecke: jede Funktion steht dort, wo man sie auf der Fahrt braucht. -->
+  <ol class="ride">
+    <li class="stop">
+      <p class="place">Vorher <span class="g-num">km 0</span></p>
+      <div class="rail" aria-hidden="true">
+        <span class="point"></span>
+        <svg class="road" viewBox="0 0 40 100" preserveAspectRatio="none">
+          <path d="M20 0C20 25 34 25 32 48S20 76 20 100" />
+        </svg>
+      </div>
+      <div class="say">
+        <h2 class="g-section-title">Du weißt, was die Fahrt nicht durchhält</h2>
+        <p>
+          Pro schätzt aus deinem Rhythmus, wann und wie weit du als Nächstes fährst. Hält etwas
+          nicht so lange, kommt vorher eine Mail. Das Wetter für den Fahrtag steht dabei, wenn du es
+          erlaubt hast.
         </p>
-      } @else {
-        <p class="g-hint">Der Kauf öffnet in Kürze. Bis dahin ist alles frei.</p>
-      }
+      </div>
+      <div class="show">
+        <ul class="reach" [style.--ride.%]="ridePct">
+          @for (item of reach; track item.name) {
+            <li>
+              <span class="reach-name">
+                <span class="g-dot" [class]="'status-' + item.status" aria-hidden="true"></span>
+                {{ item.name }}
+              </span>
+              <span class="reach-km g-num">noch {{ item.km | number }} km</span>
+              <span class="reach-track" aria-hidden="true">
+                <span
+                  class="reach-bar"
+                  [class]="item.status"
+                  [class.beyond]="item.km > scaleKm"
+                  [style.width.%]="reachPct(item.km)"
+                ></span>
+              </span>
+            </li>
+          }
+        </ul>
+        <p class="reach-mark" [style.--ride.%]="ridePct">
+          <span>diese Fahrt, {{ rideKm }} km</span>
+        </p>
+      </div>
+    </li>
+
+    <li class="stop">
+      <p class="place">Unterwegs <span class="g-num">km 20</span></p>
+      <div class="rail" aria-hidden="true">
+        <span class="point"></span>
+        <svg class="road" viewBox="0 0 40 100" preserveAspectRatio="none">
+          <path d="M20 0C20 30 6 30 8 60S20 80 20 100" />
+        </svg>
+        <span class="rain-start g-num">km {{ rainFromKm }}</span>
+        <svg class="road wet" viewBox="0 0 40 100" preserveAspectRatio="none">
+          <path d="M20 0C20 25 33 25 31 50S20 72 20 100" />
+        </svg>
+      </div>
+      <div class="say">
+        <h2 class="g-section-title">Du siehst, welche Haltung schneller ist</h2>
+        <p>
+          Beim Umgreifen zeigt ein Balken im Radcomputer, ob du gerade besser im Wind liegst. Nach
+          der Fahrt steht der Vergleich in Watt da. Dafür brauchst du einen Leistungsmesser.
+        </p>
+      </div>
+      <div class="show">
+        <p class="aero-axis" aria-hidden="true">
+          <span>schneller</span><span>Bremsgriffe</span><span>langsamer</span>
+        </p>
+        <ul class="aero">
+          @for (pos of positions; track pos.name) {
+            <li>
+              <span class="aero-name">{{ pos.name }}</span>
+              <span class="g-num">{{ pos.pct < 0 ? '−' : '+' }}{{ abs(pos.pct) }} %</span>
+              <span class="aero-track" aria-hidden="true">
+                <span
+                  class="aero-bar"
+                  [class.better]="pos.pct < 0"
+                  [style.width.%]="abs(pos.pct) * 5"
+                ></span>
+              </span>
+              <span class="g-hint">{{ pos.text }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+    </li>
+
+    <li class="stop">
+      <p class="place">
+        Danach <span class="g-num">km {{ rideKm }}</span>
+      </p>
+      <div class="rail" aria-hidden="true">
+        <span class="point"></span>
+        <svg class="road home" viewBox="0 0 40 100" preserveAspectRatio="none">
+          <path d="M20 0C20 25 9 25 11 50S20 75 20 100" />
+        </svg>
+      </div>
+      <div class="say">
+        <h2 class="g-section-title">Du siehst, was der Regen gekostet hat</h2>
+        <p>
+          Jede Fahrt bekommt ihre Rechnung: je Bereich, je Teil und entlang der Strecke. Am Rad
+          steht die Bilanz des Jahres. Kudo erklärt die Zahlen in Worten, nur nicht bei Fahrten aus
+          Strava, das untersagt Strava.
+        </p>
+      </div>
+      <div class="show">
+        <app-wear-impact view="sum" [breakdown]="breakdown" />
+      </div>
+    </li>
+
+    <li class="stop">
+      <p class="place">Zu Hause</p>
+      <div class="rail" aria-hidden="true"><span class="point"></span></div>
+      <div class="say">
+        <h2 class="g-section-title">Du wechselst den Laufradsatz am Stück</h2>
+        <p>
+          Carbon runter, Alu rauf: Reifen, Kassette und die passenden Bremsbeläge wechseln in der
+          App mit. Jeder Satz behält seine eigenen Kilometer.
+        </p>
+      </div>
+      <div class="show">
+        <table class="wheels">
+          <thead>
+            <tr>
+              <td></td>
+              <th scope="col">Carbon <span>in den Keller</span></th>
+              <th scope="col" class="on">Alu <span>ans Rad</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of wheels; track row.part) {
+              <tr>
+                <th scope="row">{{ row.part }}</th>
+                <td class="g-num">{{ row.off | number }} km</td>
+                <td class="g-num on">{{ row.on | number }} km</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </li>
+  </ol>
+
+  <div class="end" [class.single]="entitlement()?.source === 'web'">
+    @if (entitlement()?.source !== 'web') {
+      <section class="g-paper offer" aria-labelledby="offer-title">
+        <h2 class="g-section-title" id="offer-title">
+          {{ entitlement() ? 'Danach weiter mit Pro' : 'Pro holen' }}
+        </h2>
+        @if (showPrices()) {
+          <ul class="plans">
+            @for (plan of plans; track plan) {
+              <li class="plan">
+                <span class="plan-name">{{ prices[plan].label }}</span>
+                <span class="amount">{{ prices[plan].price }}</span>
+                <span class="g-hint">{{ prices[plan].hint }}</span>
+                @if (status()?.checkout?.available) {
+                  <button
+                    type="button"
+                    class="g-btn"
+                    [class.primary]="plan === 'yearly'"
+                    [disabled]="busy() !== null"
+                    (click)="buy(plan)"
+                  >
+                    {{ busy() === plan ? 'Öffnet …' : prices[plan].label + ' holen' }}
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+        }
+        @if (status()?.checkout?.available) {
+          <p class="g-hint">
+            Bezahlt wird bei Paddle, unserem Verkaufspartner. Paddle stellt die Rechnung aus und
+            kümmert sich um Umsatzsteuer und Widerruf.
+          </p>
+        } @else {
+          <p class="soon">Der Kauf öffnet in Kürze. Bis dahin ist alles frei.</p>
+        }
+      </section>
+    }
+
+    <section class="free" aria-labelledby="free-title">
+      <h2 class="g-section-title" id="free-title">Das bleibt kostenlos</h2>
+      <ul>
+        @for (f of freeFeatures; track f) {
+          <li>{{ f }}</li>
+        }
+      </ul>
     </section>
-  }
+  </div>
 </div>
