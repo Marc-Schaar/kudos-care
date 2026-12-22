@@ -150,6 +150,8 @@ export class ActivityDetail implements OnInit {
   public wearImpact = signal<WearImpactResponse | null>(null);
   public wearImpactLoading = signal(false);
   public wearImpactError = signal<string | null>(null);
+  /** Die Zahlen gehören zu Pro und der Nutzer hat es nicht. */
+  public wearNeedsPro = signal(false);
 
   private climateChart: Chart | undefined;
 
@@ -180,8 +182,11 @@ export class ActivityDetail implements OnInit {
       this.rideSummaryError.set(null);
       this.wearImpact.set(null);
       this.wearImpactError.set(null);
+      this.wearNeedsPro.set(false);
       this.activeSegment.set(null);
+      this.wearImpactLoading.set(false);
       this.getActivityDetail(id);
+      this.loadWearNumbers(id);
     });
   }
 
@@ -268,6 +273,26 @@ export class ActivityDetail implements OnInit {
         this.wearImpactError.set(
           err?.error?.error ?? 'Verschleiß-Auswertung konnte nicht geladen werden.',
         );
+      },
+    });
+  }
+
+  /**
+   * Die Rechnung steht oben auf der Seite und lädt deshalb von selbst. Ohne Pro steht dort der
+   * Weg zur Pro-Seite, bei jedem anderen Fehler bleibt der Knopf zum Nachladen.
+   */
+  private loadWearNumbers(id: number) {
+    this.wearImpactLoading.set(true);
+    this.activityService.getWearNumbers(id).subscribe({
+      next: (res) => {
+        if (this.activityId !== id) return;
+        this.wearImpactLoading.set(false);
+        this.wearImpact.set(res);
+      },
+      error: (err) => {
+        if (this.activityId !== id) return;
+        this.wearImpactLoading.set(false);
+        this.wearNeedsPro.set(err?.error?.code === 'pro_required');
       },
     });
   }

@@ -5,29 +5,54 @@
   container-type: inline-size;
 }
 
-/* ── Der Satz ──────────────────────────────────────────────────────────────────
-   Zwei Zeilen, die dieselbe Distanz zweimal nennen: einmal gefahren, einmal verschlissen.
-   Die Zahlen bleiben in der Displayschrift, nur tabellarisch, damit beide Zeilen gleich
-   breit beginnen. */
+/* ── Die Rechnung ──────────────────────────────────────────────────────────────
+   Dieselbe Strecke zweimal auf einer Achse: einmal gefahren, einmal verschlissen. */
 
-.verdict {
-  font-family: var(--font-display);
-  font-size: var(--t-2xl);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.008em;
-  text-wrap: balance;
+.sum {
+  display: grid;
+  gap: 0.6rem;
 }
 
-.verdict .line {
-  display: block;
+.sum-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.15rem 1rem;
+}
+
+.sum-row dt {
+  font-size: var(--t-sm);
   color: var(--muted);
 }
 
-.km {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
+.sum-bar {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  height: 1.25rem;
+}
+
+.sum-km {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: var(--t-lg);
+  font-weight: 500;
+  text-align: right;
+}
+
+@container (min-width: 30rem) {
+  .sum-row {
+    grid-template-columns: 7rem minmax(0, 1fr) 6.5rem;
+  }
+
+  .sum-bar {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .sum-km {
+    grid-column: 3;
+  }
 }
 
 .why {
@@ -149,6 +174,28 @@
 /* ── Die Teile ─────────────────────────────────────────────────────────────────
    Name links, Prozent rechtsbündig untereinander. Die Lebensdauer in Fahrten steht unter
    dem Namen, weil sie auf dem Handy nicht in dieselbe Zeile passt. */
+
+.more summary {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  margin: -0.5rem 0 -0.25rem;
+  font-size: var(--t-sm);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* Als Flex-Zeile zeigt summary kein Dreieck mehr, darum ein eigenes. */
+.more summary::before {
+  content: '';
+  border-left: 0.35rem solid currentColor;
+  border-block: 0.3rem solid transparent;
+}
+
+.more[open] summary::before {
+  rotate: 90deg;
+}
 
 .parts {
   list-style: none;
