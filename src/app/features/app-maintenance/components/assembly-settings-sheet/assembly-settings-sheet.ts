@@ -5,7 +5,7 @@ import { NotificationService } from '../../../../shared/services/notification-se
 import { BikeAssembly } from '../../models/maintenance.models';
 import { BikeService } from '../../services/bike-service/bike-service';
 import { todayIso } from '../../shared/utils/utils';
-import { BottomSheet } from '../bottom-sheet/bottom-sheet';
+import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-sheet';
 
 /**
  * Was man mit einer Baugruppe als Ganzem tun kann: umbenennen, Einbaudatum für alle Teile,

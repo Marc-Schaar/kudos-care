@@ -444,7 +444,7 @@ export interface BikeDetail extends BikeList {
   updated_at: string;
 }
 
-export const REAR_BRAKE_LABELS: Record<BrakeType, string> = {
+export const BRAKE_LABELS: Record<BrakeType, string> = {
   disc: 'Scheibe, hydraulisch',
   disc_cable: 'Scheibe, mit Zug',
   rim: 'Felge',

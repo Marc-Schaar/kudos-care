@@ -1,5 +1,6 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { BottomSheet } from '../bottom-sheet/bottom-sheet';
 import { NotificationService } from '../../services/notification-service/notification-service';
 import { StravaService } from '../../services/strava-service/strava-service';
 
@@ -17,9 +18,8 @@ import { StravaService } from '../../services/strava-service/strava-service';
  */
 @Component({
   selector: 'app-email-prompt-dialog',
-  imports: [FormsModule],
+  imports: [BottomSheet, FormsModule],
   templateUrl: './email-prompt-dialog.html',
-  styleUrl: './email-prompt-dialog.css',
 })
 export class EmailPromptDialog {
   private readonly stravaService = inject(StravaService);

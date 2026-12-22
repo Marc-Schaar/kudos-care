@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { Icon } from '../../../../shared/components/icon/icon';
 import {
@@ -8,6 +9,7 @@ import {
 } from '../../models/maintenance.models';
 import { BikeService } from '../../services/bike-service/bike-service';
 import { AssemblyChecklistComponent } from '../assembly-checklist-component/assembly-checklist-component';
+import { BrakeRow } from '../brake-row/brake-row';
 import { KudoIntroComponent } from '../kudo-intro-component/kudo-intro-component';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
 
@@ -22,7 +24,14 @@ import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
  */
 @Component({
   selector: 'app-bike-setup-stepper-component',
-  imports: [AssemblyChecklistComponent, Icon, KudoIntroComponent, Skeleton],
+  imports: [
+    AssemblyChecklistComponent,
+    BrakeRow,
+    Icon,
+    KudoIntroComponent,
+    NgTemplateOutlet,
+    Skeleton,
+  ],
   templateUrl: './bike-setup-stepper-component.html',
   styleUrl: './bike-setup-stepper-component.css',
 })
@@ -33,6 +42,11 @@ export class BikeSetupStepperComponent implements OnInit {
   done = output<void>();
 
   private readonly bikeService = inject(BikeService);
+
+  bike = computed(() => {
+    const bike = this.bikeService.selectedBike();
+    return bike?.id === this.bikeId() ? bike : null;
+  });
 
   loading = signal(true);
   steps = signal<ComponentGroupCatalog[]>([]);
@@ -63,6 +77,11 @@ export class BikeSetupStepperComponent implements OnInit {
   });
 
   ngOnInit() {
+    this.loadGroups();
+  }
+
+  /** Auch nach dem Ändern der Bremsart: dann stehen andere Bremsteile zur Wahl. */
+  loadGroups() {
     this.bikeService.fetchGroups(this.bikeId()).subscribe({
       next: (groups) => {
         this.steps.set(

@@ -44,7 +44,11 @@
 }
 
 .sheet-body {
-  overflow-y: auto;
+  min-width: 0;
+  /* Nur hoch und runter: quer verrutschen darf ein Blatt nie. Was am Ende übrig bleibt, geht nicht
+     an die Seite dahinter weiter. */
+  overflow: hidden auto;
+  overscroll-behavior: contain;
   padding: 0.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
 }
 

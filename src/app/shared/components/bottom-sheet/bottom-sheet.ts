@@ -1,10 +1,20 @@
-import { AfterViewInit, Component, ElementRef, input, output, viewChild } from '@angular/core';
-import { Icon } from '../../../../shared/components/icon/icon';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  input,
+  OnDestroy,
+  output,
+  viewChild,
+} from '@angular/core';
+import { lockScroll, unlockScroll } from './scroll-lock';
+import { Icon } from '../icon/icon';
 
 /**
  * Der eine Rahmen für alles, was über einer Seite aufgeht: auf dem Handy ein Blatt von
  * unten, ab Tablet-Breite mittig. Baut auf dem nativen `<dialog>` auf, damit Fokus-Falle,
- * Escape und das Sperren des Hintergrunds nicht von Hand nachgebaut werden müssen.
+ * Escape und das Sperren der Klicks dahinter nicht von Hand nachgebaut werden müssen.
+ * Das Scrollen der Seite sperrt `lockScroll()`.
  *
  * Wer es einblendet, entscheidet per `@if`; geschlossen wird über `closed`.
  */
@@ -14,7 +24,7 @@ import { Icon } from '../../../../shared/components/icon/icon';
   templateUrl: './bottom-sheet.html',
   styleUrl: './bottom-sheet.css',
 })
-export class BottomSheet implements AfterViewInit {
+export class BottomSheet implements AfterViewInit, OnDestroy {
   title = input.required<string>();
   closed = output<void>();
 
@@ -22,6 +32,11 @@ export class BottomSheet implements AfterViewInit {
 
   ngAfterViewInit() {
     this.dialog().nativeElement.showModal();
+    lockScroll();
+  }
+
+  ngOnDestroy() {
+    unlockScroll();
   }
 
   /** Ein Klick auf den Hintergrund trifft den Dialog selbst, nicht sein Innenleben. */

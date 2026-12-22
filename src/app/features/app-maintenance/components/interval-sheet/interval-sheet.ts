@@ -5,12 +5,13 @@ import { NotificationService } from '../../../../shared/services/notification-se
 import { MaintenanceInterval } from '../../models/maintenance.models';
 import { BikeService } from '../../services/bike-service/bike-service';
 import { todayIso } from '../../shared/utils/utils';
-import { BottomSheet } from '../bottom-sheet/bottom-sheet';
+import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-sheet';
+import { ConfirmAction } from '../../../../shared/components/confirm-action/confirm-action';
 
 /** Pflege anlegen, ändern, löschen, einen versehentlichen "Erledigt"-Eintrag zurücknehmen. */
 @Component({
   selector: 'app-interval-sheet',
-  imports: [BottomSheet, FormsModule],
+  imports: [ConfirmAction, BottomSheet, FormsModule],
   templateUrl: './interval-sheet.html',
 })
 export class IntervalSheet implements OnInit {
@@ -31,7 +32,6 @@ export class IntervalSheet implements OnInit {
   intervalDays = signal<number | null>(null);
   lastDoneAt = signal(this.today);
   busy = signal(false);
-  confirmingDelete = signal(false);
 
   title = computed(() => this.interval()?.label ?? 'Neue Pflege');
 

@@ -8,7 +8,7 @@ import { BikeHeader } from '../../components/bike-header/bike-header';
 import { BikeSetupStepperComponent } from '../../components/bike-setup-stepper-component/bike-setup-stepper-component';
 import { GarageSheets } from '../../components/garage-sheets/garage-sheets';
 import { ReachList } from '../../components/reach-list/reach-list';
-import { NextRideForecast } from '../../models/maintenance.models';
+import { BikeAssembly, BRAKE_LABELS, NextRideForecast } from '../../models/maintenance.models';
 import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
 import { WarnLabelPipe } from '../../pipes/warn-label/warn-label-pipe';
 import { BikeGarage } from '../../services/bike-garage/bike-garage';
@@ -46,6 +46,13 @@ export class WorkshopPage {
 
   /** Zugabe für die Achse; ohne Pro oder ohne genug Fahrten fehlt nur die gestrichelte Linie. */
   forecast = signal<NextRideForecast | null>(null);
+
+  /** Auf der Kachel einer Bremse steht, welche es ist. */
+  brakeLabel(assembly: BikeAssembly): string | null {
+    const { category, position } = assembly.group_detail;
+    const brakes = this.g.bike()?.brakes;
+    return category === 'brakes' && position && brakes ? BRAKE_LABELS[brakes[position]] : null;
+  }
 
   constructor() {
     // Nach jeder Aktion neu: ein getauschtes Teil hält die nächste Fahrt wieder.

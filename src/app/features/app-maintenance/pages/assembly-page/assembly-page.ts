@@ -9,7 +9,8 @@ import { NavigationService } from '../../../../shared/services/navigation-servic
 import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
 import { AddItemSheet } from '../../components/add-item-sheet/add-item-sheet';
 import { AssemblySettingsSheet } from '../../components/assembly-settings-sheet/assembly-settings-sheet';
-import { BottomSheet } from '../../components/bottom-sheet/bottom-sheet';
+import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-sheet';
+import { BrakeRow } from '../../components/brake-row/brake-row';
 import { IntervalSheet } from '../../components/interval-sheet/interval-sheet';
 import { LinksSheet } from '../../components/links-sheet/links-sheet';
 import { PartForm } from '../../components/part-form/part-form';
@@ -41,6 +42,7 @@ import { intervalRemaining, partDetail, partRemaining } from '../../shared/utils
     AddItemSheet,
     AssemblySettingsSheet,
     BottomSheet,
+    BrakeRow,
     DatePipe,
     DecimalPipe,
     Icon,
@@ -118,6 +120,20 @@ export class AssemblyPage {
 
   onBikeAlt = computed(() => this.siblings().find((other) => other.is_active) ?? null);
   kellerAlts = computed(() => this.siblings().filter((other) => other.is_parked));
+
+  /** `selectedBike` überlebt Seitenwechsel: ein anderes Rad darf hier nicht erscheinen. */
+  bike = computed(() => {
+    const bike = this.bikeService.selectedBike();
+    return bike?.id === this.bikeId() ? bike : null;
+  });
+
+  /** Vorne oder hinten, wenn das hier eine Bremse am Rad ist. */
+  brakeSide = computed(() => {
+    const assembly = this.assembly();
+    if (!assembly || assembly.is_retired || assembly.group_detail.category !== 'brakes')
+      return null;
+    return assembly.group_detail.position || null;
+  });
 
   isWheel = computed(() => this.assembly()?.group_detail.kind === 'assembly');
 

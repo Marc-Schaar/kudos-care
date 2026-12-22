@@ -10,6 +10,7 @@ import {
   StravaService,
   UserSettingsPatch,
 } from '../../../shared/services/strava-service/strava-service';
+import { ConfirmAction } from '../../../shared/components/confirm-action/confirm-action';
 
 type ConsentKey = 'weather_consent' | 'route_weather_consent' | 'ai_consent';
 type Flag = ConsentKey | 'email_notifications_enabled' | 'auto_upload_to_strava';
@@ -23,7 +24,7 @@ type Flag = ConsentKey | 'email_notifications_enabled' | 'auto_upload_to_strava'
  */
 @Component({
   selector: 'app-account-page',
-  imports: [FormsModule, Icon, PasswordReveal, RouterLink],
+  imports: [ConfirmAction, FormsModule, Icon, PasswordReveal, RouterLink],
   templateUrl: './account-page.html',
   styleUrl: './account-page.css',
 })
@@ -202,7 +203,6 @@ export class AccountPage {
    * Zwei Schritte statt eines Dialogs: der erste Klick blendet die Warnung mit dem
    * endgültigen Knopf ein. Löschen entfernt Fahrten, Räder und die ganze Verschleiß-Historie.
    */
-  readonly confirmingDelete = signal(false);
   readonly deleting = signal(false);
 
   logout() {

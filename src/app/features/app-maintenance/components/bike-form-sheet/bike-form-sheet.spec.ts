@@ -33,8 +33,7 @@ describe('BikeFormSheet: Bremsen', () => {
     const form = sheet();
     form.name.set('TT');
     form.setType('triathlon');
-    form.setBrake('front', 'rim');
-    form.setBrake('rear', 'rim_bb');
+    form.chooseBrakes({ front: 'rim', rear: 'rim_bb' });
     form.save();
     expect(service.createBike).toHaveBeenCalledWith({
       name: 'TT',
@@ -48,7 +47,7 @@ describe('BikeFormSheet: Bremsen', () => {
     const form = sheet();
     form.setType('other');
     expect(form.brakes()).toEqual({ front: 'rim', rear: 'rim' });
-    form.setBrake('front', 'rim');
+    form.chooseBrakes({ front: 'rim', rear: 'rim' });
     form.setType('road');
     expect(form.brakes()).toEqual({ front: 'rim', rear: 'rim' });
   });
@@ -62,7 +61,7 @@ describe('BikeFormSheet: Bremsen', () => {
       brakes: { front: 'rim', rear: 'rim' },
     });
     form.setType('triathlon');
-    form.setBrake('rear', 'rim_bb');
+    form.chooseBrakes({ front: 'rim', rear: 'rim_bb' });
     form.save();
     expect(service.updateBike).toHaveBeenCalledWith(
       3,

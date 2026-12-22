@@ -438,29 +438,9 @@
 
     <section class="g-section g-danger-zone">
       <button type="button" class="g-btn" (click)="logout()">Abmelden</button>
-      @if (confirmingDelete()) {
-        <p class="g-hint">
-          Konto endgültig löschen? Alle Fahrten, Räder und Komponenten werden entfernt. Das lässt
-          sich nicht rückgängig machen.
-        </p>
-        <div class="g-actions">
-          <button type="button" class="g-btn" (click)="confirmingDelete.set(false)">
-            Abbrechen
-          </button>
-          <button
-            type="button"
-            class="g-btn danger"
-            [disabled]="deleting()"
-            (click)="deleteAccount()"
-          >
-            {{ deleting() ? 'Löscht …' : 'Endgültig löschen' }}
-          </button>
-        </div>
-      } @else {
-        <button type="button" class="g-link-btn danger-text" (click)="confirmingDelete.set(true)">
-          Konto löschen
-        </button>
-      }
+      <app-confirm-action label="Konto löschen" [busy]="deleting()" (confirmed)="deleteAccount()">
+        Alle Fahrten, Räder und Komponenten werden entfernt. Das lässt sich nicht rückgängig machen.
+      </app-confirm-action>
     </section>
   </div>
 }

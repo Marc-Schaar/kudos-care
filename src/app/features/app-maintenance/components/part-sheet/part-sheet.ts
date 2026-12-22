@@ -19,7 +19,7 @@ import {
   partRemaining,
   todayIso,
 } from '../../shared/utils/utils';
-import { BottomSheet } from '../bottom-sheet/bottom-sheet';
+import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-sheet';
 import { PartForm } from '../part-form/part-form';
 import { WearMeter } from '../wear-meter/wear-meter';
 

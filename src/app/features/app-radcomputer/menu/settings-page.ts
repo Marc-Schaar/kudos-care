@@ -76,12 +76,22 @@ export class SettingsPage {
     { value: 'off', label: 'Aus', hint: 'Kein Ton. Hinweise erscheinen nur auf dem Display.' },
   ];
   protected readonly bellChoices: Choice<BellSound>[] = [
-    { value: 'classic', label: 'Klassisch', hint: 'Zwei helle Anschläge.' },
+    { value: 'classic', label: 'Klassisch', hint: 'Die Fahrradklingel mit Daumenhebel.' },
     { value: 'single', label: 'Einmal', hint: 'Ein kräftiger Anschlag, dezent.' },
     { value: 'ding_dong', label: 'Ding-Dong', hint: 'Hoch, dann tief.' },
     { value: 'triple', label: 'Dreifach', hint: 'Drei schnelle Anschläge, wenn es eilig ist.' },
     { value: 'brass', label: 'Messing', hint: 'Tiefe Glocke, die lange nachklingt.' },
     { value: 'rattle', label: 'Drehklingel', hint: 'Schnelles Rasseln wie am Hollandrad.' },
+  ];
+  protected readonly funBellChoices: Choice<BellSound>[] = [
+    { value: 'ice_cream', label: 'Eiswagen', hint: 'Die ganze Melodie, nochmal tippen stoppt.' },
+    { value: 'horn', label: 'Ballhupe', hint: 'Zweimal kräftig gedrückt.' },
+    { value: 'tram', label: 'Straßenbahn', hint: 'Vier Schläge auf die Fußglocke.' },
+    { value: 'truck', label: 'Lkw-Horn', hint: 'Tief und breit, für die ganz Tauben.' },
+    { value: 'steam', label: 'Dampflok', hint: 'Ein langer Pfiff.' },
+    { value: 'cowbell', label: 'Kuhglocke', hint: 'Wie am Streckenrand.' },
+    { value: 'duck', label: 'Quietscheente', hint: 'Vier Quietscher.' },
+    { value: 'laser', label: 'Laser', hint: 'Aus der Spielhalle.' },
   ];
   protected readonly mapStyleChoices: Choice<MapStyle>[] = [
     { value: 'cyclosm', label: 'CyclOSM', hint: 'Zeigt Radwege, Belag und Radinfrastruktur.' },
@@ -112,6 +122,8 @@ export class SettingsPage {
     min(path.autoPauseKmh, AUTO_PAUSE.min, { message: 'Mindestens 0,5 km/h.' });
     max(path.autoPauseKmh, AUTO_PAUSE.max, { message: `Höchstens ${AUTO_PAUSE.max} km/h.` });
   });
+
+  protected readonly allBells = [...this.bellChoices, ...this.funBellChoices];
 
   protected hintFor<T extends string>(choices: Choice<T>[], value: T): string {
     return choices.find((c) => c.value === value)?.hint ?? '';
@@ -229,13 +241,13 @@ export class SettingsPage {
   }
 
   protected testBell(): void {
-    this.audio.bell();
+    void this.audio.bell();
   }
 
   /** Wählen spielt den Klang gleich vor. */
   protected pickBell(sound: BellSound): void {
     this.pick('bellSound', sound);
-    this.audio.bell(sound);
+    void this.audio.bell(sound);
   }
 
   protected testAudio(): void {
