@@ -52,11 +52,16 @@ export class AeroTest {
     this.ticker.onTick((now) => this.advance(now));
   }
 
-  start(): void {
+  /** `false`, wenn der Test nicht losgeht. */
+  start(): boolean {
+    if (this.aero.locked()) {
+      this.toasts.show('Der Positionstest gehört zu Kudos Pro. Mehr unter Konto → Kudos Pro.');
+      return false;
+    }
     const positions = this.aero.positions();
     if (positions.length < 2) {
       this.toasts.show('Für den Test braucht es mindestens zwei Positionen.');
-      return;
+      return false;
     }
     this.ride.start();
     this.sequence.set(testSequence(positions));
@@ -70,6 +75,7 @@ export class AeroTest {
       `Positionstest, ${minutes} Minuten. Gleichmäßig treten, auf flacher Strecke. ` +
         `Zur Halbzeit umdrehen. Zuerst ${this.sequence()[0].name}.`,
     );
+    return true;
   }
 
   stop(finished = false): void {

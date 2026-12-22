@@ -17,7 +17,7 @@
       } @else {
         <h1 class="g-verdict">{{ verdict().headline }}</h1>
         <!-- Der Untertitel nennt das erste fällige Teil. Steht die Liste darunter, wäre das doppelt. -->
-        @if (focusAssemblies().length === 0) {
+        @if (!hasParts()) {
           <p class="g-lead">{{ verdict().lead }}</p>
         }
       }
@@ -101,7 +101,7 @@
         }
       </div>
 
-      @if (focusAssemblies().length > 0) {
+      @if (hasParts()) {
         <app-bike-blueprint
           class="drawing"
           [bikeId]="bike.id"

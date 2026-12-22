@@ -4,6 +4,7 @@ import { StravaService } from '../../../shared/services/strava-service/strava-se
 import { AudioFeedback } from './audio-feedback';
 import { angleDiff, bearing, haversine } from './geo';
 import { AeroPosition, AeroPositionKey, TrackPoint } from './models';
+import { RideBike } from './ride-bike';
 import { RideRecorder } from './ride-recorder';
 import { SettingsStore } from './settings-store';
 import { Wind } from './wind';
@@ -49,8 +50,42 @@ export const GRID_STEP = 0.25;
 export const GRID_LIMIT = 4;
 
 export const DEFAULT_RIDER_KG = 75;
-export const DEFAULT_BIKE_KG = 9;
-export const DEFAULT_CRR = 0.004;
+export const DEFAULT_BIKE_KG: Record<string, number> = {
+  road: 8.5,
+  triathlon: 9,
+  gravel: 9.5,
+  cx: 9,
+  mtb: 13,
+  city: 16,
+  ebike_road: 12.5,
+  ebike_city: 25,
+  ebike_mtb: 24,
+};
+export const DEFAULT_BIKE_KG_OTHER = 12;
+export const CRR: Record<string, number> = {
+  road: 0.004,
+  triathlon: 0.004,
+  gravel: 0.006,
+  cx: 0.006,
+  mtb: 0.009,
+  city: 0.007,
+  ebike_road: 0.0045,
+  ebike_city: 0.007,
+  ebike_mtb: 0.009,
+};
+export const CRR_OTHER = 0.006;
+
+/** Radgewicht (oder Vorgabe je Typ) und Rollwiderstand, wie `bike_mass_and_crr()` im Backend. */
+export function bikeMassAndCrr(bike: { bike_type: string; weight_kg?: number | null } | null): {
+  massKg: number;
+  crr: number;
+} {
+  const type = bike?.bike_type ?? 'other';
+  return {
+    massKg: bike?.weight_kg || (DEFAULT_BIKE_KG[type] ?? DEFAULT_BIKE_KG_OTHER),
+    crr: CRR[type] ?? CRR_OTHER,
+  };
+}
 
 export const POSITION_NAMES: Record<AeroPositionKey, string> = {
   hoods: 'Bremsgriffe',
@@ -290,7 +325,7 @@ export function ratioToFit(w: AeroWindow, fit: WindFit): number {
 }
 
 /**
- * `off`: kein Leistungsmesser oder keine Fahrt. `base`: man fährt die Grundposition (der
+ * `off`: kein Leistungsmesser, keine Fahrt oder kein Pro. `base`: man fährt die Grundposition (der
  * Radcomputer sammelt dabei Bezugswerte). `no-ref`: andere Position, aber in dieser
  * Richtung noch keine Grundposition. `settling`: gerade umgesessen, gebremst, Kurve.
  * `ok`: `pct` ist die Abweichung zur Grundposition.
@@ -308,6 +343,7 @@ export class AeroLive {
   private readonly wind = inject(Wind);
   private readonly kudos = inject(StravaService);
   private readonly audio = inject(AudioFeedback);
+  private readonly rideBike = inject(RideBike);
 
   readonly positions = computed(() => effectivePositions(this.settings.value().aeroPositions));
   readonly base = computed(() => this.positions()[0]);
@@ -316,9 +352,20 @@ export class AeroLive {
     const mark = this.ride.currentPosition();
     return mark ? { key: mark.key, name: mark.name } : this.base();
   });
+  /**
+   * Vergleich und Positionstest gehören zu Kudos Pro. Gesperrt nur bei einem klaren Nein: offline
+   * ist der Stand unbekannt, und mitten in der Fahrt soll nichts verschwinden. Umsitzen geht immer.
+   */
+  readonly locked = computed(() => this.kudos.user()?.pro === false);
   readonly state = signal<AeroState>('off');
   /** Abweichung in Prozent, negativ = aerodynamischer als die Grundposition. */
   readonly pct = signal<number | null>(null);
+
+  private readonly bike = computed(() => bikeMassAndCrr(this.rideBike.current()));
+  private readonly massKg = computed(
+    () => (this.kudos.user()?.rider_weight_kg ?? DEFAULT_RIDER_KG) + this.bike().massKg,
+  );
+  private readonly crr = computed(() => this.bike().crr);
 
   private entries: AeroWindow[] = [];
   private lastEntryEnd = 0;
@@ -340,6 +387,12 @@ export class AeroLive {
     });
     effect(() => {
       if (this.ride.status() === 'idle') this.clear();
+    });
+    // Anderes Rad oder Gewicht: die alten Bezugswerte sind mit falscher Masse gerechnet.
+    effect(() => {
+      this.massKg();
+      this.crr();
+      this.clear();
     });
   }
 
@@ -363,11 +416,10 @@ export class AeroLive {
   }
 
   private context(): WindowContext {
-    const user = this.kudos.user();
     const reading = this.wind.current();
     return {
-      massKg: (user?.rider_weight_kg ?? DEFAULT_RIDER_KG) + DEFAULT_BIKE_KG,
-      crr: DEFAULT_CRR,
+      massKg: this.massKg(),
+      crr: this.crr(),
       wind: reading ? { speedKmh: reading.speed_kmh, fromDeg: reading.direction_deg } : null,
       tempC: reading?.temperature_c ?? null,
       lastChangeMs: this.ride.currentPosition()?.t ?? null,
@@ -375,6 +427,11 @@ export class AeroLive {
   }
 
   private tick(now: number): void {
+    if (this.locked()) {
+      this.state.set('off');
+      this.pct.set(null);
+      return;
+    }
     const w = evaluateWindow(this.ride.recent(WINDOW_S), this.context());
     if (!w) {
       this.state.set('off');

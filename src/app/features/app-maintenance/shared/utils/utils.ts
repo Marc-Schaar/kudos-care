@@ -184,7 +184,8 @@ export interface DueItem {
   detail: string;
   /** "noch 709 km" bzw. "863 km drüber": die Zahl, nach der man handelt. */
   remaining: string;
-  assembly: BikeAssembly;
+  /** Null bei Alt-Plätzen ohne Baugruppe. */
+  assembly: BikeAssembly | null;
   slot?: ComponentSlot;
   component?: BikeComponent;
   interval?: MaintenanceInterval;
@@ -204,23 +205,13 @@ function distanceToLimit(used: number, limit: number, unit: 'km' | 'days'): stri
 }
 
 /**
- * Wie weit ist das Teil, gerechnet über die Achse, die am weitesten ist? Dieselbe Regel wie
- * `wear_ratio` im Backend: km inklusive Wetter-Aufschlag gegen die Tage.
- * Die Warn-Mails rechnen mit einer Kopie dieser Regel (Backend
- * `app_notifications/presentation.py::wear_line`), damit Mail und App dieselbe Zahl nennen.
+ * Wie weit ist das Teil? Die Zahl kommt aus `wear_basis`, also von der Achse, die auch die Ampel
+ * bestimmt. Selbst aus Gesamt-km gerechnet stand nach einer Freigabe „863 km drüber“ neben Grün.
+ * Die Warn-Mails formulieren aus demselben Feld (Backend `presentation.py::wear_line`).
  */
 export function partRemaining(component: BikeComponent): string {
-  const usedKm = Math.max(component.wear_km ?? 0, component.weather_wear_km ?? 0);
-  const kmRatio = component.effective_warn_km ? usedKm / component.effective_warn_km : null;
-  const daysRatio =
-    component.effective_warn_days && component.wear_days != null
-      ? component.wear_days / component.effective_warn_days
-      : null;
-  if (kmRatio === null && daysRatio === null) return '';
-  if (kmRatio !== null && (daysRatio === null || kmRatio >= daysRatio)) {
-    return distanceToLimit(usedKm, component.effective_warn_km!, 'km');
-  }
-  return distanceToLimit(component.wear_days!, component.effective_warn_days!, 'days');
+  const basis = component.wear_basis;
+  return basis ? distanceToLimit(basis.used, basis.limit, basis.unit) : '';
 }
 
 export function intervalRemaining(interval: MaintenanceInterval): string {
@@ -247,11 +238,24 @@ export function weatherSurplusKm(component: BikeComponent): number | null {
   return surplus >= component.wear_km * 0.01 ? surplus : null;
 }
 
-function partDetail(component: BikeComponent): string {
-  const km = `${Math.round(component.wear_km).toLocaleString('de-DE')} km`;
-  return component.effective_warn_km
-    ? `${km} von ${component.effective_warn_km.toLocaleString('de-DE')} km`
-    : km;
+/**
+ * Der Tacho-Anteil hinter einer Wetter-Zahl. Nur wenn das Wetter die Achse ist, die zählt, und
+ * nur ohne Prüfung: danach zählen die km ab der Prüfung, der Tacho-Stand ab dem Einbau.
+ */
+export function tachoRatio(component: BikeComponent): number | null {
+  const basis = component.wear_basis;
+  if (!basis?.weather || basis.since_check || weatherSurplusKm(component) === null) return null;
+  return component.wear_km / basis.limit;
+}
+
+/** Die Herleitung zu `partRemaining()`: „3.312 von 5.000 km seit der Prüfung“. */
+export function partDetail(component: BikeComponent): string {
+  const basis = component.wear_basis;
+  if (!basis) return `${formatCount(component.wear_km)} km`;
+  const unit = basis.unit === 'km' ? 'km' : 'Tagen';
+  const text = `${formatCount(basis.used)} von ${formatCount(basis.limit)} ${unit}`;
+  const weather = basis.weather ? ' mit Wetter' : '';
+  return `${text}${weather}${basis.since_check ? ' seit der Prüfung' : ''}`;
 }
 
 function intervalDetail(interval: MaintenanceInterval): string {
@@ -268,25 +272,13 @@ function intervalDetail(interval: MaintenanceInterval): string {
  * Teile und Intervalle auf derselben Kennzahl (verbrauchter Anteil), damit "als Nächstes
  * dran" eine echte Reihenfolge ist statt zweier Listen. Posten ohne Datenbasis stehen hinten.
  */
-export function buildDueList(assemblies: BikeAssembly[]): DueItem[] {
+export function buildDueList(
+  assemblies: BikeAssembly[],
+  ungroupedSlots: ComponentSlot[] = [],
+): DueItem[] {
   const items: DueItem[] = [];
   for (const assembly of assemblies) {
-    for (const slot of assembly.slots) {
-      const component = slot.mounted_component;
-      if (!component) continue;
-      items.push({
-        key: `part-${component.id}`,
-        ratio: component.wear_ratio,
-        status: component.warn_status_overall,
-        title: slot.display_name,
-        where: assembly.display_name,
-        detail: partDetail(component),
-        remaining: partRemaining(component),
-        assembly,
-        slot,
-        component,
-      });
-    }
+    for (const slot of assembly.slots) addPart(items, slot, assembly);
     for (const interval of assembly.intervals) {
       items.push({
         key: `interval-${interval.id}`,
@@ -301,7 +293,31 @@ export function buildDueList(assemblies: BikeAssembly[]): DueItem[] {
       });
     }
   }
+  // Teile ohne Baugruppe zählen in der Ampel des Rads mit, also auch hier.
+  for (const slot of ungroupedSlots) addPart(items, slot, null);
   return items.sort((a, b) => (b.ratio ?? -1) - (a.ratio ?? -1));
+}
+
+/** Alles, was gerade am Rad ist — dieselbe Menge, aus der das Backend die Ampel bildet. */
+export function garageDue(garage: AssembliesResponse | null | undefined): DueItem[] {
+  return garage ? buildDueList(garage.assemblies, garage.ungrouped_slots) : [];
+}
+
+function addPart(items: DueItem[], slot: ComponentSlot, assembly: BikeAssembly | null): void {
+  const component = slot.mounted_component;
+  if (!component) return;
+  items.push({
+    key: `part-${component.id}`,
+    ratio: component.wear_ratio,
+    status: component.warn_status_overall,
+    title: slot.display_name,
+    where: assembly?.display_name ?? 'Ohne Baugruppe',
+    detail: partDetail(component),
+    remaining: partRemaining(component),
+    assembly,
+    slot,
+    component,
+  });
 }
 
 /** Was es wert ist, oben zu stehen: über die Hälfte der Lebensdauer, oder schon mit Ampel. */

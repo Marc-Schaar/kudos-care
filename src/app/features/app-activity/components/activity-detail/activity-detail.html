@@ -20,7 +20,7 @@
       <h1 class="g-title">{{ data.name }}</h1>
       <p class="g-sub">
         @if (data.start_date) {
-          {{ data.start_date | date: 'EEEE, d. MMMM yyyy, HH:mm' }}
+          {{ data.start_date | date: 'EEEE, d. MMMM yyyy, HH:mm' : 'UTC' }}
         }
         @if (data.bike_name) {
           · {{ data.bike_name }}

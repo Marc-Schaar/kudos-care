@@ -381,7 +381,13 @@
     @if (!hasAeroPage()) {
       <button type="button" class="btn" (click)="addAeroPage()">Datenseite „Aero“ anlegen</button>
     }
-    <button type="button" class="btn primary" (click)="startAeroTest()">
+    @if (aeroLocked()) {
+      <p class="hint">
+        Der Vergleich während der Fahrt und der Positionstest gehören zu Kudos Pro. Die
+        Positionstaste funktioniert auch ohne.
+      </p>
+    }
+    <button type="button" class="btn primary" [disabled]="aeroLocked()" (click)="startAeroTest()">
       Positionstest starten ({{ aeroTestMinutes() }} min)
     </button>
     <p class="hint">

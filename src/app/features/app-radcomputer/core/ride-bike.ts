@@ -1,0 +1,53 @@
+import { Injectable, computed, inject, signal } from '@angular/core';
+
+import { store } from './storage';
+import { KudosBike, Strava } from './strava';
+
+/** Zuletzt gewähltes Rad (Kudos-Id): Wer pendelt, fährt fast immer dasselbe. */
+const LAST_BIKE_KEY = 'radcomputer.lastBikeId';
+/** Die Räder vom letzten Mal, damit die Aero-Anzeige auch im Funkloch mit dem richtigen rechnet. */
+const BIKES_KEY = 'radcomputer.bikes';
+
+/**
+ * Welches Rad gerade gefahren wird: das zuletzt gewählte, sonst das einzige. Die Speichern-Seite
+ * schlägt es vor, die Aero-Anzeige nimmt Gewicht und Rollwiderstand daraus.
+ */
+@Injectable({ providedIn: 'root' })
+export class RideBike {
+  private readonly strava = inject(Strava);
+
+  readonly bikes = signal<KudosBike[]>(store.get<KudosBike[]>(BIKES_KEY) ?? []);
+  private readonly lastId = signal(store.get<number>(LAST_BIKE_KEY));
+
+  readonly current = computed<KudosBike | null>(() => {
+    const bikes = this.bikes();
+    return bikes.find((b) => b.id === this.lastId()) ?? (bikes.length === 1 ? bikes[0] : null);
+  });
+
+  /** Lädt die Räder neu; ohne Netz bleiben die vom letzten Mal stehen. */
+  async load(): Promise<void> {
+    try {
+      const bikes = await this.strava.bikes();
+      this.bikes.set(bikes);
+      // Nur, was gebraucht wird: die Antwort enthält je Rad deutlich mehr.
+      store.set(
+        BIKES_KEY,
+        bikes.map(({ id, strava_bike_id, name, bike_type, retired, weight_kg }) => ({
+          id,
+          strava_bike_id,
+          name,
+          bike_type,
+          retired,
+          weight_kg,
+        })),
+      );
+    } catch {
+      /* die gemerkten Räder reichen */
+    }
+  }
+
+  use(id: number): void {
+    this.lastId.set(id);
+    store.set(LAST_BIKE_KEY, id);
+  }
+}

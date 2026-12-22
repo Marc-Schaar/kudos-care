@@ -28,6 +28,7 @@ import { WindBar } from './wind/wind-bar';
 import { AeroBar } from './wind/aero-bar';
 import { AeroLive } from './core/aero';
 import { AeroTest } from './core/aero-test';
+import { RideBike } from './core/ride-bike';
 import { WorkoutPlayer, describeTarget } from './workout/workout-player';
 
 const SENSOR_TEXT: Record<SensorState, string> = {
@@ -78,6 +79,7 @@ export class RadcomputerShell {
   protected readonly settings = inject(SettingsStore);
   protected readonly lock = inject(TouchLock);
   private readonly heading = inject(Heading);
+  private readonly rideBike = inject(RideBike);
   private readonly view = inject(RideView);
   private readonly strava = inject(Strava);
   private readonly guide = inject(RouteGuide);
@@ -177,6 +179,7 @@ export class RadcomputerShell {
   constructor() {
     this.demo.start();
     this.strava.check();
+    void this.rideBike.load();
     this.wind.setActive(true);
     // Solange der Radcomputer offen ist, soll die Seite darunter nicht mitscrollen oder federn.
     const body = inject(DOCUMENT).body;

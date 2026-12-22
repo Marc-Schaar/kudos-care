@@ -3,7 +3,7 @@ import { FormField, form, max, min, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 
 import { StravaService } from '../../../shared/services/strava-service/strava-service';
-import { POSITION_KEYS, POSITION_NAMES, effectivePositions } from '../core/aero';
+import { AeroLive, POSITION_KEYS, POSITION_NAMES, effectivePositions } from '../core/aero';
 import { AeroTest, blockSeconds, testSequence } from '../core/aero-test';
 import { AudioFeedback } from '../core/audio-feedback';
 import { clamp } from '../core/format';
@@ -62,6 +62,7 @@ export class SettingsPage {
   protected readonly wind = inject(Wind);
   protected readonly heading = inject(Heading);
   private readonly aeroTest = inject(AeroTest);
+  protected readonly aeroLocked = inject(AeroLive).locked;
   private readonly router = inject(Router);
   protected readonly rc = RC;
   protected readonly saving = signal(false);
@@ -222,8 +223,8 @@ export class SettingsPage {
   }
 
   protected startAeroTest(): void {
+    if (!this.aeroTest.start()) return;
     if (!this.hasAeroPage()) this.addAeroPage();
-    this.aeroTest.start();
     void this.router.navigateByUrl(this.rc.ride);
   }
 
