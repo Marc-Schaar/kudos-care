@@ -1,0 +1,201 @@
+/* Die Spalten hängen am Platz der Liste, nicht am Viewport. */
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+ul {
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+li + li {
+  border-top: 1px dashed var(--border);
+}
+
+.row {
+  flex: 1 1 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem 1rem;
+  align-items: center;
+}
+
+.name {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+  text-align: left;
+}
+
+.name .g-dot {
+  flex: none;
+  margin-top: 0.35rem;
+}
+
+.track {
+  position: relative;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: 1.5rem;
+}
+
+.bar {
+  position: absolute;
+  top: 0.3rem;
+  bottom: 0.3rem;
+  /* Auch "noch 3 km" muss neben der Jetzt-Linie zu sehen sein. */
+  min-width: 0.5rem;
+  z-index: 1;
+  background: var(--muted);
+  border-radius: 0 2px 2px 0;
+}
+
+.bar.status-ok {
+  background: var(--ok);
+}
+
+.bar.status-warn {
+  background: var(--warn);
+}
+
+.bar.status-critical {
+  background: var(--critical);
+}
+
+.bar.over {
+  border-radius: 2px 0 0 2px;
+}
+
+/* Bruchkante: es geht weiter, als die Achse reicht. */
+.bar.broken {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.4rem) 50%, 100% 100%, 0 100%);
+}
+
+.bar.over.broken {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0.4rem 50%);
+}
+
+.line {
+  position: absolute;
+  top: -0.2rem;
+  bottom: -0.2rem;
+}
+
+.zero {
+  left: var(--zero);
+  border-left: 2px solid var(--text);
+}
+
+.ride {
+  left: var(--next);
+  border-left: 2px dashed var(--border-strong);
+}
+
+.value {
+  grid-column: 2;
+  grid-row: 1;
+  max-width: 9rem;
+  text-align: right;
+  font-size: var(--t-sm);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.value.status-warn {
+  color: var(--warn);
+}
+
+.value.status-critical {
+  color: var(--critical);
+}
+
+.fails {
+  display: block;
+  color: var(--critical);
+}
+
+.done {
+  margin: 0 0 0.7rem 2.3rem;
+}
+
+/* Die Achsenbeschriftung braucht dieselben Spalten wie die Zeilen, die gibt es erst breit. */
+.axis {
+  display: none;
+}
+
+.others-title {
+  margin-top: 1.25rem;
+  font-family: var(--font-display);
+  font-size: var(--t-lg);
+  font-weight: 600;
+}
+
+@container (min-width: 44rem) {
+  /* Feste Spuren, damit "jetzt" in jeder Zeile an derselben Stelle steht, auch neben "Erledigt". */
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 6rem;
+  }
+
+  .row {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) 11rem;
+    padding-right: 6.5rem;
+  }
+
+  .track {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .value {
+    grid-column: 3;
+  }
+
+  .done {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    margin: 0 0.75rem 0 0;
+  }
+
+  .axis {
+    display: grid;
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) 11rem;
+    gap: 0 1rem;
+    padding: 0 7.25rem 0 0.75rem;
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+
+  .axis-track {
+    grid-column: 2;
+    position: relative;
+    height: 2.2rem;
+  }
+
+  .axis-track span {
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  .now {
+    left: var(--zero);
+    bottom: 0;
+    transform: translateX(-50%);
+  }
+
+  .next {
+    left: var(--next);
+    top: 0;
+  }
+}
