@@ -9,23 +9,39 @@
 .avatar-btn {
   text-decoration: none;
   position: relative;
-  width: 2.1rem;
-  height: 2.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.12s var(--ease-out);
+}
+
+.avatar-circle {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: none;
+  width: 2.1rem;
+  height: 2.1rem;
   border: 1px solid var(--border);
-  color: var(--muted);
-  cursor: pointer;
-  transition:
-    color 0.12s var(--ease-out),
-    border-color 0.12s var(--ease-out);
+  border-radius: 50%;
+  transition: border-color 0.12s var(--ease-out);
 }
+
+/* Am Handy steht nur der Kreis in der Kopfzeile, der Name hat erst in der Seitenleiste Platz. */
+.avatar-name {
+  display: none;
+}
+
 .avatar-btn:hover,
 .avatar-btn.open {
+  color: var(--text);
+}
+.avatar-btn:hover .avatar-circle,
+.avatar-btn.open .avatar-circle {
   border-color: var(--accent);
-  color: var(--accent);
 }
 
 .avatar-initial {
@@ -38,10 +54,34 @@
 /* Roter Punkt = "hier fehlt etwas" (keine E-Mail hinterlegt). */
 .avatar-dot {
   position: absolute;
-  top: -3px;
-  right: -3px;
-  width: 7px;
-  height: 7px;
+  top: 0.3rem;
+  left: 1.6rem;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--critical);
+}
+
+@media (min-width: 960px) {
+  :host {
+    display: block;
+  }
+
+  .avatar-btn {
+    padding: 0 0.625rem;
+  }
+
+  .avatar-name {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--t-sm);
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .avatar-dot {
+    left: 2.2rem;
+  }
 }
