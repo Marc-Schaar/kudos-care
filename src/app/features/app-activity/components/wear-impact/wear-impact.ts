@@ -46,6 +46,8 @@ interface CategoryRow {
 })
 export class WearImpact {
   breakdown = input.required<WearImpactBreakdown>();
+  /** Die Fahrt-Seite zeigt Rechnung (`sum`) und Bereiche (`areas`) an zwei Stellen. */
+  view = input<'all' | 'sum' | 'areas'>('all');
 
   /** Kleinster Vollausschlag: ein Aufschlag von 2 % soll nicht wie eine Verdopplung aussehen. */
   private readonly scaleFloor = 1.25;

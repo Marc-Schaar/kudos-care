@@ -184,6 +184,8 @@ export interface DueItem {
   detail: string;
   /** "noch 709 km" bzw. "863 km drüber": die Zahl, nach der man handelt. */
   remaining: string;
+  /** Dieselbe Zahl zum Zeichnen: negativ heißt drüber. */
+  left?: { value: number; unit: 'km' | 'days' } | null;
   /** Null bei Alt-Plätzen ohne Baugruppe. */
   assembly: BikeAssembly | null;
   slot?: ComponentSlot;
@@ -214,17 +216,31 @@ export function partRemaining(component: BikeComponent): string {
   return basis ? distanceToLimit(basis.used, basis.limit, basis.unit) : '';
 }
 
-export function intervalRemaining(interval: MaintenanceInterval): string {
+/** Die Achse, die beim Intervall zuerst fällig wird. */
+function intervalAxis(
+  interval: MaintenanceInterval,
+): { used: number; limit: number; unit: 'km' | 'days' } | null {
   const kmRatio = interval.interval_km ? interval.km_since / interval.interval_km : null;
   const daysRatio =
     interval.interval_days && interval.days_since != null
       ? interval.days_since / interval.interval_days
       : null;
-  if (kmRatio === null && daysRatio === null) return '';
+  if (kmRatio === null && daysRatio === null) return null;
   if (kmRatio !== null && (daysRatio === null || kmRatio >= daysRatio)) {
-    return distanceToLimit(interval.km_since, interval.interval_km!, 'km');
+    return { used: interval.km_since, limit: interval.interval_km!, unit: 'km' };
   }
-  return distanceToLimit(interval.days_since!, interval.interval_days!, 'days');
+  return { used: interval.days_since!, limit: interval.interval_days!, unit: 'days' };
+}
+
+export function intervalRemaining(interval: MaintenanceInterval): string {
+  const axis = intervalAxis(interval);
+  return axis ? distanceToLimit(axis.used, axis.limit, axis.unit) : '';
+}
+
+function leftOf(
+  axis: { used: number; limit: number; unit: 'km' | 'days' } | null | undefined,
+): DueItem['left'] {
+  return axis ? { value: axis.limit - axis.used, unit: axis.unit } : null;
 }
 
 /**
@@ -288,6 +304,7 @@ export function buildDueList(
         where: assembly.display_name,
         detail: intervalDetail(interval),
         remaining: intervalRemaining(interval),
+        left: leftOf(intervalAxis(interval)),
         assembly,
         interval,
       });
@@ -314,6 +331,7 @@ function addPart(items: DueItem[], slot: ComponentSlot, assembly: BikeAssembly |
     where: assembly?.display_name ?? 'Ohne Baugruppe',
     detail: partDetail(component),
     remaining: partRemaining(component),
+    left: leftOf(component.wear_basis),
     assembly,
     slot,
     component,

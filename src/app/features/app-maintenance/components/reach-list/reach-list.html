@@ -1,0 +1,65 @@
+@if (reach(); as view) {
+  @if (view.rows.length) {
+    <div class="chart" [style.--zero.%]="view.zero" [style.--next.%]="view.next">
+      <p class="axis" aria-hidden="true">
+        <span class="axis-track">
+          <span class="now">jetzt</span>
+          @if (view.next !== null) {
+            <span class="next">nächste Fahrt ~{{ view.nextKm | number: '1.0-0' }} km</span>
+          }
+        </span>
+      </p>
+      <ul>
+        @for (row of view.rows; track row.item.key) {
+          <li>
+            <button type="button" class="g-row row" (click)="opened.emit(row.item)">
+              <span class="name">
+                <span class="g-dot" [class]="row.item.status | warnClass"></span>
+                <span class="g-row-main">
+                  <span class="g-row-title">{{ row.item.title }}</span>
+                  <span class="g-row-sub">{{ row.item.where }} · {{ row.item.detail }}</span>
+                </span>
+              </span>
+              <span class="track" aria-hidden="true">
+                <span
+                  class="bar"
+                  [class]="row.item.status | warnClass"
+                  [class.over]="row.over"
+                  [class.broken]="row.broken"
+                  [style.left.%]="row.left"
+                  [style.width.%]="row.width"
+                ></span>
+                <span class="line zero"></span>
+                @if (view.next !== null) {
+                  <span class="line ride"></span>
+                }
+              </span>
+              <span class="value g-num" [class]="row.item.status | warnClass">
+                {{ row.item.remaining }}
+                @if (row.failsNextRide) {
+                  <span class="fails">hält die nächste Fahrt nicht</span>
+                }
+              </span>
+            </button>
+            @if (row.item.interval) {
+              <button type="button" class="g-btn small done" (click)="done.emit(row.item)">
+                Erledigt
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (view.others.length) {
+    @if (view.rows.length) {
+      <h3 class="others-title">Nach Datum</h3>
+    }
+    <div class="g-rows">
+      @for (item of view.others; track item.key) {
+        <app-due-row [item]="item" (opened)="opened.emit(item)" (done)="done.emit(item)" />
+      }
+    </div>
+  }
+}

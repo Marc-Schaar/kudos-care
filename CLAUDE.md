@@ -132,8 +132,11 @@ features/
     `apiUrl` in `environment.app.ts`), APK über den Workflow „Android App“, iPhone über „iOS App“ (macOS-Runner →
     TestFlight). Einrichtung und offene Punkte: `docs/einrichtung/android-app.md`,
     `docs/einrichtung/ios-app.md`.
-  app-pro/                     — Kudos Pro (`/app/pro`): was Pro bringt, was immer kostenlos
-    bleibt, Preise (Anzeige; abgerechnet wird mit den Paddle-Preisen), Abo verwalten.
+  app-pro/                     — Kudos Pro (`/app/pro`): zeigt Pro an **einer Beispielfahrt**
+    (vorher/unterwegs/danach/zu Hause entlang einer Strecke) statt als Liste. Die Zahlen stehen in
+    `pro-example.ts`, der Verschleiß darin kommt aus `wear-formula.ts`; eigene Zahlen gehen nicht,
+    ohne Pro liefert der Server sie nicht. Vor dem Verkaufsstart zeigen die Store-Apps keine
+    Preise. Dazu was immer kostenlos bleibt, Preise (Anzeige; abgerechnet wird mit den Paddle-Preisen), Abo verwalten.
     `BillingService` lädt `GET billing/status/` und öffnet Paddles Checkout (Paddle.js v2,
     erst beim Klick nachgeladen) mit `customData.profile_id`; freigeschaltet wird **nur per
     Webhook im Backend**, die Seite fragt nach `?danke=1` ein paar Mal nach. 403
@@ -202,8 +205,11 @@ features/
     Wind") erscheint nur bei `wind_source = stream`.
     `wind_source` steuert den Hinweis darunter: `coarse` = grobe Start-Ziel-Schätzung,
     `none` = keine Winddaten, Route neutral (Normalfall vor dem `recompute_wind`-Backfill).
-    Karte „Was diese Fahrt gekostet hat" = `GET activities/<id>/wear-impact/`, volle Breite.
-    Darin **Verschleiß-Verlauf** (`components/wear-trace`, Logik in `models/wear-trace.ts`,
+    **Aufbau:** oben die Rechnung „Was diese Fahrt gekostet hat" (`app-wear-impact view="sum"`),
+    lädt von selbst per `?numbers_only=true` (nie ein KI-Aufruf; Kudos Text erst per Knopf).
+    Darunter „Strecke": Karte, Windprofil und Verlauf in einer Spalte, die Bereiche
+    (`view="areas"`, nur der teuerste aufgeklappt) daneben, dann die Fahrtzahlen.
+    Dort der **Verschleiß-Verlauf** (`components/wear-trace`, Logik in `models/wear-trace.ts`,
     getestet): gefahrene km gegen Verschleiß über die Distanz, schraffiert der Aufschlag
     (blau nur bei Regen, wie `wear-impact`). Liest `segment_extra_km` aus dem Backend und
     rechnet selbst nichts; endet auf gefahren + `extra_km`, also derselben Zahl wie der
@@ -278,8 +284,10 @@ features/
     in den Showroom kommt, sollte etwas zeigen, das die Werkstatt nicht zeigt. Ein Rad ohne
     Teile schickt von hier in die Werkstatt.
     `pages/workshop-page` (`bikes/:id/werkstatt`) beantwortet „was muss ich tun?": oben
-    „Als Nächstes dran" als **Zettel** (`.g-paper`, vollständige Liste mit Aktion je Zeile,
-    die Teile gehen als `part-sheet` auf), daneben die Orte am Rad als Kacheln
+    „Als Nächstes dran" als **Zettel** (`.g-paper`, `components/reach-list`): alle km-Posten
+    auf **einer** Achse „wie weit komme ich noch" mit der nächsten Fahrt als Marke (Rechnung
+    in `reach.ts`, getestet; „hält die nächste Fahrt nicht" kommt aus der Server-Prognose),
+    Posten nach Tagen getrennt darunter; die Teile gehen als `part-sheet` auf. Darunter die Orte am Rad als Kacheln
     (`.g-tile`: Laufräder + jeder Bereich, Kachel nennt das Dringendste darin), „Ohne
     Baugruppe" nur wenn vorhanden, „Nicht am Rad" → Keller. Hier sitzt auch der
     Setup-Stepper für ein neues Rad (Radliste und Dashboard „Rad einrichten" führen hierher).

@@ -36,6 +36,14 @@ export class ActivityService {
     );
   }
 
+  /** Nur die Zahlen (und ein schon gespeicherter Text), nie ein KI-Aufruf. Lädt von selbst. */
+  public getWearNumbers(id: number) {
+    return this.http.get<WearImpactResponse>(
+      `${this.baseUrl}/activities/${id}/wear-impact/?numbers_only=true`,
+      { context: new HttpContext().set(SKIP_ERROR_TOAST, true) },
+    );
+  }
+
   /** Aerodynamik dieser Fahrt; serverseitig zwischengespeichert, `refresh` rechnet neu. */
   public getAero(id: number, refresh = false) {
     const params = refresh ? '?refresh=true' : '';

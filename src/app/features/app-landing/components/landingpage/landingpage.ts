@@ -212,7 +212,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   readonly nav = inject(NavigationService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  readonly ctaLabel = 'Mit Strava verbinden';
+  readonly ctaLabel = 'Kostenlos starten';
   readonly rides = SAMPLE_RIDES;
   readonly endOfStage = END;
 

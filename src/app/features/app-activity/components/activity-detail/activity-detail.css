@@ -28,7 +28,11 @@
 }
 
 .stats {
-  margin-top: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.cost {
+  margin-top: 1.75rem;
 }
 
 @media (min-width: 720px) {
@@ -79,14 +83,28 @@
   margin-top: 0.75rem;
 }
 
-/* Der Abschnitt läuft über die volle Breite, damit der Verlauf unter dem Windprofil
-   bündig steht. Die Balken brauchen die Breite nicht und bleiben lesbar schmal. */
 .impact {
   display: block;
   max-width: 46rem;
 }
 
+/* Karte, Wind und Verschleiß teilen sich eine Spalte: ein Abschnitt, auf den man zeigt, steht in
+   allen dreien untereinander. Die Bereiche stehen daneben, sobald Platz ist. */
+.route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem 2.5rem;
+  align-items: start;
+}
+
+@media (min-width: 1100px) {
+  .route.with-areas {
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  }
+}
+
 .trace {
+  display: block;
   margin-top: 2rem;
 }
 

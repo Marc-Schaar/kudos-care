@@ -1,17 +1,18 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { BikeHeader } from '../../components/bike-header/bike-header';
 import { BikeSetupStepperComponent } from '../../components/bike-setup-stepper-component/bike-setup-stepper-component';
-import { DueRow } from '../../components/due-row/due-row';
 import { GarageSheets } from '../../components/garage-sheets/garage-sheets';
-import { WearLegend } from '../../components/wear-meter/wear-meter';
+import { ReachList } from '../../components/reach-list/reach-list';
+import { NextRideForecast } from '../../models/maintenance.models';
 import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
 import { WarnLabelPipe } from '../../pipes/warn-label/warn-label-pipe';
 import { BikeGarage } from '../../services/bike-garage/bike-garage';
+import { BikeService } from '../../services/bike-service/bike-service';
 import { partsLabel, worstStatus } from '../../shared/utils/utils';
 
 /**
@@ -25,14 +26,13 @@ import { partsLabel, worstStatus } from '../../shared/utils/utils';
     BikeHeader,
     BikeSetupStepperComponent,
     DecimalPipe,
-    DueRow,
     GarageSheets,
     Icon,
+    ReachList,
     RouterLink,
     Skeleton,
     WarnClassPipe,
     WarnLabelPipe,
-    WearLegend,
   ],
   providers: [BikeGarage],
   templateUrl: './workshop-page.html',
@@ -42,6 +42,26 @@ export class WorkshopPage {
   readonly nav = inject(NavigationService);
   readonly g = inject(BikeGarage);
   readonly partsLabel = partsLabel;
+  private readonly bikeService = inject(BikeService);
+
+  /** Zugabe für die Achse; ohne Pro oder ohne genug Fahrten fehlt nur die gestrichelte Linie. */
+  forecast = signal<NextRideForecast | null>(null);
+
+  constructor() {
+    // Nach jeder Aktion neu: ein getauschtes Teil hält die nächste Fahrt wieder.
+    effect((onCleanup) => {
+      if (!this.g.garage()) {
+        this.forecast.set(null);
+        return;
+      }
+      const bikeId = untracked(() => this.g.bikeId());
+      const request = this.bikeService.fetchNextRide(bikeId).subscribe({
+        next: (forecast) => this.forecast.set(forecast),
+        error: () => this.forecast.set(null),
+      });
+      onCleanup(() => request.unsubscribe());
+    });
+  }
 
   /**
    * Die Kachel "Laufräder" fasst alles zusammen, was sich an der Linie Rad | Keller wechseln
