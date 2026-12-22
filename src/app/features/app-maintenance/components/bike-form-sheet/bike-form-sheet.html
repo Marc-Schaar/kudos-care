@@ -7,12 +7,52 @@
       </label>
       <label class="g-field">
         <span class="g-label">Art</span>
-        <select class="g-input" name="type" [(ngModel)]="bikeType">
+        <select
+          class="g-input"
+          name="type"
+          [ngModel]="bikeType()"
+          (ngModelChange)="setType($event)"
+        >
           @for (type of types; track type[0]) {
             <option [value]="type[0]">{{ type[1] }}</option>
           }
         </select>
       </label>
+      <app-bike-art class="preview" [type]="bikeType()" [brakes]="brakes()" />
+      <div class="brakes">
+        <label class="g-field">
+          <span class="g-label">Bremse hinten</span>
+          <select
+            class="g-input"
+            name="rearBrake"
+            [ngModel]="brakes().rear"
+            (ngModelChange)="setBrake('rear', $event)"
+          >
+            @for (brake of rearBrakes; track brake[0]) {
+              <option [value]="brake[0]">{{ brake[1] }}</option>
+            }
+          </select>
+        </label>
+        <label class="g-field">
+          <span class="g-label">Bremse vorne</span>
+          <select
+            class="g-input"
+            name="frontBrake"
+            [ngModel]="brakes().front"
+            (ngModelChange)="setBrake('front', $event)"
+          >
+            @for (brake of frontBrakes; track brake[0]) {
+              <option [value]="brake[0]">{{ brake[1] }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      @if (bike()) {
+        <p class="g-hint">
+          Danach richten sich das Bild und die Bremsteile, die du eintragen kannst. Schon
+          eingetragene Teile bleiben, wie sie sind.
+        </p>
+      }
       @if (bike()) {
         <label class="g-field">
           <span class="g-label">Gewicht (kg, optional)</span>

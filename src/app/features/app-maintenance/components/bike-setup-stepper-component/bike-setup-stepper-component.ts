@@ -63,7 +63,7 @@ export class BikeSetupStepperComponent implements OnInit {
   });
 
   ngOnInit() {
-    this.bikeService.fetchGroups(this.bikeType()).subscribe({
+    this.bikeService.fetchGroups(this.bikeId()).subscribe({
       next: (groups) => {
         this.steps.set(
           groups

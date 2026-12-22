@@ -1,6 +1,8 @@
 import {
   BikeAssembly,
+  BikeBrakes,
   BikeType,
+  defaultBrakes,
   MountPosition,
   WarnStatus,
 } from '../../models/maintenance.models';
@@ -20,55 +22,161 @@ export interface Point {
   y: number;
 }
 
-/** Die Illustrationen in `public/bike-illustrations/` haben alle einen 400 × 200 Rahmen. */
-const REAR_HUB: Point = { x: 94, y: 134 };
-const FRONT_HUB: Point = { x: 312, y: 134 };
-const BOTTOM_BRACKET: Point = { x: 178, y: 141 };
+/**
+ * Die Bilder in `public/bike-illustrations/` haben alle einen 400 × 200 Rahmen und sind so
+ * zugeschnitten, dass die Naben bei jedem Radtyp auf denselben zwei Punkten liegen.
+ */
+const REAR_HUB: Point = { x: 105, y: 130 };
+const FRONT_HUB: Point = { x: 295, y: 130 };
+/** Felgenbremse unter den Kettenstreben, bei jeder Radart an derselben Stelle. */
+const CHAINSTAY_BRAKE: Point = { x: 158, y: 146 };
 
-const DROP_BAR: BikeType[] = ['road', 'gravel', 'cx', 'ebike_road', 'triathlon'];
-const SUSPENSION: BikeType[] = ['mtb', 'ebike_mtb'];
-
-/** Punkte, die vom Rahmen abhängen. Muss zu den Proportionen der SVGs passen. */
-function frameLandmarks(type: BikeType): { seat: Point; stem: Point; headBottom: Point } {
-  if (DROP_BAR.includes(type)) {
-    return { seat: { x: 154, y: 46 }, stem: { x: 294, y: 30 }, headBottom: { x: 287, y: 66 } };
-  }
-  if (SUSPENSION.includes(type)) {
-    return { seat: { x: 154, y: 40 }, stem: { x: 287, y: 24 }, headBottom: { x: 281, y: 65 } };
-  }
-  return { seat: { x: 154, y: 44 }, stem: { x: 283, y: 10 }, headBottom: { x: 290, y: 68 } };
+/** Was vom Rahmen abhängt, am jeweiligen Bild abgelesen. */
+interface Landmarks {
+  seat: Point;
+  /** Vorbau, beim Triathlonrad die Auflieger. */
+  stem: Point;
+  /** Unteres Ende des Steuerrohrs. */
+  headBottom: Point;
+  bottomBracket: Point;
+  /** Felgenbremsen an Sitzstrebe und Gabel; Scheiben sitzen an der Nabe. */
+  rimBrakes: { rear: Point; front: Point };
+  battery?: Point;
+  shock?: Point;
+  fork?: Point;
+  rearLight?: Point;
+  frontLight?: Point;
 }
+
+const LANDMARKS: Record<BikeType, Landmarks> = {
+  road: {
+    seat: { x: 145, y: 14 },
+    stem: { x: 254, y: 28 },
+    headBottom: { x: 263, y: 65 },
+    bottomBracket: { x: 182, y: 144 },
+    rimBrakes: { rear: { x: 135, y: 79 }, front: { x: 280, y: 74 } },
+  },
+  gravel: {
+    seat: { x: 145, y: 16 },
+    stem: { x: 253, y: 28 },
+    headBottom: { x: 262, y: 65 },
+    bottomBracket: { x: 183, y: 143 },
+    rimBrakes: { rear: { x: 135, y: 79 }, front: { x: 280, y: 74 } },
+  },
+  cx: {
+    seat: { x: 147, y: 14 },
+    stem: { x: 253, y: 28 },
+    headBottom: { x: 262, y: 64 },
+    bottomBracket: { x: 183, y: 144 },
+    rimBrakes: { rear: { x: 131, y: 83 }, front: { x: 281, y: 80 } },
+  },
+  triathlon: {
+    seat: { x: 148, y: 14 },
+    stem: { x: 272, y: 40 },
+    headBottom: { x: 264, y: 68 },
+    bottomBracket: { x: 182, y: 144 },
+    rimBrakes: { rear: { x: 143, y: 78 }, front: { x: 280, y: 70 } },
+  },
+  mtb: {
+    seat: { x: 147, y: 24 },
+    stem: { x: 249, y: 24 },
+    headBottom: { x: 258, y: 54 },
+    bottomBracket: { x: 179, y: 141 },
+    rimBrakes: { rear: { x: 133, y: 88 }, front: { x: 282, y: 83 } },
+    fork: { x: 276, y: 90 },
+  },
+  ebike_road: {
+    seat: { x: 146, y: 16 },
+    stem: { x: 254, y: 28 },
+    headBottom: { x: 264, y: 66 },
+    bottomBracket: { x: 183, y: 144 },
+    rimBrakes: { rear: { x: 143, y: 78 }, front: { x: 280, y: 74 } },
+    battery: { x: 232, y: 100 },
+  },
+  ebike_mtb: {
+    seat: { x: 151, y: 24 },
+    stem: { x: 248, y: 24 },
+    headBottom: { x: 256, y: 54 },
+    bottomBracket: { x: 178, y: 135 },
+    rimBrakes: { rear: { x: 140, y: 95 }, front: { x: 281, y: 84 } },
+    battery: { x: 225, y: 90 },
+    shock: { x: 195, y: 75 },
+    fork: { x: 274, y: 85 },
+  },
+  city: {
+    seat: { x: 149, y: 30 },
+    stem: { x: 250, y: 28 },
+    headBottom: { x: 263, y: 68 },
+    bottomBracket: { x: 183, y: 146 },
+    rimBrakes: { rear: { x: 140, y: 90 }, front: { x: 279, y: 80 } },
+    rearLight: { x: 50, y: 95 },
+    frontLight: { x: 277, y: 58 },
+  },
+  ebike_city: {
+    seat: { x: 150, y: 32 },
+    stem: { x: 250, y: 28 },
+    headBottom: { x: 263, y: 68 },
+    bottomBracket: { x: 184, y: 145 },
+    rimBrakes: { rear: { x: 133, y: 91 }, front: { x: 279, y: 80 } },
+    battery: { x: 218, y: 90 },
+    rearLight: { x: 48, y: 98 },
+    frontLight: { x: 276, y: 56 },
+  },
+  other: {
+    seat: { x: 146, y: 18 },
+    stem: { x: 250, y: 28 },
+    headBottom: { x: 262, y: 64 },
+    bottomBracket: { x: 182, y: 144 },
+    rimBrakes: { rear: { x: 133, y: 80 }, front: { x: 279, y: 78 } },
+  },
+};
 
 const midpoint = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 
-/** Wo die Baugruppe in der 400 × 200-Illustration sitzt. Null: sie hat keinen festen Platz. */
+function brakePoint(mark: Landmarks, side: keyof BikeBrakes, brakes: BikeBrakes): Point {
+  switch (brakes[side]) {
+    case 'rim':
+      return mark.rimBrakes[side];
+    case 'rim_bb':
+      return CHAINSTAY_BRAKE;
+    default:
+      return side === 'rear' ? REAR_HUB : FRONT_HUB;
+  }
+}
+
+/** Wo die Baugruppe im 400 × 200-Bild sitzt. Null: sie hat keinen festen Platz. */
 export function anchorFor(
   category: string,
   position: MountPosition,
   type: BikeType,
+  brakes: BikeBrakes = defaultBrakes(type),
 ): Point | null {
-  const { seat, stem, headBottom } = frameLandmarks(type);
+  const mark = LANDMARKS[type];
   const rear = position === 'rear';
 
   switch (category) {
     case 'wheels':
       // Auf dem Reifen, oben außen: dort kommt die Hinweislinie von der Seite an.
-      return rear ? { x: 53, y: 93 } : { x: 353, y: 93 };
+      return rear ? { x: 60, y: 90 } : { x: 340, y: 90 };
     case 'brakes':
-      return rear ? REAR_HUB : FRONT_HUB;
+      return brakePoint(mark, rear ? 'rear' : 'front', brakes);
     case 'drivetrain':
-      return BOTTOM_BRACKET;
+      return mark.bottomBracket;
     case 'cockpit':
-      return stem;
+      return mark.stem;
     case 'frame':
       // Am Steuerrohr: zur Rahmenmitte liefe die Linie quer durchs Vorderrad.
-      return headBottom;
+      return mark.headBottom;
     case 'suspension':
-      return rear ? midpoint(seat, BOTTOM_BRACKET) : midpoint(headBottom, FRONT_HUB);
+      return rear
+        ? (mark.shock ?? midpoint(mark.seat, mark.bottomBracket))
+        : (mark.fork ?? midpoint(mark.headBottom, FRONT_HUB));
     case 'electric':
-      return { x: 222, y: 96 };
+      return mark.battery ?? midpoint(mark.headBottom, mark.bottomBracket);
     case 'lighting':
-      return rear ? { x: seat.x - 6, y: seat.y + 10 } : headBottom;
+      return rear
+        ? (mark.rearLight ?? { x: mark.seat.x + 4, y: mark.seat.y + 14 })
+        : (mark.frontLight ?? mark.headBottom);
     default:
       return null;
   }
@@ -126,10 +234,54 @@ function labelPositions(count: number): number[] {
   return Array.from({ length: count }, (_, i) => top + gap * i);
 }
 
+const columnEdge = (side: CalloutSide): number =>
+  side === 'left' ? WIDE.columnEdge : WIDE.w - WIDE.columnEdge;
+/** Ab hier läuft die Hinweislinie schräg zum Rad. */
+const elbowX = (side: CalloutSide): number => columnEdge(side) + (side === 'left' ? 14 : -14);
+
 function leaderPath(side: CalloutSide, labelY: number, anchor: Point): string {
-  const edge = side === 'left' ? WIDE.columnEdge : WIDE.w - WIDE.columnEdge;
-  const elbow = side === 'left' ? edge + 14 : edge - 14;
-  return `M${edge} ${labelY} L${elbow} ${labelY} L${anchor.x} ${anchor.y}`;
+  return `M${columnEdge(side)} ${labelY} L${elbowX(side)} ${labelY} L${anchor.x} ${anchor.y}`;
+}
+
+/**
+ * Kreuzen sich die Linien zweier Beschriftungen, wenn `upper` über `lower` steht? Entschieden wird
+ * an dem Punkt, der näher an der Beschriftung liegt: dort muss die obere Linie noch oben sein.
+ */
+function leadersCross(
+  side: CalloutSide,
+  upper: Point,
+  upperY: number,
+  lower: Point,
+  lowerY: number,
+): boolean {
+  const start = elbowX(side);
+  const x = side === 'left' ? Math.min(upper.x, lower.x) : Math.max(upper.x, lower.x);
+  const heightAt = (anchor: Point, labelY: number): number =>
+    labelY + ((anchor.y - labelY) * (x - start)) / (anchor.x - start);
+  return heightAt(upper, upperY) > heightAt(lower, lowerY);
+}
+
+/**
+ * Nach Höhe sortiert reicht meistens. Liegt ein Punkt aber weit innen (Felgenbremse, Gabel) und
+ * einer weit außen (Reifen), kreuzen sich ihre Linien trotzdem: dann tauschen die Nachbarn.
+ */
+function untangle(side: CalloutSide, anchors: (Point | null)[]): number[] {
+  const order = anchors.map((_, index) => index);
+  const labelY = labelPositions(order.length);
+  for (let pass = 0; pass < order.length; pass++) {
+    for (let i = 0; i + 1 < order.length; i++) {
+      const upper = anchors[order[i]];
+      const lower = anchors[order[i + 1]];
+      if (!upper || !lower) continue;
+      if (
+        leadersCross(side, upper, labelY[i], lower, labelY[i + 1]) &&
+        !leadersCross(side, lower, labelY[i], upper, labelY[i + 1])
+      ) {
+        [order[i], order[i + 1]] = [order[i + 1], order[i]];
+      }
+    }
+  }
+  return order;
 }
 
 /** Schiebt Nummern auseinander, die sonst übereinander lägen. */
@@ -147,14 +299,18 @@ function spreadNumbers(points: (Point | null)[]): (Point | null)[] {
 }
 
 /**
- * Baut die Beschriftung: je Seite von oben nach unten sortiert nach der Höhe des Punkts am Rad.
- * Linien gleicher Reihenfolge kreuzen sich nicht. Baugruppen ohne festen Platz kommen ans Ende
+ * Baut die Beschriftung: je Seite von oben nach unten sortiert nach der Höhe des Punkts am Rad,
+ * danach entwirrt, damit sich keine Linien kreuzen. Baugruppen ohne festen Platz kommen ans Ende
  * der kürzeren Seite und bekommen keine Linie: eine Linie, die auf nichts zeigt, wäre gelogen.
  */
-export function buildCallouts(assemblies: BikeAssembly[], type: BikeType): Callout[] {
+export function buildCallouts(
+  assemblies: BikeAssembly[],
+  type: BikeType,
+  brakes: BikeBrakes = defaultBrakes(type),
+): Callout[] {
   const entries = assemblies.map((assembly) => ({
     assembly,
-    anchor: anchorFor(assembly.group_detail.category, assembly.group_detail.position, type),
+    anchor: anchorFor(assembly.group_detail.category, assembly.group_detail.position, type, brakes),
   }));
 
   const placed = entries.filter((entry) => entry.anchor !== null);
@@ -169,8 +325,10 @@ export function buildCallouts(assemblies: BikeAssembly[], type: BikeType): Callo
   }
 
   let number = 0;
-  const build = (column: typeof entries, side: CalloutSide): Callout[] => {
-    const positions = labelPositions(column.length);
+  const build = (sorted: typeof entries, side: CalloutSide): Callout[] => {
+    const positions = labelPositions(sorted.length);
+    const anchors = sorted.map((entry) => (entry.anchor ? toWide(entry.anchor) : null));
+    const column = untangle(side, anchors).map((index) => sorted[index]);
     return column.map((entry, index) => {
       const labelY = positions[index];
       const anchorWide = entry.anchor ? toWide(entry.anchor) : null;

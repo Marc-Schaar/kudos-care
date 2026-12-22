@@ -9,6 +9,7 @@ import { NotificationService } from '../../../../shared/services/notification-se
 import { StravaService } from '../../../../shared/services/strava-service/strava-service';
 import { RideRow } from '../../../app-activity/components/ride-row/ride-row';
 import { RideTally } from '../../../app-activity/components/ride-tally/ride-tally';
+import { BikeArt } from '../../../app-maintenance/components/bike-art/bike-art';
 import { BikeBlueprint } from '../../../app-maintenance/components/bike-blueprint/bike-blueprint';
 import { DueRow } from '../../../app-maintenance/components/due-row/due-row';
 import { WearLegend } from '../../../app-maintenance/components/wear-meter/wear-meter';
@@ -40,6 +41,7 @@ const RECENT_RIDES = 5;
 @Component({
   selector: 'app-dashboard',
   imports: [
+    BikeArt,
     BikeBlueprint,
     DatePipe,
     DecimalPipe,

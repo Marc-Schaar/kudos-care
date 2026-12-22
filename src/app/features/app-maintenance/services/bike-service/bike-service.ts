@@ -16,6 +16,7 @@ import {
   BulkInstalledAtResult,
   CheckInstructions,
   ComponentCheckPayload,
+  BrakeType,
   ComponentGroupCatalog,
   ComponentSlot,
   ComponentTemplate,
@@ -63,7 +64,12 @@ export class BikeService {
       .pipe(tap((res) => this.selectedBike.set(res)));
   }
 
-  createBike(payload: { name: string; bike_type: string }) {
+  createBike(payload: {
+    name: string;
+    bike_type: string;
+    front_brake: BrakeType;
+    rear_brake: BrakeType;
+  }) {
     return this.http.post<BikeDetail>(`${this.baseUrl}/bikes/`, payload);
   }
 
@@ -74,6 +80,8 @@ export class BikeService {
       bike_type: string;
       retired: boolean;
       weight_kg: number | null;
+      front_brake: BrakeType;
+      rear_brake: BrakeType;
     }>,
   ) {
     return this.http
@@ -232,9 +240,9 @@ export class BikeService {
 
   // ── Katalog ────────────────────────────────────────────────────────────────
 
-  fetchGroups(bikeType?: string) {
-    const params = bikeType ? `?bike_type=${bikeType}` : '';
-    return this.http.get<ComponentGroupCatalog[]>(`${this.baseUrl}/groups/${params}`);
+  /** Der Katalog, passend zu Art und Bremsen dieses Rads. */
+  fetchGroups(bikeId: number) {
+    return this.http.get<ComponentGroupCatalog[]>(`${this.baseUrl}/groups/?bike_id=${bikeId}`);
   }
 
   createTemplate(payload: CreateTemplatePayload) {

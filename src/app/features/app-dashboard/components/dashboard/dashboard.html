@@ -106,6 +106,7 @@
           class="drawing"
           [bikeId]="bike.id"
           [bikeType]="bike.bike_type"
+          [brakes]="bike.brakes"
           [assemblies]="focusAssemblies()"
         />
 
@@ -151,7 +152,7 @@
         </div>
       } @else {
         <div class="g-card setup">
-          <img class="setup-art" alt="" [src]="'bike-illustrations/' + bike.bike_type + '.svg'" />
+          <app-bike-art class="setup-art" [type]="bike.bike_type" [brakes]="bike.brakes" />
           <div>
             <p class="g-text">
               Trag ein, was an diesem Rad verbaut ist. Kudo kann dir die Teile vorschlagen.

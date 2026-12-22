@@ -139,12 +139,17 @@
   /* Licht von oben auf die Seite. */
   --page-light: radial-gradient(60% 26rem at 50% 0, rgba(255, 255, 255, 0.045), transparent 100%);
 
+  /* Radbilder: schwarze Reifen versänken im Graphit, deshalb hebt der dunkle Modus die Tiefen. */
+  --bike-art-filter: contrast(0.72) brightness(1.2);
+
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @media (prefers-color-scheme: light) {
   :root {
     color-scheme: light;
+
+    --bike-art-filter: none;
 
     --bg: #e4e6e3;
     --surface: #f0f2ef;

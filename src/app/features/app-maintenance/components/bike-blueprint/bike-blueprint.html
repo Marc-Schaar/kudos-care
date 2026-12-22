@@ -32,10 +32,10 @@
 <figure class="bp">
   <!-- Breit: Beschriftung neben dem Rad, Hinweislinien bis an die Stelle. -->
   <div class="stage stage-wide">
-    <img
+    <app-bike-art
       class="art"
-      alt=""
-      [src]="image()"
+      [type]="bikeType()"
+      [brakes]="brakes()"
       [style.left.%]="wideArt.left"
       [style.top.%]="wideArt.top"
       [style.width.%]="wideArt.width"
@@ -97,7 +97,12 @@
 
   <!-- Schmal: Nummern am Rad, die Beschriftung steht darunter. -->
   <div class="stage stage-narrow">
-    <img class="art" alt="" [src]="image()" style="left: 0; top: 0; width: 100%" />
+    <app-bike-art
+      class="art"
+      style="left: 0; top: 0; width: 100%"
+      [type]="bikeType()"
+      [brakes]="brakes()"
+    />
 
     @for (callout of placed(); track callout.id) {
       <span
