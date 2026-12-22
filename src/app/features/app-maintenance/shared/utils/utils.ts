@@ -2,6 +2,7 @@ import {
   AssembliesResponse,
   BikeAssembly,
   BikeComponent,
+  BrakeType,
   ComponentSlot,
   MaintenanceInterval,
   WarnStatus,
@@ -367,4 +368,12 @@ export function moveTargets(
     }
   }
   return targets;
+}
+
+/** Plätze, deren montiertes Teil nicht zur Bremse passt (Scheibenbeläge an der Felgenbremse). */
+export function slotsNotFitting(slots: ComponentSlot[], brake: BrakeType): ComponentSlot[] {
+  return slots.filter((slot) => {
+    const fits = slot.template_detail.brake_types ?? [];
+    return slot.mounted_component !== null && fits.length > 0 && !fits.includes(brake);
+  });
 }

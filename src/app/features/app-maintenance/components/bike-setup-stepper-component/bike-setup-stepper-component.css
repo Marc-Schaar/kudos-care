@@ -97,3 +97,7 @@
 .done-btn:hover {
   opacity: 0.85;
 }
+
+.brake-row {
+  margin-bottom: 1rem;
+}

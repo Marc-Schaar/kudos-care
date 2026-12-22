@@ -20,7 +20,7 @@ import {
 } from '../../models/maintenance.models';
 import { BikeService } from '../../services/bike-service/bike-service';
 import { liveAssemblies } from '../../shared/utils/utils';
-import { BottomSheet } from '../bottom-sheet/bottom-sheet';
+import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-sheet';
 
 const NONE = 'none';
 const NEW = 'new';

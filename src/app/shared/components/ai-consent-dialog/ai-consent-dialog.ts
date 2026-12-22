@@ -1,19 +1,19 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { BottomSheet } from '../bottom-sheet/bottom-sheet';
 import { AiConsentService } from '../../services/ai-consent-service/ai-consent-service';
 import { NavigationService } from '../../services/navigation-service/navigation-service';
 import { StravaService } from '../../services/strava-service/strava-service';
 
 /**
  * Einmalige Rückfrage vor dem ersten KI-Text, ausgelöst vom `aiConsentInterceptor`. Stravas API
- * Agreement verlangt für die Weitergabe an Dritte eine ausdrückliche Einwilligung. Teilt sich das
- * Aussehen mit dem E-Mail-Dialog.
+ * Agreement verlangt für die Weitergabe an Dritte eine ausdrückliche Einwilligung. Kann über
+ * einem offenen Blatt aufgehen (KI-Text zu einem Teil), deshalb selbst ein Blatt.
  */
 @Component({
   selector: 'app-ai-consent-dialog',
-  imports: [RouterLink],
+  imports: [BottomSheet, RouterLink],
   templateUrl: './ai-consent-dialog.html',
-  styleUrl: '../email-prompt-dialog/email-prompt-dialog.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AiConsentDialog {

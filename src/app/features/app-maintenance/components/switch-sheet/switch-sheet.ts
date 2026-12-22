@@ -14,7 +14,7 @@ import { NotificationService } from '../../../../shared/services/notification-se
 import { ActivationPlan, BikeAssembly } from '../../models/maintenance.models';
 import { BikeService } from '../../services/bike-service/bike-service';
 import { dayParam, todayIso } from '../../shared/utils/utils';
-import { BottomSheet } from '../bottom-sheet/bottom-sheet';
+import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-sheet';
 
 /** Wie lange das Ergebnis stehen bleibt: die Bewegung (0,46 s) plus ein Moment zum Lesen. */
 const CROSS_HOLD_MS = 1100;

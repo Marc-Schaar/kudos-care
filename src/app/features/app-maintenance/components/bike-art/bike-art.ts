@@ -20,6 +20,8 @@ const imageKey = (brake: BrakeType): string => (brake === 'disc_cable' ? 'disc' 
   styles: `
     :host {
       display: grid;
+      /* Nie so breit wie die Bilddatei. */
+      grid-template-columns: minmax(0, 1fr);
       aspect-ratio: 2;
       filter: var(--bike-art-filter);
       user-select: none;

@@ -4,12 +4,13 @@ import { Observable } from 'rxjs';
 import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
 import { ComponentSlot } from '../../models/maintenance.models';
 import { BikeService } from '../../services/bike-service/bike-service';
-import { BottomSheet } from '../bottom-sheet/bottom-sheet';
+import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-sheet';
+import { ConfirmAction } from '../../../../shared/components/confirm-action/confirm-action';
 
 /** Einen Platz umbenennen oder entfernen, z.B. weil das Rad gar keine Schläuche hat. */
 @Component({
   selector: 'app-slot-sheet',
-  imports: [BottomSheet, FormsModule],
+  imports: [ConfirmAction, BottomSheet, FormsModule],
   templateUrl: './slot-sheet.html',
 })
 export class SlotSheet implements OnInit {
@@ -25,7 +26,6 @@ export class SlotSheet implements OnInit {
 
   name = signal('');
   busy = signal(false);
-  confirmingDelete = signal(false);
 
   partCount = computed(() => {
     const slot = this.slot();

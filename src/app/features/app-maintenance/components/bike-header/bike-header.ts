@@ -27,11 +27,12 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
           <h1 class="g-title">{{ current.name }}</h1>
           <button
             type="button"
-            class="g-icon-btn"
+            class="g-btn small edit"
             aria-label="Rad bearbeiten"
             (click)="g.editingBike.set(true)"
           >
-            <app-icon name="pencil" />
+            <app-icon name="pencil" [size]="16" />
+            Bearbeiten
           </button>
         </div>
         <p class="g-sub">
@@ -95,6 +96,10 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
     .title-row .g-title {
       min-width: 0;
       overflow-wrap: anywhere;
+    }
+
+    .edit {
+      flex: none;
     }
 
     .on-bike {

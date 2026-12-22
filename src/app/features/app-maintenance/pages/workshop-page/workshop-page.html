@@ -72,6 +72,9 @@
             >
               <span class="g-tile-title">{{ assembly.display_name }}</span>
               <span class="g-row-sub">
+                @if (brakeLabel(assembly); as brake) {
+                  {{ brake }} ·
+                }
                 {{ partsLabel(assembly.slots.length) }}
                 @if (assembly.intervals.length > 0) {
                   · {{ assembly.intervals.length }} Pflege

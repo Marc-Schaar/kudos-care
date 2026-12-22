@@ -45,6 +45,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
 import { StravaService } from '../../../../shared/services/strava-service/strava-service';
+import { ConfirmAction } from '../../../../shared/components/confirm-action/confirm-action';
 
 Chart.register(LineController, LineElement, PointElement, LinearScale, CategoryScale, Tooltip);
 
@@ -60,6 +61,7 @@ const SOURCE_TEXT: Record<string, string> = {
 @Component({
   selector: 'app-activity-detail',
   imports: [
+    ConfirmAction,
     Map,
     WindProfile,
     WearImpact,
@@ -194,7 +196,6 @@ export class ActivityDetail implements OnInit {
   private readonly kudos = inject(StravaService);
   private readonly notifications = inject(NotificationService);
   public uploadBusy = signal(false);
-  public confirmingDelete = signal(false);
 
   public sourceText(source: string | undefined): string {
     return SOURCE_TEXT[source ?? 'strava'] ?? 'Von Strava';

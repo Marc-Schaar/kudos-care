@@ -7,7 +7,7 @@ import {
 } from '../../models/maintenance.models';
 import { AssemblyChecklistComponent } from '../assembly-checklist-component/assembly-checklist-component';
 import { Icon } from '../../../../shared/components/icon/icon';
-import { BottomSheet } from '../bottom-sheet/bottom-sheet';
+import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-sheet';
 
 /**
  * Baugruppe ergänzen, z.B. das Cockpit. Laufräder kommen über den eigenen Weg (Laufradsatz).

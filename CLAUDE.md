@@ -240,8 +240,11 @@ features/
     `disc_cable` nimmt das Scheibenbild, `rim_bb` ist die Felgenbremse hinten am Tretlager).
     Nie ein Bild direkt einbinden, immer `app-bike-art`. Die Bremspunkte der Zeichnung folgen
     derselben Angabe (`brakePoint()`: Scheibe an der Nabe, Felge laut `rimBrakes`, Tretlager
-    `CHAINSTAY_BRAKE`). Gesetzt werden die Bremsen im `bike-form-sheet`; davon hängt auch ab,
-    welche Bremsteile der Katalog anbietet (`fetchGroups(bikeId)`). Die Naben liegen
+    `CHAINSTAY_BRAKE`). Gesetzt werden die Bremsen über `brake-fields` (Bild plus zwei
+    Auswahlen): im `bike-form-sheet` und im `brake-sheet`, das die Zeile `brake-row` öffnet. Die
+    steht auf der Baugruppen-Seite jeder Bremse und in der Einrichtung (vor Kudo und bei den
+    Bremsen) und nennt montierte Teile, die nicht zur Bremse passen (`slotsNotFitting()`). Davon
+    hängt auch ab, welche Bremsteile der Katalog anbietet (`fetchGroups(bikeId)`). Die Naben liegen
     in jedem Bild auf (105,130) und (295,130), daran hängen Maßlinien und Bremspunkte. Neue
     Bilder brauchen dieselbe Lage und bleiben neutral grau: Farbe ist in der App Befund. Der
     dunkle Modus hebt die schwarzen Reifen über `--bike-art-filter` (styles.css) vom Grund ab. Die
@@ -305,7 +308,7 @@ features/
     `GET bikes/<id>/history/`: nach Monat gruppiert, Filter Alle/Tausch/Prüfung/Pflege,
     Zeilen führen zur Baugruppe; Sätze und Filter in `shared/utils/history.ts`, getestet —
     der Server liefert nur Daten). Die Baugruppen-Seite führt zurück in
-    die Werkstatt. Seltenes (Rad bearbeiten/löschen) bleibt am Stift neben dem Namen.
+    die Werkstatt. Seltenes (Rad bearbeiten/löschen) bleibt am Knopf „Bearbeiten“ neben dem Namen.
     **Ein Zustand, vier Seiten:** `services/bike-garage` hält Laden, Ableitungen
     (`board`, `areas`, `due`, `openCount`, ...), offene Blätter und Aktionen. Bewusst
     **nicht** `providedIn: 'root'`, sondern `providers: [BikeGarage]` je Seite — jede lädt
@@ -468,6 +471,12 @@ shared/
                                        „Abmelden" — selten gewollt, nie aus Versehen.
     Liegt einmal im App-Chrome (`main-nav`), nicht mehr in Seiten-Headern: dort fehlte
     es auf den Fahrten und jeder Rad-Seite. Öffnet am Desktop nach oben.
+  components/bottom-sheet            — der eine Rahmen für alles, was über einer Seite aufgeht
+    (nativer `<dialog>`). Sperrt das Scrollen der Seite dahinter (`scroll-lock.ts`, gezählt für
+    Blatt über Blatt) und läuft nie quer. Keine eigenen Overlays mit `z-index` bauen: sie lägen
+    unter einem offenen Blatt.
+  components/confirm-action          — Knopf mit Rückfrage für alles ohne Zurück; die Folgen
+    stehen als Inhalt darin.
   components/email-prompt-dialog     — fragt einmal pro Session nach der E-Mail, wenn
     `needs_email` gesetzt ist. Liegt in `core/app.html`, damit er unabhängig von der
     Landing-Route erscheint; „Später" merkt sich das in `sessionStorage` (nicht

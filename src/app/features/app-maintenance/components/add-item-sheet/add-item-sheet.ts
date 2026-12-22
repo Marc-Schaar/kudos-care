@@ -2,13 +2,9 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { switchMap } from 'rxjs';
 import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
-import {
-  BikeAssembly,
-  ComponentTemplate,
-  MaintenanceKind,
-} from '../../models/maintenance.models';
+import { BikeAssembly, ComponentTemplate, MaintenanceKind } from '../../models/maintenance.models';
 import { BikeService } from '../../services/bike-service/bike-service';
-import { BottomSheet } from '../bottom-sheet/bottom-sheet';
+import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-sheet';
 
 /**
  * Was dieser Baugruppe noch fehlt: ein Tipp legt den Platz an. Steht etwas nicht im Katalog,
@@ -42,9 +38,7 @@ export class AddItemSheet {
 
   missingConsumables = computed(() => {
     const present = new Set(this.assembly().intervals.map((interval) => interval.template));
-    return this.assembly().group_detail.consumables.filter(
-      (template) => !present.has(template.id),
-    );
+    return this.assembly().group_detail.consumables.filter((template) => !present.has(template.id));
   });
 
   add(template: ComponentTemplate) {

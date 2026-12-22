@@ -12,7 +12,7 @@ import {
 import { BikeService } from '../../services/bike-service/bike-service';
 import { buildBoard, dayParam, todayIso } from '../../shared/utils/utils';
 import { Icon } from '../../../../shared/components/icon/icon';
-import { BottomSheet } from '../bottom-sheet/bottom-sheet';
+import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-sheet';
 
 /**
  * Neuer Laufradsatz: ein Name, welche Seiten, fertig. Legt beide Laufräder mit den üblichen

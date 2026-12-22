@@ -1,36 +1,30 @@
 @if (visible()) {
-  <div class="overlay" role="dialog" aria-modal="true" aria-labelledby="email-prompt-title">
-    <div class="dialog">
-      <span class="dialog-eyebrow">Kudos Care</span>
-      <h2 class="dialog-title" id="email-prompt-title">Wohin sollen wir dich warnen?</h2>
-      <p class="dialog-text">
+  <app-bottom-sheet title="Wohin sollen wir dich warnen?" (closed)="dismiss()">
+    <form class="g-form" (ngSubmit)="save()">
+      <p class="g-text">
         Kudos Care meldet sich, sobald eine Komponente Aufmerksamkeit braucht, dafür fehlt nur noch
         deine E-Mail-Adresse. Du kannst das jederzeit im Benutzermenü ändern oder abschalten.
       </p>
-
-      <form class="dialog-form" (ngSubmit)="save()">
-        <label class="dialog-label" for="email-prompt-input">E-Mail-Adresse</label>
+      <label class="g-field">
+        <span class="g-label">E-Mail-Adresse</span>
         <input
-          id="email-prompt-input"
-          class="dialog-input"
+          class="g-input"
           type="email"
           [(ngModel)]="email"
           name="email"
           placeholder="du@example.de"
           autocomplete="email"
         />
-
-        @if (error()) {
-          <div class="dialog-error">{{ error() }}</div>
-        }
-
-        <div class="dialog-actions">
-          <button type="button" class="btn-ghost" (click)="dismiss()">Später</button>
-          <button type="submit" class="btn-primary" [disabled]="saving()">
-            {{ saving() ? 'Speichert…' : 'Speichern' }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+      </label>
+      @if (error()) {
+        <p class="g-note" role="alert">{{ error() }}</p>
+      }
+      <div class="g-actions">
+        <button type="button" class="g-btn ghost" (click)="dismiss()">Später</button>
+        <button type="submit" class="g-btn primary" [disabled]="saving()">
+          {{ saving() ? 'Speichert…' : 'Speichern' }}
+        </button>
+      </div>
+    </form>
+  </app-bottom-sheet>
 }

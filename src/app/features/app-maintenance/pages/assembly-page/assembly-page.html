@@ -93,6 +93,19 @@
       </div>
     }
 
+    <!-- Welche Bremse das ist: davon hängen Bild und passende Teile ab -->
+    @if (brakeSide(); as side) {
+      @if (bike(); as current) {
+        <app-brake-row
+          class="links"
+          [bike]="current"
+          [side]="side"
+          [slots]="asm.slots"
+          (changed)="afterChange()"
+        />
+      }
+    }
+
     <!-- Was mitwechselt -->
     @if (isWheel() && !asm.is_retired) {
       <button type="button" class="g-card g-row links" (click)="linking.set(true)">
