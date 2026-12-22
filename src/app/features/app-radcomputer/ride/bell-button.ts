@@ -115,7 +115,7 @@ export class BellButton {
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   protected ring(): void {
-    this.audio.bell();
+    void this.audio.bell();
     this.ringing.set(false);
     clearTimeout(this.timer);
     // Ein Takt Pause, damit die Animation bei schnellem Doppeltipp neu beginnt.

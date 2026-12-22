@@ -613,12 +613,14 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   wird nur durch 1,2 s Halten auf dem Schloss. Die Shell blockt zusätzlich Pinch-Zoom
   (`gesturestart`), Doppeltipp und Kontextmenü, die Fahrtseite hat `touch-action: none`.
   Vollbild nur per Feature-Erkennung: iPhone-Browser erlauben es für Seiten nicht.
-- **Klingel**: `AudioFeedback.bell()` (Web Audio, synthetisch; mischt sich mit Musik, bleibt
-  im iOS-Stummmodus aber still), als Taste in der Bedienleiste (`bellButton`), auf der Karte
-  und als Datenfeld. Sechs Klänge zur Wahl (`Settings.bellSound`, `BELL_SOUNDS`: klassisch,
-  einmal, Ding-Dong, dreifach, Messing, Drehklingel), je Klang Anschläge × Teiltöne;
-  dieselben Schlüssel wie `RadcomputerSettings.BellSound` im Backend. Wählen in den
-  Einstellungen spielt ihn vor.
+- **Klingel**: `AudioFeedback.bell()` (Web Audio; mischt sich mit Musik, bleibt im
+  iOS-Stummmodus aber still), als Taste in der Bedienleiste (`bellButton`), auf der Karte
+  und als Datenfeld. 14 Klänge (`Settings.bellSound`, `core/bell-sounds.ts`): Aufnahmen
+  (`BELL_SAMPLES`, `public/bell-sounds/<Schlüssel>.mp3`, auf laut gemastert) und erzeugte
+  (`BELL_SHAPES`, Anschläge × Teiltöne); dieselben Schlüssel wie
+  `RadcomputerSettings.BellSound` im Backend. Die eingestellte Aufnahme wird vorab geladen;
+  fehlt sie nach 500 ms, klingelt der erzeugte Klang, stumm bleibt die Klingel nie. Ein
+  zweiter Tipp stoppt nur den Eiswagen. Wählen in den Einstellungen spielt vor.
 - **Kartenbild** (`nav/map-canvas.ts::TILE_SOURCES`): CyclOSM (Standard), OpenTopoMap, OSM.
   Über der höchsten Stufe eines Dienstes werden dessen Kacheln vergrößert, bei Zoom mit
   Nachkommastellen (Pinch) wird die Kachelstufe gerundet.

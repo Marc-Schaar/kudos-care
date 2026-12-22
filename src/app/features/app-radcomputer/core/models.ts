@@ -4,8 +4,22 @@ export type RoutingProvider = 'brouter' | 'osrm';
 export type RoutingProfile = 'trekking' | 'fastbike';
 /** Kartenbild: OSM-Standard, CyclOSM (Radwege, Belag) oder OpenTopoMap (Höhenlinien). */
 export type MapStyle = 'osm' | 'cyclosm' | 'topo';
-/** Klang der Klingel, siehe `BELL_SOUNDS` in `audio-feedback.ts`. */
-export type BellSound = 'classic' | 'single' | 'ding_dong' | 'triple' | 'brass' | 'rattle';
+/** Klang der Klingel, siehe `bell-sounds.ts`. */
+export type BellSound =
+  | 'classic'
+  | 'single'
+  | 'ding_dong'
+  | 'triple'
+  | 'brass'
+  | 'rattle'
+  | 'ice_cream'
+  | 'horn'
+  | 'tram'
+  | 'truck'
+  | 'steam'
+  | 'cowbell'
+  | 'duck'
+  | 'laser';
 
 /** Eine frei belegte Datenseite: Name und Feldschlüssel aus `ride/fields.ts`. */
 export interface DataPageConfig {

@@ -68,7 +68,7 @@
   </div>
   <div class="stack">
     <fieldset class="form-row">
-      <legend>Klang</legend>
+      <legend>Klingeln</legend>
       <div class="seg wrap">
         @for (c of bellChoices; track c.value) {
           <label [class.on]="s.bellSound === c.value">
@@ -77,13 +77,30 @@
               name="rc-bell-sound"
               [value]="c.value"
               [checked]="s.bellSound === c.value"
-              (change)="pickBell(c.value)"
+              (click)="pickBell(c.value)"
             />
             {{ c.label }}
           </label>
         }
       </div>
-      <p class="hint">{{ hintFor(bellChoices, s.bellSound) }} Antippen spielt ihn vor.</p>
+    </fieldset>
+    <fieldset class="form-row">
+      <legend>Hupen und Spaß</legend>
+      <div class="seg wrap">
+        @for (c of funBellChoices; track c.value) {
+          <label [class.on]="s.bellSound === c.value">
+            <input
+              type="radio"
+              name="rc-bell-sound"
+              [value]="c.value"
+              [checked]="s.bellSound === c.value"
+              (click)="pickBell(c.value)"
+            />
+            {{ c.label }}
+          </label>
+        }
+      </div>
+      <p class="hint">{{ hintFor(allBells, s.bellSound) }} Antippen spielt ihn vor.</p>
     </fieldset>
     <label class="check-row">
       In der Bedienleiste zeigen

@@ -1,5 +1,6 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, effect, inject, signal } from '@angular/core';
 
+import { BELL_SAMPLES, BellShape, shapeFor } from './bell-sounds';
 import { BellSound } from './models';
 import { SettingsStore } from './settings-store';
 
@@ -19,83 +20,11 @@ const TONES: Record<Tone, ToneShape> = {
   alert: { hz: 440, ms: 160, gapMs: 90, count: 3 }, // Warnung
 };
 
-/** Ein Teilton einer Glocke: Frequenz relativ zum Grundton, Lautstärke, Abklingzeit (s). */
-interface BellPartial {
-  ratio: number;
-  gain: number;
-  decay: number;
-}
+/** So lange wartet ein Tipp auf die Aufnahme, dann klingelt der erzeugte Klang. */
+const SAMPLE_WAIT_MS = 500;
 
-interface BellShape {
-  /** Anschläge: Zeitpunkt (s), Grundton (Hz), Lautstärke relativ. */
-  strikes: { at: number; hz: number; gain?: number }[];
-  partials: BellPartial[];
-}
-
-/**
- * Glockenschale: Grundton im Bereich, in dem Telefonlautsprecher am lautesten sind (2–4 kHz),
- * dazu unharmonische Teiltöne. Der leicht verstimmte zweite Grundton lässt sie schwebend
- * nachklingen statt wie ein Piepton.
- */
-const BOWL: BellPartial[] = [
-  { ratio: 1, gain: 0.5, decay: 1.4 },
-  { ratio: 1.004, gain: 0.3, decay: 1.2 },
-  { ratio: 2.32, gain: 0.25, decay: 0.7 },
-  { ratio: 4.25, gain: 0.12, decay: 0.35 },
-];
-/** Messing: tiefer, mit länger klingenden oberen Teiltönen. */
-const BRASS: BellPartial[] = [
-  { ratio: 1, gain: 0.5, decay: 2.4 },
-  { ratio: 1.006, gain: 0.3, decay: 2.1 },
-  { ratio: 2.76, gain: 0.28, decay: 1.3 },
-  { ratio: 5.4, gain: 0.1, decay: 0.6 },
-];
-/** Kurze, harte Schläge für die Drehklingel. */
-const CLAPPER: BellPartial[] = [
-  { ratio: 1, gain: 0.45, decay: 0.22 },
-  { ratio: 2.4, gain: 0.25, decay: 0.12 },
-];
-
-/**
- * Die Klingeltöne zur Auswahl (Einstellungen → Klingel). Backend:
- * `RadcomputerSettings.BellSound`, dieselben Schlüssel.
- */
-export const BELL_SOUNDS: Record<BellSound, BellShape> = {
-  classic: {
-    strikes: [
-      { at: 0, hz: 2100 },
-      { at: 0.16, hz: 2100 },
-    ],
-    partials: BOWL,
-  },
-  single: { strikes: [{ at: 0, hz: 2100, gain: 1.2 }], partials: BOWL },
-  ding_dong: {
-    strikes: [
-      { at: 0, hz: 2350 },
-      { at: 0.32, hz: 1760 },
-    ],
-    partials: BOWL,
-  },
-  triple: {
-    strikes: [0, 0.12, 0.24].map((at) => ({ at, hz: 2300, gain: 0.85 })),
-    partials: BOWL,
-  },
-  brass: {
-    strikes: [
-      { at: 0, hz: 1250 },
-      { at: 0.22, hz: 1250 },
-    ],
-    partials: BRASS,
-  },
-  rattle: {
-    strikes: Array.from({ length: 10 }, (_, i) => ({
-      at: i * 0.045,
-      hz: i % 2 ? 2750 : 2600,
-      gain: 0.8,
-    })),
-    partials: CLAPPER,
-  },
-};
+const wait = (ms: number): Promise<null> =>
+  new Promise((resolve) => setTimeout(() => resolve(null), ms));
 
 /**
  * Sprach- und Tonhinweise. Je nach Einstellung spricht die App (Sprachausgabe des
@@ -110,9 +39,24 @@ export class AudioFeedback {
   private voice: SpeechSynthesisVoice | null = null;
   private speechUnlocked = false;
 
+  private readonly files = new Map<BellSound, Promise<ArrayBuffer | null>>();
+  private readonly buffers = new Map<BellSound, AudioBuffer>();
+  private source: AudioBufferSourceNode | null = null;
+  private playing: BellSound | null = null;
+  /** Zählt die Tipps, damit nur der letzte klingelt. */
+  private ring = 0;
+
   readonly speechSupported = this.synth != null;
   /** Letzter Hinweis als Text, unabhängig davon, ob er gesprochen oder gepiept wurde. */
   readonly lastMessage = signal('');
+
+  constructor() {
+    // Die eingestellte Klingel vorab laden: unterwegs fehlt oft das Netz.
+    effect(() => {
+      const sound = this.settings.value().bellSound;
+      if (BELL_SAMPLES.has(sound)) void this.download(sound);
+    });
+  }
 
   /** Aus einem Tipp heraus aufrufen: iOS gibt Ton erst nach einer Nutzeraktion frei. */
   unlock(): void {
@@ -153,16 +97,53 @@ export class AudioFeedback {
    * Klingelt auch, wenn die Hinweise aus sind, denn sie ist ein Tipp, keine Ansage. Läuft über
    * Web Audio und mischt sich deshalb mit Musik, statt sie anzuhalten; auf dem iPhone bleibt
    * sie dafür im Stummmodus still.
+   *
+   * Jeder Tipp klingelt neu, nur die lange Eiswagen-Melodie hält der zweite Tipp an. Ist die
+   * Aufnahme nicht gleich da (Funkloch), klingelt der erzeugte Klang: eine Klingel darf nie
+   * stumm bleiben.
    */
-  bell(sound: BellSound = this.settings.value().bellSound): void {
+  async bell(sound: BellSound = this.settings.value().bellSound): Promise<void> {
     const ctx = this.context();
     if (!ctx) return;
-    const shape = BELL_SOUNDS[sound] ?? BELL_SOUNDS.classic;
+    const ring = ++this.ring;
+    const playing = this.playing;
+    this.stopBell();
+    if (sound === 'ice_cream' && playing === sound) return;
+    const buffer = BELL_SAMPLES.has(sound)
+      ? await Promise.race([this.sample(ctx, sound), wait(SAMPLE_WAIT_MS)])
+      : null;
+    // Inzwischen wurde schon wieder getippt.
+    if (ring !== this.ring) return;
+    if (buffer) this.playSample(ctx, sound, buffer);
+    else this.playShape(ctx, shapeFor(sound));
+  }
+
+  private stopBell(): void {
+    this.source?.stop();
+    this.source = null;
+    this.playing = null;
+  }
+
+  private playSample(ctx: AudioContext, sound: BellSound, buffer: AudioBuffer): void {
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+    source.onended = () => {
+      if (this.source === source) this.stopBell();
+    };
+    source.start();
+    this.source = source;
+    this.playing = sound;
+  }
+
+  private playShape(ctx: AudioContext, shape: BellShape): void {
     // Laut, aber ohne Übersteuern: mehrere Teiltöne addieren sich.
     const out = ctx.createDynamicsCompressor();
     out.threshold.value = -12;
     out.ratio.value = 6;
-    out.connect(ctx.destination);
+    const level = ctx.createGain();
+    level.gain.value = shape.level;
+    out.connect(level).connect(ctx.destination);
     const start = ctx.currentTime + 0.01;
     for (const strike of shape.strikes) {
       for (const p of shape.partials) {
@@ -177,6 +158,36 @@ export class AudioFeedback {
         osc.start(at);
         osc.stop(at + p.decay + 0.05);
       }
+    }
+  }
+
+  /** Lädt die Aufnahme einmal; ein Fehlschlag wird vergessen, damit der nächste Tipp es neu versucht. */
+  private download(sound: BellSound): Promise<ArrayBuffer | null> {
+    let file = this.files.get(sound);
+    if (!file) {
+      file = fetch(`bell-sounds/${sound}.mp3`)
+        .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error(`${res.status}`))))
+        .catch(() => {
+          this.files.delete(sound);
+          return null;
+        });
+      this.files.set(sound, file);
+    }
+    return file;
+  }
+
+  private async sample(ctx: AudioContext, sound: BellSound): Promise<AudioBuffer | null> {
+    const ready = this.buffers.get(sound);
+    if (ready) return ready;
+    const file = await this.download(sound);
+    if (!file) return null;
+    try {
+      // Dekodieren verbraucht den Puffer, deshalb eine Kopie.
+      const buffer = await ctx.decodeAudioData(file.slice(0));
+      this.buffers.set(sound, buffer);
+      return buffer;
+    } catch {
+      return null;
     }
   }
 

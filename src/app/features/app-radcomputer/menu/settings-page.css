@@ -247,6 +247,10 @@ fieldset {
 .seg.wrap label + label {
   border-left: 0;
 }
+/* Bleibt in der letzten Reihe ein Platz leer, füllt ihn der letzte Klang. */
+.seg.wrap label:last-child:nth-child(3n + 2) {
+  grid-column: span 2;
+}
 .seg.wrap label.on {
   background: var(--fg);
 }
