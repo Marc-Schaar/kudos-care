@@ -108,18 +108,17 @@ export const SOURCE_LABELS: Record<string, string | null> = {
        gelöscht, alles andere bleibt). Strava-Fahrten bleiben ohne Marke, sie sind der
        Normalfall der meisten Listen. */
     .src {
-      margin-left: 0.4rem;
+      display: inline-block;
       padding: 0 0.3rem;
       border: 1px solid var(--border);
       border-radius: var(--r-s);
       font-family: var(--font-data);
       font-size: var(--t-xs);
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.02em;
     }
 
     .up {
-      margin-left: 0.4rem;
       display: inline-flex;
       align-items: center;
       gap: 0.25rem;

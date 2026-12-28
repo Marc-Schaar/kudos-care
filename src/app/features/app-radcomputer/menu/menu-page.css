@@ -188,9 +188,7 @@
   font-size: var(--t-m);
   color: var(--muted);
   line-height: 1.3;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .item.set .sub {
   color: var(--fg);
