@@ -2,7 +2,7 @@
  * Die Verschleiß-Formel der App, für den Rechner auf der Landing-Page.
  *
  * Spiegelt `WeatherWearCalculator` aus `app_maintenance/api/services.py` samt den
- * Koeffizienten aus Migration `0006` im Backend. Es gibt dafür keinen öffentlichen
+ * Koeffizienten aus den Migrationen `0006` und `0028` (Bremsen) im Backend. Es gibt dafür keinen öffentlichen
  * Endpoint, und die Seite soll ohne Anmeldung rechnen. Ändert sich dort etwas, muss
  * es hier nachgezogen werden. `wear-formula.spec.ts` hält die Eckwerte fest.
  *

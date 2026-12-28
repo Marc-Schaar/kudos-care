@@ -6,6 +6,8 @@
  * Sensitivitäts-Koeffizienten. Deshalb ist die Kategorie die Gruppierung: alle
  * Bremsen-Teile teilen sich denselben Prozentsatz, nur `share_of_life_pct`
  * unterscheidet sich je Komponente (unterschiedliche empfohlene Lebensdauer).
+ * Ausnahme: Beläge einer Bremse am Tretlager zählen bei Regen mehr; die Kategorie nennt
+ * dann den Wert des am stärksten betroffenen Teils.
  */
 
 export type WearDriver = 'rain' | 'heat' | 'cold' | 'wind';
@@ -29,7 +31,7 @@ export interface WearImpactCategory {
   category_display: string;
   multiplier: number;
   extra_pct: number;
-  /** Wetteraufschlag dieser Kategorie in km. Gilt für jedes ihrer Teile, keine Summe darüber. */
+  /** Wetteraufschlag dieser Kategorie in km. Keine Summe über ihre Teile. */
   extra_km: number;
   dominant_driver: WearDriver | null;
   dominant_driver_display: string | null;

@@ -31,7 +31,7 @@
     --frame-left: calc(50% - var(--frame-w) / 2);
     --frame-bottom: calc(40svh - var(--frame-w) * 0.0115);
     --spine: 0px;
-    --hero-size: clamp(2.5rem, min(13vw, 7.6svh), 4.2rem);
+    --hero-size: clamp(1.8rem, min(9.4vw, 7.6svh), 4.2rem);
   }
   .kc-stage {
     --div: 0.6;
@@ -109,18 +109,16 @@
     padding-inline: var(--gutter);
     font-size: var(--hero-size);
   }
-  .kc-hero__title span {
-    display: block;
-    padding: 0 !important;
-    text-align: left !important;
-  }
-  .kc-hero__title span:first-child {
-    max-width: none;
-  }
+  /* Der Satz bleibt zusammen auf der dunklen Fläche. Am Telefon lag seine zweite Hälfte unter
+     dem Rad, mit Absatz und Zeichnung dazwischen, und las sich nicht mehr als ein Satz. */
+  .kc-hero__title span:first-child,
   .kc-hero__title span:last-child {
-    position: absolute;
-    top: calc(60svh - 3rem + 1.1rem);
-    left: var(--gutter);
+    display: inline;
+    padding: 0;
+    color: var(--ink-d);
+  }
+  .kc-hero__br {
+    display: inline;
   }
   .kc-hero__l,
   .kc-hero__r {
@@ -150,7 +148,13 @@
     box-shadow: none;
   }
   .kc-hero__r {
-    top: calc(60svh + 1.1rem + var(--hero-size) * 1.02 + 0.3rem);
+    top: calc(60svh + 1.4rem);
+    max-width: 11em;
+    color: var(--ink-p);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.5rem, min(7.4vw, 4.6svh), 2.4rem);
+    line-height: 1.1;
   }
 
   .kc-read.kc-l,
