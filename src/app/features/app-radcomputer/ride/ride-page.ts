@@ -11,11 +11,20 @@ import { WindTile } from '../wind/wind-tile';
 import { BellButton } from './bell-button';
 import { DataField } from './data-field';
 import { PositionTile } from './position-tile';
-import { FieldDef, FieldSize, RideFields, effectivePages, fieldDef, pageLayout } from './fields';
+import {
+  FieldDef,
+  FieldSize,
+  RideFields,
+  effectivePages,
+  fieldDef,
+  flatSpan,
+  pageLayout,
+} from './fields';
 
 interface PageField {
   def: FieldDef;
   size: FieldSize;
+  flatSpan: number;
 }
 
 interface RidePageDef {
@@ -49,11 +58,15 @@ const STATE_TEXT: Record<RideDisplayState, string> = {
         @default {
           <section
             class="grid"
-            [style.grid-template-rows]="current.rows"
+            [style.--rows]="current.rows"
             [attr.aria-label]="'Datenseite ' + current.name"
           >
             @for (field of current.fields; track $index) {
-              <div class="cell" [class.full]="field.size !== 'normal'">
+              <div
+                class="cell"
+                [class.full]="field.size !== 'normal'"
+                [style.--flat-span]="field.flatSpan"
+              >
                 @switch (field.def.kind) {
                   @case ('wind') {
                     <rc-wind-tile />
@@ -125,7 +138,11 @@ export class RidePage {
       return {
         key: (i === 0 ? 'data' : `data-${i}`) as RidePageKey,
         name: page.name,
-        fields: defs.map((def, j) => ({ def, size: layout.sizes[j] })),
+        fields: defs.map((def, j) => ({
+          def,
+          size: layout.sizes[j],
+          flatSpan: flatSpan(j, defs.length),
+        })),
         rows: layout.rows,
       };
     });

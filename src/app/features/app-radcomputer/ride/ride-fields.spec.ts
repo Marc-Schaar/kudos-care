@@ -11,6 +11,7 @@ import {
   FIELDS,
   effectivePages,
   fieldDef,
+  flatSpan,
   pageLayout,
   powerReading,
   powerZone,
@@ -205,5 +206,19 @@ describe('Dauer einer Fahrt von Hand', () => {
     expect(parseDuration('1:75')).toBeNull();
     expect(parseDuration('0:00')).toBeNull();
     expect(parseDuration('abc')).toBeNull();
+  });
+});
+
+describe('flatSpan', () => {
+  it('füllt im Querformat jede Reihe aus vier Spalten, ohne Loch am Ende', () => {
+    for (let count = 1; count <= 12; count++) {
+      const spans = Array.from({ length: count }, (_, i) => flatSpan(i, count));
+      expect(spans.reduce((a, b) => a + b, 0) % 4).toBe(0);
+      expect(Math.max(...spans)).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it('gibt bei sechs Feldern dem ersten und dem letzten die doppelte Breite', () => {
+    expect([0, 1, 2, 3, 4, 5].map((i) => flatSpan(i, 6))).toEqual([2, 1, 1, 1, 1, 2]);
   });
 });

@@ -71,6 +71,13 @@ const STATUS_COLORS = { ok: '#c8f060', warn: '#f59e0b', critical: '#f43f5e' } as
 
 /** Wechselt in `landingpage.css` an derselben Breite die Aufteilung von Spalten auf Stapel. */
 const STACKED_QUERY = '(max-width: 760px)';
+/**
+ * Hier gibt es keine gepinnte Bühne, sondern normalen Seitenfluss, wie in `landingpage.reduced.css`.
+ * In flachen Fenstern passt der Text nicht auf eine Bühne, und was unten übersteht, ist nicht zu
+ * erscrollen. Nur quer: im Hochformat ließe die Adressleiste die Seite beim Scrollen umspringen.
+ */
+const STILL_QUERY =
+  '(prefers-reduced-motion: reduce), (max-height: 520px) and (orientation: landscape)';
 /** Bis hier gibt es noch etwas zu scrollen. Danach schrumpft das Papier, auf dem der Hinweis steht. */
 const HINT_END = 9.0;
 
@@ -298,7 +305,8 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   private track!: HTMLElement;
   private rain: RainLayer | null = null;
   private stackedQuery!: MediaQueryList;
-  private reduced = false;
+  private stillQuery?: MediaQueryList;
+  private still = false;
 
   private cues: Cue[] = [];
   private frames: HTMLElement[] = [];
@@ -351,7 +359,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   private lastChainColor = '';
   private lastDiv = -1;
   private lastRolled = -1;
-  private readonly written: Record<string, string> = {};
+  private written: Record<string, string> = {};
 
   ngAfterViewInit(): void {
     const root = this.host.nativeElement;
@@ -395,16 +403,29 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     this.rainCanvas = canvas;
 
     this.stackedQuery = window.matchMedia(STACKED_QUERY);
-    this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.stillQuery = window.matchMedia(STILL_QUERY);
+    this.stillQuery.addEventListener('change', this.onStillChange);
 
     // Marker für den Prüf-Harness, sonst wartet er vergeblich auf die Engine.
     document.documentElement.classList.add('sc-ready');
 
-    if (this.reduced) {
+    this.start();
+  }
+
+  ngOnDestroy(): void {
+    this.stillQuery?.removeEventListener('change', this.onStillChange);
+    this.stop();
+    document.documentElement.classList.remove('sc-ready');
+  }
+
+  private start(): void {
+    this.still = this.stillQuery!.matches;
+    if (this.still) {
       this.renderStill();
       return;
     }
 
+    const root = this.host.nativeElement;
     this.layout();
     this.renderAt(this.scrollToT());
     this.tCurrent = this.tTarget = this.scrollToT();
@@ -422,12 +443,13 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     this.observer.observe(this.stage);
     document.addEventListener('visibilitychange', this.wake);
     void document.fonts?.ready.then(() => {
+      if (this.still) return;
       this.layout();
       this.wake();
     });
   }
 
-  ngOnDestroy(): void {
+  private stop(): void {
     window.removeEventListener('scroll', this.onScroll);
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('pointermove', this.onPointer);
@@ -435,14 +457,39 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     this.host.nativeElement.removeEventListener('focusin', this.onFocusIn);
     this.observer?.disconnect();
     if (this.rafId) cancelAnimationFrame(this.rafId);
-    document.documentElement.classList.remove('sc-ready');
+    this.rafId = 0;
   }
+
+  /** Telefon gedreht oder gezoomt: Spuren der einen Fassung entfernen, die andere aufbauen. */
+  private readonly onStillChange = (): void => {
+    this.stop();
+    const styled = [
+      this.stage,
+      this.tint,
+      this.barWear,
+      this.barKm,
+      this.rainCanvas,
+      ...this.frames,
+      ...this.fars,
+      ...this.roads,
+      ...this.nears,
+      ...this.marks,
+      ...this.partEls.map((part) => part.el),
+      ...this.host.nativeElement.querySelectorAll<HTMLElement>('[data-sc-cue]'),
+    ];
+    for (const el of styled) el?.removeAttribute('style');
+    this.written = {};
+    this.lastStatus = this.lastChainColor = '';
+    this.lastDiv = this.lastRolled = -1;
+    this.seenTick = -2;
+    this.start();
+  };
 
   setWeather(key: keyof Weather, event: Event): void {
     const value = Number((event.target as HTMLInputElement).value);
     this.weather.update((current) => ({ ...current, [key]: value }));
     this.weatherTouched.set(true);
-    if (this.reduced) {
+    if (this.still) {
       this.paintWeather(this.weather().precipitation, this.weather().windSpeed);
       this.applyTint(this.weather().temperature);
       return;
@@ -854,7 +901,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     this.rain?.draw(dt, this.rainNow, this.windNow, edgeX, edgeY, ground);
   }
 
-  // ── Reduzierte Bewegung: alles liegt im normalen Fluss, Endstände sofort ──
+  // ── Ohne Bühne: alles liegt im normalen Fluss, Endstände sofort ──
 
   private renderStill(): void {
     const root = this.host.nativeElement;
@@ -872,6 +919,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     this.barWear.style.transform = 'scaleX(1.02)';
     this.barKm.style.transform = `scaleX(${SEASON_KM / this.chainWarnKm})`;
     this.ticks.forEach((tick) => tick.classList.add('is-seen'));
+    if (this.chainOld) this.chainOld.hidden = false;
     if (this.chainNew) this.chainNew.hidden = true;
     for (const el of this.chains) el.setAttribute('stroke-dashoffset', '0');
 

@@ -363,6 +363,16 @@
   }
 }
 
+/* iPhone SE 1 (320×568): „… alles in Ordnung.“ bricht um und lief unten aus dem Bild. */
+@media (max-width: 359px) and (max-height: 600px) {
+  .kc-read__num {
+    font-size: 2.4rem;
+  }
+  .kc-read.kc-r {
+    top: calc(60svh + 0.2rem);
+  }
+}
+
 /* Hochformat-Tablet: viel Höhe, der Text liegt weit über dem Rad und darf an die Linie. */
 @media (min-width: 761px) and (max-aspect-ratio: 1 / 1) {
   .kc {
@@ -375,30 +385,6 @@
   }
   .kc-close {
     width: min(30rem, 62vw);
-  }
-}
-
-/* Querformat am Telefon: Zeilen zu niedrig für alles, was zweizeilig gestapelt ist. */
-@media (max-height: 520px) and (min-width: 761px) {
-  .kc-hero__r,
-  .kc-read__ride,
-  .kc-close__weather,
-  .kc-control-note p.kc-fine {
-    display: none;
-  }
-  .kc-close {
-    top: 2.6rem;
-    width: 37vw;
-  }
-  .kc-mult th,
-  .kc-mult td {
-    padding-block: 0;
-  }
-  .kc-mult {
-    font-size: 0.76rem;
-  }
-  .kc-close p.kc-foot {
-    display: none;
   }
 }
 

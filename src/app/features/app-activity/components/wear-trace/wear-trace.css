@@ -171,6 +171,7 @@ svg {
 
 .ruler {
   grid-area: ruler;
+  container-type: inline-size;
   position: relative;
   height: 1.5rem;
   margin-top: 0.5rem;
@@ -201,6 +202,13 @@ svg {
 
 .tick.first::before {
   left: 0;
+}
+
+/* Auf kurzen Linealen braucht die Gesamtlänge mehr als die 14 %, die `ticks` ihr freihält. */
+@container (max-width: 26rem) {
+  .tick.late {
+    display: none;
+  }
 }
 
 .tick.end {

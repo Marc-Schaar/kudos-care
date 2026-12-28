@@ -1,8 +1,9 @@
-/* prefers-reduced-motion: die Bühne löst sich in normalen Seitenfluss auf. Steht zuletzt in
+/* prefers-reduced-motion und flache Fenster (Telefon quer, Laptop mit 200 % Zoom): die Bühne löst
+   sich in normalen Seitenfluss auf. Dieselbe Bedingung wie `STILL_QUERY` in landingpage.ts. Steht zuletzt in
    `styleUrls`, weil diese Regeln alles Vorherige überschreiben müssen. */
 
 /* ── Reduzierte Bewegung: keine gepinnte Strecke, alles liegt im Fluss ────── */
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (max-height: 520px) and (orientation: landscape) {
   .kc {
     --frame-w: min(74vw, 100svh);
   }
@@ -168,7 +169,8 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) and (max-width: 760px) {
+@media (prefers-reduced-motion: reduce) and (max-width: 760px),
+  (max-height: 520px) and (orientation: landscape) and (max-width: 760px) {
   .kc {
     --frame-w: 100vw;
     --frame-bottom: 1rem;
@@ -231,7 +233,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (max-height: 520px) and (orientation: landscape) {
   .kc-legal {
     position: static;
     order: 2;
@@ -240,7 +242,7 @@
 }
 
 /* Ohne gepinnte Bühne scrollt die Seite wie jede andere, ein Hinweis wäre Rauschen. */
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (max-height: 520px) and (orientation: landscape) {
   .kc-hint {
     display: none;
   }

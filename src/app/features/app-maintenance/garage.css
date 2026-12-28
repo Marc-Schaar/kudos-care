@@ -85,6 +85,7 @@
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.012em;
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
@@ -95,6 +96,7 @@
   line-height: 1.05;
   letter-spacing: -0.008em;
   color: var(--text);
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
@@ -758,6 +760,7 @@
 /* Umschalter: zwei bis drei Zustände derselben Ansicht. */
 .g-switch {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 2px;
   padding: 3px;
   background: var(--well);

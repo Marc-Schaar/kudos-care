@@ -249,6 +249,17 @@ export function pageLayout(count: number): { sizes: FieldSize[]; rows: string } 
   return { sizes, rows: rows.join(' ') };
 }
 
+/**
+ * Breite eines Felds im flachen Querformat, in vier Spalten: das erste doppelt, das letzte füllt
+ * den Rest seiner Reihe, damit kein Loch bleibt.
+ */
+export function flatSpan(index: number, count: number): number {
+  if (count <= 1) return 4;
+  if (index === 0) return 2;
+  if (index < count - 1) return 1;
+  return 1 + ((4 - ((count + 1) % 4)) % 4);
+}
+
 /** Leistungszone nach Coggan aus dem Anteil an der FTP. */
 export function powerZone(ratio: number): number {
   const limits = [0.55, 0.75, 0.9, 1.05, 1.2, 1.5];

@@ -247,6 +247,15 @@ a {
 
 html {
   scrollbar-color: var(--border) var(--bg);
+  /* Unter 960 px liegt die Navigation fest am unteren Rand (main-nav.css). Ohne den Abstand
+     landet der Fokus beim Tabben darunter. */
+  scroll-padding-block-end: calc(4rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 960px) {
+  html {
+    scroll-padding-block-end: 0;
+  }
 }
 
 ::-webkit-scrollbar {

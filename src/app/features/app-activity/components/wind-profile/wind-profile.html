@@ -60,7 +60,12 @@
 
   <div class="ruler" aria-hidden="true">
     @for (tick of ticks(); track tick.km) {
-      <span class="tick g-num" [style.left.%]="tick.x" [class.first]="$first">
+      <span
+        class="tick g-num"
+        [style.left.%]="tick.x"
+        [class.first]="$first"
+        [class.late]="tick.x > 68"
+      >
         {{ tick.km | number: '1.0-0' }}
       </span>
     }

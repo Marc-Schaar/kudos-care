@@ -90,8 +90,11 @@ features/
     Tab-Reihenfolge. Fokus auf einem verdeckten Element fährt die Bühne per `data-focus-at`
     an die Stelle, an der es sichtbar ist. (3) Ein Cue je Grund: ein Element, das beide
     Hälften überspannt, misst der Harness gegen den falschen Hintergrund.
-    Bei `prefers-reduced-motion` löst sich die Bühne in normalen Seitenfluss auf
-    (`landingpage.reduced.css`), dann läuft kein Loop.
+    Bei `prefers-reduced-motion` und in flachen Fenstern (≤ 520 px hoch, quer: Telefon gedreht,
+    Laptop mit 200 % Zoom) löst sich die Bühne in normalen Seitenfluss auf
+    (`landingpage.reduced.css`), dann läuft kein Loop. `STILL_QUERY` in `landingpage.ts` und die
+    Media Queries dort und in `landing-scene.css` müssen dieselbe Bedingung nennen; beim Drehen
+    wechselt `onStillChange()` die Fassung.
   app-legal/                    — Impressum (`/impressum`) und Datenschutz (`/datenschutz`),
     öffentlich. `legal-contact.ts` hält die Betreiberangaben; eckige Klammern dort heißen: noch
     nicht launch-fertig. Die Datenschutzerklärung beschreibt den Code: neuer externer Dienst,
@@ -585,7 +588,8 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   es nach dem Wiederherstellen stimmt. Gespeichert in `Settings.dataPages`, leer =
   `DEFAULT_PAGES` (die drei früheren festen Seiten). Unbekannte Schlüssel fallen still weg
   (`effectivePages`), das Backend prüft nur die Form. Raster: erstes Feld groß, Rest
-  paarweise, ein übriges über die volle Breite (`pageLayout`). Die Ziffern skalieren über
+  paarweise, ein übriges über die volle Breite (`pageLayout`), am Telefon quer in vier
+  Spalten (`flatSpan`, sonst bliebe für die Ziffern keine Höhe). Die Ziffern skalieren über
   Container-Einheiten mit dem Feld, nicht mit dem Bildschirm. Musik und Benachrichtigungen
   anderer Apps gibt es als Feld nicht: dafür hat eine Webseite unter iOS keine Schnittstelle.
 - **Aerodynamik live** (`core/aero.ts`, **markierte Kopie** von

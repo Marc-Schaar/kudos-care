@@ -22,7 +22,7 @@ li + li {
   flex: 1 1 100%;
   min-width: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.35rem 1rem;
   align-items: center;
 }
@@ -43,7 +43,7 @@ li + li {
 .track {
   position: relative;
   grid-column: 1 / -1;
-  grid-row: 2;
+  grid-row: 3;
   height: 1.5rem;
 }
 
@@ -99,11 +99,10 @@ li + li {
   border-left: 2px dashed var(--border-strong);
 }
 
+/* Schmal steht der Rest unter dem Namen, bündig mit ihm: daneben blieben am Telefon 70 px. */
 .value {
-  grid-column: 2;
-  grid-row: 1;
-  max-width: 9rem;
-  text-align: right;
+  grid-row: 2;
+  margin-inline-start: 1.45rem;
   font-size: var(--t-sm);
   font-weight: 500;
   color: var(--text);
@@ -136,6 +135,24 @@ li + li {
   font-family: var(--font-display);
   font-size: var(--t-lg);
   font-weight: 600;
+}
+
+@container (min-width: 26rem) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .track {
+    grid-row: 2;
+  }
+
+  .value {
+    grid-column: 2;
+    grid-row: 1;
+    max-width: 9rem;
+    margin-inline-start: 0;
+    text-align: right;
+  }
 }
 
 @container (min-width: 44rem) {

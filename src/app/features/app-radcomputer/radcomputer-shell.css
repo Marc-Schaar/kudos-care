@@ -32,6 +32,13 @@
   font-weight: 500;
   color: var(--muted);
 }
+/* Mit den Wörtern braucht die Zeile bis zu 390 px, sonst liegt die Uhr außerhalb des Bilds. Den
+   Zustand zeigt weiter die Form, das Wort steht im `aria-label`. */
+@media (max-width: 420px) {
+  .chip small {
+    display: none;
+  }
+}
 .chip.lock {
   margin-left: auto;
   padding: 0 10px;
@@ -120,6 +127,15 @@ main {
 }
 .controls .icon {
   padding: 0;
+}
+/* 320 px: vier Tasten passen nur mit schmaleren Symbolen und weniger Polster. */
+@media (max-width: 359px) {
+  .controls.with-bell {
+    grid-template-columns: 56px 56px auto minmax(0, 1fr);
+  }
+  .controls.with-bell .btn:not(.icon) {
+    padding-inline: 6px;
+  }
 }
 .controls .icon svg {
   width: 28px;
