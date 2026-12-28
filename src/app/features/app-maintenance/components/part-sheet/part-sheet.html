@@ -122,6 +122,14 @@
               <span>{{ check.detail }}</span>
             </div>
             <app-wear-meter [part]="component()" />
+            @if (weatherSinceCheck(); as share) {
+              <p class="g-hint">
+                Tacho {{ share.tacho | number: '1.0-0' }} km, Wetter +{{
+                  share.extra | number: '1.0-0'
+                }}
+                km
+              </p>
+            }
           </div>
         }
         <div class="axis">
@@ -161,7 +169,8 @@
         @if (weatherExtra() > 0) {
           <div class="weather">
             <p class="g-hint">
-              Wetter zählt wie {{ weatherExtra() | number: '1.0-0' }} km zusätzlich.
+              Wetter zählt {{ sinceCheck() ? 'insgesamt ' : '' }}wie
+              {{ weatherExtra() | number: '1.0-0' }} km zusätzlich.
               @if (!weatherText()) {
                 <button
                   type="button"

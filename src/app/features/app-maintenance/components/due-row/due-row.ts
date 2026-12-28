@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { RouterLink } from '@angular/router';
 import { RouteCommands } from '../../../../shared/services/navigation-service/navigation-service';
 import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
-import { DueItem, tachoRatio } from '../../shared/utils/utils';
+import { DueItem, tachoKm } from '../../shared/utils/utils';
 import { WearMeter } from '../wear-meter/wear-meter';
 
 /**
@@ -151,6 +151,6 @@ export class DueRow {
   /** `detail` nennt die km samt Wetter; daneben steht dann, was der Tacho sagt. */
   tachoKm = computed(() => {
     const part = this.item().component;
-    return part && tachoRatio(part) !== null ? part.wear_km : null;
+    return part ? tachoKm(part) : null;
   });
 }

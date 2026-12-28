@@ -275,8 +275,9 @@ features/
     darüber eine **Bruchkante** (unterbrochene Achse) mit dem Vielfachen der Lebensdauer
     (`formatTimes()`: „3,5×“, ab 10 ganzzahlig) — vorher endete alles Überfällige in derselben
     Spitze, 3,5× und 7× sahen gleich aus; mit `[part]` schraffiert der Wetter-Aufschlag hinter dem Tacho-Stand
-    (`tachoRatio()`: nur wenn die Wetter-km die Ampel treiben und seit dem Einbau zählen, nicht ab
-    einer Prüfung). `DueItem.remaining` ("noch 709 km", "863 km drüber") ist die Zahl, nach der
+    (`tachoKm()`/`tachoRatio()`: nur wenn die Wetter-km die Ampel treiben; der Tacho-Stand kommt aus
+    `wear_basis.tacho` und zählt damit denselben Zeitraum, nach einer Prüfung ab der Prüfung. Nie
+    `wear_km` neben eine Zahl seit der Prüfung stellen). `DueItem.remaining` ("noch 709 km", "863 km drüber") ist die Zahl, nach der
     gehandelt wird; sie kommt wie `partDetail()` aus **`wear_basis`** vom Backend, nie aus
     `wear_km` gegen `effective_warn_km` (nach einer Freigabe stünde sonst „drüber“ neben Grün).
     `garageDue()` baut die Liste aus derselben Menge wie die Ampel, also samt Teilen ohne

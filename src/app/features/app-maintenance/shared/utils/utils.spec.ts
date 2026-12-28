@@ -18,6 +18,7 @@ import {
   partRemaining,
   partsLabel,
   ratioPercent,
+  tachoKm,
   tachoRatio,
   todayIso,
   worstStatus,
@@ -220,6 +221,7 @@ describe('Restwert und Herleitung', () => {
         used: 6200,
         limit: 5000,
         weather: true,
+        tacho: 5863,
         since_check: false,
         ...basis,
       },
@@ -239,8 +241,16 @@ describe('Restwert und Herleitung', () => {
     expect(partDetail(component)).toBe('100 von 800 km seit der Prüfung');
   });
 
-  it('stellt den Tacho-Stand nach einer Prüfung nicht neben die km seit der Prüfung', () => {
-    expect(tachoRatio(worn({ used: 100, since_check: true }))).toBeNull();
+  it('zeigt nach einer Prüfung den Tacho-Stand seit der Prüfung, nicht den seit Einbau', () => {
+    const component = worn({ used: 603.1, limit: 1000, tacho: 394.5, since_check: true });
+    expect(partRemaining(component)).toBe('noch 397 km');
+    expect(tachoKm(component)).toBe(394.5);
+    expect(tachoRatio(component)).toBeCloseTo(0.3945);
+  });
+
+  it('nennt keinen Tacho-Stand ohne spürbaren Aufschlag oder auf einer anderen Achse', () => {
+    expect(tachoKm(worn({ used: 100.5, tacho: 100 }))).toBeNull();
+    expect(tachoKm(worn({ weather: false, tacho: null }))).toBeNull();
   });
 
   it('kennt Tage und Teile ohne Grenze', () => {
