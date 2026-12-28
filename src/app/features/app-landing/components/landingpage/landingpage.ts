@@ -34,6 +34,8 @@ const ROLL_START = 0.25;
 const DRY_END = 1.9;
 const RAIN_START = 2.5;
 const RAIN_END = 5.5;
+/** Knapp vor dem Cue des Urteils in landingpage.html (5.1), damit der Hinweis dann weg ist. */
+const VERDICT_START = 5.0;
 const CONTROL_START = 6.3;
 const COMPARE_START = 7.7;
 const COMPARE_END = 9.0;
@@ -712,8 +714,9 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     }
 
     // Der Hinweis bleibt die ganze Fahrt über stehen und geht erst, wenn das Papier schrumpft.
-    // Auf kurzen Telefonen macht er den Reglern Platz, dort füllt der Kleintext das Papier.
-    const crowded = stacked && this.stageH <= 700 && t > 6.1 && t < COMPARE_START;
+    // Am Telefon macht er dem Urteil und den Reglern Platz: beide brauchen das Papier bis unten,
+    // und er schaute halb unter dem Urteil hervor.
+    const crowded = stacked && t > VERDICT_START && t < COMPARE_START;
     const hintGone = t > HINT_END || crowded;
     if (this.hint && hintGone !== this.hintGone) {
       this.hintGone = hintGone;

@@ -92,6 +92,16 @@
   font-weight: 700;
   min-width: 0;
 }
+/* „Leistung“ ragt sonst unter 380 px aus der Taste. */
+@media (max-width: 380px) {
+  .sensor {
+    padding-inline: 6px;
+  }
+  .sensor-head {
+    gap: 4px;
+    font-size: var(--t-m);
+  }
+}
 .sensor-sub {
   font-size: var(--t-s);
   line-height: 1.25;

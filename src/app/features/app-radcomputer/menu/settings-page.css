@@ -244,6 +244,12 @@ fieldset {
   background: var(--bg);
   font-size: var(--t-m);
 }
+/* „Quietscheente“ bei 320 px. */
+@media (max-width: 359px) {
+  .seg.wrap label {
+    font-size: var(--t-s);
+  }
+}
 .seg.wrap label + label {
   border-left: 0;
 }
