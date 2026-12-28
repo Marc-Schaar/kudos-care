@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.5rem var(--gutter) 0;
+  padding: calc(0.5rem + env(safe-area-inset-top, 0px)) var(--gutter) 0;
 }
 
 .wordmark {
@@ -40,7 +40,8 @@
   grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(max-content, 1.25fr);
   background: var(--surface);
   border-top: 1px solid var(--border);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
 }
 
 .nav-item {

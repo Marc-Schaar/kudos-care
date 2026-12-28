@@ -198,8 +198,8 @@ main {
 
 .toast {
   position: fixed;
-  left: 8px;
-  right: 8px;
+  left: max(8px, env(safe-area-inset-left, 0px));
+  right: max(8px, env(safe-area-inset-right, 0px));
   top: calc(env(safe-area-inset-top) + 4px);
   z-index: 10;
   min-height: 48px;

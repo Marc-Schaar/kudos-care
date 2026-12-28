@@ -20,6 +20,10 @@ Hand oder per Strava-Sync, selbst erfasste auf Wunsch zu Strava hochgeladen, Ver
   bist du", `--ok`/`--warn`/`--critical` = nur Status, `--rain` = nur Wetter. Der helle
   Modus hat eigene Ampel-Werte (die dunklen lagen auf Papier unter 2:1). Text auf
   Akzent/Status-Flächen nimmt `--accent-ink`, nie `#fff` (Weiß auf `--critical` = 3,7:1).
+- **Aussparungen am Telefon:** `main.ts` setzt `viewport-fit=cover` nur im Browser, in der
+  Store-App rückt die native Hülle ein. `--gutter` ist mindestens so breit wie die seitliche
+  Aussparung (`--safe-inline`); was `position: fixed` am Rand liegt oder einen eigenen Abstand
+  hat, muss `env(safe-area-inset-*)` selbst berücksichtigen.
 - **Schrift:** Barlow (Text), Barlow Condensed (Überschriften), DM Mono **nur für Zahlen
   und technische Beschriftung** (`.g-num`). Fließtext in Mono ließ alles gleich viel wiegen.
   Nichts unter 12 px.

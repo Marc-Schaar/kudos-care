@@ -95,7 +95,9 @@
   --r-m: 8px;
   --r-l: 12px;
 
-  --gutter: clamp(1rem, 0.5rem + 2vw, 2.5rem);
+  /* Quer am Telefon liegt die Aussparung seitlich: mindestens so weit einrücken. */
+  --safe-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --gutter: max(clamp(1rem, 0.5rem + 2vw, 2.5rem), var(--safe-inline));
   /* Breite der Navigation am Desktop, siehe shared/components/main-nav. */
   --rail: 13.5rem;
 

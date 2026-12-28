@@ -3,7 +3,7 @@
 .legal {
   max-width: 42rem;
   margin: 0 auto;
-  padding: 1.5rem 1.25rem 2.5rem;
+  padding: 1.5rem max(1.25rem, var(--safe-inline)) 2.5rem;
   font-size: 0.92rem;
   line-height: 1.65;
   color: var(--text);

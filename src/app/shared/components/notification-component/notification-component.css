@@ -2,7 +2,8 @@
   position: fixed;
   /* Der Popover-Standard zentriert per `inset: 0; margin: auto`. Der Abstand nach unten
      lässt die Navigationsleiste frei. */
-  inset: auto 1rem 4.5rem auto;
+  inset: auto max(1rem, env(safe-area-inset-right, 0px))
+    calc(4.5rem + env(safe-area-inset-bottom, 0px)) auto;
   margin: 0;
   z-index: 2000;
   font-family: var(--font-text);

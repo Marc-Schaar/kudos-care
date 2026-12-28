@@ -18,7 +18,7 @@
   --warn: #f59e0b;
   --critical: #f43f5e;
   --rain: #38bdf8;
-  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --gutter: max(clamp(1.25rem, 4vw, 4rem), var(--safe-inline));
   --spine: clamp(0.9rem, 1.6vw, 1.5rem);
   --road-y: 9svh;
   --frame-w: min(74vw, 90svh);

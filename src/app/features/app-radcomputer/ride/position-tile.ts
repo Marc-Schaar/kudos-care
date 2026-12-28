@@ -89,7 +89,8 @@ import { AeroPosition } from '../core/models';
       display: grid;
       grid-auto-rows: 1fr;
       gap: 8px;
-      padding: 12px;
+      padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px))
+        max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
       background: var(--bg);
     }
     .chooser button {
