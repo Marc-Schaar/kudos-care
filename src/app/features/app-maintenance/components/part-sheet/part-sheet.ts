@@ -16,6 +16,7 @@ import {
   dayParam,
   moveTargets,
   partDetail,
+  tachoKm,
   partRemaining,
   todayIso,
 } from '../../shared/utils/utils';
@@ -140,6 +141,19 @@ export class PartSheet {
       : null;
   });
 
+  /**
+   * Tacho und Wetter seit der Prüfung. Der Aufschlag ist die Differenz der gerundeten Zahlen,
+   * damit er sich mit den km daneben aufaddiert.
+   */
+  weatherSinceCheck = computed(() => {
+    const component = this.component();
+    const basis = component.wear_basis;
+    const tacho = tachoKm(component);
+    if (!basis?.since_check || tacho === null) return null;
+    return { tacho, extra: Math.round(basis.used) - Math.round(tacho) };
+  });
+
+  /** Der Aufschlag über das ganze Leben des Teils, auch vor der letzten Prüfung. */
   weatherExtra = computed(() => {
     const component = this.component();
     if (component.weather_wear_km == null) return 0;

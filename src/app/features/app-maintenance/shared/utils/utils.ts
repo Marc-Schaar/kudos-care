@@ -256,13 +256,18 @@ export function weatherSurplusKm(component: BikeComponent): number | null {
 }
 
 /**
- * Der Tacho-Anteil hinter einer Wetter-Zahl. Nur wenn das Wetter die Achse ist, die zählt, und
- * nur ohne Prüfung: danach zählen die km ab der Prüfung, der Tacho-Stand ab dem Einbau.
+ * Der Tacho-Stand hinter einer Wetter-Zahl, über denselben Zeitraum wie sie: nach einer Prüfung
+ * ab der Prüfung. Null, wenn das Wetter nicht die Achse ist, die zählt, oder kaum etwas aufschlägt.
  */
-export function tachoRatio(component: BikeComponent): number | null {
+export function tachoKm(component: BikeComponent): number | null {
   const basis = component.wear_basis;
-  if (!basis?.weather || basis.since_check || weatherSurplusKm(component) === null) return null;
-  return component.wear_km / basis.limit;
+  if (!basis?.weather || !basis.tacho) return null;
+  return basis.used - basis.tacho >= basis.tacho * 0.01 ? basis.tacho : null;
+}
+
+export function tachoRatio(component: BikeComponent): number | null {
+  const tacho = tachoKm(component);
+  return tacho === null ? null : tacho / component.wear_basis!.limit;
 }
 
 /** Die Herleitung zu `partRemaining()`: „3.312 von 5.000 km seit der Prüfung“. */

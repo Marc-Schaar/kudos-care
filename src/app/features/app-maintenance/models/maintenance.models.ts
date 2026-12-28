@@ -131,6 +131,8 @@ export interface WearBasis {
   limit: number;
   /** Die km samt Wetteraufschlag. */
   weather: boolean;
+  /** Nur auf der Wetter-Achse: die gefahrenen km desselben Zeitraums wie `used`. */
+  tacho: number | null;
   since_check: boolean;
 }
 
