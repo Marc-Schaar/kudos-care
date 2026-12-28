@@ -282,7 +282,9 @@ features/
     `wear_km` gegen `effective_warn_km` (nach einer Freigabe stünde sonst „drüber“ neben Grün).
     `garageDue()` baut die Liste aus derselben Menge wie die Ampel, also samt Teilen ohne
     Baugruppe (`DueItem.assembly` ist dann `null`). `due-row` ist die gemeinsame
-    Zeile für Start, Showroom und Werkstatt; `[actions]="false"` blendet „Erledigt" aus.
+    Zeile für Start, Showroom und Werkstatt; `[actions]="false"` blendet „Erledigt" aus,
+    `[meter]="false"` das Lineal. **„Erledigt" wirkt sofort**, dafür trägt der Toast
+    „Rückgängig" (`NotificationService.show(..., action)`, 8 s; `DELETE intervals/<id>/log/`).
     **Showroom und Werkstatt:** ein Rad hat zwei Seiten, getrennt nach der Frage, mit der
     man kommt. Jede Ansicht beantwortet **eine** Frage, je tiefer, desto kleiner.
     `pages/showroom-page` (`bikes/:id`) beantwortet „wie steht das Rad da, und was hat es
@@ -303,13 +305,18 @@ features/
     „Als Nächstes dran" als **Zettel** (`.g-paper`, `components/reach-list`): alle km-Posten
     auf **einer** Achse „wie weit komme ich noch" mit der nächsten Fahrt als Marke (Rechnung
     in `reach.ts`, getestet; „hält die nächste Fahrt nicht" kommt aus der Server-Prognose),
-    Posten nach Tagen getrennt darunter; die Teile gehen als `part-sheet` auf. Darunter die Orte am Rad als Kacheln
+    Posten nach Tagen getrennt darunter und ohne Balken (deren Lineal zeigt den Verbrauch, die
+    km-Balken den Rest: zwei Leserichtungen). Darauf steht nur Gelbes und Rotes
+    (`needsAttention()`) plus Grünes, das die nächste Fahrt nicht hält; ab sieben Posten die
+    fünf dringendsten, der Rest hinter „Alle N anzeigen". „Zuerst: …" nennt den Posten mit dem
+    größten verbrauchten Anteil; die Teile gehen als `part-sheet` auf. Darunter die Orte am Rad als Kacheln
     (`.g-tile`: Laufräder + jeder Bereich, Kachel nennt das Dringendste darin), „Ohne
     Baugruppe" nur wenn vorhanden, „Nicht am Rad" → Keller. Hier sitzt auch der
     Setup-Stepper für ein neues Rad (Radliste und Dashboard „Rad einrichten" führen hierher).
     Darunter `pages/wheels-page` (Rad | Keller) und `pages/cellar-page` (wartende Sätze, Im
     Regal ohne Platz, Ausgemustertes mit Zurückholen) und `pages/history-page` (**Verlauf**,
-    `GET bikes/<id>/history/`: nach Monat gruppiert, Filter Alle/Tausch/Prüfung/Pflege,
+    `GET bikes/<id>/history/`: `collapseSwitches()` macht aus den vier Zeilen eines Satzwechsels
+    „Alu → Carbon gewechselt", rät bei mehreren Wechseln am selben Tag aber nicht; nach Monat gruppiert, Filter Alle/Tausch/Prüfung/Pflege,
     Zeilen führen zur Baugruppe; Sätze und Filter in `shared/utils/history.ts`, getestet —
     der Server liefert nur Daten). Die Baugruppen-Seite führt zurück in
     die Werkstatt. Seltenes (Rad bearbeiten/löschen) bleibt am Knopf „Bearbeiten“ neben dem Namen.
@@ -345,6 +352,12 @@ features/
     Fällen ist die aufgerufene Instanz danach nicht mehr die aktive (geparkt bzw.
     ausgemustert). `notFound()` fängt den Fall ab, dass die Id nach so einer Aktion oder
     einem Auflösen nicht mehr in der Antwort steht.
+    **Teile-Blatt** (`part-sheet`): oben die Zahl aus `wear_basis`, darunter Tacho + Wetter;
+    nie die Tacho-km gegen die Lebensdauer, sonst steht „1.303 von 2.000 km" neben „Überfällig".
+    Überfällig ist „Durch neues ersetzen" die Hauptaktion (`part-form [replaces]`: erst das neue
+    Teil anlegen und aufziehen, dann das alte ausmustern; scheitert das, liegt es im Regal).
+    **Kettenpflege:** Wachs und Öl schließen sich aus (`lubesConflict()`, in Checkliste und
+    „Teil oder Pflege hinzufügen"), Tauch- und Tropfwachs nicht. Vorhandenes bleibt stehen.
     **Vorne/hinten kommt aus dem Feld, nicht aus dem Namen**: `bike-diagram-component`
     liest `template_detail.position` (`front`/`rear`/leer). Vorher wurde die Seite per
     `display_name.includes('vorne')` erraten — ein umbenannter Slot landete damit auf dem

@@ -32,9 +32,9 @@
             </span>
           }
         </div>
-        @if (g.due().length) {
+        @if (due().length) {
           <app-reach-list
-            [items]="g.due()"
+            [items]="due()"
             [forecast]="forecast()"
             (opened)="g.openDue($event)"
             (done)="$event.interval && g.markDone($event.interval)"
@@ -51,12 +51,16 @@
         </div>
         <div class="tiles">
           @if (wheels(); as set) {
-            <a class="g-tile" [routerLink]="nav.to.wheels(g.bikeId())">
+            <a
+              class="g-tile"
+              [class.alarm]="set.status === 'critical'"
+              [routerLink]="nav.to.wheels(g.bikeId())"
+            >
               <span class="g-tile-title">Laufräder</span>
               <span class="g-row-sub">{{ set.label }}</span>
               <span class="g-tile-foot">
                 <span class="g-pill" [class]="set.status | warnClass">
-                  {{ set.status | warnLabel }}
+                  {{ set.top ?? (set.status | warnLabel) }}
                 </span>
                 @if (set.inCellar > 0) {
                   <span class="g-sub">{{ set.inCellar }} im Keller</span>
@@ -88,10 +92,12 @@
             </a>
           }
         </div>
-        <button type="button" class="g-btn wide ghost add" (click)="g.addingAssembly.set(true)">
-          <app-icon name="plus" [size]="16" />
-          Baugruppe hinzufügen
-        </button>
+        @if (g.canAddAssembly()) {
+          <button type="button" class="g-btn wide ghost add" (click)="g.addingAssembly.set(true)">
+            <app-icon name="plus" [size]="16" />
+            Baugruppe hinzufügen
+          </button>
+        }
       </section>
 
       <!-- Alt-Plätze ohne Baugruppe -->

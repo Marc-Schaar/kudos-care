@@ -10,7 +10,21 @@
     </label>
   </div>
 
-  @if (!isEdit()) {
+  @if (replaces(); as old) {
+    <label class="g-check">
+      <input type="checkbox" name="retireOld" [(ngModel)]="retireOld" />
+      <span>
+        Altes Teil ausmustern
+        <span class="g-row-sub">
+          @if (retireOld()) {
+            {{ old.label }} ist verschlissen und bleibt nur im Verlauf.
+          } @else {
+            {{ old.label }} kommt ins Regal und lässt sich wieder aufziehen.
+          }
+        </span>
+      </span>
+    </label>
+  } @else if (!isEdit()) {
     <label class="g-check">
       <input type="checkbox" name="mount" [(ngModel)]="mount" />
       <span>
@@ -88,7 +102,7 @@
   <div class="g-actions">
     <button type="button" class="g-btn ghost" (click)="cancelled.emit()">Abbrechen</button>
     <button type="submit" class="g-btn primary" [disabled]="saving()">
-      {{ saving() ? 'Speichert…' : 'Speichern' }}
+      {{ saving() ? 'Speichert…' : replaces() ? 'Ersetzen' : 'Speichern' }}
     </button>
   </div>
 </form>

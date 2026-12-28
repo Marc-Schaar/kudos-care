@@ -28,6 +28,15 @@ export interface Reach {
 const MIN_AXIS_KM = 100;
 const MAX_AXIS_KM = 1500;
 
+/** Schlüssel der Posten, die heute noch halten, nach der nächsten Fahrt aber überfällig sind. */
+export function failingNextRide(forecast: NextRideForecast | null): Set<string> {
+  return new Set(
+    (forecast?.items ?? [])
+      .filter((entry) => entry.status_then === 'critical' && entry.status_today !== 'critical')
+      .map((entry) => `${entry.kind}-${entry.id}`),
+  );
+}
+
 export function buildReach(items: DueItem[], forecast: NextRideForecast | null): Reach {
   const kmItems = items
     .filter((item) => item.left?.unit === 'km')
@@ -43,11 +52,7 @@ export function buildReach(items: DueItem[], forecast: NextRideForecast | null):
   const zero = overMax > 0 ? Math.min(45, Math.max(18, (overMax / (overMax + posMax)) * 100)) : 2;
   const ahead = 100 - zero;
 
-  const fails = new Set(
-    (forecast?.items ?? [])
-      .filter((entry) => entry.status_then === 'critical' && entry.status_today !== 'critical')
-      .map((entry) => `${entry.kind}-${entry.id}`),
-  );
+  const fails = failingNextRide(forecast);
 
   const rows = kmItems.map((item): ReachRow => {
     const value = item.left!.value;

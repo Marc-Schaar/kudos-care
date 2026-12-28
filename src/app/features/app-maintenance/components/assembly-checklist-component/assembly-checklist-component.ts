@@ -13,6 +13,7 @@ import {
   SpareComponent,
 } from '../../models/maintenance.models';
 import { BikeService } from '../../services/bike-service/bike-service';
+import { lubesConflict } from '../../shared/utils/utils';
 
 interface PartRow {
   template: ComponentTemplate;
@@ -177,6 +178,15 @@ export class AssemblyChecklistComponent implements OnInit {
         kudo: hint ? hint.confidence : null,
       };
     });
+    for (const row of this.intervalRows) this.dropConflicts(row);
+  }
+
+  /** Wachs oder Öl: das eine anzukreuzen nimmt das andere heraus. */
+  dropConflicts(chosen: IntervalRow) {
+    if (!chosen.include) return;
+    for (const row of this.intervalRows) {
+      if (lubesConflict(row.template.name, chosen.template.name)) row.include = false;
+    }
   }
 
   /** Kurzlabel für das Kudo-Badge einer Zeile. */

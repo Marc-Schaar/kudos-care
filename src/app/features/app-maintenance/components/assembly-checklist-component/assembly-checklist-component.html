@@ -152,7 +152,12 @@
       <div class="row-list">
         @for (row of intervalRows; track row.template.id) {
           <label class="row-option" [class.selected]="row.include">
-            <input type="checkbox" [(ngModel)]="row.include" [name]="'i-' + row.template.id" />
+            <input
+              type="checkbox"
+              [(ngModel)]="row.include"
+              (ngModelChange)="dropConflicts(row)"
+              [name]="'i-' + row.template.id"
+            />
             <div class="row-body">
               <span class="row-name">
                 {{ row.template.name }}

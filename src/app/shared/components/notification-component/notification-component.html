@@ -1,5 +1,10 @@
 @if (service.notification(); as note) {
   <div #toast popover="manual" role="status" class="toast {{ note.type }}">
-    {{ note.message }}
+    <span class="message">{{ note.message }}</span>
+    @if (note.action; as action) {
+      <button type="button" class="g-link-btn action" (click)="service.runAction()">
+        {{ action.label }}
+      </button>
+    }
   </div>
 }

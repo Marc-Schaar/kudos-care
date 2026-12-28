@@ -11,7 +11,7 @@ import { GarageSheets } from '../../components/garage-sheets/garage-sheets';
 import { BikeYearStats, HistoryEvent, NextRideForecast } from '../../models/maintenance.models';
 import { BikeGarage } from '../../services/bike-garage/bike-garage';
 import { BikeService } from '../../services/bike-service/bike-service';
-import { describeEvent } from '../../shared/utils/history';
+import { collapseSwitches, describeEvent } from '../../shared/utils/history';
 import { bikeVerdict, weatherBalance } from '../../shared/utils/showroom';
 
 /** Mehr Einträge zeigt der Showroom nicht: der ganze Verlauf hat seine eigene Seite. */
@@ -101,7 +101,7 @@ export class ShowroomPage {
       error: () => ours() && this.stats.set(null),
     });
     this.bikeService.fetchHistory(bikeId).subscribe({
-      next: (events) => ours() && this.recent.set(events.slice(0, RECENT_LIMIT)),
+      next: (events) => ours() && this.recent.set(collapseSwitches(events).slice(0, RECENT_LIMIT)),
       error: () => ours() && this.recent.set([]),
     });
   }

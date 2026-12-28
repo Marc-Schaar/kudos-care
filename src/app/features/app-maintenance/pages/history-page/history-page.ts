@@ -9,6 +9,7 @@ import { NavigationService } from '../../../../shared/services/navigation-servic
 import { HistoryEvent, HistoryEventKind } from '../../models/maintenance.models';
 import { BikeService } from '../../services/bike-service/bike-service';
 import {
+  collapseSwitches,
   describeEvent,
   filterHistory,
   groupByMonth,
@@ -53,7 +54,9 @@ export class HistoryPage {
   failed = signal(false);
   filter = signal<HistoryFilter>('all');
 
-  months = computed(() => groupByMonth(filterHistory(this.events() ?? [], this.filter())));
+  months = computed(() =>
+    groupByMonth(collapseSwitches(filterHistory(this.events() ?? [], this.filter()))),
+  );
 
   bikeName = computed(() => {
     const bike = this.bikeService.selectedBike();

@@ -13,6 +13,10 @@
   overflow-wrap: anywhere;
 }
 
+.edit {
+  flex: none;
+}
+
 .state {
   display: flex;
   align-items: center;

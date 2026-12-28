@@ -22,8 +22,10 @@ nav {
 }
 
 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   color: inherit;
-  padding-block: 0.35rem;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }

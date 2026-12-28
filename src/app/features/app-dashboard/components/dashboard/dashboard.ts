@@ -235,7 +235,18 @@ export class Dashboard implements OnInit {
 
   public markDone(interval: MaintenanceInterval) {
     this.bikeService.logInterval(interval.id).subscribe(() => {
-      this.notifications.show(`${interval.label}: erledigt.`, 'success');
+      this.notifications.show(`${interval.label}: erledigt.`, 'success', {
+        label: 'Rückgängig',
+        run: () => this.undoDone(interval),
+      });
+      this.reload();
+    });
+  }
+
+  /** Aus Versehen auf "Erledigt" getippt: der Toast bietet das Zurücknehmen an. */
+  private undoDone(interval: MaintenanceInterval) {
+    this.bikeService.undoIntervalLog(interval.id).subscribe(() => {
+      this.notifications.show(`${interval.label}: zurückgenommen.`, 'success');
       this.reload();
     });
   }

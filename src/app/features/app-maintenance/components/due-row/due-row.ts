@@ -38,7 +38,9 @@ import { WearMeter } from '../wear-meter/wear-meter';
             · <span class="weather">Tacho {{ km | number: '1.0-0' }} km</span>
           }
         </span>
-        @if (item().component; as part) {
+        @if (!meter()) {
+          <!-- Die Zahl oben genügt. -->
+        } @else if (item().component; as part) {
           <app-wear-meter class="meter" [part]="part" />
         } @else {
           <app-wear-meter class="meter" [ratio]="item().ratio" [status]="item().status" />
@@ -63,12 +65,11 @@ import { WearMeter } from '../wear-meter/wear-meter';
   styles: `
     :host {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
     }
 
     .row {
-      flex: 1 1 100%;
+      flex: 1 1 auto;
       min-width: 0;
       align-items: flex-start;
     }
@@ -120,18 +121,25 @@ import { WearMeter } from '../wear-meter/wear-meter';
 
     .done {
       flex: none;
-      margin: -0.25rem 0 0.7rem 2.3rem;
+      margin: 0 0.25rem 0 0;
     }
 
-    @media (min-width: 640px) {
+    /* Sehr schmal bräche der Titel neben dem Knopf mitten im Wort. */
+    @media (max-width: 359px) {
       :host {
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
       }
 
       .row {
-        flex: 1 1 auto;
+        flex: 1 1 100%;
       }
 
+      .done {
+        margin: -0.25rem 0 0.7rem 2.3rem;
+      }
+    }
+
+    @media (min-width: 640px) {
       .done {
         margin: 0 0.75rem 0 0;
       }
@@ -143,6 +151,11 @@ export class DueRow {
   link = input<RouteCommands | null>(null);
   /** Ohne Aktionen nur zum Ansehen: der Showroom zeigt, die Werkstatt erledigt. */
   actions = input(true);
+  /**
+   * Der Zettel der Werkstatt lässt das Lineal weg: seine km-Balken zeigen den Rest ab "jetzt",
+   * das Lineal den Verbrauch. Beides in einer Liste liest man falsch.
+   */
+  meter = input(true);
   /** Kurzer Zusatz vor dem Ort, z. B. warum ein noch gutes Teil schon in der Liste steht. */
   note = input<string | null>(null);
   opened = output<void>();

@@ -24,7 +24,7 @@ import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-s
 import { PartForm } from '../part-form/part-form';
 import { WearMeter } from '../wear-meter/wear-meter';
 
-type View = 'main' | 'edit' | 'check' | 'move' | 'delete';
+type View = 'main' | 'edit' | 'replace' | 'check' | 'move' | 'delete';
 
 /**
  * Alles zu einem einzelnen Teil: wie es steht, wo es war, und was man damit tun kann.
@@ -81,6 +81,10 @@ export class PartSheet {
   weatherText = signal<string | null>(null);
   weatherLoading = signal(false);
 
+  title = computed(() =>
+    this.view() === 'replace' ? `${this.slot().display_name} ersetzen` : this.component().label,
+  );
+
   statusLabel = computed(() => {
     const assembly = this.assembly();
     switch (this.component().status) {
@@ -103,15 +107,25 @@ export class PartSheet {
   );
 
   /**
-   * Nach einer Prüfung zählt der Status neu. Die Gesamtwerte gegen die Lebensdauer zeigten dann
-   * einen vollen Balken neben „in Ordnung“, deshalb steht dort der Stand seit der Prüfung.
+   * Die Zahl, nach der man handelt, von der Achse, die auch die Ampel bestimmt. Vorher standen hier
+   * die Tacho-km gegen die Lebensdauer: „1.303 km von 2.000 km“ neben „Überfällig“.
    */
-  sinceCheck = computed(() => {
+  headline = computed(() => {
     const component = this.component();
-    return component.wear_basis?.since_check
+    return component.wear_basis
       ? { detail: partDetail(component), remaining: partRemaining(component) }
       : null;
   });
+
+  sinceCheck = computed(() => !!this.component().wear_basis?.since_check);
+
+  /** Was `headline` schon sagt, steht darunter nicht noch einmal. */
+  showKm = computed(() => this.sinceCheck() || this.component().wear_basis?.unit !== 'km');
+  showDays = computed(
+    () =>
+      this.component().wear_days != null &&
+      (this.sinceCheck() || this.component().wear_basis?.unit !== 'days'),
+  );
 
   kmRatio = computed(() => {
     const component = this.component();
@@ -142,14 +156,14 @@ export class PartSheet {
   });
 
   /**
-   * Tacho und Wetter seit der Prüfung. Der Aufschlag ist die Differenz der gerundeten Zahlen,
+   * Tacho und Wetter hinter der Zahl oben. Der Aufschlag ist die Differenz der gerundeten Zahlen,
    * damit er sich mit den km daneben aufaddiert.
    */
-  weatherSinceCheck = computed(() => {
+  weatherShare = computed(() => {
     const component = this.component();
     const basis = component.wear_basis;
     const tacho = tachoKm(component);
-    if (!basis?.since_check || tacho === null) return null;
+    if (!basis || tacho === null) return null;
     return { tacho, extra: Math.round(basis.used) - Math.round(tacho) };
   });
 
@@ -264,6 +278,14 @@ export class PartSheet {
       },
       error: () => this.weatherLoading.set(false),
     });
+  }
+
+  onReplaced({ retired }: { retired: boolean }) {
+    this.notifications.show(
+      `Neues Teil ist drauf. ${this.component().label} ${retired ? 'ist ausgemustert' : 'liegt im Regal'}.`,
+      'success',
+    );
+    this.changed.emit();
   }
 
   onEdited() {

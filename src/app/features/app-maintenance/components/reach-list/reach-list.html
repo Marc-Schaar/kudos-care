@@ -1,6 +1,20 @@
+@if (first(); as item) {
+  <p class="first">
+    Zuerst: <strong>{{ item.title }}</strong
+    >, {{ item.remaining }}
+  </p>
+}
+
 @if (reach(); as view) {
   @if (view.rows.length) {
     <div class="chart" [style.--zero.%]="view.zero" [style.--next.%]="view.next">
+      <!-- Schmal stehen die Balken unter den Namen, eine Achse darüber träfe sie nicht. -->
+      <p class="key" aria-hidden="true">
+        <span class="key-now">jetzt</span>
+        @if (view.next !== null) {
+          <span class="key-next">nächste Fahrt ~{{ view.nextKm | number: '1.0-0' }} km</span>
+        }
+      </p>
       <p class="axis" aria-hidden="true">
         <span class="axis-track">
           <span class="now">jetzt</span>
@@ -11,7 +25,7 @@
       </p>
       <ul>
         @for (row of view.rows; track row.item.key) {
-          <li>
+          <li [class.with-done]="row.item.interval">
             <button type="button" class="g-row row" (click)="opened.emit(row.item)">
               <span class="name">
                 <span class="g-dot" [class]="row.item.status | warnClass"></span>
@@ -58,8 +72,24 @@
     }
     <div class="g-rows">
       @for (item of view.others; track item.key) {
-        <app-due-row [item]="item" (opened)="opened.emit(item)" (done)="done.emit(item)" />
+        <app-due-row
+          [item]="item"
+          [meter]="false"
+          (opened)="opened.emit(item)"
+          (done)="done.emit(item)"
+        />
       }
     </div>
+  }
+
+  @if (collapsible()) {
+    <button
+      type="button"
+      class="g-link-btn more"
+      [attr.aria-expanded]="expanded()"
+      (click)="expanded.set(!expanded())"
+    >
+      {{ expanded() ? 'Weniger anzeigen' : 'Alle ' + items().length + ' anzeigen' }}
+    </button>
   }
 }

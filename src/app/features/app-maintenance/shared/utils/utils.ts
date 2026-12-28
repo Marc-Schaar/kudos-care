@@ -344,11 +344,38 @@ function addPart(items: DueItem[], slot: ComponentSlot, assembly: BikeAssembly |
   });
 }
 
+/** Überfällig oder bald fällig: das, was auf den Zettel der Werkstatt gehört. */
+export function needsAttention(item: DueItem): boolean {
+  return item.status === 'warn' || item.status === 'critical';
+}
+
 /** Was es wert ist, oben zu stehen: über die Hälfte der Lebensdauer, oder schon mit Ampel. */
 export function relevantDue(items: DueItem[]): DueItem[] {
   return items.filter(
     (item) => (item.ratio ?? 0) >= 0.5 || item.status === 'warn' || item.status === 'critical',
   );
+}
+
+// ── Kettenpflege ─────────────────────────────────────────────────────────────
+
+/**
+ * Womit eine Pflege die Kette schmiert, null wenn sie es nicht tut. Am Namen erkannt wie im
+ * Backend (`views.py::_interval_kind_for_template`), der Katalog hat dafür kein Feld.
+ */
+export function chainLube(name: string): 'wax' | 'oil' | null {
+  const text = name.toLowerCase();
+  if (!text.includes('kette')) return null;
+  if (text.includes('wachs')) return 'wax';
+  return text.includes('öl') || text.includes('schmier') ? 'oil' : null;
+}
+
+/**
+ * Wachs hält nicht auf einer geölten Kette, beides zugleich gibt es also nicht. Tauch- und
+ * Tropfwachs schließen sich dagegen nicht aus: viele frischen zwischen zwei Bädern nach.
+ */
+export function lubesConflict(a: string, b: string): boolean {
+  const [first, second] = [chainLube(a), chainLube(b)];
+  return first !== null && second !== null && first !== second;
 }
 
 // ── Wohin ein Teil passt ─────────────────────────────────────────────────────

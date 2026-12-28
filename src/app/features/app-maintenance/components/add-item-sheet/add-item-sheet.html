@@ -71,6 +71,11 @@
           }
         </div>
       }
+      @if (lubeInTheWay(); as label) {
+        <p class="g-hint">
+          Die Kette läuft mit Wachs oder mit Öl. Zum Umsteigen lösche zuerst „{{ label }}“.
+        </p>
+      }
       <button type="button" class="g-btn wide" (click)="custom.set(true)">
         Etwas anderes eintragen
       </button>

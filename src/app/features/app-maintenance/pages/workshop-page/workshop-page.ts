@@ -7,13 +7,14 @@ import { NavigationService } from '../../../../shared/services/navigation-servic
 import { BikeHeader } from '../../components/bike-header/bike-header';
 import { BikeSetupStepperComponent } from '../../components/bike-setup-stepper-component/bike-setup-stepper-component';
 import { GarageSheets } from '../../components/garage-sheets/garage-sheets';
+import { failingNextRide } from '../../components/reach-list/reach';
 import { ReachList } from '../../components/reach-list/reach-list';
 import { BikeAssembly, BRAKE_LABELS, NextRideForecast } from '../../models/maintenance.models';
 import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
 import { WarnLabelPipe } from '../../pipes/warn-label/warn-label-pipe';
 import { BikeGarage } from '../../services/bike-garage/bike-garage';
 import { BikeService } from '../../services/bike-service/bike-service';
-import { partsLabel, worstStatus } from '../../shared/utils/utils';
+import { needsAttention, partsLabel, worstStatus } from '../../shared/utils/utils';
 
 /**
  * Die Werkstatt eines Rads beantwortet "was muss ich tun?". Oben der Zettel mit allem, was dran
@@ -47,6 +48,12 @@ export class WorkshopPage {
   /** Zugabe für die Achse; ohne Pro oder ohne genug Fahrten fehlt nur die gestrichelte Linie. */
   forecast = signal<NextRideForecast | null>(null);
 
+  /** Der Zettel: was rot oder gelb ist, dazu Grünes, das die nächste Fahrt nicht hält. */
+  due = computed(() => {
+    const fails = failingNextRide(this.forecast());
+    return this.g.allDue().filter((item) => needsAttention(item) || fails.has(item.key));
+  });
+
   /** Auf der Kachel einer Bremse steht, welche es ist. */
   brakeLabel(assembly: BikeAssembly): string | null {
     const { category, position } = assembly.group_detail;
@@ -79,10 +86,15 @@ export class WorkshopPage {
     const board = this.g.board();
     const entries = [...board.rad, ...board.keller];
     if (entries.length === 0) return null;
+    const mounted = new Set(
+      board.rad.flatMap((entry) => entry.members.filter((m) => m.is_active).map((m) => m.id)),
+    );
+    const top = this.g.due().find((item) => item.assembly && mounted.has(item.assembly.id));
     const onBike = board.rad.filter((entry) => entry.kind === 'wheelset');
     return {
       label: onBike.length > 0 ? `${onBike.map((e) => e.name).join(', ')} am Rad` : 'Nichts am Rad',
       inCellar: board.keller.length,
+      top: top?.title ?? null,
       status: worstStatus(board.rad.map((entry) => entry.status)),
     };
   });

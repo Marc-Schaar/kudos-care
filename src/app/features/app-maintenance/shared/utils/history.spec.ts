@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HistoryEvent, HistoryEventKind } from '../../models/maintenance.models';
-import { describeEvent, filterHistory, groupByMonth } from './history';
+import { collapseSwitches, describeEvent, filterHistory, groupByMonth } from './history';
 
 function event(kind: HistoryEventKind, date = '2026-11-20', extra: Partial<HistoryEvent> = {}) {
   return {
@@ -40,6 +40,46 @@ describe('describeEvent', () => {
     expect(describeEvent(event('assembly_retired', undefined, { title: 'Winter' }))).toBe(
       'Winter ausgemustert',
     );
+  });
+});
+
+describe('collapseSwitches', () => {
+  const wheel = (kind: HistoryEventKind, title: string, date = '2026-11-20') =>
+    event(kind, date, { title });
+  const lines = (events: HistoryEvent[]) => collapseSwitches(events).map(describeEvent);
+
+  it('macht aus einem Satzwechsel eine Zeile', () => {
+    expect(
+      lines([
+        wheel('parked', 'Alu vorne'),
+        wheel('parked', 'Alu hinten'),
+        wheel('mounted', 'Carbon vorne'),
+        wheel('mounted', 'Carbon hinten'),
+      ]),
+    ).toEqual(['Alu → Carbon gewechselt']);
+  });
+
+  it('nennt die Seite, wenn nur ein Laufrad gewechselt wurde', () => {
+    expect(lines([wheel('parked', 'Alu vorne'), wheel('mounted', 'Carbon vorne')])).toEqual([
+      'Alu vorne → Carbon vorne gewechselt',
+    ]);
+  });
+
+  it('rät bei mehreren Wechseln am selben Tag nicht, was wofür kam', () => {
+    const both = ['Alu vorne', 'Alu hinten', 'Carbon vorne', 'Carbon hinten'];
+    expect(
+      lines([...both.map((t) => wheel('parked', t)), ...both.map((t) => wheel('mounted', t))]),
+    ).toEqual(['Alu in den Keller', 'Carbon in den Keller', 'Alu aufgezogen', 'Carbon aufgezogen']);
+  });
+
+  it('lässt anderes und andere Tage unberührt', () => {
+    expect(
+      lines([
+        wheel('mounted', 'Alu vorne', '2026-11-20'),
+        event('installed', '2026-11-20'),
+        wheel('mounted', 'Alu vorne', '2026-11-01'),
+      ]),
+    ).toEqual(['Alu vorne aufgezogen', 'Kette eingebaut', 'Alu vorne aufgezogen']);
   });
 });
 

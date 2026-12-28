@@ -8,10 +8,51 @@ ul {
   list-style: none;
 }
 
-li {
+.first {
+  margin-bottom: 0.5rem;
+  font-size: var(--t-sm);
+}
+
+/* Legende zu den beiden Linien in der Spur, gleich gezeichnet wie dort. */
+.key {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  gap: 0.25rem 1.25rem;
+  padding: 0.25rem 0 0.35rem;
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+
+.key span::before {
+  content: '';
+  display: inline-block;
+  height: 0.9rem;
+  margin-inline-end: 0.4rem;
+  vertical-align: middle;
+}
+
+.key-now::before {
+  border-left: 2px solid var(--text);
+}
+
+.key-next::before {
+  border-left: 2px dashed var(--border-strong);
+}
+
+.more {
+  display: block;
+  width: 100%;
+  color: var(--text);
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* "Erledigt" liegt rechts über der Zeile, die Spur darunter behält die volle Breite: so steht
+   "jetzt" bei jedem Posten an derselben Stelle. */
+li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 
 li + li {
@@ -19,7 +60,8 @@ li + li {
 }
 
 .row {
-  flex: 1 1 100%;
+  grid-column: 1 / -1;
+  grid-row: 1;
   min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -122,7 +164,30 @@ li + li {
 }
 
 .done {
-  margin: 0 0 0.7rem 2.3rem;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  margin: 0.7rem 0.25rem 0 0;
+}
+
+.with-done .name,
+.with-done .value {
+  padding-right: 5.5rem;
+}
+
+/* Sehr schmal bräche der Titel neben dem Knopf mitten im Wort. */
+@container (max-width: 17rem) {
+  .with-done .name,
+  .with-done .value {
+    padding-right: 0;
+  }
+
+  .done {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+    margin: 0 0 0.7rem 2.3rem;
+  }
 }
 
 /* Die Achsenbeschriftung braucht dieselben Spalten wie die Zeilen, die gibt es erst breit. */
@@ -137,34 +202,22 @@ li + li {
   font-weight: 600;
 }
 
-@container (min-width: 26rem) {
-  .row {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .track {
-    grid-row: 2;
-  }
-
-  .value {
-    grid-column: 2;
-    grid-row: 1;
-    max-width: 9rem;
-    margin-inline-start: 0;
-    text-align: right;
-  }
-}
-
 @container (min-width: 44rem) {
   /* Feste Spuren, damit "jetzt" in jeder Zeile an derselben Stelle steht, auch neben "Erledigt". */
   li {
-    display: grid;
     grid-template-columns: minmax(0, 1fr) 6rem;
   }
 
+  .key {
+    display: none;
+  }
+
+  .with-done .name,
+  .with-done .value {
+    padding-right: 0;
+  }
+
   .row {
-    grid-column: 1 / -1;
-    grid-row: 1;
     grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) 11rem;
     padding-right: 6.5rem;
   }
@@ -176,11 +229,13 @@ li + li {
 
   .value {
     grid-column: 3;
+    grid-row: 1;
+    margin-inline-start: 0;
+    text-align: right;
   }
 
   .done {
-    grid-column: 2;
-    grid-row: 1;
+    align-self: center;
     justify-self: end;
     margin: 0 0.75rem 0 0;
   }

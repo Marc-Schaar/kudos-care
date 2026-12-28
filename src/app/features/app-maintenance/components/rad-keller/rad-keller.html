@@ -1,7 +1,7 @@
 <ng-template #tag let-entry let-inKeller="inKeller">
   <article class="g-tag" [class.keller]="inKeller">
     <header class="tag-head">
-      <h4 class="g-tag-name">{{ entry.name }}</h4>
+      <h3 class="g-tag-name">{{ entry.name }}</h3>
       @if (entry.partial) {
         <span class="g-sub">nur teilweise</span>
       }
@@ -55,7 +55,7 @@
 
 <div class="rk" role="group" aria-label="Was am Rad ist und was im Keller liegt">
   <section class="side rad" aria-labelledby="rk-rad">
-    <h3 class="g-side-title" id="rk-rad">Am Rad</h3>
+    <h2 class="g-side-title" id="rk-rad">Am Rad</h2>
     <div class="stack">
       @for (entry of board().rad; track entry.key) {
         <ng-container *ngTemplateOutlet="tag; context: { $implicit: entry, inKeller: false }" />
@@ -70,12 +70,12 @@
   </div>
 
   <section class="side keller" aria-labelledby="rk-keller">
-    <h3 class="g-side-title" id="rk-keller">
+    <h2 class="g-side-title" id="rk-keller">
       Im Keller
       @if (board().keller.length > 0) {
         <span class="g-sub">sammelt keine km</span>
       }
-    </h3>
+    </h2>
     <div class="stack">
       @for (entry of board().keller; track entry.key) {
         <ng-container *ngTemplateOutlet="tag; context: { $implicit: entry, inKeller: true }" />

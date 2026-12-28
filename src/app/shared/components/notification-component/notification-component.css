@@ -16,6 +16,23 @@
   max-width: min(320px, calc(100vw - 2rem));
 }
 
+.toast:has(.action) {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.25rem;
+}
+
+.message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.action {
+  flex: none;
+  min-width: 2.75rem;
+}
+
 .toast.success {
   border-left-color: var(--ok);
 }

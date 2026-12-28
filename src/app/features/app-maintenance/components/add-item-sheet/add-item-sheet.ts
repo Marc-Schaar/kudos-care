@@ -4,6 +4,7 @@ import { switchMap } from 'rxjs';
 import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
 import { BikeAssembly, ComponentTemplate, MaintenanceKind } from '../../models/maintenance.models';
 import { BikeService } from '../../services/bike-service/bike-service';
+import { lubesConflict } from '../../shared/utils/utils';
 import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-sheet';
 
 /**
@@ -36,10 +37,30 @@ export class AddItemSheet {
     return this.assembly().group_detail.parts.filter((template) => !present.has(template.id));
   });
 
-  missingConsumables = computed(() => {
+  private missing = computed(() => {
     const present = new Set(this.assembly().intervals.map((interval) => interval.template));
     return this.assembly().group_detail.consumables.filter((template) => !present.has(template.id));
   });
+
+  /** Die eingetragene Kettenpflege, mit der sich diese hier nicht verträgt (Wachs oder Öl). */
+  private conflictOf(template: ComponentTemplate): string | null {
+    // Erst der Katalogname: ein umbenanntes Intervall bleibt trotzdem Wachs oder Öl.
+    const names = new Map(this.assembly().group_detail.consumables.map((t) => [t.id, t.name]));
+    const other = this.assembly().intervals.find((interval) =>
+      lubesConflict(names.get(interval.template ?? -1) ?? interval.label, template.name),
+    );
+    return other?.label ?? null;
+  }
+
+  missingConsumables = computed(() => this.missing().filter((t) => !this.conflictOf(t)));
+
+  /** Warum Wachs oder Öl hier fehlt; sonst sucht man es vergeblich. */
+  lubeInTheWay = computed(
+    () =>
+      this.missing()
+        .map((template) => this.conflictOf(template))
+        .find((label) => label !== null) ?? null,
+  );
 
   add(template: ComponentTemplate) {
     this.busy.set(true);

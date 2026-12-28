@@ -1,10 +1,19 @@
-<app-bottom-sheet [title]="component().label" (closed)="closed.emit()">
+<app-bottom-sheet [title]="title()" (closed)="closed.emit()">
   @switch (view()) {
     @case ('edit') {
       <app-part-form
         [slot]="slot()"
         [component]="component()"
         (saved)="onEdited()"
+        (cancelled)="view.set('main')"
+      />
+    }
+
+    @case ('replace') {
+      <app-part-form
+        [slot]="slot()"
+        [replaces]="component()"
+        (replaced)="onReplaced($event)"
         (cancelled)="view.set('main')"
       />
     }
@@ -115,42 +124,44 @@
         </div>
 
         <!-- Die Zahlen, um die es geht -->
-        @if (sinceCheck(); as check) {
+        @if (headline(); as head) {
           <div class="axis">
-            <div class="axis-text">
-              <strong>{{ check.remaining }}</strong>
-              <span>{{ check.detail }}</span>
+            <div class="axis-text lead">
+              <strong [class]="component().warn_status_overall | warnClass">{{
+                head.remaining
+              }}</strong>
+              <span>{{ head.detail }}</span>
             </div>
             <app-wear-meter [part]="component()" />
-            @if (weatherSinceCheck(); as share) {
+            @if (sinceCheck() && weatherShare(); as share) {
               <p class="g-hint">
-                Tacho {{ share.tacho | number: '1.0-0' }} km, Wetter +{{
-                  share.extra | number: '1.0-0'
-                }}
-                km
+                {{ share.tacho | number: '1.0-0' }} km gefahren +
+                {{ share.extra | number: '1.0-0' }} km Wetter
               </p>
             }
           </div>
         }
-        <div class="axis">
-          <div class="axis-text">
-            <strong>{{ component().wear_km | number: '1.0-0' }} km</strong>
-            @if (sinceCheck()) {
-              <span>insgesamt</span>
-            } @else if (component().effective_warn_km) {
-              <span>von {{ component().effective_warn_km | number: '1.0-0' }} km</span>
+        @if (showKm()) {
+          <div class="axis">
+            <div class="axis-text">
+              <strong>{{ component().wear_km | number: '1.0-0' }} km</strong>
+              @if (sinceCheck()) {
+                <span>insgesamt</span>
+              } @else if (component().effective_warn_km) {
+                <span>von {{ component().effective_warn_km | number: '1.0-0' }} km</span>
+              }
+            </div>
+            @if (!sinceCheck() && kmRatio() != null) {
+              <app-wear-meter
+                [ratio]="kmRatio()"
+                [weatherRatio]="weatherKmRatio()"
+                [status]="kmStatus()"
+              />
             }
           </div>
-          @if (!sinceCheck() && kmRatio() != null) {
-            <app-wear-meter
-              [ratio]="kmRatio()"
-              [weatherRatio]="weatherKmRatio()"
-              [status]="kmStatus()"
-            />
-          }
-        </div>
+        }
 
-        @if (component().wear_days != null) {
+        @if (showDays()) {
           <div class="axis">
             <div class="axis-text">
               <strong>{{ component().wear_days }} Tage</strong>
@@ -169,8 +180,14 @@
         @if (weatherExtra() > 0) {
           <div class="weather">
             <p class="g-hint">
-              Wetter zählt {{ sinceCheck() ? 'insgesamt ' : '' }}wie
-              {{ weatherExtra() | number: '1.0-0' }} km zusätzlich.
+              @if (sinceCheck()) {
+                Wetter zählt insgesamt wie {{ weatherExtra() | number: '1.0-0' }} km zusätzlich.
+              } @else if (weatherShare(); as share) {
+                {{ share.tacho | number: '1.0-0' }} km gefahren +
+                {{ share.extra | number: '1.0-0' }} km Wetter.
+              } @else {
+                Wetter zählt wie {{ weatherExtra() | number: '1.0-0' }} km zusätzlich.
+              }
               @if (!weatherText()) {
                 <button
                   type="button"
@@ -196,9 +213,22 @@
         <div class="g-actions">
           @switch (component().status) {
             @case ('mounted') {
-              <button type="button" class="g-btn primary" (click)="view.set('check')">
-                Prüfen / Freigeben
-              </button>
+              <!-- Überfällig heißt meist: neu. Sonst ist Prüfen der nächste Schritt. -->
+              @if (component().warn_status_overall === 'critical') {
+                <button type="button" class="g-btn primary" (click)="view.set('replace')">
+                  Durch neues ersetzen
+                </button>
+                <button type="button" class="g-btn" (click)="view.set('check')">
+                  Prüfen / Freigeben
+                </button>
+              } @else {
+                <button type="button" class="g-btn primary" (click)="view.set('check')">
+                  Prüfen / Freigeben
+                </button>
+                <button type="button" class="g-btn" (click)="view.set('replace')">
+                  Durch neues ersetzen
+                </button>
+              }
               <button type="button" class="g-btn" [disabled]="busy()" (click)="unmount()">
                 Abnehmen
               </button>

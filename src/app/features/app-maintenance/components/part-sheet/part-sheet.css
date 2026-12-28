@@ -26,6 +26,23 @@
   color: var(--text);
 }
 
+.lead {
+  flex-wrap: wrap;
+}
+
+.lead strong {
+  font-size: var(--t-2xl);
+  line-height: 1.1;
+}
+
+.lead .status-warn {
+  color: var(--warn);
+}
+
+.lead .status-critical {
+  color: var(--critical);
+}
+
 .weather {
   display: flex;
   flex-direction: column;

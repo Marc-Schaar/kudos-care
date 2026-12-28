@@ -11,7 +11,13 @@ import {
   ComponentSlot,
   MaintenanceInterval,
 } from '../../models/maintenance.models';
-import { BoardEntry, buildBoard, DueItem, garageDue, relevantDue } from '../../shared/utils/utils';
+import {
+  BoardEntry,
+  buildBoard,
+  DueItem,
+  garageDue,
+  needsAttention,
+} from '../../shared/utils/utils';
 import { BikeService } from '../bike-service/bike-service';
 
 export interface OpenPart {
@@ -86,15 +92,20 @@ export class BikeGarage {
   allDue = computed(() => garageDue(this.garage()));
 
   /** Was wirklich Aufmerksamkeit braucht, Dringendstes zuerst. */
-  due = computed(() => relevantDue(this.allDue()));
+  due = computed(() => this.allDue().filter(needsAttention));
 
   criticalCount = computed(() => this.allDue().filter((i) => i.status === 'critical').length);
   warnCount = computed(() => this.allDue().filter((i) => i.status === 'warn').length);
-  /** Was wirklich offen ist: überfällig oder bald. Grünes in der Liste zählt nicht mit. */
+  /** Was wirklich offen ist: überfällig oder bald. */
   openCount = computed(() => this.criticalCount() + this.warnCount());
 
   /** Gute Teile, deren Laufrad ausgemustert wurde: die brauchen einen neuen Platz. */
   orphans = computed(() => (this.garage()?.spare_components ?? []).filter((s) => s.orphaned));
+
+  /** Bereiche, die sich noch anlegen lassen. Laufräder haben ihren eigenen Weg. */
+  canAddAssembly = computed(() =>
+    (this.garage()?.available_groups ?? []).some((group) => group.kind === 'area'),
+  );
 
   retired = computed(() => this.garage()?.retired_assemblies ?? []);
   ungrouped = computed(() => this.garage()?.ungrouped_slots ?? []);
@@ -160,7 +171,18 @@ export class BikeGarage {
 
   markDone(interval: MaintenanceInterval) {
     this.bikeService.logInterval(interval.id).subscribe(() => {
-      this.notifications.show(`${interval.label}: erledigt.`, 'success');
+      this.notifications.show(`${interval.label}: erledigt.`, 'success', {
+        label: 'Rückgängig',
+        run: () => this.undoDone(interval),
+      });
+      this.reload();
+    });
+  }
+
+  /** Aus Versehen auf "Erledigt" getippt: der Toast bietet das Zurücknehmen an. */
+  private undoDone(interval: MaintenanceInterval) {
+    this.bikeService.undoIntervalLog(interval.id).subscribe(() => {
+      this.notifications.show(`${interval.label}: zurückgenommen.`, 'success');
       this.reload();
     });
   }
