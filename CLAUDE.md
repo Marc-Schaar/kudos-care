@@ -74,7 +74,7 @@ features/
     Bühnenzeit `t`, und läuft über direkte DOM-Zugriffe in einem rAF-Loop, der nur läuft,
     solange sich etwas bewegt. Signals nur für die Regler.
     **`models/wear-formula.ts` ist eine Kopie** von `WeatherWearCalculator` plus den
-    Koeffizienten aus Migration `0006` im Backend, weil die Seite ohne Anmeldung rechnet
+    Koeffizienten aus den Migrationen `0006` und `0028` (Bremsen) im Backend, weil die Seite ohne Anmeldung rechnet
     und es keinen öffentlichen Endpoint gibt: ändert sich die Formel dort, hier nachziehen.
     Die Fahrten in `models/sample-season.ts` sind erfunden und auf der Seite so
     gekennzeichnet; die Zahlen in den Sätzen ("Noch 460 km") werden daraus berechnet, nicht

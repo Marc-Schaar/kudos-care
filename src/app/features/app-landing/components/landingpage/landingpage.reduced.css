@@ -186,12 +186,9 @@
   .kc-hero__title {
     display: block;
   }
-  .kc-hero__title span {
-    display: block;
-  }
+  .kc-hero__title span:first-child,
   .kc-hero__title span:last-child {
-    position: static;
-    margin-top: 0;
+    padding-inline: 0;
   }
   .kc-hero__l p,
   .kc-hero__l .kc-cta,

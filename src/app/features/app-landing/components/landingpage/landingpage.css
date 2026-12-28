@@ -175,6 +175,10 @@
   text-align: right;
   text-wrap: balance;
 }
+/* Nur am Telefon, siehe landingpage.responsive.css. */
+.kc-hero__br {
+  display: none;
+}
 .kc-hero__l,
 .kc-hero__r {
   position: absolute;

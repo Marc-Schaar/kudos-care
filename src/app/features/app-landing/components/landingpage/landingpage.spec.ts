@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { rideMultiplier } from '../../models/wear-formula';
 import { Landingpage } from './landingpage';
 
 /**
@@ -25,6 +26,11 @@ describe('Landingpage', () => {
     expect(page.wearAtEnd).toBe('2.294');
     expect(page.kmAtEnd).toBe('1.540');
     expect(page.kmLeft).toBe('460');
+  });
+
+  it('sagt "deutlich schneller" nur, solange die Formel das schon bei leichtem Regen hergibt', () => {
+    const light = { precipitation: 0.5, temperature: 15, windSpeed: 10 };
+    expect(rideMultiplier(light, 'drivetrain').multiplier).toBeGreaterThan(1.5);
   });
 
   it('zeigt am Ende der Saison nur die Kette als überfällig', () => {

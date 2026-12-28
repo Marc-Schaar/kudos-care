@@ -665,7 +665,9 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     }
 
     // Der Hinweis bleibt die ganze Fahrt über stehen und geht erst, wenn das Papier schrumpft.
-    const hintGone = t > HINT_END;
+    // Auf kurzen Telefonen macht er den Reglern Platz, dort füllt der Kleintext das Papier.
+    const crowded = stacked && this.stageH <= 700 && t > 6.1 && t < COMPARE_START;
+    const hintGone = t > HINT_END || crowded;
     if (this.hint && hintGone !== this.hintGone) {
       this.hintGone = hintGone;
       this.hint.classList.toggle('is-gone', hintGone);
@@ -867,7 +869,9 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     this.out['wear'].textContent = this.wearAtEnd;
     this.out['km'].textContent = this.kmAtEnd;
     this.out['status'].textContent = STATUS_LABELS.critical;
-    this.out['factor'].textContent = '×2,0';
+    const lastRide = SAMPLE_RIDES[SAMPLE_RIDES.length - 1];
+    this.out['factor'].textContent =
+      `×${de1.format(rideMultiplier(lastRide, 'drivetrain').multiplier)}`;
     this.out['ride'].textContent = `${SAMPLE_RIDES.length} Beispielfahrten`;
     this.barWear.style.transform = 'scaleX(1.02)';
     this.barKm.style.transform = `scaleX(${SEASON_KM / this.chainWarnKm})`;
