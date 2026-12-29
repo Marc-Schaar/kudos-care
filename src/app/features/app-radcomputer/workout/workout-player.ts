@@ -28,11 +28,15 @@ interface StoredWorkout {
   intensity: number;
 }
 
+const round5 = (watts: number): number => Math.round(watts / 5) * 5;
+
 export function describeTarget(step: WorkoutStep, spoken = false): string {
   const unit = spoken ? ' Watt' : ' W';
   if (step.fromW == null || step.toW == null) return 'frei fahren';
   if (step.fromW === step.toW) return `${step.fromW}${unit}`;
-  return spoken ? `von ${step.fromW} auf ${step.toW} Watt` : `${step.fromW} → ${step.toW} W`;
+  // Gesprochen auf 5 W gerundet: „von 143 auf 187“ kann sich auf dem Rad keiner merken.
+  if (spoken) return `von ${round5(step.fromW)} auf ${round5(step.toW)} Watt`;
+  return `${step.fromW} → ${step.toW} W`;
 }
 
 /**

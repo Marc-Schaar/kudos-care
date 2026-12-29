@@ -17,6 +17,8 @@ const OFF_ROUTE_FIXES = 5;
 const REROUTE_EVERY_MS = 30000;
 
 const lowerFirst = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
+/** „Rechts abbiegen auf Hauptstraße“ → „rechts abbiegen“ (Straßennamen: `route-planner.ts`) */
+const withoutStreet = (s: string): string => lowerFirst(s.replace(/ auf .*$/, ''));
 
 /** Führt entlang einer Route: Fortschritt, nächster Hinweis, Ansagen, Neuberechnung. */
 @Injectable({ providedIn: 'root' })
@@ -117,6 +119,7 @@ export class RouteGuide {
       to
         ? `Route berechnet: ${speakDistance(route.lengthM, false)} bis ${to.name.split(',')[0]}`
         : `Route geladen: ${route.name}`,
+      { short: to ? 'Route berechnet' : 'Route geladen' },
     );
   }
 
@@ -179,6 +182,7 @@ export class RouteGuide {
     if (state < 2 && p.cueDistM <= near) {
       this.said.set(cue.index, 2);
       this.audio.say(cue.kind === 'arrive' ? 'Ziel erreicht' : `Jetzt ${lowerFirst(cue.text)}`, {
+        short: `Jetzt ${withoutStreet(cue.text)}`,
         tone: 'go',
         urgent: true,
       });
@@ -187,6 +191,7 @@ export class RouteGuide {
       const dist = speakDistance(p.cueDistM);
       this.audio.say(
         cue.kind === 'arrive' ? `Ziel in ${dist}` : `In ${dist} ${lowerFirst(cue.text)}`,
+        { short: `In ${dist} ${withoutStreet(cue.text)}` },
       );
     }
   }

@@ -189,9 +189,6 @@
       </div>
       <p class="hint">
         {{ hintFor(audioChoices, s.audio) }}
-        @if (s.audio === 'speech' && !audio.speechSupported) {
-          Dieser Browser hat keine Sprachausgabe, die App nutzt stattdessen Töne.
-        }
       </p>
     </fieldset>
     @if (s.audio !== 'off') {

@@ -650,6 +650,13 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   wird nur durch 1,2 s Halten auf dem Schloss. Die Shell blockt zusätzlich Pinch-Zoom
   (`gesturestart`), Doppeltipp und Kontextmenü, die Fahrtseite hat `touch-action: none`.
   Vollbild nur per Feature-Erkennung: iPhone-Browser erlauben es für Seiten nicht.
+- **Ansagen** (`AudioFeedback.say()`): eigene Stimme aus Aufnahmen, vorab mit Piper erzeugt
+  (Stimme „Thorsten“, CC0), damit sie ohne Netz und ohne Wartezeit kommen. `core/voice-phrases.ts`
+  listet alle Stücke, `core/voice-pack.ts` setzt eine Ansage aus den längsten zusammen, die Datei
+  liegt unter `public/voice/`. Fehlt ein Wort, spricht die Systemstimme die ganze Ansage; Namen
+  (Straße, Ziel) lässt `short` weg. **Neuer Ansagetext → Wortliste ergänzen und Paket neu bauen**
+  (`tools/voice/README.md`). Läuft über Web Audio: mischt sich mit Musik, auf dem iPhone im
+  Stummmodus still.
 - **Klingel**: `AudioFeedback.bell()` (Web Audio; mischt sich mit Musik, bleibt im
   iOS-Stummmodus aber still), als Taste in der Bedienleiste (`bellButton`), auf der Karte
   und als Datenfeld. 14 Klänge (`Settings.bellSound`, `core/bell-sounds.ts`): Aufnahmen
