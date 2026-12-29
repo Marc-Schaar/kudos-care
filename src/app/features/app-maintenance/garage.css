@@ -880,6 +880,32 @@
   border: 0;
 }
 
+/* Seltenes hinter einem Wort: "Mehr", "Weitere Angaben". */
+.g-more {
+  border-top: 1px solid var(--border);
+}
+
+.g-more summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  font-size: var(--t-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Als Flex-Zeile zeigt summary kein Dreieck mehr, darum ein eigenes. */
+.g-more summary::before {
+  content: '';
+  border-left: 0.35rem solid currentColor;
+  border-block: 0.3rem solid transparent;
+}
+
+.g-more[open] summary::before {
+  rotate: 90deg;
+}
+
 .g-danger-zone {
   display: flex;
   flex-direction: column;

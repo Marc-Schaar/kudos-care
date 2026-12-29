@@ -162,28 +162,29 @@ features/
     Abmelden, Konto löschen. War ein Dropdown im Benutzermenü.
   app-dashboard/                — Startseite nach Login. Oben **ein Befund-Satz**
     (`verdict.ts::buildVerdict`, getestet): zählt überfällige *Dinge*, nicht Räder (vorher
-    "1 überfällig" neben "6 überfällig" auf der Rad-Seite). Darunter die Werkstattzeichnung
-    des dringendsten Rads (Umschalter bei mehreren), "Als Nächstes dran" mit `Erledigt`,
-    Strichliste und letzte Fahrten. Lädt dafür `assemblies/` je aktivem Rad; ein Rad, das
+    "1 überfällig" neben "6 überfällig" auf der Rad-Seite). Darunter der **Zettel „Zu tun"
+    über alle Räder** (`app-todo-list`, siehe Werkstatt; der Radname steht nur dabei, wenn
+    mehrere Räder etwas haben), dann „Räder" (je Rad eine Zeile mit offenen Posten, ohne Teile
+    „Einrichten"), „Nächste Fahrt" und „Gefahren" mit Strichliste, drei Fahrten, „Fahrt
+    hinzufügen" und Strava-Abgleich. Teil- und Pflegeblatt gehen hier direkt auf. Die
+    Werkstattzeichnung steht nur im Showroom. Lädt `assemblies/` je aktivem Rad; ein Rad, das
     nicht lädt, blendet die übrigen nicht aus: der Satz nennt dann die geladenen beim Namen
     (`buildVerdict(entries, missing)`), das fehlende steht als eigene Zeile darunter.
-    **Nächste Fahrt** (`components/next-ride`, Logik in `forecast.ts`, getestet) unter der
-    Zeichnung: "In 3 Tagen fährst du wahrscheinlich wieder, rund 46 km" plus "Vor der
-    nächsten Fahrt prüfen". Daten aus `GET bikes/<id>/next-ride/`, getrennt von
-    `assemblies/` geladen (Zugabe, darf die Zeichnung nicht aufhalten). Der Server liefert
-    nur Schlüssel + `status_today`/`status_then`; Titel, Baugruppe und Restwert kommen aus
-    den vorhandenen `DueItem`s (`part-<id>`/`interval-<id>`), damit ein Teil nicht an zwei
-    Stellen verschieden heißt. Gelistet wird nur, was die Fahrt **neu** über eine Grenze
-    schiebt — schon heute Fälliges steht in "Als Nächstes dran". Unter der Maßlinie
-    steht der **Wetterbericht für den Fahrtag** (`weather.ts`, getestet) als Randnotiz im
-    Wetter-Blau `--rain`: Wetter im Fahrfenster plus ein Satz, was es fürs Rad heißt
-    (serverseitig formuliert, `forecast.weather.report.wear.text`). Gleiche Wortwahl wie
-    die Vorhersage-Mail (`presentation.py::weather_note` im Backend) — beide nachziehen.
-    Nur `consent_required` bekommt einen Hinweis, andere Gründe ohne Bericht bleiben still. Die **Maßlinie ist
-    zeitmaßstäblich** bis `RULER_DAYS` (14), darüber Bruchkante wie beim Verschleiß-Lineal;
-    links Lime = heute, rechts die Ampel-Form des Rads am Fahrtag. Bei `is_overdue`
-    (Pause) keine Linie und kein "heute", sondern "Nach deinem Rhythmus wärst du schon
-    wieder dran". Ohne genug Fahrten ein leiser Hinweis, wie viele noch fehlen.
+    **Nächste Fahrt** (`components/next-ride`, Logik in `forecast.ts`, getestet) ist **eine
+    Karte mit wenigen Zeilen für das Rad, das als Nächstes fährt**: wann und wie weit, Wetter,
+    „Danach überfällig: Kette." Daten aus `GET bikes/<id>/next-ride/`, getrennt von
+    `assemblies/` geladen (Zugabe, darf den Zettel nicht aufhalten). Der Server liefert nur
+    Schlüssel + `status_today`/`status_then`; Titel und Restwert kommen aus den vorhandenen
+    `DueItem`s (`part-<id>`/`interval-<id>`), damit ein Teil nicht an zwei Stellen verschieden
+    heißt. Genannt wird nur, was die Fahrt **neu** über eine Grenze schiebt; schon heute
+    Fälliges steht auf dem Zettel. Der **Wetterbericht für den Fahrtag** (`weather.ts`,
+    getestet) hat dieselbe Wortwahl wie die Vorhersage-Mail (`presentation.py::weather_note`
+    im Backend), beide nachziehen; der Verschleiß-Satz kommt fertig vom Server
+    (`forecast.weather.report.wear.text`) und erscheint nur, wenn das Wetter etwas kostet.
+    `[explain]` (Showroom) zeigt zusätzlich, woher die Schätzung kommt, und den Hinweis auf die
+    fehlende Wetter-Einwilligung. Bei `is_overdue` (Pause) kein "heute", sondern "Nach deinem
+    Rhythmus wärst du schon wieder dran". Ohne genug Fahrten ein leiser Hinweis, wie viele noch
+    fehlen.
   app-activity/                 — Strava Activity List/Detail, Map, Wetter-Overlay,
     Aero-Karte (`components/aero-card`, lädt selbst `GET activities/<id>/aero/`, versteckt
     sich ohne Leistungsmesser; Hauptaussage ist der Positionsvergleich mit ± und Watt/Zeit,
@@ -300,9 +301,8 @@ features/
     gehandelt wird; sie kommt wie `partDetail()` aus **`wear_basis`** vom Backend, nie aus
     `wear_km` gegen `effective_warn_km` (nach einer Freigabe stünde sonst „drüber“ neben Grün).
     `garageDue()` baut die Liste aus derselben Menge wie die Ampel, also samt Teilen ohne
-    Baugruppe (`DueItem.assembly` ist dann `null`). `due-row` ist die gemeinsame
-    Zeile für Start, Showroom und Werkstatt; `[actions]="false"` blendet „Erledigt" aus,
-    `[meter]="false"` das Lineal. **„Erledigt" wirkt sofort**, dafür trägt der Toast
+    Baugruppe (`DueItem.assembly` ist dann `null`). `due-row` ist die
+    Zeile des Zettels auf Start und Werkstatt. **„Erledigt" wirkt sofort**, dafür trägt der Toast
     „Rückgängig" (`NotificationService.show(..., action)`, 8 s; `DELETE intervals/<id>/log/`).
     **Showroom und Werkstatt:** ein Rad hat zwei Seiten, getrennt nach der Frage, mit der
     man kommt. Jede Ansicht beantwortet **eine** Frage, je tiefer, desto kleiner.
@@ -310,7 +310,7 @@ features/
     hinter sich?" und **verändert nichts**: Zeichnung, ein Befund-Satz mit dem Knopf „In die
     Werkstatt" daneben (`shared/utils/showroom.ts::bikeVerdict`, getestet; bewusst kein
     „fahrbereit", das weiß die App nicht; nennt die bald fälligen Dinge beim Namen),
-    „Nächste Fahrt" (die `app-next-ride` des Dashboards, volle Breite), die **Jahresbilanz**
+    „Nächste Fahrt" (die `app-next-ride` des Dashboards, mit `[explain]`), die **Jahresbilanz**
     (`GET bikes/<id>/stats/`: km, Fahrten, nasse Fahrten, Wetteraufschlag der am stärksten
     getroffenen Kategorie je Treiber, Sätze in `showroom.ts::weatherBalance`), **„Zuletzt am
     Rad"** (die letzten drei Einträge aus `history/`) und Kudos Zustandsbericht. „Am Rad:
@@ -321,14 +321,18 @@ features/
     in den Showroom kommt, sollte etwas zeigen, das die Werkstatt nicht zeigt. Ein Rad ohne
     Teile schickt von hier in die Werkstatt.
     `pages/workshop-page` (`bikes/:id/werkstatt`) beantwortet „was muss ich tun?": oben
-    „Als Nächstes dran" als **Zettel** (`.g-paper`, `components/reach-list`): alle km-Posten
-    auf **einer** Achse „wie weit komme ich noch" mit der nächsten Fahrt als Marke (Rechnung
-    in `reach.ts`, getestet; „hält die nächste Fahrt nicht" kommt aus der Server-Prognose),
-    Posten nach Tagen getrennt darunter und ohne Balken (deren Lineal zeigt den Verbrauch, die
-    km-Balken den Rest: zwei Leserichtungen). Darauf steht nur Gelbes und Rotes
-    (`needsAttention()`) plus Grünes, das die nächste Fahrt nicht hält; ab sieben Posten die
-    fünf dringendsten, der Rest hinter „Alle N anzeigen". „Zuerst: …" nennt den Posten mit dem
-    größten verbrauchten Anteil; die Teile gehen als `part-sheet` auf. Darunter die Orte am Rad als Kacheln
+    der **Zettel „Zu tun"** (`.g-paper`, `components/todo-list`), **derselbe wie auf der
+    Startseite**, dort über alle Räder. `buildTodo()` (`todo.ts`, getestet) nimmt Gelbes und Rotes
+    (`needsAttention()`) plus Grünes, das die nächste Fahrt nicht hält (mit Hinweis „nach der Fahrt
+    am Sa überfällig"); ab sieben Posten die fünf dringendsten, der Rest hinter „Alle N anzeigen".
+    Reihenfolge überall `sortByUrgency()`: überfällig, bald fällig, darin nach Tagen; km über
+    `kmPerDay()` (90 Tage, aus `StravaService.activities`) umgerechnet, nur zum Sortieren. Je Zeile
+    ein Knopf: „Prüfen" beim Teil (auch überfällig, so entschieden), „Erledigt" bei der Pflege;
+    ein Tipp auf die Zeile öffnet das `part-sheet`, dessen Hauptaktion dem Zustand folgt.
+    **„Rückgängig" gehört in `services/care-actions`** (root): der Toast überlebt Blatt und Seite,
+    die gerade offene Seite lädt über `undone$` neu. Ersetzen zurücknehmen macht der Server
+    (`undo-replace/`), die beim Ausmustern gelösten Kopplungen schickt der Client mit.
+    Darunter die Orte am Rad als Kacheln
     (`.g-tile`: Laufräder + jeder Bereich, Kachel nennt das Dringendste darin), „Ohne
     Baugruppe" nur wenn vorhanden, „Nicht am Rad" → Keller. Hier sitzt auch der
     Setup-Stepper für ein neues Rad (Radliste und Dashboard „Rad einrichten" führen hierher).
@@ -345,7 +349,7 @@ features/
     beim Öffnen frisch, ein geteilter Stand müsste sonst nach jeder Aktion überall stimmen.
     `components/garage-sheets` rendert alle Blätter daraus (einmal ans Seitenende hängen),
     `components/bike-header` ist der Kopf von Showroom und Werkstatt mit dem Umschalter
-    (`.g-seg`); die Zahl daran ist `openCount` (überfällig + bald, Grünes zählt nicht).
+    (`.g-seg`); die Zahl daran ist `openCount` (Überfälliges in Rot, sonst bald Fälliges in Gelb, nie die Summe).
     **Material** (Tokens in `src/styles.css`, beide Farbmodi): Graphit = das Rad
     (`--card-bg`/`--e-card`, Karten mit Lichtkante), eingelassen = Spuren/Felder/Umschalter
     (`--well`/`--inset`), Tasten mit Kante, die beim Drücken einsinkt (`--key-bg`/`--e-key`),

@@ -1,5 +1,6 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, map, Observable, of, switchMap } from 'rxjs';
 import { Icon } from '../../../../shared/components/icon/icon';
@@ -10,30 +11,39 @@ import { NotificationService } from '../../../../shared/services/notification-se
 import { StravaService } from '../../../../shared/services/strava-service/strava-service';
 import { RideRow } from '../../../app-activity/components/ride-row/ride-row';
 import { RideTally } from '../../../app-activity/components/ride-tally/ride-tally';
-import { BikeArt } from '../../../app-maintenance/components/bike-art/bike-art';
-import { BikeBlueprint } from '../../../app-maintenance/components/bike-blueprint/bike-blueprint';
-import { DueRow } from '../../../app-maintenance/components/due-row/due-row';
-import { WearLegend } from '../../../app-maintenance/components/wear-meter/wear-meter';
+import { IntervalSheet } from '../../../app-maintenance/components/interval-sheet/interval-sheet';
+import {
+  PartSheet,
+  PartSheetStart,
+} from '../../../app-maintenance/components/part-sheet/part-sheet';
+import { buildTodo, TodoEntry } from '../../../app-maintenance/components/todo-list/todo';
+import { TodoList } from '../../../app-maintenance/components/todo-list/todo-list';
 import {
   AssembliesResponse,
   BikeList,
-  MaintenanceInterval,
   NextRideForecast,
+  WarnStatus,
 } from '../../../app-maintenance/models/maintenance.models';
 import { WarnClassPipe } from '../../../app-maintenance/pipes/warn-class/warn-class-pipe';
 import { BikeService } from '../../../app-maintenance/services/bike-service/bike-service';
-import { DueItem, garageDue, relevantDue } from '../../../app-maintenance/shared/utils/utils';
-import { buildForecast } from '../next-ride/forecast';
+import { CareActions } from '../../../app-maintenance/services/care-actions/care-actions';
+import { garageDue, kmPerDay } from '../../../app-maintenance/shared/utils/utils';
 import { NextRide } from '../next-ride/next-ride';
 import { buildVerdict, BikeDue } from './verdict';
 
-/** Wie viele Posten die Startseite zeigt. Alles Weitere liegt auf der Rad-Seite. */
-const DUE_LIMIT = 4;
-const RECENT_RIDES = 5;
+const RECENT_RIDES = 3;
+
+/** Eine Zeile unter "Räder". `open` null heißt: es sind noch keine Teile eingetragen. */
+interface BikeRow {
+  bike: BikeList;
+  open: string | null;
+  status: WarnStatus;
+}
 
 /**
  * Die Seite nach dem Login. Beantwortet zuerst die Frage, wegen der man die App öffnet, in einem
- * Satz: muss ich mich um etwas kümmern? Darunter das Rad als Zeichnung, dann die Reihenfolge.
+ * Satz: muss ich mich um etwas kümmern? Darunter der Zettel "Zu tun" über alle Räder, jede Zeile
+ * mit ihrem Knopf. Die Zeichnung steht im Showroom, sie beantwortet eine andere Frage.
  *
  * Lädt dafür je aktivem Rad den Stand der Baugruppen. Die Bike-Liste allein kennt nur eine Ampel
  * je Rad, und daraus lässt sich kein Satz bilden. Ein Rad, dessen Stand nicht lädt, hält die
@@ -42,20 +52,19 @@ const RECENT_RIDES = 5;
 @Component({
   selector: 'app-dashboard',
   imports: [
-    BikeArt,
-    BikeBlueprint,
     DatePipe,
     DecimalPipe,
-    DueRow,
     Icon,
+    IntervalSheet,
     LoadError,
     NextRide,
+    PartSheet,
     RideRow,
     RideTally,
     RouterLink,
     Skeleton,
+    TodoList,
     WarnClassPipe,
-    WearLegend,
   ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
@@ -65,6 +74,7 @@ export class Dashboard implements OnInit {
   private stravaService = inject(StravaService);
   private bikeService = inject(BikeService);
   private notifications = inject(NotificationService);
+  private careActions = inject(CareActions);
 
   public user = this.stravaService.user;
   public activities = this.stravaService.activities;
@@ -85,8 +95,12 @@ export class Dashboard implements OnInit {
   public reloading = signal(false);
   public loading = computed(() => this.garages() === null && !this.bikesFailed());
 
-  /** Das vom Nutzer gewählte Rad. Ohne Wahl steht das dringendste in der Zeichnung. */
-  private chosenBikeId = signal<number | null>(null);
+  /** Das offene Blatt: ein Teil oder eine Pflege, samt dem Rad, zu dem es gehört. */
+  public opened = signal<{ entry: TodoEntry; start: PartSheetStart } | null>(null);
+  public openedGarage = computed(() => {
+    const opened = this.opened();
+    return opened ? this.garages()?.get(opened.entry.bike.id) : undefined;
+  });
 
   private wasSyncing = false;
 
@@ -106,60 +120,47 @@ export class Dashboard implements OnInit {
 
   public verdict = computed(() => buildVerdict(this.entries(), this.missingBikes().length));
 
-  public focusBike = computed<BikeList | null>(() => {
-    const bikes = this.loadedBikes();
-    const chosen = bikes.find((bike) => bike.id === this.chosenBikeId());
-    if (chosen) return chosen;
-    const ranked = [...this.entries()].sort(
-      (a, b) => (b.due[0]?.ratio ?? -1) - (a.due[0]?.ratio ?? -1),
-    );
-    return ranked[0]?.bike ?? null;
-  });
+  /** Mindestens ein Rad hat Teile: erst dann gibt es Aufgaben oder eben keine. */
+  public hasParts = computed(() => this.entries().some((entry) => entry.due.length > 0));
 
-  private focusGarage = computed(() => {
-    const bike = this.focusBike();
-    return bike ? this.garages()?.get(bike.id) : undefined;
-  });
-  public focusAssemblies = computed(() => this.focusGarage()?.assemblies ?? []);
-  /** Auch ein Rad, das nur Teile ohne Baugruppe hat, ist eingerichtet. */
-  public hasParts = computed(
-    () => this.focusAssemblies().length > 0 || this.focusAllDue().length > 0,
+  public todo = computed(() =>
+    buildTodo(
+      this.entries()
+        .filter((entry) => entry.due.length > 0)
+        .map(({ bike, due }) => ({
+          bike,
+          due,
+          forecast: this.forecasts().get(bike.id) ?? null,
+          kmPerDay: kmPerDay(this.activities(), bike.id),
+        })),
+    ),
   );
 
-  /** Alles am Rad, ungefiltert: die Prognose sucht darin auch Posten, die heute noch weit weg sind. */
-  public focusAllDue = computed(() => garageDue(this.focusGarage()));
-  private focusDue = computed(() => relevantDue(this.focusAllDue()));
+  public bikeRows = computed<BikeRow[]>(() =>
+    this.entries().map(({ bike, due }) => {
+      if (due.length === 0) return { bike, open: null, status: 'unknown' };
+      const critical = due.filter((item) => item.status === 'critical').length;
+      const warn = due.filter((item) => item.status === 'warn').length;
+      if (critical) return { bike, open: `${critical} überfällig`, status: 'critical' };
+      if (warn) return { bike, open: `${warn} bald fällig`, status: 'warn' };
+      return { bike, open: 'in Ordnung', status: 'ok' };
+    }),
+  );
 
-  public focusForecast = computed(() => {
-    const bike = this.focusBike();
-    return (bike && this.forecasts().get(bike.id)) || null;
-  });
-  /**
-   * Die eine Liste "Zu tun": was heute fällig ist, und davor einsortiert, was die nächste Fahrt
-   * über eine Grenze schiebt. Vorher standen beide als eigene Listen untereinander, oft mit
-   * denselben Teilen, und der Satz oben nannte das erste davon ein drittes Mal.
-   */
-  private todo = computed<{ item: DueItem; note: string | null }[]>(() => {
-    const forecast = this.focusForecast();
-    const view = forecast ? buildForecast(forecast, this.focusAllDue()) : null;
-    const notes = new Map<string, string>();
-    if (view?.kind === 'ready') {
-      const day = new Date(view.date).toLocaleDateString('de-DE', { weekday: 'short' });
-      for (const check of view.checks) {
-        notes.set(check.item.key, `nach der Fahrt am ${day} ${check.change.replace('dann ', '')}`);
-      }
-    }
-    const today = this.focusDue();
-    const keys = new Set(today.map((item) => item.key));
-    const upcoming = this.focusAllDue().filter(
-      (item) => notes.has(item.key) && !keys.has(item.key),
+  /** Die Prognose des Rads, das als Nächstes dran ist. */
+  public nextRide = computed(() => {
+    const dated = this.entries().flatMap(({ bike, due }) => {
+      const forecast = this.forecasts().get(bike.id);
+      return forecast?.predicted_date && due.length > 0 ? [{ bike, due, forecast }] : [];
+    });
+    // Ein Rad in der Pause meldet immer "heute": es steht hinter einem mit echtem Termin.
+    dated.sort(
+      (a, b) =>
+        Number(!!a.forecast.is_overdue) - Number(!!b.forecast.is_overdue) ||
+        a.forecast.predicted_date!.localeCompare(b.forecast.predicted_date!),
     );
-    return [...today, ...upcoming]
-      .sort((a, b) => (b.ratio ?? -1) - (a.ratio ?? -1))
-      .map((item) => ({ item, note: notes.get(item.key) ?? null }));
+    return dated[0] ?? null;
   });
-  public due = computed(() => this.todo().slice(0, DUE_LIMIT));
-  public moreDue = computed(() => this.todo().length - this.due().length);
 
   public recentRides = computed(() =>
     [...this.activities()]
@@ -173,6 +174,7 @@ export class Dashboard implements OnInit {
       if (this.wasSyncing && !syncing) this.reload();
       this.wasSyncing = syncing;
     });
+    this.careActions.undone$.pipe(takeUntilDestroyed()).subscribe(() => this.reload());
   }
 
   ngOnInit() {
@@ -261,35 +263,22 @@ export class Dashboard implements OnInit {
     );
   }
 
-  public chooseBike(bike: BikeList) {
-    this.chosenBikeId.set(bike.id);
+  public openEntry(entry: TodoEntry, start: PartSheetStart = 'main') {
+    this.opened.set({ entry, start });
   }
 
-  public dueLink(item: DueItem) {
-    const bike = this.focusBike();
-    if (!bike) return null;
-    // Teile ohne Baugruppe stehen in der Werkstatt.
-    return item.assembly
-      ? this.nav.to.assembly(bike.id, item.assembly.id)
-      : this.nav.to.workshop(bike.id);
+  /** Der Knopf der Zeile: Pflege ist mit einem Tipp erledigt, ein Teil will geprüft werden. */
+  public act(entry: TodoEntry) {
+    if (entry.item.interval) {
+      this.careActions.markDone(entry.item.interval, () => this.reload());
+    } else {
+      this.openEntry(entry, 'check');
+    }
   }
 
-  public markDone(interval: MaintenanceInterval) {
-    this.bikeService.logInterval(interval.id).subscribe(() => {
-      this.notifications.show(`${interval.label}: erledigt.`, 'success', {
-        label: 'Rückgängig',
-        run: () => this.undoDone(interval),
-      });
-      this.reload();
-    });
-  }
-
-  /** Aus Versehen auf "Erledigt" getippt: der Toast bietet das Zurücknehmen an. */
-  private undoDone(interval: MaintenanceInterval) {
-    this.bikeService.undoIntervalLog(interval.id).subscribe(() => {
-      this.notifications.show(`${interval.label}: zurückgenommen.`, 'success');
-      this.reload();
-    });
+  public afterChange() {
+    this.opened.set(null);
+    this.reload();
   }
 
   public syncNow() {

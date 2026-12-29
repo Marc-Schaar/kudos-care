@@ -65,7 +65,7 @@ export class ShowroomPage {
   weatherOff = computed(() => this.kudos.user()?.weather_consent === false);
   private loadedFor = 0;
 
-  verdict = computed(() => bikeVerdict(this.g.allDue()));
+  verdict = computed(() => bikeVerdict(this.g.allDue(), this.g.kmPerDay()));
   balance = computed(() => {
     const stats = this.stats();
     return stats ? weatherBalance(stats) : null;

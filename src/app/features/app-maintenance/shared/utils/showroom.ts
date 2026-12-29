@@ -1,5 +1,5 @@
 import { BikeYearStats, WarnStatus, WeatherDriver } from '../../models/maintenance.models';
-import { DueItem } from './utils';
+import { DueItem, sortByUrgency } from './utils';
 
 export interface BikeVerdict {
   headline: string;
@@ -37,7 +37,7 @@ function soonSentence(warn: DueItem[]): string {
  *
  * Bewusst kein "fahrbereit": ob man mit überfälligen Bremsbelägen fahren kann, weiß die App nicht.
  */
-export function bikeVerdict(allDue: DueItem[]): BikeVerdict {
+export function bikeVerdict(allDue: DueItem[], kmPerDay = 0): BikeVerdict {
   if (allDue.length === 0) {
     return {
       headline: 'Noch nichts eingetragen.',
@@ -46,7 +46,8 @@ export function bikeVerdict(allDue: DueItem[]): BikeVerdict {
     };
   }
 
-  const sorted = [...allDue].sort((a, b) => (b.ratio ?? -1) - (a.ratio ?? -1));
+  // Dieselbe Reihenfolge wie der Zettel in der Werkstatt, sonst nennen beide ein anderes „Zuerst“.
+  const sorted = sortByUrgency(allDue, kmPerDay);
   const critical = sorted.filter((item) => item.status === 'critical');
   const warn = sorted.filter((item) => item.status === 'warn');
 

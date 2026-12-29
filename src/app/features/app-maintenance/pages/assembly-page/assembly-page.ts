@@ -32,6 +32,7 @@ import {
 } from '../../models/maintenance.models';
 import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
 import { BikeService } from '../../services/bike-service/bike-service';
+import { CareActions } from '../../services/care-actions/care-actions';
 import { intervalRemaining, partDetail, partRemaining } from '../../shared/utils/utils';
 
 /**
@@ -179,6 +180,9 @@ export class AssemblyPage {
       this.failed.set(null);
       this.reload();
     });
+    inject(CareActions)
+      .undone$.pipe(takeUntilDestroyed())
+      .subscribe(() => this.reload());
   }
 
   reload() {

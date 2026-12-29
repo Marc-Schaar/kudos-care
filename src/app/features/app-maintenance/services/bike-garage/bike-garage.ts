@@ -5,6 +5,7 @@ import { forkJoin } from 'rxjs';
 import { LoadFailure, loadFailure } from '../../../../shared/components/load-error/load-error';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
+import type { PartSheetStart } from '../../components/part-sheet/part-sheet';
 import {
   AssembliesResponse,
   BikeAssembly,
@@ -17,14 +18,20 @@ import {
   buildBoard,
   DueItem,
   garageDue,
+  kmPerDay,
   needsAttention,
+  sortByUrgency,
 } from '../../shared/utils/utils';
+import { StravaService } from '../../../../shared/services/strava-service/strava-service';
 import { BikeService } from '../bike-service/bike-service';
+import { CareActions } from '../care-actions/care-actions';
 
 export interface OpenPart {
   component: BikeComponent;
   slot: ComponentSlot;
   assembly: BikeAssembly | null;
+  /** "Prüfen" in der Liste führt direkt in den Schritt. */
+  start?: PartSheetStart;
 }
 
 /**
@@ -42,6 +49,8 @@ export class BikeGarage {
   private readonly bikeService = inject(BikeService);
   private readonly notifications = inject(NotificationService);
   private readonly nav = inject(NavigationService);
+  private readonly strava = inject(StravaService);
+  private readonly actions = inject(CareActions);
 
   bikeId = signal(0);
   garage = signal<AssembliesResponse | null>(null);
@@ -94,16 +103,22 @@ export class BikeGarage {
     (this.garage()?.assemblies ?? []).filter((assembly) => assembly.group_detail.kind === 'area'),
   );
 
-  /** Alles am Rad, nach verbrauchter Lebensdauer. Die Prognose sucht auch darin. */
-  allDue = computed(() => garageDue(this.garage()));
+  /** Der Fahrrhythmus, nur zum Sortieren: 4 Tage gegen 60 km. */
+  kmPerDay = computed(() => kmPerDay(this.strava.activities(), this.bikeId()));
+
+  /** Alles am Rad, Dringendstes zuerst. Die Prognose sucht auch darin. */
+  allDue = computed(() => sortByUrgency(garageDue(this.garage()), this.kmPerDay()));
 
   /** Was wirklich Aufmerksamkeit braucht, Dringendstes zuerst. */
   due = computed(() => this.allDue().filter(needsAttention));
 
   criticalCount = computed(() => this.allDue().filter((i) => i.status === 'critical').length);
   warnCount = computed(() => this.allDue().filter((i) => i.status === 'warn').length);
-  /** Was wirklich offen ist: überfällig oder bald. */
-  openCount = computed(() => this.criticalCount() + this.warnCount());
+  /**
+   * Die Zahl am Reiter: Überfälliges, sonst bald Fälliges, nie die Summe. "3" neben dem Satz
+   * "2 Dinge sind überfällig" sähe aus wie ein Fehler.
+   */
+  openCount = computed(() => this.criticalCount() || this.warnCount());
 
   /** Gute Teile, deren Laufrad ausgemustert wurde: die brauchen einen neuen Platz. */
   orphans = computed(() => (this.garage()?.spare_components ?? []).filter((s) => s.orphaned));
@@ -140,6 +155,11 @@ export class BikeGarage {
       this.failed.set(null);
       this.reload();
     });
+    this.actions.undone$.pipe(takeUntilDestroyed()).subscribe(() => this.reload());
+    // Ohne die Fahrten sortiert die Liste nach verbrauchtem Anteil weiter, es fehlt also nichts.
+    if (this.strava.activities().length === 0) {
+      this.strava.fetchActivities().subscribe({ error: () => undefined });
+    }
   }
 
   reload() {
@@ -180,30 +200,21 @@ export class BikeGarage {
     this.reload();
   }
 
-  openDue(item: DueItem) {
+  openDue(item: DueItem, start: PartSheetStart = 'main') {
     if (item.component && item.slot) {
-      this.openPart.set({ component: item.component, slot: item.slot, assembly: item.assembly });
+      this.openPart.set({
+        component: item.component,
+        slot: item.slot,
+        assembly: item.assembly,
+        start,
+      });
     } else if (item.interval) {
       this.editingInterval.set(item.interval);
     }
   }
 
   markDone(interval: MaintenanceInterval) {
-    this.bikeService.logInterval(interval.id).subscribe(() => {
-      this.notifications.show(`${interval.label}: erledigt.`, 'success', {
-        label: 'Rückgängig',
-        run: () => this.undoDone(interval),
-      });
-      this.reload();
-    });
-  }
-
-  /** Aus Versehen auf "Erledigt" getippt: der Toast bietet das Zurücknehmen an. */
-  private undoDone(interval: MaintenanceInterval) {
-    this.bikeService.undoIntervalLog(interval.id).subscribe(() => {
-      this.notifications.show(`${interval.label}: zurückgenommen.`, 'success');
-      this.reload();
-    });
+    this.actions.markDone(interval, () => this.reload());
   }
 
   openOrphan(spareId: number) {

@@ -23,8 +23,8 @@ describe('PartForm: ersetzen', () => {
     fixture.componentRef.setInput('slot', slot);
     fixture.componentRef.setInput('replaces', old);
     fixture.detectChanges();
-    const results: boolean[] = [];
-    fixture.componentInstance.replaced.subscribe(({ retired }) => results.push(retired));
+    const results: number[] = [];
+    fixture.componentInstance.replaced.subscribe(({ newId }) => results.push(newId));
     return {
       form: fixture.componentInstance,
       http: TestBed.inject(HttpTestingController),
@@ -38,18 +38,18 @@ describe('PartForm: ersetzen', () => {
     const add = http.expectOne((req) => req.url.endsWith('/slots/3/components/'));
     expect(add.request.body).toMatchObject({ brand: 'Shimano', mount: true, custom_warn_km: 3000 });
     http.expectNone((req) => req.url.endsWith('/retire/'));
-    add.flush({});
+    add.flush({ id: 8 });
     http.expectOne((req) => req.url.endsWith('/components/7/retire/')).flush({});
-    expect(results).toEqual([true]);
+    expect(results).toEqual([8]);
   });
 
-  it('lässt das alte im Regal, wenn der Haken fehlt', () => {
+  it('lässt das alte im Keller, wenn der Haken fehlt', () => {
     const { form, http, results } = setup();
     form.retireOld.set(false);
     form.save();
-    http.expectOne((req) => req.url.endsWith('/slots/3/components/')).flush({});
+    http.expectOne((req) => req.url.endsWith('/slots/3/components/')).flush({ id: 8 });
     http.expectNone((req) => req.url.endsWith('/retire/'));
-    expect(results).toEqual([false]);
+    expect(results).toEqual([8]);
   });
 
   it('rührt das alte Teil nicht an, wenn das Anlegen scheitert', () => {

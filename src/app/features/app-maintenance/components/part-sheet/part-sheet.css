@@ -13,40 +13,55 @@
 
 .axis-text {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.4rem;
+  gap: 0 0.5rem;
   font-size: var(--t-sm);
   color: var(--muted);
 }
 
 .axis-text strong {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: var(--t-2xl);
   font-weight: 600;
+  line-height: 1.1;
   color: var(--text);
 }
 
-.lead {
-  flex-wrap: wrap;
-}
-
-.lead strong {
-  font-size: var(--t-2xl);
-  line-height: 1.1;
-}
-
-.lead .status-warn {
+.axis-text .status-warn {
   color: var(--warn);
 }
 
-.lead .status-critical {
+.axis-text .status-critical {
   color: var(--critical);
 }
 
-.weather {
+.facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--border);
+  font-size: var(--t-sm);
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.g-more .g-row {
+  padding-inline: 0;
+}
+
+.danger {
+  color: var(--critical);
 }
 
 .left {
@@ -55,7 +70,7 @@
 }
 
 .history-title {
-  margin-bottom: 0.25rem;
+  margin: 1rem 0 0.25rem;
 }
 
 .history {

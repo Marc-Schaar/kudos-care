@@ -1,7 +1,6 @@
 <!--
-  Reihenfolge nach der Frage, mit der man kommt: Muss ich mich kümmern? (Satz) → Um welches Rad
-  geht es? (Leiste + Zeichnung) → Was genau, jetzt und bis zur nächsten Fahrt? (eine Liste neben
-  der Prognose) → Was bin ich gefahren? Jedes Teil steht dabei genau einmal als Zeile.
+  Reihenfolge nach der Frage, mit der man kommt: Muss ich mich kümmern? (Satz) → Worum genau, an
+  welchem Rad? (Zettel über alle Räder) → Räder und nächste Fahrt → Was bin ich gefahren?
 -->
 <div class="g-page">
   <header class="hero">
@@ -24,48 +23,7 @@
         }
       }
     </div>
-
-    <div class="sync">
-      @if (user()?.strava_connected) {
-        @if (syncing()) {
-          <button type="button" class="g-btn ghost" (click)="cancelSync()">Abbrechen</button>
-        }
-        <button
-          type="button"
-          class="g-btn"
-          [class.primary]="!loading() && !bikesFailed() && activeBikes().length === 0"
-          [disabled]="syncing()"
-          (click)="syncNow()"
-        >
-          <app-icon name="refresh-cw" [size]="16" [class.spin]="syncing()" />
-          {{ syncing() ? 'Gleicht ab …' : 'Mit Strava abgleichen' }}
-        </button>
-      } @else {
-        <a class="g-btn" [routerLink]="nav.to.addRide()">
-          <app-icon name="plus" [size]="16" />
-          Fahrt hinzufügen
-        </a>
-      }
-    </div>
   </header>
-
-  @if (syncing() && syncProgress(); as progress) {
-    <div class="progress" role="status">
-      @if (progress.total) {
-        <div class="progress-track">
-          <div
-            class="progress-fill"
-            [style.width.%]="(progress.current / progress.total) * 100"
-          ></div>
-        </div>
-        <span class="g-num progress-label"
-          >{{ progress.current }} / {{ progress.total }} neue Fahrten</span
-        >
-      } @else {
-        <span class="g-num progress-label">{{ progress.current }} neue Fahrten</span>
-      }
-    </div>
-  }
 
   @if (missingBikes().length > 0) {
     <section class="g-card g-rows missing" aria-label="Nicht geladene Räder" role="alert">
@@ -93,106 +51,72 @@
       (retry)="retry()"
     />
   } @else if (loading()) {
-    <app-skeleton class="drawing-skeleton" height="clamp(14rem, 34vw, 26rem)" />
-  } @else if (focusBike(); as bike) {
-    <!-- Die Leiste gilt für alles darunter: Zeichnung, Liste und Prognose zeigen dieses Rad. -->
-    <section class="bike" [attr.aria-label]="bike.name">
-      <div class="bike-bar">
-        <div class="bike-title">
-          <a class="bike-link" [routerLink]="nav.to.bike(bike.id)">
-            <h2 class="g-section-title">{{ bike.name }}</h2>
-            <app-icon class="g-chevron" name="chevron-right" [size]="18" />
-          </a>
-          <span class="g-sub">
-            {{ bike.bike_type_display }}
-            @if (bike.total_distance_km != null) {
-              , <span class="g-num">{{ bike.total_distance_km | number: '1.0-0' }} km</span>
-            }
-          </span>
+    <app-skeleton class="todo-skeleton" height="16rem" />
+  } @else if (loadedBikes().length > 0) {
+    @if (hasParts()) {
+      <app-todo-list
+        class="todo"
+        [todo]="todo()"
+        (opened)="openEntry($event)"
+        (acted)="act($event)"
+      />
+    }
+
+    <div class="g-split">
+      <section class="g-section" aria-labelledby="bikes-title">
+        <div class="g-section-head">
+          <h2 class="g-section-title" id="bikes-title">Räder</h2>
         </div>
-
-        @if (loadedBikes().length > 1) {
-          <div class="g-switch" role="group" aria-label="Rad wählen">
-            @for (other of loadedBikes(); track other.id) {
-              <button
-                type="button"
-                class="bike-tab"
-                [attr.aria-pressed]="other.id === bike.id"
-                (click)="chooseBike(other)"
-              >
-                <span class="g-dot" [class]="other.warn_status | warnClass"></span>
-                {{ other.name }}
-              </button>
-            }
-          </div>
-        }
-      </div>
-
-      @if (hasParts()) {
-        <app-bike-blueprint
-          class="drawing"
-          [bikeId]="bike.id"
-          [bikeType]="bike.bike_type"
-          [brakes]="bike.brakes"
-          [assemblies]="focusAssemblies()"
-        />
-
-        <div class="g-split now-and-next">
-          <section class="g-section">
-            <div class="g-section-head">
-              <h2 class="g-section-title">Zu tun</h2>
-              @if (moreDue() > 0) {
-                <a class="g-section-link" [routerLink]="nav.to.workshop(bike.id)">
-                  {{ moreDue() }} weitere in der Werkstatt
-                  <app-icon name="chevron-right" [size]="16" />
-                </a>
+        <div class="g-card g-rows">
+          @for (row of bikeRows(); track row.bike.id) {
+            <a
+              class="g-row"
+              [routerLink]="row.open ? nav.to.bike(row.bike.id) : nav.to.workshop(row.bike.id)"
+            >
+              <span class="g-row-main">
+                <span class="g-row-title">{{ row.bike.name }}</span>
+                <span class="g-row-sub">
+                  @if (row.open) {
+                    {{ row.bike.bike_type_display }}
+                    @if (row.bike.total_distance_km != null) {
+                      ·
+                      <span class="g-num"
+                        >{{ row.bike.total_distance_km | number: '1.0-0' }} km</span
+                      >
+                    }
+                  } @else {
+                    Noch keine Teile eingetragen
+                  }
+                </span>
+              </span>
+              @if (row.open) {
+                <span class="g-pill" [class]="row.status | warnClass">{{ row.open }}</span>
+              } @else {
+                <span class="g-btn small" aria-hidden="true">Einrichten</span>
               }
-            </div>
-            <div class="g-card g-rows">
-              @for (entry of due(); track entry.item.key) {
-                <app-due-row
-                  [item]="entry.item"
-                  [note]="entry.note"
-                  [link]="dueLink(entry.item)"
-                  (done)="entry.item.interval && markDone(entry.item.interval)"
-                />
-              } @empty {
-                <p class="all-good">Nichts, auch nicht nach der nächsten Fahrt.</p>
-              }
-            </div>
-            <app-wear-legend class="legend" />
-          </section>
-
-          @if (focusForecast(); as forecast) {
-            <section class="g-section">
-              <div class="g-section-head">
-                <h2 class="g-section-title">Nächste Fahrt</h2>
-              </div>
-              <app-next-ride
-                [bikeId]="bike.id"
-                [forecast]="forecast"
-                [due]="focusAllDue()"
-                [showChecks]="false"
-              />
-            </section>
+              <app-icon class="g-chevron" name="chevron-right" [size]="18" />
+            </a>
           }
         </div>
-      } @else {
-        <div class="g-card setup">
-          <app-bike-art class="setup-art" [type]="bike.bike_type" [brakes]="bike.brakes" />
-          <div>
-            <p class="g-text">
-              Trag ein, was an diesem Rad verbaut ist. Kudo kann dir die Teile vorschlagen.
-            </p>
-            <a class="g-btn primary setup-cta" [routerLink]="nav.to.workshop(bike.id)"
-              >Rad einrichten</a
-            >
+      </section>
+
+      @if (nextRide(); as next) {
+        <section class="g-section" aria-labelledby="next-title">
+          <div class="g-section-head">
+            <h2 class="g-section-title" id="next-title">Nächste Fahrt</h2>
           </div>
-        </div>
+          <app-next-ride
+            [forecast]="next.forecast"
+            [due]="next.due"
+            [bikeName]="activeBikes().length > 1 ? next.bike.name : null"
+          />
+        </section>
       }
-    </section>
+    </div>
   } @else if (missingBikes().length === 0) {
-    <a class="g-btn primary first-bike" [routerLink]="nav.to.bikes()">Rad anlegen</a>
+    <div class="first-bike">
+      <a class="g-btn primary" [routerLink]="nav.to.bikes()">Rad anlegen</a>
+    </div>
   }
 
   <section class="g-section rides">
@@ -213,7 +137,7 @@
       <app-skeleton variant="row" [count]="4" height="3.25rem" />
     } @else if (activities().length > 0) {
       <div class="rides-layout">
-        <app-ride-tally [activities]="activities()" />
+        <app-ride-tally class="tally" [activities]="activities()" />
         <div class="g-card g-rows">
           @for (ride of recentRides(); track ride.id) {
             <app-ride-row [ride]="ride" />
@@ -228,5 +152,59 @@
         }}.
       </p>
     }
+
+    <div class="ride-actions">
+      <a class="g-btn" [routerLink]="nav.to.addRide()">
+        <app-icon name="plus" [size]="16" />
+        Fahrt hinzufügen
+      </a>
+      @if (user()?.strava_connected) {
+        <button type="button" class="g-btn" [disabled]="syncing()" (click)="syncNow()">
+          <app-icon name="refresh-cw" [size]="16" [class.spin]="syncing()" />
+          {{ syncing() ? 'Gleicht ab …' : 'Mit Strava abgleichen' }}
+        </button>
+        @if (syncing()) {
+          <button type="button" class="g-btn ghost" (click)="cancelSync()">Abbrechen</button>
+        }
+      }
+    </div>
+    @if (syncing() && syncProgress(); as progress) {
+      <div class="progress" role="status">
+        @if (progress.total) {
+          <div class="progress-track">
+            <div
+              class="progress-fill"
+              [style.width.%]="(progress.current / progress.total) * 100"
+            ></div>
+          </div>
+          <span class="g-num progress-label"
+            >{{ progress.current }} / {{ progress.total }} neue Fahrten</span
+          >
+        } @else {
+          <span class="g-num progress-label">{{ progress.current }} neue Fahrten</span>
+        }
+      </div>
+    }
   </section>
 </div>
+
+@if (opened(); as open) {
+  @if (open.entry.item.component && open.entry.item.slot && openedGarage(); as garage) {
+    <app-part-sheet
+      [component]="open.entry.item.component!"
+      [slot]="open.entry.item.slot!"
+      [assembly]="open.entry.item.assembly"
+      [garage]="garage"
+      [start]="open.start"
+      (closed)="opened.set(null)"
+      (changed)="afterChange()"
+    />
+  } @else if (open.entry.item.interval; as interval) {
+    <app-interval-sheet
+      [bikeId]="open.entry.bike.id"
+      [interval]="interval"
+      (closed)="opened.set(null)"
+      (changed)="afterChange()"
+    />
+  }
+}

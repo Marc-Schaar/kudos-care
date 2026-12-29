@@ -47,14 +47,13 @@
     </section>
 
     @if (!g.needsSetup()) {
-      <!-- Volle Breite: die Prognose bringt ihr eigenes Raster mit (Satz, Prüfliste, Wetter). -->
       @if (hasDrawing() && forecast(); as next) {
-        <app-next-ride
-          class="next-ride"
-          [bikeId]="g.bikeId()"
-          [forecast]="next"
-          [due]="g.allDue()"
-        />
+        <section class="g-section" aria-labelledby="next-title">
+          <div class="g-section-head">
+            <h2 class="g-section-title" id="next-title">Nächste Fahrt</h2>
+          </div>
+          <app-next-ride [forecast]="next" [due]="g.allDue()" [explain]="true" />
+        </section>
       }
 
       <div class="g-split">

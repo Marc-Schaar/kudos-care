@@ -199,6 +199,14 @@ export class BikeService {
     return this.http.post<BikeComponent>(`${this.baseUrl}/components/${componentId}/restore/`, {});
   }
 
+  /** "Ersetzen" zurücknehmen: das neue Teil verschwindet, das alte sitzt wieder, samt Kopplungen. */
+  undoReplace(newId: number, oldId: number, linkedAssemblyIds: number[]) {
+    return this.http.post<BikeComponent>(`${this.baseUrl}/components/${newId}/undo-replace/`, {
+      old_id: oldId,
+      linked_assembly_ids: linkedAssemblyIds,
+    });
+  }
+
   /** Auf einen anderen Platz gleicher Art umziehen, z.B. auf das andere Laufrad. */
   moveComponent(componentId: number, slotId: number, mount = true, on?: string | null) {
     return this.http.post<BikeComponent>(`${this.baseUrl}/components/${componentId}/move/`, {

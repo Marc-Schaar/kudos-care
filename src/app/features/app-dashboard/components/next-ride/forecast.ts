@@ -1,28 +1,10 @@
 import { NextRideForecast, WarnStatus } from '../../../app-maintenance/models/maintenance.models';
 import { DueItem } from '../../../app-maintenance/shared/utils/utils';
 
-/**
- * Wie weit die Maßlinie höchstens reicht. Sie ist zeitmaßstäblich: morgen ist ein kurzer Strich,
- * in zehn Tagen ein langer. Darüber wird sie nicht länger, sondern bekommt eine Bruchkante, wie
- * das Verschleiß-Lineal über 125 %.
- */
-export const RULER_DAYS = 14;
-
 /** Ein Posten, den die nächste Fahrt über eine Grenze schiebt. */
 export interface ForecastCheck {
   item: DueItem;
   then: WarnStatus;
-  /** "dann überfällig" / "dann bald fällig" */
-  change: string;
-}
-
-export interface ForecastRuler {
-  days: number;
-  /** Anteil der vollen Breite, 0–1. */
-  span: number;
-  /** Positionen der Tagesstriche zwischen den Enden, 0–1 relativ zur Linie. */
-  ticks: number[];
-  broken: boolean;
 }
 
 export type ForecastView =
@@ -30,15 +12,11 @@ export type ForecastView =
   | {
       kind: 'ready';
       sentence: string;
-      date: string;
-      /** "46 km", gerundet wie im Satz; leer, wenn die Strecke unbekannt ist. */
-      km: string;
-      ruler: ForecastRuler | null;
-      /** Wie das Rad am Fahrtag dasteht: die Form am Ende der Linie. */
-      tone: WarnStatus;
+      /** Der Fahrtag kurz ("Sa", "12. Jan."); null für heute und nach einer Pause. */
+      day: string | null;
       checks: ForecastCheck[];
-      /** Was schon heute fällig ist und darum nicht noch einmal in der Liste steht. */
-      alreadyDue: number;
+      /** "Danach überfällig: Kette." Leer, wenn die Fahrt nichts Neues fällig macht. */
+      effect: string;
       basis: string;
     };
 
@@ -46,11 +24,18 @@ const RANK: Record<WarnStatus, number> = { unknown: 0, ok: 1, warn: 2, critical:
 
 const km = (value: number): string => `${Math.round(value).toLocaleString('de-DE')} km`;
 
-function when(days: number): string {
-  if (days <= 0) return 'Heute';
-  if (days === 1) return 'Morgen';
-  if (days === 2) return 'Übermorgen';
-  return `In ${days} Tagen`;
+/** Bis zum gleichen Wochentag der nächsten Woche ist ein Wochentag eindeutig, danach das Datum. */
+const isThisWeek = (days: number): boolean => days < 7;
+
+function format(date: string, options: Intl.DateTimeFormatOptions): string {
+  // Mittags, damit keine Zeitzone den Tag verschiebt.
+  return new Date(`${date}T12:00:00`).toLocaleDateString('de-DE', options);
+}
+
+function when(date: string, days: number): string {
+  if (days <= 0) return 'heute';
+  if (days === 1) return 'morgen';
+  return `am ${format(date, isThisWeek(days) ? { weekday: 'long' } : { day: 'numeric', month: 'long' })}`;
 }
 
 function rhythm(gapDays: number): string {
@@ -60,17 +45,23 @@ function rhythm(gapDays: number): string {
   return `meist alle ${gap} Tage`;
 }
 
-function buildRuler(days: number): ForecastRuler | null {
-  if (days <= 0) return null;
-  const shown = Math.min(days, RULER_DAYS);
-  const ticks = Array.from({ length: shown - 1 }, (_, i) => (i + 1) / shown);
-  return { days, span: shown / RULER_DAYS, ticks, broken: days > RULER_DAYS };
+function effectSentence(checks: ForecastCheck[]): string {
+  const names = (status: WarnStatus): string =>
+    checks
+      .filter((check) => check.then === status)
+      .map((check) => check.item.title)
+      .join(', ');
+  const critical = names('critical');
+  const warn = names('warn');
+  return [critical && `Danach überfällig: ${critical}.`, warn && `Danach bald fällig: ${warn}.`]
+    .filter(Boolean)
+    .join(' ');
 }
 
 /**
  * Die Prognose in Worten. Die Rechnung macht der Server (dieselbe Projektion wie die
- * Vorhersage-Mail); hier wird nur zugeordnet und formuliert. Titel und Restwert kommen aus den
- * schon geladenen `DueItem`s, damit dasselbe Teil nicht an zwei Stellen verschieden heißt.
+ * Vorhersage-Mail); hier wird nur zugeordnet und formuliert. Der Titel kommt aus den schon
+ * geladenen `DueItem`s, damit dasselbe Teil nicht an zwei Stellen verschieden heißt.
  */
 export function buildForecast(forecast: NextRideForecast, due: DueItem[]): ForecastView {
   if (!forecast.predicted_date) {
@@ -83,47 +74,38 @@ export function buildForecast(forecast: NextRideForecast, due: DueItem[]): Forec
     };
   }
 
+  const date = forecast.predicted_date;
   const days = forecast.days_until ?? 0;
   const distance = forecast.predicted_km ?? null;
   const tail = distance ? `, rund ${km(distance)}` : '';
-  const sentence = forecast.is_overdue
-    ? `Nach deinem Rhythmus wärst du schon wieder dran${tail}.`
-    : `${when(days)} fährst du wahrscheinlich wieder${tail}.`;
 
   const byKey = new Map(due.map((item) => [item.key, item]));
   const checks: ForecastCheck[] = [];
-  let alreadyDue = 0;
-  let tone: WarnStatus = 'ok';
   for (const entry of forecast.items) {
-    if (RANK[entry.status_then] > RANK[tone]) tone = entry.status_then;
     const item = byKey.get(`${entry.kind}-${entry.id}`);
-    if (!item) continue;
-    if (RANK[entry.status_then] <= RANK[entry.status_today]) {
-      alreadyDue++;
-      continue;
+    // Was heute schon fällig ist, macht nicht erst die Fahrt fällig.
+    if (item && RANK[entry.status_then] > RANK[entry.status_today]) {
+      checks.push({ item, then: entry.status_then });
     }
-    checks.push({
-      item,
-      then: entry.status_then,
-      change: entry.status_then === 'critical' ? 'dann überfällig' : 'dann bald fällig',
-    });
   }
-  checks.sort((a, b) => RANK[b.then] - RANK[a.then] || (b.item.ratio ?? 0) - (a.item.ratio ?? 0));
 
   const count = forecast.rides_considered ?? 0;
-  const basis =
-    `Geschätzt aus deinen letzten ${count} Fahrten mit diesem Rad: ` +
-    `${rhythm(forecast.median_gap_days ?? 0)}${distance ? `, meist ${km(distance)}` : ''}.`;
-
   return {
     kind: 'ready',
-    sentence,
-    date: forecast.predicted_date,
-    km: distance ? km(distance) : '',
-    ruler: forecast.is_overdue ? null : buildRuler(days),
-    tone,
+    sentence: forecast.is_overdue
+      ? `Nach deinem Rhythmus wärst du schon wieder dran${tail}`
+      : `Wohl ${when(date, days)}${tail}`,
+    day:
+      forecast.is_overdue || days <= 0
+        ? null
+        : format(
+            date,
+            isThisWeek(days) ? { weekday: 'short' } : { day: 'numeric', month: 'short' },
+          ),
     checks,
-    alreadyDue,
-    basis,
+    effect: effectSentence(checks),
+    basis:
+      `Geschätzt aus deinen letzten ${count} Fahrten mit diesem Rad: ` +
+      `${rhythm(forecast.median_gap_days ?? 0)}${distance ? `, meist ${km(distance)}` : ''}.`,
   };
 }

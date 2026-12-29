@@ -8,14 +8,14 @@ import { NavigationService } from '../../../../shared/services/navigation-servic
 import { BikeHeader } from '../../components/bike-header/bike-header';
 import { BikeSetupStepperComponent } from '../../components/bike-setup-stepper-component/bike-setup-stepper-component';
 import { GarageSheets } from '../../components/garage-sheets/garage-sheets';
-import { failingNextRide } from '../../components/reach-list/reach';
-import { ReachList } from '../../components/reach-list/reach-list';
+import { buildTodo, TodoEntry } from '../../components/todo-list/todo';
+import { TodoList } from '../../components/todo-list/todo-list';
 import { BikeAssembly, BRAKE_LABELS, NextRideForecast } from '../../models/maintenance.models';
 import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
 import { WarnLabelPipe } from '../../pipes/warn-label/warn-label-pipe';
 import { BikeGarage } from '../../services/bike-garage/bike-garage';
 import { BikeService } from '../../services/bike-service/bike-service';
-import { needsAttention, partsLabel, worstStatus } from '../../shared/utils/utils';
+import { partsLabel, worstStatus } from '../../shared/utils/utils';
 
 /**
  * Die Werkstatt eines Rads beantwortet "was muss ich tun?". Oben der Zettel mit allem, was dran
@@ -30,10 +30,10 @@ import { needsAttention, partsLabel, worstStatus } from '../../shared/utils/util
     DecimalPipe,
     GarageSheets,
     Icon,
-    ReachList,
     LoadError,
     RouterLink,
     Skeleton,
+    TodoList,
     WarnClassPipe,
     WarnLabelPipe,
   ],
@@ -47,14 +47,25 @@ export class WorkshopPage {
   readonly partsLabel = partsLabel;
   private readonly bikeService = inject(BikeService);
 
-  /** Zugabe für die Achse; ohne Pro oder ohne genug Fahrten fehlt nur die gestrichelte Linie. */
+  /** Zugabe: ohne Pro oder ohne genug Fahrten fehlt nur, was die nächste Fahrt fällig macht. */
   forecast = signal<NextRideForecast | null>(null);
 
-  /** Der Zettel: was rot oder gelb ist, dazu Grünes, das die nächste Fahrt nicht hält. */
-  due = computed(() => {
-    const fails = failingNextRide(this.forecast());
-    return this.g.allDue().filter((item) => needsAttention(item) || fails.has(item.key));
-  });
+  todo = computed(() =>
+    buildTodo([
+      {
+        bike: { id: this.g.bikeId(), name: this.g.bike()?.name ?? '' },
+        due: this.g.allDue(),
+        forecast: this.forecast(),
+        kmPerDay: this.g.kmPerDay(),
+      },
+    ]),
+  );
+
+  /** Der Knopf der Zeile: Pflege ist mit einem Tipp erledigt, ein Teil will geprüft werden. */
+  act({ item }: TodoEntry) {
+    if (item.interval) this.g.markDone(item.interval);
+    else this.g.openDue(item, 'check');
+  }
 
   /** Auf der Kachel einer Bremse steht, welche es ist. */
   brakeLabel(assembly: BikeAssembly): string | null {
@@ -102,7 +113,7 @@ export class WorkshopPage {
   });
 
   /**
-   * Je Bereich das Dringendste aus "Als Nächstes dran", für die Kachel: "Kette, 150 km drüber"
+   * Je Bereich das Dringendste vom Zettel, für die Kachel: "Kette, 150 km drüber"
    * sagt mehr als eine Ampel allein. Die Liste ist schon nach Dringlichkeit sortiert.
    */
   topByAssembly = computed(() => {

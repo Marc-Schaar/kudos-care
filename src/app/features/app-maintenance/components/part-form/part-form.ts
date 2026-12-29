@@ -1,7 +1,12 @@
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { catchError, map, Observable, of, switchMap } from 'rxjs';
-import { BikeComponent, ComponentSlot } from '../../models/maintenance.models';
+import {
+  BikeComponent,
+  ComponentSlot,
+  CreateComponentPayload,
+} from '../../models/maintenance.models';
 import { BikeService } from '../../services/bike-service/bike-service';
 import { dayParam, todayIso } from '../../shared/utils/utils';
 
@@ -12,21 +17,21 @@ import { dayParam, todayIso } from '../../shared/utils/utils';
  */
 @Component({
   selector: 'app-part-form',
-  imports: [FormsModule],
+  imports: [FormsModule, NgTemplateOutlet],
   templateUrl: './part-form.html',
 })
 export class PartForm implements OnInit {
   slot = input.required<ComponentSlot>();
   /** Gesetzt = bearbeiten, null = neu anlegen. */
   component = input<BikeComponent | null>(null);
-  /** Neu anlegen: gleich aufziehen oder ins Regal? */
+  /** Neu anlegen: gleich aufziehen oder in den Keller? */
   defaultMount = input(true);
   /** Neu anlegen anstelle dieses Teils: es geht runter, das neue sofort drauf. */
   replaces = input<BikeComponent | null>(null);
 
   saved = output<void>();
-  /** Ersetzt. `retired` ist falsch, wenn das alte Teil stattdessen im Regal liegt. */
-  replaced = output<{ retired: boolean }>();
+  /** Ersetzt. Mit der Id des neuen Teils lässt es sich zurücknehmen. */
+  replaced = output<{ newId: number }>();
   cancelled = output<void>();
 
   private readonly bikeService = inject(BikeService);
@@ -83,23 +88,17 @@ export class PartForm implements OnInit {
       custom_warn_days: this.customWarnDays(),
     };
     const component = this.component();
+    const old = this.replaces();
+    if (!component && old) {
+      this.finishReplacing(this.add(common), old);
+      return;
+    }
     const request = component
       ? this.bikeService.updateComponent(component.id, {
           ...common,
           ...(component.installed_at ? { installed_at: this.installedAt() } : {}),
         })
-      : this.bikeService.addComponent(this.slot().id, {
-          ...common,
-          mount: this.mount(),
-          ...(this.mount() && dayParam(this.installedAt())
-            ? { installed_at: this.installedAt() }
-            : {}),
-        });
-    const old = this.replaces();
-    if (old) {
-      this.finishReplacing(request, old);
-      return;
-    }
+      : this.add(common);
     request.subscribe({
       next: () => {
         this.saving.set(false);
@@ -109,26 +108,35 @@ export class PartForm implements OnInit {
     });
   }
 
+  private add(fields: Omit<CreateComponentPayload, 'mount'>) {
+    return this.bikeService.addComponent(this.slot().id, {
+      ...fields,
+      mount: this.mount(),
+      ...(this.mount() && dayParam(this.installedAt()) ? { installed_at: this.installedAt() } : {}),
+    });
+  }
+
   /**
-   * Erst das neue Teil drauf (das legt das alte ins Regal), dann das alte ausmustern: scheitert
-   * der erste Schritt, sitzt das alte noch. Scheitert nur der zweite, liegt es im Regal.
+   * Erst das neue Teil drauf (das legt das alte in den Keller), dann das alte ausmustern: scheitert
+   * der erste Schritt, sitzt das alte noch. Scheitert nur der zweite, liegt es im Keller; den
+   * Fehler hat der Dienst dann schon gemeldet.
    */
-  private finishReplacing(added: Observable<unknown>, old: BikeComponent) {
+  private finishReplacing(added: Observable<BikeComponent>, old: BikeComponent) {
     added
       .pipe(
-        switchMap(() =>
+        switchMap(({ id }) =>
           this.retireOld()
             ? this.bikeService.retireComponent(old.id, dayParam(this.installedAt())).pipe(
-                map(() => true),
-                catchError(() => of(false)),
+                map(() => id),
+                catchError(() => of(id)),
               )
-            : of(false),
+            : of(id),
         ),
       )
       .subscribe({
-        next: (retired) => {
+        next: (newId) => {
           this.saving.set(false);
-          this.replaced.emit({ retired });
+          this.replaced.emit({ newId });
         },
         error: () => this.saving.set(false),
       });
