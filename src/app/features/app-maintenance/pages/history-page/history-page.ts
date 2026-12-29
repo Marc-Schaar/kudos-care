@@ -12,6 +12,8 @@ import { BikeService } from '../../services/bike-service/bike-service';
 import {
   collapseSwitches,
   describeEvent,
+  eventDetail,
+  eventLifetime,
   filterHistory,
   groupByMonth,
   HistoryFilter,
@@ -65,6 +67,8 @@ export class HistoryPage {
   });
 
   readonly describe = describeEvent;
+  readonly detail = eventDetail;
+  readonly lifetime = eventLifetime;
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {

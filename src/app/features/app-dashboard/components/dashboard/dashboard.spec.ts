@@ -1,11 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { environment } from '../../../../../environments/environment';
-import { BikeBlueprint } from '../../../app-maintenance/components/bike-blueprint/bike-blueprint';
+import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
 import { Dashboard } from './dashboard';
 
 const api = environment.apiUrl;
@@ -27,10 +26,10 @@ const inOrdnung = {
         {
           id: 3,
           label: 'Kette ölen',
-          warn_status: 'ok',
+          status: 'ok',
           usage_ratio: 0.1,
           interval_km: 300,
-          km_since_done: 30,
+          km_since: 30,
         },
       ],
     },
@@ -48,11 +47,6 @@ describe('Dashboard: wenn etwas nicht lädt', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
-    });
-    // Geprüft werden die Aussagen; die Zeichnung hat eigene Tests.
-    TestBed.overrideComponent(Dashboard, {
-      remove: { imports: [BikeBlueprint] },
-      add: { schemas: [CUSTOM_ELEMENTS_SCHEMA] },
     });
     http = TestBed.inject(HttpTestingController);
   });
@@ -107,5 +101,63 @@ describe('Dashboard: wenn etwas nicht lädt', () => {
     const { text } = start();
     http.expectOne(`${api}/activities/`).flush([]);
     expect(text()).toContain('Noch keine Fahrten.');
+  });
+
+  /** Dasselbe Rad, dessen Pflege schon überfällig ist. */
+  function ueberfaellig(id: number, label: string, kmSince: number) {
+    const [antrieb] = inOrdnung.assemblies;
+    const interval = {
+      id,
+      label,
+      status: 'critical',
+      usage_ratio: kmSince / 300,
+      interval_km: 300,
+      km_since: kmSince,
+    };
+    return { ...inOrdnung, assemblies: [{ ...antrieb, id, intervals: [interval] }] };
+  }
+
+  it('sammelt die Aufgaben beider Räder auf einem Zettel und zählt wie der Satz darüber', () => {
+    const { fixture, text } = start();
+    http.expectOne(`${api}/maintenance/bikes/`).flush({ bikes });
+    http
+      .expectOne(`${api}/maintenance/bikes/1/assemblies/`)
+      .flush(ueberfaellig(11, 'Kette ölen', 330));
+    http
+      .expectOne(`${api}/maintenance/bikes/2/assemblies/`)
+      .flush(ueberfaellig(12, 'Kette wachsen', 400));
+    expect(text()).toContain('2 Dinge sind überfällig.');
+    const rows = [...(fixture.nativeElement as HTMLElement).querySelectorAll('app-due-row')];
+    expect(rows.map((row) => row.querySelector('.g-row-title')!.textContent)).toEqual([
+      'Kette wachsen',
+      'Kette ölen',
+    ]);
+    expect(rows[0].textContent).toContain('Reveal, Antrieb');
+  });
+
+  it('nimmt „Erledigt“ über den Toast zurück und lädt danach neu', () => {
+    const { fixture, text } = start();
+    http.expectOne(`${api}/maintenance/bikes/`).flush({ bikes: bikes.slice(0, 1) });
+    http
+      .expectOne(`${api}/maintenance/bikes/1/assemblies/`)
+      .flush(ueberfaellig(11, 'Kette ölen', 330));
+    text();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.act')!.click();
+    http.expectOne({ method: 'POST', url: `${api}/maintenance/intervals/11/log/` }).flush({});
+    http.expectOne(`${api}/maintenance/bikes/`).flush({ bikes: [] });
+
+    TestBed.inject(NotificationService).runAction();
+    http.expectOne({ method: 'DELETE', url: `${api}/maintenance/intervals/11/log/` }).flush({});
+    http.expectOne(`${api}/maintenance/bikes/`).flush({ bikes: [] });
+  });
+
+  it('führt ein Rad ohne Teile zum Einrichten', () => {
+    const { fixture, text } = start();
+    http.expectOne(`${api}/maintenance/bikes/`).flush({ bikes: bikes.slice(0, 1) });
+    http
+      .expectOne(`${api}/maintenance/bikes/1/assemblies/`)
+      .flush({ ...inOrdnung, assemblies: [] });
+    expect(text()).toContain('Noch keine Teile eingetragen');
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-todo-list')).toBeNull();
   });
 });

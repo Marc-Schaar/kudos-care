@@ -1,6 +1,6 @@
 # Plan: Oberfläche umbauen
 
-Stand: 29. Dezember 2026. Paket 1 und 2 gebaut, 3 bis 5 offen.
+Stand: 29. Dezember 2026. Paket 1 bis 4 gebaut, 5 offen.
 
 - Befund mit Screenshots: [ux-audit.html](ux-audit.html)
 - Zielbild je Seite, mit nummerierten Anmerkungen: [ux-wireframe.html](ux-wireframe.html)
@@ -27,7 +27,7 @@ Zu jeder Frage steht der Vorschlag, nach dem das Wireframe gezeichnet ist.
 
 | # | Frage | Vorschlag | Nötig vor |
 | --- | --- | --- | --- |
-| E2 | Balken „jetzt bis nächste Fahrt“ in der Werkstatt (`reach-list`) streichen? | Ja. Sie zeigen den Rest, das Lineal daneben den Verbrauch; zusammen liest man sie falsch. | Paket 3 |
+| E2 | Balken „jetzt bis nächste Fahrt“ in der Werkstatt (`reach-list`) streichen? | Ja. Sie zeigen den Rest, das Lineal daneben den Verbrauch; zusammen liest man sie falsch. | entschieden: ja |
 | E3 | „Mein Rad“ aus der Navigation nehmen? | Ja, vier Ziele: Start, Fahrten, Räder, Radcomputer. Bei einem Rad führt „Räder“ direkt dorthin. | Paket 5 |
 | E4 | Nach dem Wetter erst fragen, wenn die erste Fahrt da ist? | Ja, aber erst, wenn alte Fahrten nach dem Zustimmen von selbst nachgerechnet werden. | Paket 5 |
 
@@ -37,8 +37,8 @@ Zu jeder Frage steht der Vorschlag, nach dem das Wireframe gezeichnet ist.
 | --- | --- | --- | --- | --- |
 | 1 Falsche Aussagen abstellen (gebaut) | Ausfälle sehen nicht mehr aus wie „alles gut“ | ja | – | klein |
 | 2 Fahrt-Seite (gebaut) | Kennzahlen oben, Verschleiß als Satz, Rad änderbar | ja | drei Felder | mittel |
-| 3 Start, Werkstatt, Teil-Blatt | eine Aufgabenliste mit Knopf je Zeile | ja | – | groß |
-| 4 Teile und Räder beim Namen | Filter nach Rad, vollständiger Keller, lesbarer Verlauf | ja | Verlauf | mittel |
+| 3 Start, Werkstatt, Teil-Blatt (gebaut) | eine Aufgabenliste mit Knopf je Zeile | ja | Ersetzen zurücknehmen | groß |
+| 4 Teile und Räder beim Namen (gebaut) | Filter nach Rad, vollständiger Keller, lesbarer Verlauf | ja | Verlauf | mittel |
 | 5 Einstieg | Konto anlegen ohne Umweg, Frage zur richtigen Zeit | ja | Nachrechnen | mittel |
 
 Reihenfolge: 1 zuerst, denn `app-load-error` wird danach überall gebraucht. 2, 3 und 4 hängen
@@ -153,6 +153,17 @@ Hauptaktion je Zustand, Datum geht mit an die API; `showroom.spec.ts` unverände
 **Fertig, wenn** eine überfällige Kette von der Startseite aus in drei Schritten ersetzt ist
 (Ersetzen, ausfüllen, Ersetzen) und Satz, Liste, Reiter und Werkstatt dieselbe Anzahl nennen.
 
+**Entschieden und beim Bauen dazugekommen:**
+
+- Der Knopf am überfälligen Teil heißt „Prüfen“, nicht „Ersetzen“. Ersetzt wird im Teil-Blatt:
+  Zeile, Ersetzen, Ersetzen.
+- „Kette ersetzt.“ trägt „Rückgängig“. Dafür gibt es `components/<id>/undo-replace/` im Backend: aus
+  einzelnen Aufrufen blieben zwei Zeiträume und gelöste Kopplungen zurück. **Backend zuerst
+  ausrollen.**
+- Das Rad steht nur an der Zeile, wenn mehrere Räder Aufgaben haben; sonst nennt es der Satz.
+- „Wie prüfe ich das selbst?“ steht im Schritt „Prüfen“ statt unter „Mehr“.
+- „Regal“ heißt im Teil-Blatt schon „Keller“, die übrigen Stellen folgen in Paket 4.
+
 ---
 
 ## Paket 4: Teile und Räder beim Namen
@@ -175,6 +186,19 @@ Verlauf, was passiert ist.
 Tausche am selben Tag, Query-Zahl wächst nicht. Frontend: `history.spec.ts`; `ride-row` (neu):
 Regenfahrt zeigt `droplets` und „nass“, trockene nicht; Filter samt „Ohne Rad“ und Zurück-Taste;
 Keller zeigt auch Teile, deren Baugruppe noch da ist.
+
+**Entschieden und beim Bauen dazugekommen:**
+
+- „Aufziehen“ im Keller tauscht sofort, ohne Rückfrage; der Toast sagt, was dafür in den Keller ging.
+  Einen anderen Tag wählt man im Teil-Blatt.
+- Auch einzeln Ausgemustertes steht im Keller, eingeklappt, mit „Zurückholen“.
+- Fahrten ohne Rad: „ohne Rad“ in Gelb an der Zeile, dazu der Filter. Kein Hinweis über der Liste.
+- „Das alte Teil hielt 2.140 km, 310 km weniger als das davor.“ „Teil“, weil Kette, Reifen und
+  Bremsbeläge verschiedene Artikel brauchen. Bis 3 % Abstand heißt es „etwa so viel“.
+- Der Server meldet den Tausch als `installed` mit `replaces` statt als neue Art. So versteht ihn
+  auch die alte Oberfläche, und die Reihenfolge beim Ausrollen ist egal.
+- Platz- und Teil-Id liefert der Verlauf nicht: eine Zeile führt zur Baugruppe, mehr braucht sie nicht.
+- Die Strichliste beginnt am Monatsersten, sonst fehlten in „Seit Juli“ die ersten Julitage.
 
 **Fertig, wenn** ein abgenommener Bremsbelag im Keller steht und eine Regenfahrt aussieht wie
 heute.

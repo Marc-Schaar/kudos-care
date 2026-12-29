@@ -51,6 +51,9 @@ export function formatTimes(ratio: number): string {
       <span class="mark" style="left: 64%"></span>
       <span class="mark limit" style="left: 80%"></span>
     </div>
+    @if (limitLabel()) {
+      <span class="limit-label" aria-hidden="true">Grenze</span>
+    }
   `,
   styles: `
     :host {
@@ -195,6 +198,17 @@ export function formatTimes(ratio: number): string {
     .mark.limit {
       opacity: 1;
     }
+
+    /* Mittig unter dem Strich bei 80 %. */
+    .limit-label {
+      display: block;
+      width: max-content;
+      margin: 0.1rem 0 0 80%;
+      transform: translateX(-50%);
+      font-size: var(--t-xs);
+      line-height: 1.2;
+      color: var(--muted);
+    }
   `,
 })
 export class WearMeter {
@@ -209,6 +223,9 @@ export class WearMeter {
    * die nur diese Achse zeigt und daher nicht davon abhängen darf, welche Achse die Ampel treibt.
    */
   weatherRatio = input<number | null | undefined>(null);
+
+  /** Das Wort "Grenze" unter dem zweiten Strich. Einmal je Liste genügt. */
+  limitLabel = input(false);
 
   private overall = computed(
     () => this.part()?.wear_ratio ?? Math.max(this.ratio() ?? 0, this.weatherRatio() ?? 0),

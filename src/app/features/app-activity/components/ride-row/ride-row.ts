@@ -4,16 +4,8 @@ import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { Activity } from '../../../../shared/services/strava-service/strava-service';
-import { formatDuration, rideKm, rideWeather } from '../../models/ride-insights';
+import { formatDuration, rideBike, rideKm, rideWeather } from '../../models/ride-insights';
 import { RouteGlyph } from '../route-glyph/route-glyph';
-
-/** Kurzname der Herkunft; Strava-Fahrten tragen keine Marke. */
-export const SOURCE_LABELS: Record<string, string | null> = {
-  strava: null,
-  recorder: 'Radcomputer',
-  file: 'Datei',
-  manual: 'Von Hand',
-};
 
 /** Eine Fahrt als Zeile: auf der Startseite und in der Fahrtenliste dieselbe. */
 @Component({
@@ -30,13 +22,10 @@ export const SOURCE_LABELS: Record<string, string | null> = {
             {{ ride().start_date | date: 'EEE, d. MMM' : 'UTC' }}
           }
           @if (ride().elapsed_time) {
-            · {{ duration() }}
+            · <span class="nb">{{ duration() }}</span>
           }
           @if (ride().indoor) {
-            <span class="src">Rolle</span>
-          }
-          @if (sourceLabel(); as label) {
-            <span class="src">{{ label }}</span>
+            · Rolle
           }
           @switch (ride().strava_upload_status) {
             @case ('pending') {
@@ -50,6 +39,9 @@ export const SOURCE_LABELS: Record<string, string | null> = {
             }
           }
         </span>
+        @if (bike(); as b) {
+          <span class="g-row-sub bike" [class.missing]="b.missing">{{ b.text }}</span>
+        }
       </span>
       @if (weather(); as w) {
         <span class="weather">
@@ -72,7 +64,7 @@ export const SOURCE_LABELS: Record<string, string | null> = {
       display: block;
       /* Lange Listen: Zeilen außerhalb des Bilds werden gar nicht erst gezeichnet. */
       content-visibility: auto;
-      contain-intrinsic-size: auto 3.75rem;
+      contain-intrinsic-size: auto 5.25rem;
     }
 
     .name {
@@ -107,18 +99,17 @@ export const SOURCE_LABELS: Record<string, string | null> = {
       clip-path: inset(50%);
     }
 
-    /* Herkunft klein dabei: sie zählt beim Trennen von Strava (von dort Geholtes wird
-       gelöscht, alles andere bleibt). Strava-Fahrten bleiben ohne Marke, sie sind der
-       Normalfall der meisten Listen. */
-    .src {
-      display: inline-block;
-      padding: 0 0.3rem;
-      border: 1px solid var(--border);
-      border-radius: var(--r-s);
-      font-family: var(--font-data);
-      font-size: var(--t-xs);
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
+    .bike {
+      display: block;
+    }
+
+    /* Ohne Rad zählt die Fahrt nirgends als Verschleiß: das soll auffallen. */
+    .bike.missing {
+      color: var(--warn);
+    }
+
+    .nb {
+      white-space: nowrap;
     }
 
     .up {
@@ -150,9 +141,11 @@ export class RideRow {
   readonly nav = inject(NavigationService);
 
   ride = input.required<Activity>();
+  /** Alle Räder. Leer, wenn die Liste nur eins zeigt: dann steht das Rad nicht an jeder Zeile. */
+  bikes = input<readonly { id: number; name: string }[]>([]);
 
   km = computed(() => rideKm(this.ride()));
   duration = computed(() => formatDuration(this.ride().elapsed_time));
   weather = computed(() => rideWeather(this.ride()));
-  sourceLabel = computed(() => SOURCE_LABELS[this.ride().source ?? 'strava'] ?? null);
+  bike = computed(() => rideBike(this.ride(), this.bikes()));
 }

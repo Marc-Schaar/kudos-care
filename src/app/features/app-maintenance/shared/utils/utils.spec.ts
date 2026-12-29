@@ -12,12 +12,15 @@ import {
   buildDueList,
   buildWheelSets,
   dayParam,
+  DueItem,
   garageDue,
+  kmPerDay,
   moveTargets,
   partDetail,
   partRemaining,
   partsLabel,
   ratioPercent,
+  sortByUrgency,
   tachoKm,
   tachoRatio,
   todayIso,
@@ -311,5 +314,53 @@ describe('kleine Helfer', () => {
     expect(worstStatus(['ok', 'warn'])).toBe('warn');
     expect(worstStatus(['unknown', 'ok'])).toBe('ok');
     expect(worstStatus([])).toBe('unknown');
+  });
+});
+
+describe('sortByUrgency', () => {
+  const due = (
+    title: string,
+    status: DueItem['status'],
+    value: number,
+    unit: 'km' | 'days',
+    ratio = 0.9,
+  ) => ({ title, status, ratio, left: { value, unit } }) as DueItem;
+  const order = (items: DueItem[], rate: number) =>
+    sortByUrgency(items, rate).map((item) => item.title);
+
+  it('stellt 4 Tage vor 60 km, wenn man 10 km am Tag fährt', () => {
+    const items = [due('Kette', 'warn', 60, 'km', 0.97), due('Akku', 'warn', 4, 'days', 0.8)];
+    expect(order(items, 10)).toEqual(['Akku', 'Kette']);
+    expect(order(items, 30)).toEqual(['Kette', 'Akku']);
+  });
+
+  it('hält Überfälliges immer vorn, das am weitesten drüber zuerst', () => {
+    const items = [
+      due('Akku', 'warn', 1, 'days'),
+      due('Kette', 'critical', -10, 'km'),
+      due('Milch', 'critical', -11, 'days'),
+    ];
+    expect(order(items, 10)).toEqual(['Milch', 'Kette', 'Akku']);
+  });
+
+  it('nimmt ohne Fahrten den verbrauchten Anteil', () => {
+    const items = [due('Kette', 'warn', 60, 'km', 0.85), due('Belag', 'warn', 500, 'km', 0.95)];
+    expect(order(items, 0)).toEqual(['Belag', 'Kette']);
+  });
+
+  it('zählt für den Rhythmus nur dieses Rad und die letzten 90 Tage', () => {
+    const now = Date.parse('2026-12-29T12:00:00Z');
+    const ride = (bike: number, km: number, day: string) => ({
+      bike,
+      distance: km * 1000,
+      start_date: `${day}T10:00:00Z`,
+    });
+    const rides = [
+      ride(1, 90, '2026-12-01'),
+      ride(1, 500, '2026-06-01'),
+      ride(2, 70, '2026-12-02'),
+    ];
+    expect(kmPerDay(rides, 1, now)).toBe(1);
+    expect(kmPerDay(rides, 3, now)).toBe(0);
   });
 });

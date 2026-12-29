@@ -9,7 +9,7 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
 /**
  * Kopf eines Rads, gleich auf Showroom und Werkstatt, damit beim Umschalten nichts springt:
  * Name, Bearbeiten, Laufleistung und darunter der Umschalter zwischen den beiden Seiten. Die Zahl
- * an "Werkstatt" zählt, was dort überfällig oder bald fällig ist.
+ * an "Werkstatt" zählt Überfälliges, sonst bald Fälliges.
  */
 @Component({
   selector: 'app-bike-header',
@@ -74,7 +74,9 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
         @if (openCount() > 0) {
           <span class="g-count" [class.critical]="g.criticalCount() > 0">
             <span class="g-num">{{ openCount() }}</span>
-            <span class="g-visually-hidden">offen</span>
+            <span class="g-visually-hidden">{{
+              g.criticalCount() > 0 ? 'überfällig' : 'bald fällig'
+            }}</span>
           </span>
         }
       </a>

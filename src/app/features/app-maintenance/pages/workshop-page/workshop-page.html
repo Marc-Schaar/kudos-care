@@ -22,35 +22,13 @@
         (done)="g.setupDismissed.set(true); g.reload()"
       />
     } @else {
-      <!-- Der Zettel an der Werkbank: alles, was dran ist, auf einer Achse -->
-      <section class="g-paper due" aria-labelledby="due-title">
-        <div class="g-section-head">
-          <h2 class="g-section-title" id="due-title">Als Nächstes dran</h2>
-          @if (g.criticalCount() > 0 || g.warnCount() > 0) {
-            <span class="g-sub">
-              @if (g.criticalCount() > 0) {
-                {{ g.criticalCount() }} überfällig
-              }
-              @if (g.criticalCount() > 0 && g.warnCount() > 0) {
-                ·
-              }
-              @if (g.warnCount() > 0) {
-                {{ g.warnCount() }} bald
-              }
-            </span>
-          }
-        </div>
-        @if (due().length) {
-          <app-reach-list
-            [items]="due()"
-            [forecast]="forecast()"
-            (opened)="g.openDue($event)"
-            (done)="$event.interval && g.markDone($event.interval)"
-          />
-        } @else {
-          <p class="all-good">Alles im grünen Bereich. Nichts, worum du dich kümmern müsstest.</p>
-        }
-      </section>
+      <!-- Der Zettel an der Werkbank, derselbe wie auf der Startseite -->
+      <app-todo-list
+        class="due"
+        [todo]="todo()"
+        (opened)="g.openDue($event.item)"
+        (acted)="act($event)"
+      />
 
       <!-- Die Orte am Rad -->
       <section class="g-section">

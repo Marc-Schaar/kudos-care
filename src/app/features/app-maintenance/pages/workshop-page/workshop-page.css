@@ -5,13 +5,8 @@
 
 /* Die Klammer sitzt über der Oberkante, der Zettel braucht Luft nach oben. */
 .due {
+  display: block;
   margin-top: 2.25rem;
-}
-
-.all-good {
-  padding: 1rem 0;
-  font-size: var(--t-sm);
-  color: var(--muted);
 }
 
 .tiles {
@@ -28,4 +23,3 @@
   flex: none;
   color: var(--muted);
 }
-

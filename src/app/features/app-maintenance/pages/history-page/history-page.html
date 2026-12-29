@@ -66,16 +66,11 @@
   </span>
   <span class="g-row-main">
     <span class="g-row-title">{{ describe(event) }}</span>
-    @if (event.where || event.note) {
-      <span class="g-row-sub">
-        {{ event.where }}
-        @if (event.where && event.note) {
-          ·
-        }
-        @if (event.note) {
-          „{{ event.note }}“
-        }
-      </span>
+    @if (detail(event); as text) {
+      <span class="g-row-sub">{{ text }}</span>
+    }
+    @if (lifetime(event); as text) {
+      <span class="g-row-sub">{{ text }}</span>
     }
   </span>
   <time class="g-num when" [attr.datetime]="event.date">{{ event.date | date: 'dd.MM.' }}</time>

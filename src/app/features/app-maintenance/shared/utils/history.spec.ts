@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { HistoryEvent, HistoryEventKind } from '../../models/maintenance.models';
-import { collapseSwitches, describeEvent, filterHistory, groupByMonth } from './history';
+import {
+  collapseSwitches,
+  describeEvent,
+  eventDetail,
+  eventLifetime,
+  filterHistory,
+  groupByMonth,
+} from './history';
 
 function event(kind: HistoryEventKind, date = '2026-11-20', extra: Partial<HistoryEvent> = {}) {
   return {
@@ -40,6 +47,37 @@ describe('describeEvent', () => {
     expect(describeEvent(event('assembly_retired', undefined, { title: 'Winter' }))).toBe(
       'Winter ausgemustert',
     );
+  });
+});
+
+describe('Tausch', () => {
+  const swap = (km: number, previous_km: number | null) =>
+    event('installed', undefined, {
+      title: 'KMC X11',
+      part: 'Kette',
+      product: 'KMC X11',
+      replaces: { label: 'Shimano', km, previous_km },
+    });
+
+  it('ist ein Satz mit dem Namen des Platzes, das Produkt steht darunter', () => {
+    expect(describeEvent(swap(2140, null))).toBe('Kette ersetzt');
+    expect(eventDetail(swap(2140, null))).toBe('Antrieb · KMC X11');
+  });
+
+  it('sagt, wie lange das alte Teil hielt, und vergleicht erst ab dem zweiten', () => {
+    expect(eventLifetime(swap(2140.4, null))).toBe('Das alte Teil hielt 2.140 km.');
+    expect(eventLifetime(swap(2140, 2450))).toBe(
+      'Das alte Teil hielt 2.140 km, 310 km weniger als das davor.',
+    );
+    expect(eventLifetime(swap(2450, 2140))).toContain('310 km mehr als das davor.');
+    expect(eventLifetime(swap(2140, 2150))).toContain('etwa so viel wie das davor.');
+  });
+
+  it('behauptet ohne gezählte Kilometer nichts', () => {
+    expect(eventLifetime(swap(0, 2000))).toBe('');
+    expect(eventLifetime(swap(2140, 0))).toBe('Das alte Teil hielt 2.140 km.');
+    expect(eventLifetime(event('installed'))).toBe('');
+    expect(eventLifetime(event('retired', undefined, { km: 900 }))).toBe('Hielt 900 km.');
   });
 });
 

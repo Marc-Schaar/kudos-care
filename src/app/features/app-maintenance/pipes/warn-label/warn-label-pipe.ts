@@ -11,8 +11,8 @@ export class WarnLabelPipe implements PipeTransform {
       ok: 'In Ordnung',
       warn: 'Bald fällig',
       critical: 'Überfällig',
-      unknown: 'Unbekannt',
+      unknown: 'Keine Daten',
     };
-    return map[status] ?? 'Unbekannt';
+    return map[status] ?? 'Keine Daten';
   }
 }

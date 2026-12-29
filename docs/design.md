@@ -165,15 +165,16 @@ Aktionen sind `<button type="button">`, Wege sind `<a [routerLink]>`. Nie ein `d
 | `app-confirm-action` | `label`, `confirmLabel`, `busy`, `(confirmed)` | Löschen und anderes ohne Zurück. Die Folgen stehen als Inhalt darin |
 | `app-skeleton` | `variant` (`block`, `row`, `bar`), `count`, `height`, `width` | Laden, in der Form dessen, was kommt |
 | `app-icon` | `name`, `size`, `stroke` | jedes Icon. Neue aus Lucide nach `icons.ts` |
-| `app-due-row` | `item`, `link`, `actions`, `meter`, `note`, `(opened)`, `(done)` | eine fällige Sache |
-| `app-wear-meter` | `part` oder `ratio` + `status` | Lineal der Lebensdauer |
+| `app-due-row` | `item`, `note`, `bikeName`, `limitLabel`, `(opened)`, `(acted)` | eine fällige Sache mit ihrem Knopf, nur über `app-todo-list` |
+| `app-wear-meter` | `part` oder `ratio` + `status`, `limitLabel` | Lineal der Lebensdauer; das Wort „Grenze“ nur beim ersten in einer Liste |
 | `app-wear-legend` | – | erklärt das Lineal, einmal je Liste |
-| `app-ride-row` | `ride` | eine Fahrt, überall dieselbe |
+| `app-ride-row` | `ride`, `bikes` | eine Fahrt, überall dieselbe. Mit `bikes` steht das Rad dabei, sobald es mehrere gibt; fehlt es, steht „ohne Rad“ in Gelb |
 | `app-ride-tally` | `activities`, `months` | Strichliste mit Summe |
 | `app-bike-header` | `onBike` | Kopf von Showroom und Werkstatt |
 | `app-garage-sheets` | – | alle Blätter zu Teilen und Baugruppen eines Rads |
 | `app-load-error` | `title`, `failure`, `busy`, `(retry)` | etwas ließ sich nicht laden; bei `failure="missing"` (404) ohne Knopf |
-| `app-todo-list` | – | **Ziel, Paket 3.** Der Zettel auf Start und in der Werkstatt |
+| `app-todo-list` | `todo` aus `buildTodo()`, `(opened)`, `(acted)` | der Zettel „Zu tun“ auf Start und in der Werkstatt |
+| `app-next-ride` | `forecast`, `due`, `bikeName`, `explain` | die Prognose als Karte aus wenigen Zeilen, ohne Liste |
 
 Dazu `NotificationService.show(text, 'success', { label: 'Rückgängig', run })` für Toasts und
 `NavigationService.to.*` für jeden Weg in der App. Pfade nie von Hand schreiben.
@@ -286,15 +287,21 @@ Lieber „Rückgängig“ anbieten als vorher fragen. Gefragt wird nur, wenn es 
   `wear_basis`. Nie `wear_km` selbst gegen eine Grenze halten: nach einer Prüfung stimmt das nicht.
 - Fällige Dinge sind `DueItem`s aus `buildDueList()` / `garageDue()`. Keine zweite Liste bauen.
 - Wetteraufschlag steht neben den gefahrenen Kilometern, nicht statt ihrer.
-- Die Aktion an einer Zeile folgt dem Zustand (**Ziel, Paket 3**; „Erledigt“ gibt es schon):
+- Jede Zeile hat genau einen Knopf: „Prüfen“ beim Teil, auch beim überfälligen, „Erledigt“ bei der
+  Pflege. Ein Tipp auf die Zeile öffnet das Teil, dort steht die Hauptaktion nach Zustand:
 
-| Zustand | Aktion |
-| --- | --- |
-| Teil überfällig | Ersetzen |
-| Teil bald fällig | Prüfen |
-| Pflege fällig | Erledigt |
+| Zustand | Hauptaktion im Teil-Blatt | daneben |
+| --- | --- | --- |
+| Teil überfällig | Ersetzen | Prüfen |
+| Teil bald fällig | Prüfen | Ersetzen |
+| Teil in Ordnung | keine | Prüfen, Ersetzen |
+| Teil im Keller | Aufziehen | – |
 
-- Reihenfolge überall gleich: erst Überfälliges, dann bald Fälliges, darin das Eiligste zuerst.
+- Seltenes liegt im Teil-Blatt unter „Mehr“ (`.g-more`). Den Tag fragt der jeweilige Schritt.
+
+- Reihenfolge überall gleich: erst Überfälliges, dann bald Fälliges, darin das Eiligste zuerst
+  (`sortByUrgency()`: Kilometer werden über den Fahrrhythmus in Tage umgerechnet, nur zum Sortieren,
+  nie zum Anzeigen).
 - Neue Stellen, die Zustände zusammenzählen, zählen dieselben Dinge wie der Satz oben auf der Seite.
 
 ## 9. Fahrten in Listen
@@ -397,11 +404,10 @@ Einblenden der Seite, das Nachgeben der Tasten und das Hinübergleiten beim Lauf
 
 Nicht als Vorbild nehmen. Wer die Datei ohnehin umbaut, räumt sie mit auf.
 
-- Großbuchstaben: `ride-row.ts`, `account-page.css`, `aero-card.css`, `login.css`,
+- Großbuchstaben: `account-page.css`, `aero-card.css`, `login.css`,
   `login-link.css`, `strava-callback.css`, `legal-page.css`.
 - Einzelnes Lime-Wort in den Überschriften der Anmeldung (`title-accent`); die Anmeldung hat
   eigene Knöpfe und Felder statt `g-*`.
-- „Regal“ in mehreren Texten (Paket 4).
 
 ## 16. Neues Feature: so vorgehen
 

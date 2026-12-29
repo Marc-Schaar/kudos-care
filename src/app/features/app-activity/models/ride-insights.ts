@@ -125,6 +125,37 @@ export function rideKm(activity: Activity): number {
   return (activity.distance ?? 0) / 1000;
 }
 
+/** Zu welchem Rad eine Fahrt gehört. Ohne Rad zählt sie bei keinem Teil als Verschleiß. */
+export interface RideBike {
+  text: string;
+  missing: boolean;
+}
+
+/**
+ * Was zum Rad an der Zeile steht. Null, wenn es nichts zu klären gibt: es gibt nur ein Rad, oder
+ * die Liste zeigt ohnehin nur dieses (dann kommt sie ohne `bikes`).
+ */
+export function rideBike(
+  ride: Pick<Activity, 'bike'>,
+  bikes: readonly { id: number; name: string }[],
+): RideBike | null {
+  if (bikes.length === 0) return null;
+  if (ride.bike == null) return { text: 'ohne Rad', missing: true };
+  if (bikes.length < 2) return null;
+  const name = bikes.find((bike) => bike.id === ride.bike)?.name;
+  return name ? { text: name, missing: false } : null;
+}
+
+/** Die Auswahl über der Liste: alle, ein Rad (Id) oder die Fahrten ohne Rad. */
+export type RideFilter = 'all' | 'none' | number;
+
+export function filterRides(activities: Activity[], filter: RideFilter): Activity[] {
+  if (filter === 'all') return activities;
+  return activities.filter((ride) =>
+    filter === 'none' ? ride.bike == null : ride.bike === filter,
+  );
+}
+
 export function formatDuration(seconds: number | null | undefined): string {
   if (!seconds) return '–';
   const hours = Math.floor(seconds / 3600);
@@ -249,14 +280,26 @@ export interface Tally {
   ticks: { label: string; x: number }[];
   totalKm: number;
   wetCount: number;
+  /** Monat der ersten Fahrt im Fenster ("September"), leer ohne Fahrten. */
+  since: string;
 }
 
+const sinceFormat = new Intl.DateTimeFormat('de-DE', { month: 'long', timeZone: 'UTC' });
 const tickFormat = new Intl.DateTimeFormat('de-DE', { month: 'short', timeZone: 'UTC' });
+
+/** Mit Jahr, wenn der Monat sonst der falsche wäre: "Juni 2025" nach einer langen Pause. */
+function sinceLabel(marks: TallyMark[], now: Date): string {
+  if (marks.length === 0) return '';
+  const first = marks.reduce((a, b) => (b.date < a.date ? b : a)).date;
+  const recent = rideClock(now) - first.getTime() < 330 * DAY_MS;
+  return (recent ? sinceFormat : monthFormat).format(first);
+}
 
 /**
  * Die Strichliste: jede Fahrt ein Strich auf der Zeitachse, nasse hervorgehoben. Das Fenster endet
  * heute, außer es liegt keine Fahrt darin: dann endet es bei der letzten Fahrt, sonst bliebe nach
- * einer Winterpause eine leere Fläche stehen.
+ * einer Winterpause eine leere Fläche stehen. Es beginnt an einem Monatsersten, sonst fehlten in
+ * "Seit Juli: 31 Fahrten" die Fahrten der ersten Julitage.
  */
 export function buildTally(activities: Activity[], now: Date, months = 6): Tally {
   const dated = activities.filter((ride) => ride.start_date);
@@ -265,7 +308,8 @@ export function buildTally(activities: Activity[], now: Date, months = 6): Tally
 
   let end = rideClock(now);
   if (latest && end - latest > windowDays * DAY_MS) end = latest;
-  const start = end - windowDays * DAY_MS;
+  const first = new Date(end - windowDays * DAY_MS);
+  const start = Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), 1);
 
   const rides = dated.filter((ride) => {
     const time = Date.parse(ride.start_date!);
@@ -303,5 +347,6 @@ export function buildTally(activities: Activity[], now: Date, months = 6): Tally
     ticks,
     totalKm: marks.reduce((sum, mark) => sum + mark.km, 0),
     wetCount: marks.filter((mark) => mark.wet).length,
+    since: sinceLabel(marks, now),
   };
 }

@@ -128,7 +128,7 @@ export interface LifeEstimate {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-/** montiert = am Platz, spare = im Regal und noch gut, retired = ausgemustert. */
+/** montiert = am Platz, spare = im Keller und noch gut, retired = ausgemustert. */
 export type ComponentStatus = 'mounted' | 'spare' | 'retired';
 
 /** Ein Einsatz des Teils. Die km ergeben sich aus den Fahrten in diesem Zeitraum. */
@@ -199,7 +199,7 @@ export interface CreateComponentPayload {
   custom_warn_km?: number | null;
   custom_warn_days?: number | null;
   prior_km?: number | null;
-  /** Gleich aufziehen (das bisherige Teil wandert ins Regal) oder nur ins Regal legen. */
+  /** Gleich aufziehen (das bisherige Teil wandert in den Keller) oder nur in den Keller legen. */
   mount: boolean;
   installed_at?: string;
 }
@@ -259,7 +259,7 @@ export interface ComponentSlot {
   retired_components: BikeComponent[];
 }
 
-/** Ein Teil im Regal, mit seiner Herkunft. */
+/** Ein Teil im Keller, mit seiner Herkunft. */
 export interface SpareComponent {
   id: number;
   slot: number;
@@ -588,6 +588,14 @@ export type HistoryEventKind =
   | 'parked'
   | 'assembly_retired';
 
+/** Beim Tausch: das alte Teil und was es geschafft hat, samt der km von vor der Erfassung. */
+export interface ReplacedPart {
+  label: string;
+  km: number;
+  /** Dasselbe für das Teil davor im selben Platz. */
+  previous_km: number | null;
+}
+
 /**
  * Ein Eintrag aus `GET maintenance/bikes/<id>/history/`. Der Server liefert Daten, keine
  * Sätze; formuliert wird in `shared/utils/history.ts`.
@@ -602,6 +610,13 @@ export interface HistoryEvent {
   assembly_id: number | null;
   condition_pct: number | null;
   note: string;
+  /** Der Platz ("Kette") und das Produkt darin ("KMC X11"); leer bei Pflege und Baugruppen. */
+  part: string;
+  product: string;
+  /** Beim Ausmustern: was das Teil geschafft hat. */
+  km: number | null;
+  /** Gesetzt, wenn am selben Tag ein anderes Teil aus diesem Platz ausgemustert wurde. */
+  replaces: ReplacedPart | null;
 }
 
 export type WeatherDriver = 'rain' | 'cold' | 'heat' | 'wind';

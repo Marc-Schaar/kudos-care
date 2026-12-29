@@ -349,11 +349,57 @@ export function needsAttention(item: DueItem): boolean {
   return item.status === 'warn' || item.status === 'critical';
 }
 
-/** Was es wert ist, oben zu stehen: über die Hälfte der Lebensdauer, oder schon mit Ampel. */
-export function relevantDue(items: DueItem[]): DueItem[] {
-  return items.filter(
-    (item) => (item.ratio ?? 0) >= 0.5 || item.status === 'warn' || item.status === 'critical',
+/** So weit zurück zählt der Fahrrhythmus: länger, und eine Winterpause gälte noch im Mai. */
+const RHYTHM_DAYS = 90;
+const DAY_MS = 86_400_000;
+
+/** Gefahrene Kilometer je Tag mit diesem Rad, 0 ohne Fahrten in den letzten 90 Tagen. */
+export function kmPerDay(
+  rides: { bike: number | null; distance: number | null; start_date: string | null }[],
+  bikeId: number,
+  now = Date.now(),
+): number {
+  const since = now - RHYTHM_DAYS * DAY_MS;
+  const meters = rides
+    .filter((ride) => ride.bike === bikeId && Date.parse(ride.start_date ?? '') >= since)
+    .reduce((sum, ride) => sum + (ride.distance ?? 0), 0);
+  return meters / 1000 / RHYTHM_DAYS;
+}
+
+/**
+ * In wie vielen Tagen etwas fällig wird, negativ heißt schon drüber. Nur zum Sortieren: 4 Tage und
+ * 60 km lassen sich sonst nicht vergleichen. Nie anzeigen, die Umrechnung ist eine Schätzung.
+ * Null ohne Grenze und bei km ohne Fahrten.
+ */
+export function daysUntilDue(item: DueItem, kmPerDay: number): number | null {
+  if (!item.left) return null;
+  if (item.left.unit === 'days') return item.left.value;
+  return kmPerDay > 0 ? item.left.value / kmPerDay : null;
+}
+
+const URGENCY: Record<WarnStatus, number> = { critical: 0, warn: 1, ok: 2, unknown: 3 };
+
+/**
+ * Die Reihenfolge jeder Aufgabenliste: erst Überfälliges, dann bald Fälliges, darin das Eiligste
+ * zuerst. Was sich nicht in Tagen sagen lässt, steht je Gruppe hinten, nach verbrauchtem Anteil:
+ * ein Rad, das seit drei Monaten steht, eilt nicht.
+ */
+export function compareUrgency(
+  a: { item: DueItem; days: number | null },
+  b: { item: DueItem; days: number | null },
+): number {
+  return (
+    URGENCY[a.item.status] - URGENCY[b.item.status] ||
+    (a.days ?? Infinity) - (b.days ?? Infinity) ||
+    (b.item.ratio ?? -1) - (a.item.ratio ?? -1)
   );
+}
+
+export function sortByUrgency(items: DueItem[], kmPerDay: number): DueItem[] {
+  return items
+    .map((item) => ({ item, days: daysUntilDue(item, kmPerDay) }))
+    .sort(compareUrgency)
+    .map(({ item }) => item);
 }
 
 // ── Kettenpflege ─────────────────────────────────────────────────────────────

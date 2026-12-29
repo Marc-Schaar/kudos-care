@@ -10,8 +10,7 @@ import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
 import { BikeGarage } from '../../services/bike-garage/bike-garage';
 
 /**
- * Was gerade nicht am Rad ist: Sätze, die im Keller warten, gute Teile, deren Laufrad
- * ausgemustert wurde, und das Ausgemusterte selbst. Hier sammelt nichts Kilometer.
+ * Was gerade nicht am Rad ist: Sätze, die im Keller warten, gute Einzelteile und Ausgemustertes. Hier sammelt nichts Kilometer.
  */
 @Component({
   selector: 'app-cellar-page',
@@ -35,10 +34,12 @@ export class CellarPage {
 
   showRetired = signal(false);
 
+  retiredCount = computed(() => this.g.retired().length + this.g.retiredParts().length);
+
   isEmpty = computed(
     () =>
       this.g.board().keller.length === 0 &&
-      this.g.orphans().length === 0 &&
-      this.g.retired().length === 0,
+      this.g.spares().length === 0 &&
+      this.retiredCount() === 0,
   );
 }

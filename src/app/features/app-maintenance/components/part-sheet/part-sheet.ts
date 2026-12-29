@@ -14,8 +14,10 @@ import {
 import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
 import { WarnLabelPipe } from '../../pipes/warn-label/warn-label-pipe';
 import { BikeService } from '../../services/bike-service/bike-service';
+import { CareActions } from '../../services/care-actions/care-actions';
 import {
   dayParam,
+  liveAssemblies,
   moveTargets,
   partDetail,
   tachoKm,
@@ -45,12 +47,39 @@ const CHAIN_READINGS = [
   { value: 1, label: '1,0 % oder mehr' },
 ] as const;
 
-type View = 'main' | 'edit' | 'replace' | 'check' | 'move' | 'delete';
+type DayStep = 'mount' | 'unmount' | 'retire';
+type View = 'main' | 'edit' | 'replace' | 'check' | 'move' | 'delete' | DayStep;
+
+/**
+ * Wo das Blatt aufgeht: beim Teil, gleich beim Prüfen ("Prüfen" auf dem Zettel) oder beim Umziehen
+ * ("Platz wählen" im Keller).
+ */
+export type PartSheetStart = 'main' | 'check' | 'move';
+
+/** Schritte, die nur den Tag wissen müssen. */
+const DAY_STEPS: Record<DayStep, { verb: string; date: string; text: string }> = {
+  mount: {
+    verb: 'Aufziehen',
+    date: 'Aufgezogen am',
+    text: 'Fahrten ab diesem Tag zählen für dieses Teil.',
+  },
+  unmount: {
+    verb: 'Abnehmen',
+    date: 'Abgenommen am',
+    text: 'Kommt in den Keller und behält seine Kilometer.',
+  },
+  retire: {
+    verb: 'Ausmustern',
+    date: 'Ausgemustert am',
+    text: 'Verschlissen oder verkauft. Der Verlauf bleibt.',
+  },
+};
 
 /**
  * Alles zu einem einzelnen Teil: wie es steht, wo es war, und was man damit tun kann.
- * Welche Aktionen es gibt, hängt am Zustand — montiert, im Regal oder ausgemustert. Nach
- * jeder Aktion lädt die Seite neu, deshalb schließt sich das Blatt dann.
+ * Die Hauptaktion folgt dem Zustand (überfällig: ersetzen, bald fällig: prüfen, sonst keine),
+ * Seltenes liegt unter "Mehr". Den Tag fragt der jeweilige Schritt. Nach jeder Aktion lädt die
+ * Seite neu, deshalb schließt sich das Blatt dann.
  */
 @Component({
   selector: 'app-part-sheet',
@@ -73,17 +102,18 @@ export class PartSheet implements OnInit {
   /** Die Baugruppe des Platzes. Null bei Alt-Plätzen ohne Baugruppe. */
   assembly = input<BikeAssembly | null>(null);
   garage = input.required<AssembliesResponse>();
+  start = input<PartSheetStart>('main');
 
   closed = output<void>();
   changed = output<void>();
 
   private readonly bikeService = inject(BikeService);
   private readonly notifications = inject(NotificationService);
+  private readonly careActions = inject(CareActions);
 
   readonly today = todayIso();
   view = signal<View>('main');
   busy = signal(false);
-  showDate = signal(false);
   actionDate = signal(this.today);
 
   // Prüfen
@@ -108,19 +138,54 @@ export class PartSheet implements OnInit {
   weatherText = signal<string | null>(null);
   weatherLoading = signal(false);
 
-  title = computed(() =>
-    this.view() === 'replace' ? `${this.slot().display_name} ersetzen` : this.component().label,
-  );
+  /** Wie das Teil heißt: "Kette". Marke und Modell stehen in der Zeile darunter. */
+  readonly name = computed(() => this.slot().display_name);
 
-  statusLabel = computed(() => {
-    const assembly = this.assembly();
+  title = computed(() => {
+    const view = this.view();
+    switch (view) {
+      case 'replace':
+        return `${this.name()} ersetzen`;
+      case 'check':
+        return `${this.name()} prüfen`;
+      case 'edit':
+        return `${this.name()} bearbeiten`;
+      case 'move':
+        return `${this.name()} umziehen`;
+      case 'delete':
+        return `${this.name()} löschen`;
+      case 'main':
+        return this.name();
+      default:
+        return `${this.name()} ${DAY_STEPS[view].verb.toLowerCase()}`;
+    }
+  });
+
+  /** Der offene Schritt, der nur nach dem Tag fragt. */
+  dayStep = computed(() => {
+    const view = this.view();
+    return view === 'mount' || view === 'unmount' || view === 'retire' ? DAY_STEPS[view] : null;
+  });
+
+  readonly daySteps = DAY_STEPS;
+
+  /** "Shimano CN-HG701, montiert". Ohne Marke heißt das Teil wie sein Platz, das steht schon oben. */
+  subtitle = computed(() => {
+    const { label } = this.component();
+    const status = this.statusLabel();
+    return label && label !== this.name()
+      ? `${label}, ${status}`
+      : status.charAt(0).toUpperCase() + status.slice(1);
+  });
+
+  private statusLabel = computed(() => {
     switch (this.component().status) {
       case 'mounted':
-        return assembly?.is_active === false ? 'Auf dem Laufrad im Keller' : 'Montiert';
+        return this.assembly()?.is_active === false ? 'auf dem Laufrad im Keller' : 'montiert';
       case 'spare':
-        return 'Im Regal';
+        return 'im Keller';
       case 'retired':
-        return 'Ausgemustert';
+        return 'ausgemustert';
     }
   });
 
@@ -154,34 +219,6 @@ export class PartSheet implements OnInit {
       (this.sinceCheck() || this.component().wear_basis?.unit !== 'days'),
   );
 
-  kmRatio = computed(() => {
-    const component = this.component();
-    return component.effective_warn_km ? component.wear_km / component.effective_warn_km : null;
-  });
-
-  /** Die km samt Wetteraufschlag, wie das Lineal der Übersicht sie zeigt. */
-  weatherKmRatio = computed(() => {
-    const component = this.component();
-    return component.effective_warn_km && component.weather_wear_km != null
-      ? component.weather_wear_km / component.effective_warn_km
-      : null;
-  });
-
-  /** Die Farbe der km-Zeile: Wetter-km liegen nie unter dem Tacho, ihre Ampel ist die ehrlichere. */
-  kmStatus = computed(() => {
-    const component = this.component();
-    return component.weather_wear_km != null
-      ? component.warn_status_weather_km
-      : component.warn_status_km;
-  });
-
-  daysRatio = computed(() => {
-    const component = this.component();
-    return component.effective_warn_days && component.wear_days != null
-      ? component.wear_days / component.effective_warn_days
-      : null;
-  });
-
   /**
    * Tacho und Wetter hinter der Zahl oben. Der Aufschlag ist die Differenz der gerundeten Zahlen,
    * damit er sich mit den km daneben aufaddiert.
@@ -202,6 +239,9 @@ export class PartSheet implements OnInit {
   });
 
   ngOnInit() {
+    if (this.start() !== 'move') this.view.set(this.start());
+    // Ohne passenden Platz bliebe die Auswahl leer; das Teil selbst sagt dann, was geht.
+    else if (this.targets().length > 0) this.startMove();
     // Ohne Prüfung gibt es nichts zu schätzen; bei einem neuen Teil zählt die Vorgeschichte des
     // Platzes, deshalb hier nicht auf `last_check` schauen.
     if (this.component().status === 'retired') return;
@@ -231,44 +271,56 @@ export class PartSheet implements OnInit {
   }
 
   private on(): string | null {
-    return this.showDate() ? dayParam(this.actionDate()) : null;
+    return dayParam(this.actionDate());
   }
 
-  mount() {
-    const component = this.component();
+  /** Wer mit "Prüfen" direkt im Schritt gelandet ist, will mit "Abbrechen" wieder hinaus. */
+  cancelCheck() {
+    if (this.start() === 'check') this.closed.emit();
+    else this.view.set('main');
+  }
+
+  submitDay() {
+    switch (this.view()) {
+      case 'mount':
+        return this.mount();
+      case 'unmount':
+        return this.unmount();
+      case 'retire':
+        return this.retire();
+    }
+  }
+
+  private mount() {
     this.act(
-      this.bikeService.mountComponent(component.id, this.on()),
-      `${component.label} ist drauf. Ab jetzt zählen die km hierfür.`,
+      this.bikeService.mountComponent(this.component().id, this.on()),
+      `${this.name()} aufgezogen.`,
     );
   }
 
-  unmount() {
-    const component = this.component();
+  private unmount() {
     this.act(
-      this.bikeService.unmountComponent(component.id, this.on()),
-      `${component.label} liegt jetzt im Regal.`,
+      this.bikeService.unmountComponent(this.component().id, this.on()),
+      `${this.name()} abgenommen.`,
     );
   }
 
-  retire() {
-    const component = this.component();
+  private retire() {
     this.act(
-      this.bikeService.retireComponent(component.id, this.on()),
-      `${component.label} ist ausgemustert.`,
+      this.bikeService.retireComponent(this.component().id, this.on()),
+      `${this.name()} ausgemustert.`,
     );
   }
 
   restore() {
-    const component = this.component();
     this.act(
-      this.bikeService.restoreComponent(component.id),
-      `${component.label} liegt wieder im Regal.`,
+      this.bikeService.restoreComponent(this.component().id),
+      `${this.name()} wiederhergestellt.`,
     );
   }
 
   delete() {
-    const component = this.component();
-    this.act(this.bikeService.deleteComponent(component.id), `${component.label} ist gelöscht.`);
+    this.act(this.bikeService.deleteComponent(this.component().id), `${this.name()} gelöscht.`);
   }
 
   startMove() {
@@ -279,10 +331,9 @@ export class PartSheet implements OnInit {
   move() {
     const slotId = this.moveSlotId();
     if (slotId == null) return;
-    const component = this.component();
     this.act(
-      this.bikeService.moveComponent(component.id, slotId, this.moveMount(), this.on()),
-      `${component.label} ist umgezogen und nimmt seine km mit.`,
+      this.bikeService.moveComponent(this.component().id, slotId, this.moveMount(), this.on()),
+      `${this.name()} umgezogen.`,
     );
   }
 
@@ -305,7 +356,7 @@ export class PartSheet implements OnInit {
         snooze_days: this.snoozeDays(),
         note: this.checkNote().trim(),
       }),
-      'Geprüft. Der Status zählt ab jetzt neu.',
+      `${this.name()} geprüft.`,
     );
   }
 
@@ -335,11 +386,16 @@ export class PartSheet implements OnInit {
     });
   }
 
-  onReplaced({ retired }: { retired: boolean }) {
-    this.notifications.show(
-      `Neues Teil ist drauf. ${this.component().label} ${retired ? 'ist ausgemustert' : 'liegt im Regal'}.`,
-      'success',
-    );
+  onReplaced(newId: number) {
+    const oldId = this.component().id;
+    this.careActions.announceReplaced({
+      title: this.name(),
+      newId,
+      oldId,
+      linkedAssemblyIds: liveAssemblies(this.garage())
+        .filter((assembly) => assembly.linked_component_ids.includes(oldId))
+        .map((assembly) => assembly.id),
+    });
     this.changed.emit();
   }
 

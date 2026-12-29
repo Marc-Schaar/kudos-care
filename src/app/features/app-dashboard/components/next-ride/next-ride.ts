@@ -1,43 +1,84 @@
-import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { NextRideForecast } from '../../../app-maintenance/models/maintenance.models';
-import { WarnClassPipe } from '../../../app-maintenance/pipes/warn-class/warn-class-pipe';
 import { DueItem } from '../../../app-maintenance/shared/utils/utils';
 import { buildForecast } from './forecast';
 import { buildWeather } from './weather';
 
 /**
- * Die Prognose auf der Startseite: wann fährst du voraussichtlich wieder, und was solltest du bis
- * dahin prüfen. Anders als die Vorhersage-Mail erscheint sie bei jedem Abstand, nicht erst, wenn
- * die nächste Fahrt etwas kritisch macht; die Mail ist der Alarm, das hier die Vorschau.
- *
- * Die Maßlinie ist zeitmaßstäblich (bis `RULER_DAYS`), damit "morgen" auch kurz aussieht.
+ * Die Prognose als eine Zeile: wann du wohl wieder fährst, bei welchem Wetter, und was danach
+ * fällig ist. Anders als die Vorhersage-Mail erscheint sie bei jedem Abstand; die Mail ist der
+ * Alarm, das hier die Vorschau. Was zu tun ist, steht auf dem Zettel, hier gibt es keine Liste.
  */
 @Component({
   selector: 'app-next-ride',
-  imports: [DatePipe, RouterLink, WarnClassPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './next-ride.html',
-  styleUrl: './next-ride.css',
+  template: `
+    @let v = view();
+    @if (v.kind === 'pending') {
+      <p class="g-empty">{{ v.sentence }}</p>
+    } @else {
+      <div class="g-card box">
+        <p class="g-row-title">{{ v.sentence }}</p>
+        @if (facts(); as text) {
+          <p class="g-row-sub">{{ text }}</p>
+        }
+        @if (v.effect) {
+          <p class="g-row-sub">{{ v.effect }}</p>
+        }
+        @if (wear(); as text) {
+          <p class="g-row-sub">{{ text }}</p>
+        }
+        @if (explain()) {
+          @if (weather().kind === 'consent') {
+            <p class="g-row-sub">
+              Das Wetter am Fahrtag steht hier, sobald du im Konto die Wetterdaten erlaubst.
+            </p>
+          }
+          <p class="g-row-sub">{{ v.basis }}</p>
+        }
+      </div>
+    }
+  `,
+  styles: `
+    :host {
+      display: block;
+    }
+
+    .box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      padding: 0.9rem;
+    }
+  `,
 })
 export class NextRide {
-  readonly nav = inject(NavigationService);
-
-  bikeId = input.required<number>();
   forecast = input.required<NextRideForecast>();
-  /** Alle Posten des Rads (ungefiltert), aus denen Titel, Baugruppe und Restwert kommen. */
+  /** Alle Posten des Rads (ungefiltert), aus denen die Namen kommen. */
   due = input.required<DueItem[]>();
-  /** Ohne eigene Prüfliste: die Startseite führt sie mit "Zu tun" zusammen. */
-  showChecks = input(true);
+  /** Auf der Startseite: welches Rad gemeint ist. */
+  bikeName = input<string | null>(null);
+  /** Im Showroom steht dabei, woher die Schätzung kommt. */
+  explain = input(false);
 
   view = computed(() => buildForecast(this.forecast(), this.due()));
   weather = computed(() => buildWeather(this.forecast().weather));
 
-  link(item: DueItem) {
-    return item.assembly
-      ? this.nav.to.assembly(this.bikeId(), item.assembly.id)
-      : this.nav.to.workshop(this.bikeId());
-  }
+  /** "Canyon Grizl · bedeckt, 0 bis 3 °C, 70 % Regenrisiko" */
+  facts = computed(() => {
+    const w = this.weather();
+    const report =
+      w.kind === 'ready'
+        ? [w.condition, w.temperature, w.rain, `${w.windLabel} ${w.wind}`]
+            .filter(Boolean)
+            .join(', ')
+        : '';
+    return [this.bikeName(), report].filter(Boolean).join(' · ');
+  });
+
+  /** Nur wenn das Wetter etwas kostet: "Bei Nässe verschleißt der Antrieb 45 % schneller." */
+  wear = computed(() => {
+    const w = this.weather();
+    return w.kind === 'ready' && w.tone === 'warn' ? w.wear : null;
+  });
 }

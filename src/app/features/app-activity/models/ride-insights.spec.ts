@@ -3,8 +3,10 @@ import { Activity } from '../../../shared/services/strava-service/strava-service
 import {
   averageSpeed,
   buildTally,
+  filterRides,
   formatDuration,
   groupByMonth,
+  rideBike,
   rideClock,
   rideWeather,
   routePath,
@@ -184,6 +186,56 @@ describe('buildTally', () => {
     );
     expect(tally.wetCount).toBe(1);
     expect(buildTally([], now).marks).toEqual([]);
+  });
+});
+
+describe('Seit wann die Strichliste zählt', () => {
+  const now = new Date('2026-12-29T12:00:00Z');
+
+  it('nennt den Monat der ersten Fahrt und lässt in ihm keine aus', () => {
+    // Sechs Monate zurück ist der 29. Juni: auch die Fahrt vom 2. Juni gehört zu "Seit Juni".
+    const tally = buildTally(
+      [
+        ride({ id: 1, start_date: '2026-06-02T08:00:00Z' }),
+        ride({ id: 2, start_date: '2026-09-08T08:00:00Z' }),
+      ],
+      now,
+    );
+    expect(tally.since).toBe('Juni');
+    expect(tally.marks).toHaveLength(2);
+  });
+
+  it('nennt nach langer Pause das Jahr', () => {
+    expect(buildTally([ride({ start_date: '2025-06-10T08:00:00Z' })], now).since).toBe('Juni 2025');
+    expect(buildTally([], now).since).toBe('');
+  });
+});
+
+describe('Rad einer Fahrt', () => {
+  const grizl = { id: 1, name: 'Grizl' };
+  const reveal = { id: 2, name: 'Reveal' };
+
+  it('steht nur da, wenn es mehrere gibt', () => {
+    expect(rideBike(ride({ bike: 2 }), [grizl, reveal])).toEqual({
+      text: 'Reveal',
+      missing: false,
+    });
+    expect(rideBike(ride({ bike: 1 }), [grizl])).toBeNull();
+    expect(rideBike(ride({ bike: 9 }), [grizl, reveal])).toBeNull();
+  });
+
+  it('fehlt sichtbar, auch bei nur einem Rad', () => {
+    expect(rideBike(ride({ bike: null }), [grizl])).toEqual({ text: 'ohne Rad', missing: true });
+    expect(rideBike(ride({ bike: null }), [])).toBeNull();
+  });
+
+  it('filtert nach Rad und nach Fahrten ohne Rad', () => {
+    const rides = [ride({ id: 1, bike: 1 }), ride({ id: 2, bike: 2 }), ride({ id: 3, bike: null })];
+    const ids = (filter: Parameters<typeof filterRides>[1]) =>
+      filterRides(rides, filter).map((r) => r.id);
+    expect(ids('all')).toEqual([1, 2, 3]);
+    expect(ids(2)).toEqual([2]);
+    expect(ids('none')).toEqual([3]);
   });
 });
 

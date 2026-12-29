@@ -72,7 +72,7 @@ export class NavigationService {
       'werkstatt',
       'verlauf',
     ],
-    /** Was gerade nicht am Rad ist: geparkte Sätze, Teile im Regal, Ausgemustertes. */
+    /** Was gerade nicht am Rad ist: geparkte Sätze, einzelne Teile, Ausgemustertes. */
     cellar: (bikeId: number): RouteCommands => [
       '/app/maintenance',
       'bikes',

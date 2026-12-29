@@ -13,6 +13,20 @@
   margin-top: 1.25rem;
 }
 
+.filter {
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .filter {
+    max-width: 20rem;
+  }
+}
+
+.note {
+  margin-top: 0.75rem;
+}
+
 .month {
   margin-top: 2rem;
 }

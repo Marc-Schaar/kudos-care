@@ -56,6 +56,9 @@ import { buildTally, TallyMark } from '../../models/ride-insights';
         <span class="key"><i class="swatch"></i>trocken</span>
         <span class="key"><i class="swatch wet"></i>nass</span>
         <span class="summary">
+          @if (tally().since; as since) {
+            Seit {{ since }}:
+          }
           {{ tally().marks.length }} {{ tally().marks.length === 1 ? 'Fahrt' : 'Fahrten' }},
           {{ tally().totalKm | number: '1.0-0' }} km, davon {{ tally().wetCount }} nass
         </span>

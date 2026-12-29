@@ -13,7 +13,7 @@ import { GarageSheets } from '../../components/garage-sheets/garage-sheets';
 import { BikeYearStats, HistoryEvent, NextRideForecast } from '../../models/maintenance.models';
 import { BikeGarage } from '../../services/bike-garage/bike-garage';
 import { BikeService } from '../../services/bike-service/bike-service';
-import { collapseSwitches, describeEvent } from '../../shared/utils/history';
+import { collapseSwitches, describeEvent, eventDetail } from '../../shared/utils/history';
 import { bikeVerdict, weatherBalance } from '../../shared/utils/showroom';
 
 /** Mehr Einträge zeigt der Showroom nicht: der ganze Verlauf hat seine eigene Seite. */
@@ -65,13 +65,14 @@ export class ShowroomPage {
   weatherOff = computed(() => this.kudos.user()?.weather_consent === false);
   private loadedFor = 0;
 
-  verdict = computed(() => bikeVerdict(this.g.allDue()));
+  verdict = computed(() => bikeVerdict(this.g.allDue(), this.g.kmPerDay()));
   balance = computed(() => {
     const stats = this.stats();
     return stats ? weatherBalance(stats) : null;
   });
 
   readonly describe = describeEvent;
+  readonly detail = eventDetail;
 
   /** Was gerade am Rad läuft, für die Zeile unten: "Am Rad: Sommer-Satz". */
   onBike = computed(() =>

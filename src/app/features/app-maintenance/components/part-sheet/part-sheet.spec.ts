@@ -7,12 +7,15 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import {
   AssembliesResponse,
+  BikeAssembly,
   BikeComponent,
   ComponentSlot,
   MeasureKind,
   WarnStatus,
   WearBasis,
 } from '../../models/maintenance.models';
+import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
+import { CareActions } from '../../services/care-actions/care-actions';
 import { PartSheet } from './part-sheet';
 
 registerLocaleData(localeDe);
@@ -29,6 +32,7 @@ describe('PartSheet: Wetteraufschlag', () => {
     basis: Partial<WearBasis>,
     status: WarnStatus = 'ok',
     measureKind: MeasureKind = 'estimate',
+    start: 'main' | 'check' = 'main',
   ) {
     TestBed.configureTestingModule({
       imports: [PartSheet],
@@ -81,6 +85,7 @@ describe('PartSheet: Wetteraufschlag', () => {
     fixture.componentRef.setInput('component', component);
     fixture.componentRef.setInput('slot', slot);
     fixture.componentRef.setInput('garage', garage);
+    fixture.componentRef.setInput('start', start);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     return { fixture, el, text: el.textContent!.replace(/\s+/g, ' ') };
@@ -93,14 +98,14 @@ describe('PartSheet: Wetteraufschlag', () => {
     expect(text).toContain('noch 397 km');
     expect(text).toContain('603 von 1.000 km mit Wetter seit der Prüfung');
     expect(text).toContain('395 km gefahren + 208 km Wetter');
-    expect(text).toContain('Wetter zählt insgesamt wie 962 km zusätzlich.');
+    expect(text).toContain('Insgesamt durch Wetter dazu962 km');
     expect(el.querySelector('.surcharge')).not.toBeNull();
   });
 
   it('kommt ohne Prüfung mit einer Wetterzahl aus', () => {
     const { text } = render({ used: 9052.2, limit: 10000, tacho: 8090.6, since_check: false });
     expect(text).toContain('8.091 km gefahren + 961 km Wetter');
-    expect(text).not.toContain('zusätzlich');
+    expect(text).not.toContain('durch Wetter dazu');
   });
 
   // Vorher stand „1.303 km von 2.000 km“ neben „Überfällig“: der Tacho gegen die Lebensdauer.
@@ -112,13 +117,67 @@ describe('PartSheet: Wetteraufschlag', () => {
     expect(text).not.toContain('von 10.000 km');
   });
 
-  it('bietet bei einem überfälligen Teil zuerst das Ersetzen an', () => {
+  it('richtet die Hauptaktion nach dem Zustand; ist nichts zu tun, gibt es keine', () => {
     const primary = (status: WarnStatus) => {
       TestBed.resetTestingModule();
-      return render({}, status).el.querySelector('.g-btn.primary')!.textContent!.trim();
+      return render({}, status).el.querySelector('.g-btn.primary')?.textContent!.trim();
     };
-    expect(primary('critical')).toBe('Durch neues ersetzen');
-    expect(primary('ok')).toBe('Prüfen / Freigeben');
+    expect(primary('critical')).toBe('Ersetzen');
+    expect(primary('warn')).toBe('Prüfen');
+    expect(primary('ok')).toBeUndefined();
+  });
+
+  it('heißt nach dem Teil, Marke und Zustand stehen darunter', () => {
+    const { el } = render({});
+    expect(el.querySelector('h2')!.textContent).toContain('Bremsbeläge Felge hinten');
+    expect(el.querySelector('.head-row .g-sub')!.textContent).toBe(
+      'SwissStop Die Blauen, montiert',
+    );
+  });
+
+  it('öffnet mit start="check" gleich den Schritt, Abbrechen schließt das Blatt', () => {
+    const { fixture, el } = render({}, 'warn', 'estimate', 'check');
+    expect(el.textContent).toContain('Bremsbeläge Felge hinten prüfen');
+    let closed = false;
+    fixture.componentInstance.closed.subscribe(() => (closed = true));
+    fixture.componentInstance.cancelCheck();
+    expect(closed).toBe(true);
+  });
+
+  it('fragt beim Abnehmen nach dem Tag und schickt ihn mit', () => {
+    const { fixture, el } = render({});
+    const sheet = fixture.componentInstance;
+    sheet.view.set('unmount');
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Abgenommen am');
+    sheet.actionDate.set('2026-11-02');
+    sheet.submitDay();
+    const http = TestBed.inject(HttpTestingController);
+    const request = http.expectOne((r) => r.url.endsWith('/unmount/')).request;
+    expect(request.body).toEqual({ on: '2026-11-02' });
+  });
+
+  it('meldet das Ersetzen mit „Rückgängig“ und gibt die Kopplungen mit zurück', () => {
+    const { fixture } = render({});
+    const wheel = { id: 5, linked_component_ids: [1] } as BikeAssembly;
+    const garage = fixture.componentInstance.garage();
+    fixture.componentRef.setInput('garage', { ...garage, parked_assemblies: [wheel] });
+    fixture.componentInstance.onReplaced(9);
+
+    const toasts = TestBed.inject(NotificationService);
+    expect(toasts.notification()).toMatchObject({
+      message: 'Bremsbeläge Felge hinten ersetzt.',
+      action: { label: 'Rückgängig' },
+    });
+    let reloaded = false;
+    TestBed.inject(CareActions).undone$.subscribe(() => (reloaded = true));
+    toasts.runAction();
+    const undo = TestBed.inject(HttpTestingController).expectOne((r) =>
+      r.url.endsWith('/components/9/undo-replace/'),
+    );
+    expect(undo.request.body).toEqual({ old_id: 1, linked_assembly_ids: [5] });
+    undo.flush({});
+    expect(reloaded).toBe(true);
   });
 
   function submitCheck(kind: MeasureKind, fill: (sheet: PartSheet) => void) {

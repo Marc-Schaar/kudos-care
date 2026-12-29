@@ -1,21 +1,20 @@
-import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { RouteCommands } from '../../../../shared/services/navigation-service/navigation-service';
 import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
 import { DueItem, tachoKm } from '../../shared/utils/utils';
 import { WearMeter } from '../wear-meter/wear-meter';
 
+const km = (value: number): string => Math.round(value).toLocaleString('de-DE');
+
 /**
- * Eine Zeile "Als Nächstes dran": was, wo, wie weit noch. Mit `link` führt die Zeile zur Baugruppe
- * (Startseite), ohne ihn meldet sie `opened` und die Seite öffnet ein Blatt (Rad-Seite).
+ * Eine Zeile auf dem Zettel "Zu tun": was, wie weit noch, woraus sich das ergibt, und der eine
+ * passende Knopf. Ein Tipp auf die Zeile öffnet das Teil selbst, dort lässt es sich auch ersetzen.
  */
 @Component({
   selector: 'app-due-row',
-  imports: [DecimalPipe, NgTemplateOutlet, RouterLink, WarnClassPipe, WearMeter],
+  imports: [WarnClassPipe, WearMeter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ng-template #body>
+    <button type="button" class="g-row row" (click)="opened.emit()">
       <span class="g-dot dot" [class]="item().status | warnClass"></span>
       <span class="g-row-main">
         <span class="head">
@@ -29,38 +28,31 @@ import { WearMeter } from '../wear-meter/wear-meter';
             >
           }
         </span>
-        <span class="g-row-sub">
-          @if (note(); as text) {
-            <span class="note">{{ text }}</span> ·
-          }
-          {{ item().where }} · {{ item().detail }}
-          @if (tachoKm(); as km) {
-            · <span class="weather">Tacho {{ km | number: '1.0-0' }} km</span>
-          }
-        </span>
-        @if (!meter()) {
-          <!-- Die Zahl oben genügt. -->
-        } @else if (item().component; as part) {
-          <app-wear-meter class="meter" [part]="part" />
+        @if (note(); as text) {
+          <span class="g-row-sub note">{{ text }}</span>
+        }
+        <span class="g-row-sub">{{ where() }} · {{ detail() }}</span>
+        @if (item().component; as part) {
+          <app-wear-meter class="meter" [part]="part" [limitLabel]="limitLabel()" />
         } @else {
-          <app-wear-meter class="meter" [ratio]="item().ratio" [status]="item().status" />
+          <app-wear-meter
+            class="meter"
+            [ratio]="item().ratio"
+            [status]="item().status"
+            [limitLabel]="limitLabel()"
+          />
         }
       </span>
-    </ng-template>
+    </button>
 
-    @if (link(); as commands) {
-      <a class="g-row row" [routerLink]="commands">
-        <ng-container [ngTemplateOutlet]="body" />
-      </a>
-    } @else {
-      <button type="button" class="g-row row" (click)="opened.emit()">
-        <ng-container [ngTemplateOutlet]="body" />
-      </button>
-    }
-
-    @if (item().interval && actions()) {
-      <button type="button" class="g-btn small done" (click)="done.emit()">Erledigt</button>
-    }
+    <button
+      type="button"
+      class="g-btn small act"
+      [attr.aria-label]="action() + ': ' + item().title"
+      (click)="acted.emit()"
+    >
+      {{ action() }}
+    </button>
   `,
   styles: `
     :host {
@@ -72,6 +64,8 @@ import { WearMeter } from '../wear-meter/wear-meter';
       flex: 1 1 auto;
       min-width: 0;
       align-items: flex-start;
+      /* Der Zettel hat schon Rand: am Handy zählt hier jeder Millimeter für den Namen. */
+      padding-inline: 0 0.75rem;
     }
 
     .dot {
@@ -110,18 +104,14 @@ import { WearMeter } from '../wear-meter/wear-meter';
       font-weight: 500;
     }
 
-    .weather {
-      color: var(--rain);
-      white-space: nowrap;
-    }
-
     .meter {
       margin-top: 0.4rem;
     }
 
-    .done {
+    .act {
       flex: none;
-      margin: 0 0.25rem 0 0;
+      /* Gleich breit, damit die Lineale untereinander dieselbe Skala haben. */
+      min-width: 5.5rem;
     }
 
     /* Sehr schmal bräche der Titel neben dem Knopf mitten im Wort. */
@@ -134,36 +124,34 @@ import { WearMeter } from '../wear-meter/wear-meter';
         flex: 1 1 100%;
       }
 
-      .done {
-        margin: -0.25rem 0 0.7rem 2.3rem;
-      }
-    }
-
-    @media (min-width: 640px) {
-      .done {
-        margin: 0 0.75rem 0 0;
+      .act {
+        margin: -0.25rem 0 0.7rem 1.4rem;
       }
     }
   `,
 })
 export class DueRow {
   item = input.required<DueItem>();
-  link = input<RouteCommands | null>(null);
-  /** Ohne Aktionen nur zum Ansehen: der Showroom zeigt, die Werkstatt erledigt. */
-  actions = input(true);
-  /**
-   * Der Zettel der Werkstatt lässt das Lineal weg: seine km-Balken zeigen den Rest ab "jetzt",
-   * das Lineal den Verbrauch. Beides in einer Liste liest man falsch.
-   */
-  meter = input(true);
-  /** Kurzer Zusatz vor dem Ort, z. B. warum ein noch gutes Teil schon in der Liste steht. */
+  /** Warum ein noch gutes Teil schon in der Liste steht. */
   note = input<string | null>(null);
+  /** Gesetzt, sobald die Liste mehrere Räder mischt. */
+  bikeName = input<string | null>(null);
+  /** Das Wort "Grenze" am Lineal, nur bei der ersten Zeile. */
+  limitLabel = input(false);
   opened = output<void>();
-  done = output<void>();
+  acted = output<void>();
 
-  /** `detail` nennt die km samt Wetter; daneben steht dann, was der Tacho sagt. */
-  tachoKm = computed(() => {
-    const part = this.item().component;
-    return part ? tachoKm(part) : null;
+  action = computed(() => (this.item().interval ? 'Erledigt' : 'Prüfen'));
+
+  where = computed(() => [this.bikeName(), this.item().where].filter(Boolean).join(', '));
+
+  /** Mit Wetteraufschlag beide Zahlen in Worten: "2.398 km" allein passt zu keinem Tacho. */
+  detail = computed(() => {
+    const { component, detail } = this.item();
+    const basis = component?.wear_basis;
+    const tacho = component ? tachoKm(component) : null;
+    if (!basis || tacho === null) return detail;
+    const since = basis.since_check ? ' seit der Prüfung' : '';
+    return `${km(tacho)} km gefahren${since}, mit Wetter wie ${km(basis.used)} · hält ${km(basis.limit)} km`;
   });
 }

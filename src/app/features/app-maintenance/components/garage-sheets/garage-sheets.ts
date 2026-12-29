@@ -59,6 +59,7 @@ import { WheelsetSheet } from '../wheelset-sheet/wheelset-sheet';
           [slot]="part.slot"
           [assembly]="part.assembly"
           [garage]="data"
+          [start]="part.start ?? 'main'"
           (closed)="g.openPart.set(null)"
           (changed)="g.afterChange()"
         />
