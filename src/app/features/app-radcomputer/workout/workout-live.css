@@ -109,3 +109,71 @@ rc-workout-chart {
   margin: 0;
   height: 90px;
 }
+
+/* Vorgabe anpassen: zwei große Tasten, dazwischen der aktuelle Anteil. */
+.intensity {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 8px var(--gutter);
+  border-top: 1px solid var(--line);
+}
+.intensity .digits {
+  min-width: 4em;
+  text-align: center;
+  font-size: var(--t-xl);
+}
+
+/* Quer ist kaum Höhe da: zwei Spalten statt eines Stapels, das Schrittbild entfällt. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .live {
+    grid-template:
+      'head next' auto
+      'remaining pair' minmax(0, 1fr)
+      'intensity trainer' auto / 2fr 3fr;
+    padding-bottom: 0;
+  }
+  .live .head {
+    grid-area: head;
+    padding-block: 4px;
+  }
+  .live .head h2,
+  .live .head .digits {
+    font-size: var(--t-l);
+  }
+  .live .remaining {
+    grid-area: remaining;
+  }
+  .live .pair {
+    grid-area: pair;
+    border-left: 1px solid var(--line);
+  }
+  .live .intensity {
+    grid-area: intensity;
+    padding-block: 4px;
+  }
+  .live .next {
+    grid-area: next;
+    align-self: center;
+    padding-block: 4px;
+    border-top: 0;
+    font-size: var(--t-m);
+  }
+  .live .next.trainer {
+    grid-area: trainer;
+  }
+  .live .cell {
+    padding-block: 4px;
+  }
+  .live .value,
+  .live .value.small {
+    font-size: min(6vw, 13vh);
+  }
+  .live .remaining .value {
+    font-size: min(12vw, 20vh);
+  }
+  .live rc-workout-chart {
+    display: none;
+  }
+}

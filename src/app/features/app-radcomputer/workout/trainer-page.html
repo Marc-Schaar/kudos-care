@@ -1,0 +1,91 @@
+<div class="scroll">
+  <rc-sub-header title="Rollentrainer (Beta)" />
+
+  <section class="stack" aria-label="Verbindung">
+    <p class="hint">
+      Neu und noch nicht mit vielen Rollen getestet. Reagiert deine anders als erwartet, trenn die
+      Verbindung, die Aufzeichnung bleibt erhalten.
+    </p>
+    <p class="state" role="status">
+      <span class="sense" [attr.data-state]="trainer.state()"></span>
+      {{ stateText() }}
+    </p>
+    @if (trainer.state() === 'on') {
+      @if (!trainer.controllable()) {
+        <p class="hint">
+          Diese Rolle sendet Messwerte, lässt sich aber nicht steuern. Fahr nach der Anzeige.
+        </p>
+      }
+      <button type="button" class="btn" (click)="trainer.disconnect()">Verbindung trennen</button>
+    } @else if (trainer.state() === 'busy') {
+      <button type="button" class="btn" (click)="trainer.disconnect()">Abbrechen</button>
+    } @else if (supported) {
+      <button type="button" class="btn primary" (click)="trainer.connect()">Rolle verbinden</button>
+      <p class="hint">
+        Tritt kurz an, damit die Rolle aufwacht. Findet die App sie nicht, beende andere Apps, die
+        mit ihr verbunden sind. Rollen, die nur ANT+ senden, kann ein Handy nicht empfangen.
+      </p>
+    } @else {
+      <p class="hint">
+        Dieser Browser kann kein Bluetooth. Öffne die Seite auf dem iPhone in Bluefy, sonst in
+        Chrome.
+      </p>
+    }
+  </section>
+
+  <h3 class="section-title">Training</h3>
+  <section class="stack" aria-label="Training">
+    <label class="check-row">
+      Rolle hält die Wattvorgabe
+      <input
+        type="checkbox"
+        [checked]="control.enabled() && !control.locked()"
+        [disabled]="control.locked()"
+        (change)="setErg($event)"
+      />
+    </label>
+    @if (control.locked()) {
+      <p class="hint">
+        Dass die Rolle dem Training folgt, gehört zu Kudos Pro. Verbinden, Training abspielen und
+        aufzeichnen geht auch ohne. <a [routerLink]="nav.to.pro()">Kudos Pro ansehen</a>
+      </p>
+    } @else {
+      <p class="hint">
+        Im Training stellt die Rolle den Widerstand jedes Schritts selbst ein. Hörst du auf zu
+        treten, lässt sie los und kommt beim Antreten langsam zurück.
+      </p>
+    }
+    <a class="btn" [routerLink]="rc.training">Training auswählen</a>
+  </section>
+
+  <h3 class="section-title">Fahrt</h3>
+  <section class="stack" aria-label="Fahrt">
+    <label class="check-row">
+      Diese Fahrt ist drinnen
+      <input
+        type="checkbox"
+        [checked]="ride.indoor()"
+        [disabled]="!canSwitch()"
+        (change)="setIndoor($event)"
+      />
+    </label>
+    <p class="hint">
+      @if (canSwitch()) {
+        Drinnen bleibt GPS aus. Tempo und Strecke kommen von der Rolle.
+      } @else {
+        Die Fahrt läuft schon. Ändern kannst du das vor der nächsten.
+      }
+    </p>
+    <div class="form-row">
+      <label for="tr-mount">So steht das Rad auf der Rolle</label>
+      <select id="tr-mount" (change)="setMount($event)">
+        <option value="direct" [selected]="settings.value().trainerMount === 'direct'">
+          Direktantrieb, Hinterrad ausgebaut
+        </option>
+        <option value="wheel_on" [selected]="settings.value().trainerMount === 'wheel_on'">
+          Hinterrad auf der Walze
+        </option>
+      </select>
+    </div>
+  </section>
+</div>

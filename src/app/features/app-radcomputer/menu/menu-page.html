@@ -66,6 +66,17 @@
         <span class="sub">{{ workoutText() }}</span>
       </span>
     </a>
+    <a class="item" [class.set]="trainerOn()" [routerLink]="rc.trainer">
+      <span class="plate" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 5a6 6 0 1 0 .01 0M12 11h.01M5 21l4-5M19 21l-4-5M3 21h18" />
+        </svg>
+      </span>
+      <span class="text">
+        <span class="name">Rollentrainer (Beta)</span>
+        <span class="sub">{{ trainerText() }}</span>
+      </span>
+    </a>
     <a class="item" [class.set]="ride.hasData()" [routerLink]="rc.save">
       <span class="plate" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M4 14v6h16v-6" /></svg>

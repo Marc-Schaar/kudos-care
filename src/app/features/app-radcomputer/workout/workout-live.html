@@ -26,6 +26,19 @@
       </div>
     </div>
 
+    <div class="intensity" role="group" aria-label="Vorgabe anpassen">
+      <button type="button" class="btn" aria-label="5 % leichter" (click)="player.adjust(-1)">
+        −5 %
+      </button>
+      <span class="digits">{{ intensity() }}</span>
+      <button type="button" class="btn" aria-label="5 % schwerer" (click)="player.adjust(1)">
+        +5 %
+      </button>
+    </div>
+    @if (trainerText(); as text) {
+      <p class="next trainer">{{ text }}</p>
+    }
+
     <p class="next">
       @if (clockStopped()) {
         Pausiert: Die Trainingsuhr steht, bis du weiterfährst.

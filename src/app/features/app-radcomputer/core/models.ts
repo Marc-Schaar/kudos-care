@@ -36,6 +36,9 @@ export interface AeroPosition {
   name: string;
 }
 
+/** Wie das Rad auf der Rolle steht: Hinterrad ausgebaut oder Reifen auf der Walze. */
+export type TrainerMount = 'direct' | 'wheel_on';
+
 export interface Settings {
   theme: Theme;
   autoPause: boolean;
@@ -62,6 +65,7 @@ export interface Settings {
   dataPages: DataPageConfig[];
   /** Sitzpositionen der Positionstaste, die erste ist die Grundposition. Leer = Vorgabe. */
   aeroPositions: AeroPosition[];
+  trainerMount: TrainerMount;
 }
 
 export type RideStatus = 'idle' | 'running' | 'paused';

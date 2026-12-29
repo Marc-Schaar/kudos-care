@@ -18,6 +18,7 @@ import { Strava } from './core/strava';
 import { Ticker } from './core/ticker';
 import { Toasts } from './core/toasts';
 import { TouchLock } from './core/touch-lock';
+import { Trainer } from './core/trainer';
 import { Wind } from './core/wind';
 import { CueSign } from './nav/cue-sign';
 import { CueKind } from './nav/nav-models';
@@ -29,6 +30,7 @@ import { AeroBar } from './wind/aero-bar';
 import { AeroLive } from './core/aero';
 import { AeroTest } from './core/aero-test';
 import { RideBike } from './core/ride-bike';
+import { TrainerControl } from './workout/trainer-control';
 import { WorkoutPlayer, describeTarget } from './workout/workout-player';
 
 const SENSOR_TEXT: Record<SensorState, string> = {
@@ -91,6 +93,9 @@ export class RadcomputerShell {
   // Im Rahmen erzeugt, damit die Live-Rechnung läuft, solange der Radcomputer offen ist.
   protected readonly aero = inject(AeroLive);
   protected readonly aeroTest = inject(AeroTest);
+  protected readonly trainer = inject(Trainer);
+  // Ebenso: die Rolle folgt dem Training auch, während man eine andere Seite ansieht.
+  private readonly trainerControl = inject(TrainerControl);
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -104,6 +109,7 @@ export class RadcomputerShell {
   protected readonly hrState = this.sensors.state('hr');
   protected readonly pwrText = computed(() => SENSOR_TEXT[this.pwrState()]);
   protected readonly hrText = computed(() => SENSOR_TEXT[this.hrState()]);
+  protected readonly trainerText = computed(() => SENSOR_TEXT[this.trainer.state()]);
   protected readonly gpsText = computed(() => {
     const acc = this.gps.accuracy();
     return this.gps.state() === 'on' && acc != null
@@ -128,7 +134,9 @@ export class RadcomputerShell {
   );
 
   /** Windbalken am Rand: auf allen Fahrtseiten, sobald Winddaten vorliegen. */
-  protected readonly showWindBar = computed(() => this.onRide() && this.wind.current() != null);
+  protected readonly showWindBar = computed(
+    () => this.onRide() && !this.ride.indoor() && this.wind.current() != null,
+  );
   /**
    * Aero-Balken nur mit Bezug zur Grundposition in der aktuellen Richtung (`ok`) oder kurz
    * danach (`settling`, ausgegraut). Ohne Bezug bleibt er weg, statt falsch zu zeigen.

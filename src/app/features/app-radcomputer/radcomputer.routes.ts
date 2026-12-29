@@ -7,6 +7,7 @@ import { SettingsPage } from './menu/settings-page';
 import { RoutePlanPage } from './nav/route-plan-page';
 import { RadcomputerShell } from './radcomputer-shell';
 import { RidePage } from './ride/ride-page';
+import { TrainerPage } from './workout/trainer-page';
 import { WorkoutPage } from './workout/workout-page';
 
 /**
@@ -23,6 +24,7 @@ export const RADCOMPUTER_ROUTES: Routes = [
       { path: 'menue', title: 'Menü – Radcomputer', component: MenuPage },
       { path: 'menue/route', title: 'Routenplanung – Radcomputer', component: RoutePlanPage },
       { path: 'menue/training', title: 'Training – Radcomputer', component: WorkoutPage },
+      { path: 'menue/rolle', title: 'Rollentrainer – Radcomputer', component: TrainerPage },
       { path: 'menue/speichern', title: 'Fahrt speichern – Radcomputer', component: SavePage },
       {
         path: 'menue/einstellungen',

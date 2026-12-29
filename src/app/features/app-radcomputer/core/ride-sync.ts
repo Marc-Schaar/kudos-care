@@ -154,7 +154,11 @@ export class RideSync {
     if (draft.uploadToStrava != null) form.append('upload_to_strava', String(draft.uploadToStrava));
     if (draft.description.trim()) form.append('description', draft.description.trim());
     if (draft.commute) form.append('commute', 'true');
-    if (draft.trainer) form.append('trainer', 'true');
+    // Die Rolle zählt auch ohne den Tag: das Backend rechnet dann ohne Ort und Wetter.
+    if (draft.trainer || this.ride.indoor()) {
+      form.append('trainer', 'true');
+      form.append('indoor', this.settings.value().trainerMount);
+    }
     if (draft.hideFromHome) form.append('hide_from_home', 'true');
     if (draft.sportType !== 'Ride') form.append('sport_type', draft.sportType);
     const marks = this.positionMarks();

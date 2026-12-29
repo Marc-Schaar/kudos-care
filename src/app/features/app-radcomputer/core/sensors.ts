@@ -7,6 +7,7 @@ import { CrankData, cadenceFrom, parseHeartRate, parsePower, uuid16 } from './bl
 import { SensorState } from './models';
 import { Ticker } from './ticker';
 import { Toasts } from './toasts';
+import { TrainerReading } from './trainer-protocols';
 
 export type SensorKey = 'pwr' | 'hr';
 
@@ -29,6 +30,10 @@ export const SENSOR_DEFS: Record<SensorKey, SensorDef> = {
 
 /** Ein Sensorwert gilt nach dieser Zeit ohne neue Daten als veraltet. */
 const STALE_MS = 4000;
+/** Unter dieser Leistung und ohne Kadenz tritt niemand (Schwungmasse läuft nach). */
+const PEDALLING_W = 30;
+/** So viele Sekunden ohne Tritt gelten erst als Aufhören: einzelne Aussetzer nicht. */
+const STILL_TICKS = 2;
 
 interface Sample {
   value: number;
@@ -74,6 +79,9 @@ export class Sensors {
   readonly cadence = this.cadenceValue.asReadonly();
   /** Mittel der letzten drei Sekunden */
   readonly power3s = this.power3sValue.asReadonly();
+  private stillTicks = 0;
+  /** Wird getreten? `null` ohne Leistung und Kadenz. Grundlage der Auto-Pause auf der Rolle. */
+  readonly pedalling = signal<boolean | null>(null);
 
   constructor() {
     this.ticker.onTick((now) => {
@@ -83,6 +91,7 @@ export class Sensors {
         const sample = this.powerSample();
         this.cadenceValue.set(sample && now - sample.at < STALE_MS ? 0 : null);
       }
+      this.updatePedalling();
     });
   }
 
@@ -97,10 +106,7 @@ export class Sensors {
   handlePower(dv: DataView): void {
     const now = Date.now();
     const m = parsePower(dv);
-    const watts = Math.max(0, m.power);
-    this.powerSample.set({ value: watts, at: now });
-    this.window.push({ value: watts, at: now });
-    this.updateWindow(now);
+    this.setPower(Math.max(0, m.power), now);
     if (m.crank) {
       if (this.crank) {
         const rpm = cadenceFrom(this.crank, m.crank);
@@ -112,6 +118,42 @@ export class Sensors {
         this.crankAt = now;
       }
       this.crank = m.crank;
+    }
+  }
+
+  /**
+   * Messwerte der Rolle (`trainer.ts`). Ein eigenes Powermeter hat Vorrang: es misst auch
+   * draußen, und nur mit derselben Quelle sind Fahrten vergleichbar.
+   */
+  feedTrainer(reading: TrainerReading): void {
+    const now = Date.now();
+    const own = this.stateSignals.pwr() === 'on' && !this.simulated;
+    if (reading.power != null && !own) this.setPower(reading.power, now);
+    // Nicht jedes Powermeter misst die Kadenz.
+    if (reading.cadence != null && !(own && this.crank)) {
+      this.cadenceValue.set(reading.cadence);
+      this.crankAt = now;
+    }
+  }
+
+  private setPower(watts: number, now: number): void {
+    this.powerSample.set({ value: watts, at: now });
+    this.window.push({ value: watts, at: now });
+    this.updateWindow(now);
+  }
+
+  private updatePedalling(): void {
+    const power = this.power();
+    const cadence = this.cadenceValue();
+    if (power == null && cadence == null) {
+      this.stillTicks = 0;
+      this.pedalling.set(null);
+    } else if ((cadence ?? 0) > 0 || (power ?? 0) >= PEDALLING_W) {
+      this.stillTicks = 0;
+      this.pedalling.set(true);
+    } else {
+      this.stillTicks += 1;
+      if (this.stillTicks >= STILL_TICKS || this.pedalling() == null) this.pedalling.set(false);
     }
   }
 

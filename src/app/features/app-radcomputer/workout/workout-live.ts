@@ -5,8 +5,10 @@ import { fmtTime, num } from '../core/format';
 import { RideRecorder } from '../core/ride-recorder';
 import { Sensors } from '../core/sensors';
 import { SettingsStore } from '../core/settings-store';
+import { Trainer } from '../core/trainer';
 import { WorkoutChart } from './workout-chart';
 import { Compliance } from './workout-models';
+import { TrainerControl } from './trainer-control';
 import { WorkoutPlayer, describeTarget } from './workout-player';
 import { RC } from '../core/paths';
 
@@ -30,6 +32,21 @@ export class WorkoutLive {
   protected readonly settings = inject(SettingsStore);
   private readonly ride = inject(RideRecorder);
   private readonly sensors = inject(Sensors);
+  protected readonly trainer = inject(Trainer);
+  private readonly control = inject(TrainerControl);
+
+  protected readonly intensity = computed(() => `${Math.round(this.player.intensity() * 100)} %`);
+  /** Was die Rolle gerade tut; `null`, wenn keine im Spiel ist. */
+  protected readonly trainerText = computed(() => {
+    const state = this.trainer.state();
+    if (state === 'busy') return 'Rolle: Verbindung weg, verbindet neu …';
+    if (state !== 'on' || !this.trainer.controllable()) return null;
+    if (this.control.locked()) return 'Rolle steuern gehört zu Kudos Pro';
+    if (!this.control.enabled()) return 'Rolle: Steuerung aus';
+    if (this.trainer.failing()) return 'Rolle nimmt die Vorgabe nicht an';
+    const load = this.trainer.applied();
+    return load?.mode === 'erg' ? `Rolle hält ${load.watts} W` : 'Rolle läuft frei';
+  });
 
   protected readonly fmtTime = fmtTime;
   protected readonly describeTarget = describeTarget;

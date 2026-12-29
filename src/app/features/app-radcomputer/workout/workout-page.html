@@ -58,6 +58,32 @@
     @if (demo.active) {
       <button type="button" class="btn" (click)="loadDemo()">Beispieltraining laden (Demo)</button>
     }
+    @if (library.list().length) {
+      <h3 class="section-title">Gespeicherte Trainings</h3>
+      <ul class="library">
+        @for (saved of library.list(); track saved.file_name) {
+          <li>
+            <button
+              type="button"
+              class="pick"
+              [disabled]="player.status() === 'running'"
+              (click)="pick(saved)"
+            >
+              {{ saved.name }}
+            </button>
+            <button
+              type="button"
+              class="forget"
+              [attr.aria-label]="saved.name + ' löschen'"
+              (click)="forget(saved)"
+            >
+              Löschen
+            </button>
+          </li>
+        }
+      </ul>
+    }
+    <a class="btn" [routerLink]="rc.trainer">Rollentrainer verbinden</a>
     <p class="hint">
       Prozentwerte aus der Datei werden mit deiner FTP ({{ settings.ftp() }} W) in Watt umgerechnet.
       <a [routerLink]="rc.settings">FTP ändern</a>

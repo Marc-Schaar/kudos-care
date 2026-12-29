@@ -139,3 +139,15 @@
   min-height: 2.75rem;
   text-decoration: none;
 }
+.indoor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+.indoor .g-input {
+  width: auto;
+  max-width: 100%;
+}

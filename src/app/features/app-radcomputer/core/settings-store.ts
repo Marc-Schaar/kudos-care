@@ -32,6 +32,7 @@ export const DEFAULT_SETTINGS: Settings = {
   mapStyle: 'cyclosm',
   dataPages: [],
   aeroPositions: [],
+  trainerMount: 'direct',
 };
 
 /** Feldnamen im Frontend ↔ in der API (GET|PUT /api/radcomputer/settings/). */
@@ -55,6 +56,7 @@ const API_FIELDS: Record<keyof Settings, string> = {
   mapStyle: 'map_style',
   dataPages: 'data_pages',
   aeroPositions: 'aero_positions',
+  trainerMount: 'trainer_mount',
 };
 
 type ApiSettings = Record<string, unknown> & { stored?: boolean };

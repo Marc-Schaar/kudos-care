@@ -346,7 +346,7 @@ export class RideFields {
     const totals = this.metrics.totals();
     const live = this.metrics.live();
     const now = this.ticker.now();
-    const speed = this.gps.speed();
+    const speed = this.ride.speed();
     const power3s = this.sensors.power3s();
     const ftp = this.settings.ftp();
     const lapMs = stats.movingMs - lap.t0;
@@ -356,7 +356,7 @@ export class RideFields {
 
     const progress = this.guide.progress();
     const avg =
-      stats.movingMs > 60_000 ? stats.distanceM / (stats.movingMs / 1000) : this.gps.speed();
+      stats.movingMs > 60_000 ? stats.distanceM / (stats.movingMs / 1000) : this.ride.speed();
     const eta =
       progress && avg != null && avg >= 1.5
         ? clockTime(now + (progress.remainingM / avg) * 1000)

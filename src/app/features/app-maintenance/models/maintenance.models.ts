@@ -455,6 +455,8 @@ export interface BikeList {
   /** Womit gerechnet wird: Angabe, sonst aus den Teilen, sonst die Vorgabe der Radart. */
   brakes?: BikeBrakes;
   total_distance_km: number | null;
+  /** Davon auf der Rolle, wo Bremsen und Vorderrad nicht mitzählen. */
+  indoor_distance_km?: number;
   warn_status: WarnStatus;
 }
 

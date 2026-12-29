@@ -32,6 +32,9 @@ export const SOURCE_LABELS: Record<string, string | null> = {
           @if (ride().elapsed_time) {
             · {{ duration() }}
           }
+          @if (ride().indoor) {
+            <span class="src">Rolle</span>
+          }
           @if (sourceLabel(); as label) {
             <span class="src">{{ label }}</span>
           }

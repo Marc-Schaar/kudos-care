@@ -47,3 +47,33 @@
   width: 5px;
   background: var(--go);
 }
+
+/* Gespeicherte Trainings: ganze Zeile lädt, Löschen steht abgesetzt rechts. */
+.library {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.library li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  border-bottom: 1px solid var(--line);
+}
+.pick,
+.forget {
+  min-height: 56px;
+  text-align: left;
+}
+.pick {
+  font-size: var(--t-l);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.pick:disabled {
+  opacity: 0.4;
+}
+.forget {
+  padding-left: 16px;
+  font-size: var(--t-m);
+  color: var(--muted);
+}

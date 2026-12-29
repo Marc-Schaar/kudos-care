@@ -230,7 +230,7 @@ export class SavePage {
   private restoreProfile(): void {
     const d = this.draft();
     if (d.profile || d.name || d.description || !this.ride.hasData()) return;
-    const last = store.get<RideProfileKey>(LAST_PROFILE_KEY);
+    const last = this.ride.indoor() ? 'indoor' : store.get<RideProfileKey>(LAST_PROFILE_KEY);
     if (rideProfile(last)) this.applyProfile(last);
   }
 

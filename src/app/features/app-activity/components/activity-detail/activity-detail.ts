@@ -21,7 +21,7 @@ import {
   CategoryScale,
   Tooltip,
 } from 'chart.js';
-import { ActivityDetailModel } from '../../models/activity-detail-model';
+import { ActivityDetailModel, IndoorMount } from '../../models/activity-detail-model';
 import { RideSummary } from '../../models/ride-summary';
 import { WearImpactResponse } from '../../models/wear-impact';
 import { WeatherTimeline } from '../../models/weather-timeline';
@@ -210,6 +210,30 @@ export class ActivityDetail implements OnInit {
   public garminDevice(data: ActivityDetailModel): string | null {
     const device = data.device_name?.trim();
     return device && /^garmin\b/i.test(device) ? device : null;
+  }
+
+  public indoorBusy = signal(false);
+
+  /** Strava kennt nur „auf der Rolle“, nicht den Aufbau: darum lässt es sich hier ändern. */
+  public setIndoor(event: Event) {
+    const select = event.target as HTMLSelectElement;
+    const id = this.activityId;
+    if (id == null) return;
+    this.indoorBusy.set(true);
+    this.activityService.setIndoor(id, select.value as IndoorMount).subscribe({
+      next: () => {
+        this.indoorBusy.set(false);
+        if (this.activityId !== id) return;
+        this.rideSummary.set(null);
+        this.wearImpact.set(null);
+        this.getActivityDetail(id);
+        this.loadWearNumbers(id);
+      },
+      error: () => {
+        this.indoorBusy.set(false);
+        select.value = this.activityService.activityData()?.indoor ?? '';
+      },
+    });
   }
 
   public retryUpload() {

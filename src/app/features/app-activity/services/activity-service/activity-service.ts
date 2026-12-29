@@ -2,7 +2,7 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { SKIP_ERROR_TOAST } from '../../../../core/interceptors/error-interceptor/error-interceptor';
 import { inject, Injectable, signal } from '@angular/core';
 import { tap } from 'rxjs';
-import { ActivityDetailModel } from '../../models/activity-detail-model';
+import { ActivityDetailModel, IndoorMount } from '../../models/activity-detail-model';
 import { AeroHistoryEntry, AeroMarker, AeroResult } from '../../models/aero';
 import { RideSummary } from '../../models/ride-summary';
 import { WearImpactResponse } from '../../models/wear-impact';
@@ -59,6 +59,11 @@ export class ActivityService {
       `${this.baseUrl}/activities/aero-history/?bike=${bikeId}`,
       { context: new HttpContext().set(SKIP_ERROR_TOAST, true) },
     );
+  }
+
+  /** Drinnen oder draußen korrigieren; Wetter und Verschleiß rechnet der Server neu. */
+  public setIndoor(id: number, indoor: IndoorMount) {
+    return this.http.patch(`${this.baseUrl}/activities/${id}/`, { indoor });
   }
 
   /** Positionen nachträglich zuordnen (erkannte Wechsel oder eine Korrektur). */
