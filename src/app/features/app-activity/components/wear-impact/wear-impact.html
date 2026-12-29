@@ -1,42 +1,32 @@
-@if (view() !== 'areas') {
-  <dl class="sum" [style.--base.%]="baseWidth()">
-    <div class="sum-row">
-      <dt>gefahren</dt>
-      <dd class="sum-bar" aria-hidden="true"><span class="base"></span></dd>
-      <dd class="sum-km g-num">{{ distanceKm() | number: '1.1-1' }} km</dd>
-    </div>
-    <div class="sum-row">
-      <dt>verschlissen</dt>
-      <dd class="sum-bar" aria-hidden="true">
-        <span class="base"></span>
-        @if (worst(); as top) {
-          <span
-            class="extra"
-            [class.rain]="top.driver === 'rain'"
-            [style.width.%]="top.extraWidth"
-          ></span>
-        }
-      </dd>
-      <dd class="sum-km g-num">{{ worst()?.weightedKm ?? distanceKm() | number: '1.1-1' }} km</dd>
-    </div>
-  </dl>
+@if (view() === 'top') {
   @if (worst(); as top) {
-    <p class="g-hint why">
-      Am teuersten war sie für den Bereich {{ top.label }}: +{{ top.extraPct }} % durch
-      {{ top.driverLabel }}.
+    <p class="finding">
+      Durch {{ cause() }} zählt diese Fahrt für den Bereich {{ top.label }} wie
+      <span class="g-num">{{ top.weightedKm | number: '1.0-1' }} km</span>.
     </p>
   } @else if (indoor()) {
-    <p class="g-hint why">Auf der Rolle zählen nur die Kilometer, kein Wetter.</p>
+    <p class="finding">Auf der Rolle zählen nur die Kilometer, kein Wetter.</p>
   } @else if (!hasWeather()) {
-    <p class="g-hint why">
+    <p class="finding">
       Für diese Fahrt fehlt das Wetter, der Verschleiß ist nur nach Kilometern gerechnet.
     </p>
   } @else {
-    <p class="g-hint why">Das Wetter hat bei dieser Fahrt nichts zusätzlich gekostet.</p>
+    <p class="finding">Das Wetter hat bei dieser Fahrt nichts zusätzlich gekostet.</p>
   }
-}
 
-@if (view() !== 'sum') {
+  @if (topParts().length) {
+    <ul class="parts top">
+      @for (part of topParts(); track part.id) {
+        <li class="part">
+          <span class="part-name">{{ part.name }}</span>
+          <span class="part-life">{{ part.lifeInRides }}</span>
+          <span class="part-share g-num">{{ part.sharePct | number: '1.1-1' }} %</span>
+        </li>
+      }
+    </ul>
+    <p class="g-hint key">Prozent der Lebensdauer, die diese Fahrt verbraucht hat.</p>
+  }
+} @else {
   @if (rows().length) {
     <div class="scale" [style.--base.%]="baseWidth()">
       <p class="ridden" aria-hidden="true">

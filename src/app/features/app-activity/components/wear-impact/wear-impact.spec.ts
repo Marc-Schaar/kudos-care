@@ -72,10 +72,52 @@ describe('WearImpact', () => {
     await fixture.whenStable();
   });
 
+  const shown = () => (fixture.nativeElement.textContent as string).replace(/\s+/g, ' ');
+
   it('nennt im Satz den teuersten Bereich, nicht die Summe über alle Teile', () => {
-    const text = fixture.nativeElement.textContent as string;
-    expect(text).toContain('63,1');
-    expect(text).toContain('Bremsen: +31 % durch Regen');
+    expect(shown()).toContain('Durch Regen zählt diese Fahrt für den Bereich Bremsen wie 63,1 km.');
+  });
+
+  it('spricht von nasser Straße, wenn es während der Fahrt kaum geregnet hat', async () => {
+    fixture.componentRef.setInput('breakdown', {
+      ...breakdown,
+      conditions: { precipitation: 0.05, temperature: 9, wind_speed: 14 },
+    });
+    await fixture.whenStable();
+    expect(shown()).toContain('Durch die nasse Straße zählt');
+  });
+
+  it('zeigt die drei Teile mit dem größten Anteil, ohne die ohne Lebensdauer', async () => {
+    const part = breakdown.categories[0].components[0];
+    fixture.componentRef.setInput('breakdown', {
+      ...breakdown,
+      categories: [
+        {
+          ...breakdown.categories[0],
+          components: [1, 4, 2, 3].map((pct) => ({
+            ...part,
+            id: pct,
+            name: `Teil ${pct}`,
+            share_of_life_pct: pct,
+          })),
+        },
+        breakdown.categories[1],
+      ],
+    });
+    await fixture.whenStable();
+    expect(fixture.componentInstance.topParts().map((p) => p.name)).toEqual([
+      'Teil 4',
+      'Teil 3',
+      'Teil 2',
+    ]);
+    expect(shown()).not.toContain('Steuersatz');
+  });
+
+  it('zeigt mit „areas“ jeden Bereich', async () => {
+    fixture.componentRef.setInput('view', 'areas');
+    await fixture.whenStable();
+    expect(shown()).toContain('Steuersatz');
+    expect(shown()).toContain('+31 % Regen');
   });
 
   it('setzt „gefahren" für alle Bereiche an dieselbe Stelle', () => {

@@ -133,6 +133,56 @@ export function formatDuration(seconds: number | null | undefined): string {
   return `${hours} h ${minutes.toString().padStart(2, '0')} min`;
 }
 
+/**
+ * Schnitt in km/h. Ohne Fahrzeit bleibt nur die Gesamtdauer; `withPauses` sagt es, damit die Zahl
+ * nicht mit einem echten Schnitt verwechselt wird.
+ */
+export function averageSpeed(
+  km: number | null | undefined,
+  movingSeconds: number | null | undefined,
+  elapsedSeconds: number | null | undefined,
+): { kmh: number; withPauses: boolean } | null {
+  const seconds = movingSeconds || elapsedSeconds;
+  if (!km || !seconds) return null;
+  return { kmh: km / (seconds / 3600), withPauses: !movingSeconds };
+}
+
+/** Unter diesem Durchschnitt (km/h) wäre „Gegenwind“ oder „Rückenwind“ eine Behauptung zu viel. */
+const NOTABLE_WIND_KMH = 1;
+
+const oneDecimal = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
+const noDecimals = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
+
+/**
+ * Das Wetter der Fahrt in einer Zeile, `null` ohne Wetterdaten. `windSentence` ist der Befund aus
+ * den Abschnitten; ohne ihn (grobe Schätzung) steht der Durchschnitt da.
+ */
+export function weatherSentence(weather: {
+  precipitation: number | null;
+  temperature: number | null;
+  windSentence?: string | null;
+  avgHeadwind?: number | null;
+}): string | null {
+  const { precipitation, temperature, windSentence, avgHeadwind } = weather;
+  const sky: string[] = [];
+  if (precipitation != null) {
+    if (precipitation >= WET_MM_PER_HOUR)
+      sky.push(`Regen ${oneDecimal.format(precipitation)} mm/h`);
+    else sky.push(precipitation > 0 ? 'Kaum Regen' : 'Trocken');
+  }
+  // `+ 0` macht aus der gerundeten -0 eine 0.
+  if (temperature != null) sky.push(`${noDecimals.format(Math.round(temperature) + 0)} °C`);
+
+  const sentences: string[] = [];
+  if (sky.length) sentences.push(`${sky.join(', ')}.`);
+  if (windSentence) sentences.push(windSentence);
+  else if (avgHeadwind != null && Math.abs(avgHeadwind) >= NOTABLE_WIND_KMH) {
+    const kind = avgHeadwind > 0 ? 'Gegenwind' : 'Rückenwind';
+    sentences.push(`Im Schnitt ${noDecimals.format(Math.abs(avgHeadwind))} km/h ${kind}.`);
+  }
+  return sentences.length ? sentences.join(' ') : null;
+}
+
 export interface MonthGroup {
   key: string;
   label: string;

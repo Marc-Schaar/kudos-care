@@ -6,6 +6,7 @@ import {
   WearImpactCategory,
   WearImpactComponent,
 } from '../../models/wear-impact';
+import { WET_MM_PER_HOUR } from '../../models/ride-insights';
 
 interface PartLine {
   id: number;
@@ -46,8 +47,8 @@ interface CategoryRow {
 })
 export class WearImpact {
   breakdown = input.required<WearImpactBreakdown>();
-  /** Die Fahrt-Seite zeigt Rechnung (`sum`) und Bereiche (`areas`) an zwei Stellen. */
-  view = input<'all' | 'sum' | 'areas'>('all');
+  /** `top`: der Satz und die drei Teile, die am meisten abbekommen haben. `areas`: alle. */
+  view = input<'top' | 'areas'>('top');
 
   /** Auf der Rolle gibt es kein Wetter, es fehlt also auch keins. */
   indoor = input(false);
@@ -90,12 +91,35 @@ export class WearImpact {
     }),
   );
 
+  /**
+   * Der Verschleiß rechnet mit nasser Straße, nicht mit Regen: nach einem Guss vor dem Start steht
+   * in der Wetterzeile „Kaum Regen“, und „durch Regen“ widerspräche ihr.
+   */
+  readonly cause = computed(() => {
+    const top = this.worst();
+    const rain = this.breakdown().conditions?.precipitation;
+    return top?.driver === 'rain' && rain != null && rain < WET_MM_PER_HOUR
+      ? 'die nasse Straße'
+      : (top?.driverLabel ?? '');
+  });
+
+  /** Die drei Teile, von deren Lebensdauer diese Fahrt am meisten verbraucht hat. */
+  readonly topParts = computed(() =>
+    this.rows()
+      .flatMap((row) => row.parts)
+      .filter((part) => part.sharePct != null && part.sharePct > 0)
+      .sort((a, b) => b.sharePct! - a.sharePct!)
+      .slice(0, TOP_PARTS),
+  );
+
   /** Die teuerste Kategorie, für den Satz oben. `null`, wenn das Wetter nichts gekostet hat. */
   readonly worst = computed(() => {
     const top = this.rows()[0];
     return top && top.extraPct > 0 ? top : null;
   });
 }
+
+const TOP_PARTS = 3;
 
 /** Aus `extra_pct` statt `multiplier`, damit Balken und angezeigte Prozentzahl übereinstimmen. */
 function multiplierOf(cat: WearImpactCategory): number {

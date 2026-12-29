@@ -9,6 +9,12 @@ export interface ActivityDetailModel {
   name: string;
   distance_km: number | null;
   elapsed_time: number | null;
+  /** Fahrzeit ohne Pausen in Sekunden; leer, wenn die Quelle sie nicht kennt. */
+  moving_time?: number | null;
+  /** Höhenmeter bergauf; auf der Rolle immer leer. */
+  ascent_m?: number | null;
+  /** Nur mit Leistungsmesser, nie Stravas Schätzung. */
+  avg_watts?: number | null;
   start_date: string | null;
   bike_name: string | null;
   bike?: number | null;
@@ -33,3 +39,19 @@ export interface ActivityDetailModel {
    */
   wind_segments: WindSegmentCollection;
 }
+
+/** Was sich an einer Fahrt ändern lässt; `bike: null` heißt „kein Rad“. */
+export interface RideEdit {
+  name?: string;
+  bike?: number | null;
+  indoor?: IndoorMount;
+}
+
+/** Was aus der Änderung auf Strava wurde; `null`, wenn die Fahrt dort nicht liegt. */
+export type StravaUpdate =
+  | 'done'
+  | 'bike_unknown'
+  | 'scope_missing'
+  | 'strava_not_connected'
+  | 'failed'
+  | null;

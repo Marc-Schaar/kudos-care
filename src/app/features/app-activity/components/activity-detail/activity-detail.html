@@ -22,367 +22,310 @@
 
   @if (activityService.activityData(); as data) {
     <header class="head">
-      <h1 class="g-title">{{ data.name }}</h1>
-      <p class="g-sub">
-        @if (data.start_date) {
-          {{ data.start_date | date: 'EEEE, d. MMMM yyyy, HH:mm' : 'UTC' }}
-        }
-        @if (data.bike_name) {
-          · {{ data.bike_name }}
-        }
-      </p>
-      @if (verdict()) {
-        <p class="verdict">{{ verdict() }}</p>
+      <div class="title-row">
+        <h1 class="g-title">{{ data.name }}</h1>
+        <button
+          type="button"
+          class="g-btn small edit"
+          aria-label="Fahrt bearbeiten"
+          (click)="editing.set(true)"
+        >
+          <app-icon name="pencil" [size]="16" />
+          Bearbeiten
+        </button>
+      </div>
+      @if (data.start_date) {
+        <p class="g-sub">{{ data.start_date | date: 'EEEE, d. MMMM yyyy, HH:mm' : 'UTC' }}</p>
       }
       <p class="origin">
-        <span class="src">{{ sourceText(data.source) }}</span>
-        @if (garminDevice(data); as device) {
-          <span class="src">· {{ device }}</span>
-        }
-        @if (data.strava_id) {
-          <a
-            class="g-link-btn"
-            [href]="'https://www.strava.com/activities/' + data.strava_id"
-            target="_blank"
-            rel="noopener"
-          >
-            View on Strava
-          </a>
+        @if (data.bike && data.bike_name) {
+          <a class="bike" [routerLink]="nav.to.bike(data.bike)">{{ data.bike_name }}</a>
         } @else {
-          @switch (data.strava_upload?.status) {
-            @case ('pending') {
-              <span class="up"
-                ><app-icon name="loader-circle" [size]="14" /> wird zu Strava hochgeladen</span
-              >
-            }
-            @case ('processing') {
-              <span class="up"
-                ><app-icon name="loader-circle" [size]="14" /> Strava verarbeitet die Fahrt</span
-              >
-            }
-            @case ('failed') {
-              <span class="up"
-                >Upload fehlgeschlagen{{
-                  data.strava_upload?.error ? ': ' + data.strava_upload?.error : ''
-                }}</span
-              >
-              <button
-                type="button"
-                class="g-link-btn"
-                [disabled]="uploadBusy()"
-                (click)="retryUpload()"
-              >
-                Erneut hochladen
-              </button>
-            }
-          }
+          Kein Rad
+        }
+        @if (data.indoor) {
+          · auf der Rolle
+        }
+        · {{ sourceText(data.source) }}
+        @if (garminDevice(data); as device) {
+          · {{ device }}
         }
       </p>
-      <p class="indoor">
-        <label for="ride-indoor">Gefahren</label>
-        <select
-          id="ride-indoor"
-          class="g-input"
-          [disabled]="indoorBusy()"
-          (change)="setIndoor($event)"
-        >
-          <option value="" [selected]="!data.indoor">draußen</option>
-          <option value="direct" [selected]="data.indoor === 'direct'">
-            auf der Rolle, Direktantrieb
-          </option>
-          <option value="wheel_on" [selected]="data.indoor === 'wheel_on'">
-            auf der Rolle, mit Hinterrad
-          </option>
-        </select>
-      </p>
-      @if (data.indoor) {
-        <p class="g-hint">
-          @if (data.indoor === 'direct') {
-            Laufräder, Bremsen und Federung verschleißen dabei nicht, der Antrieb schon.
+      @if (data.strava_id || showsUpload(data)) {
+        <p class="strava">
+          @if (data.strava_id) {
+            <a
+              class="g-link-btn"
+              [href]="'https://www.strava.com/activities/' + data.strava_id"
+              target="_blank"
+              rel="noopener"
+            >
+              View on Strava
+            </a>
           } @else {
-            Vorderrad, Bremsen und Federung verschleißen dabei nicht, Antrieb und Hinterrad schon.
+            @switch (data.strava_upload?.status) {
+              @case ('pending') {
+                <span class="up"
+                  ><app-icon name="loader-circle" [size]="14" /> wird zu Strava hochgeladen</span
+                >
+              }
+              @case ('processing') {
+                <span class="up"
+                  ><app-icon name="loader-circle" [size]="14" /> Strava verarbeitet die Fahrt</span
+                >
+              }
+              @case ('failed') {
+                <span class="up"
+                  >Upload fehlgeschlagen{{
+                    data.strava_upload?.error ? ': ' + data.strava_upload?.error : ''
+                  }}</span
+                >
+                <button
+                  type="button"
+                  class="g-link-btn"
+                  [disabled]="uploadBusy()"
+                  (click)="retryUpload()"
+                >
+                  Erneut hochladen
+                </button>
+              }
+            }
           }
         </p>
       }
     </header>
 
-    <!-- Die Rechnung: was die Fahrt das Rad gekostet hat -->
-    <section class="cost" aria-labelledby="cost-title">
-      <div class="g-section-head">
-        <h2 class="g-section-title" id="cost-title">Was diese Fahrt gekostet hat</h2>
-        @if (wearImpact()?.summary) {
-          <button
-            type="button"
-            class="g-link-btn quiet"
-            [disabled]="wearImpactLoading()"
-            (click)="loadWearImpact(true)"
-          >
-            Neu berechnen
-          </button>
-        }
-      </div>
-
-      @if (wearImpact(); as impact) {
-        @if (impact.breakdown.distance_km != null) {
-          <app-wear-impact
-            class="impact"
-            view="sum"
-            [indoor]="!!data.indoor"
-            [breakdown]="impact.breakdown"
-          />
-        } @else {
-          <p class="g-empty">
-            Diese Fahrt ist keinem Rad zugeordnet, deshalb lässt sich kein Verschleiß ausrechnen.
-          </p>
-        }
-
-        @if (impact.summary) {
-          <p class="g-text below">{{ impact.summary }}</p>
-          <p class="g-hint">
-            Kudo · {{ impact.cached ? 'aus dem Speicher' : 'neu geschrieben' }}
-            @if (impact.generated_at) {
-              · {{ impact.generated_at | date: 'dd.MM.yyyy, HH:mm' }}
-            }
-          </p>
-        } @else if (impact.strava_data) {
-          <p class="g-hint below">{{ stravaNoAi }}</p>
-        } @else if (impact.ai_consent_required) {
-          <p class="g-hint below">
-            Die Zahlen stehen. Kudos Erklärung ist aus, du kannst sie im Konto einschalten.
-          </p>
-        } @else if (impact.ai_unavailable) {
-          <p class="g-hint below">
-            Die Zahlen stehen, nur Kudos Erklärung ist gerade nicht verfügbar.
-          </p>
-        } @else {
-          <button
-            type="button"
-            class="g-btn small below"
-            [disabled]="wearImpactLoading()"
-            (click)="loadWearImpact()"
-          >
-            <app-icon name="sparkles" [size]="16" />
-            {{ wearImpactLoading() ? 'Kudo schreibt …' : 'Von Kudo erklären lassen' }}
-          </button>
-        }
-      } @else if (wearImpactLoading()) {
-        <p class="g-hint">Wird berechnet …</p>
-      } @else if (wearNeedsPro()) {
-        <p class="g-hint explain">
-          Pro rechnet aus, welche Teile diese Fahrt wie viel Lebensdauer gekostet hat, mit dem
-          Wetter dieses Tages.
-        </p>
-        <a class="g-btn" [routerLink]="nav.to.pro()">Kudos Pro ansehen</a>
-      } @else if (wearImpactError()) {
-        <p class="g-hint caution">{{ wearImpactError() }}</p>
-        <button type="button" class="g-btn small retry" (click)="loadWearImpact()">
-          Nochmal versuchen
-        </button>
-      } @else {
-        <p class="g-hint explain">
-          Welche Teile diese Fahrt wie viel Lebensdauer gekostet hat, mit dem Wetter dieses Tages.
-        </p>
-        <button type="button" class="g-btn" (click)="loadWearImpact()">Ausrechnen</button>
-      }
-    </section>
-
-    <!-- Strecke -->
-    <section class="map-section">
-      <div class="g-section-head">
-        <h2 class="g-section-title">Strecke</h2>
-        @if (!data.indoor) {
-          <div class="g-switch" role="group" aria-label="Einfärbung der Strecke">
-            <button
-              type="button"
-              [attr.aria-pressed]="mapMode() === 'wind'"
-              (click)="setMapMode('wind')"
-            >
-              Wind
-            </button>
-            <button
-              type="button"
-              [attr.aria-pressed]="mapMode() === 'rain'"
-              (click)="setMapMode('rain')"
-            >
-              Regen
-            </button>
-          </div>
-        }
-      </div>
-      <div class="route" [class.with-areas]="wearImpact()?.breakdown?.distance_km != null">
-        <div class="route-main">
-          @if (windSegments()?.features?.length) {
-            <div class="map-wrap">
-              <app-map
-                [segments]="windSegments()"
-                [mode]="mapMode()"
-                [maxAbsHeadwind]="maxAbsHeadwind()"
-                [maxPrecipitation]="maxPrecipitation()"
-                [(active)]="activeSegment"
-              ></app-map>
-            </div>
-            @if (hasProfile()) {
-              <app-wind-profile
-                class="profile"
-                [segments]="windSegments()"
-                [mode]="mapMode()"
-                [rideKm]="data.distance_km"
-                [(active)]="activeSegment"
-              />
-              <p class="g-hint how">
-                Auf einen Balken oder die Strecke zeigen, um den Abschnitt auf der Karte zu finden.
-                @if (mapMode() === 'wind') {
-                  Je kräftiger die Farbe, desto stärker der Wind, gemessen an der stärksten Stelle
-                  dieser Fahrt.
-                } @else {
-                  Je kräftiger die Farbe, desto mehr Regen. Die Skala reicht mindestens bis 1 mm/h,
-                  damit Niesel nicht wie ein Wolkenbruch aussieht.
-                }
-              </p>
-            }
-            @if (windSource() === 'coarse') {
-              <p class="g-hint caution how">
-                Für diese Fahrt liegen keine GPS-Detaildaten vor. Der Wind ist als grobe
-                Start-Ziel-Schätzung dargestellt, nicht abschnittsweise.
-              </p>
-            } @else if (windSource() === 'none') {
-              <p class="g-hint caution how">
-                Für diese Fahrt liegen keine Winddaten vor, die Strecke wird neutral dargestellt.
-              </p>
-            }
-          } @else {
-            <p class="g-empty">
-              {{
-                data.indoor
-                  ? 'Auf der Rolle gibt es keine Strecke.'
-                  : 'Keine Streckendaten verfügbar.'
-              }}
-            </p>
-          }
-          @if (wearImpact(); as impact) {
-            @if (impact.breakdown.distance_km != null) {
-              <app-wear-trace
-                class="trace"
-                [breakdown]="impact.breakdown"
-                [segments]="windSegments()"
-                [rideKm]="data.distance_km"
-                [(active)]="activeSegment"
-              />
-            }
-          }
-        </div>
-        @if (wearImpact(); as impact) {
-          @if (impact.breakdown.distance_km != null) {
-            <app-wear-impact class="areas-col" view="areas" [breakdown]="impact.breakdown" />
-          }
-        }
-      </div>
-    </section>
-
-    <dl class="g-stats stats">
+    <dl class="g-card g-stats stats">
       @if (data.distance_km != null) {
         <div class="g-stat">
           <dt>Distanz</dt>
           <dd>{{ data.distance_km | number: '1.0-1' }} km</dd>
         </div>
       }
-      <div class="g-stat">
-        <dt>Dauer</dt>
-        <dd>{{ formatDuration(data.elapsed_time) }}</dd>
-      </div>
-      @if (climate().temperature !== null) {
+      @if (data.moving_time || data.elapsed_time) {
         <div class="g-stat">
-          <dt>Temperatur</dt>
-          <dd>{{ climate().temperature | number: '1.0-0' }} °C</dd>
+          <dt>{{ withPauses() ? 'Fahrzeit' : 'Dauer' }}</dt>
+          <dd>{{ formatDuration(data.moving_time || data.elapsed_time) }}</dd>
+          @if (withPauses(); as total) {
+            <dd class="note">mit Pausen {{ formatDuration(total) }}</dd>
+          }
         </div>
       }
-      @if (climate().precipitation !== null) {
+      @if (speed(); as s) {
         <div class="g-stat">
-          <dt>Regen</dt>
-          <dd>{{ climate().precipitation | number: '1.0-1' }} mm/h</dd>
+          <dt>{{ s.withPauses ? 'Schnitt mit Pausen' : 'Schnitt' }}</dt>
+          <dd>{{ s.kmh | number: '1.1-1' }} km/h</dd>
         </div>
       }
-      @if (data.weather_timeline.avg_headwind != null) {
+      @if (data.ascent_m != null) {
         <div class="g-stat">
-          <dt>Ø {{ data.weather_timeline.avg_headwind | headwindLabel }}</dt>
-          <dd>{{ data.weather_timeline.avg_headwind | abs | number: '1.0-1' }} km/h</dd>
+          <dt>Höhenmeter</dt>
+          <dd>{{ data.ascent_m | number: '1.0-0' }} m</dd>
+        </div>
+      }
+      @if (data.avg_watts != null) {
+        <div class="g-stat">
+          <dt>Ø Leistung</dt>
+          <dd>{{ data.avg_watts | number: '1.0-0' }} W</dd>
         </div>
       }
     </dl>
+
+    @if (weather(); as sentence) {
+      <p class="weather" [class.wet]="wet()">
+        <app-icon [name]="wet() ? 'droplets' : 'thermometer'" [size]="16" />
+        <span>{{ sentence }}</span>
+      </p>
+    }
+
+    <section class="g-section" aria-labelledby="wear-title">
+      <div class="g-section-head">
+        <h2 class="g-section-title" id="wear-title">Verschleiß</h2>
+      </div>
+
+      @if (wearImpact(); as impact) {
+        <app-wear-impact class="impact" [indoor]="!!data.indoor" [breakdown]="impact.breakdown" />
+
+        <button
+          type="button"
+          class="g-link-btn all"
+          aria-controls="all-parts"
+          [attr.aria-expanded]="allParts()"
+          (click)="allParts.set(!allParts())"
+        >
+          {{ allParts() ? 'Weniger zeigen' : allPartsLabel(impact.breakdown.component_count) }}
+        </button>
+        <div id="all-parts" class="all-parts" [hidden]="!allParts()">
+          @if (allParts()) {
+            <app-wear-impact view="areas" [breakdown]="impact.breakdown" />
+            <app-wear-trace
+              [breakdown]="impact.breakdown"
+              [segments]="windSegments()"
+              [rideKm]="data.distance_km"
+              [(active)]="activeSegment"
+            />
+          }
+        </div>
+
+        <div class="kudo">
+          @if (impact.summary) {
+            <p class="g-text">{{ impact.summary }}</p>
+            <p class="g-hint">
+              Von Kudo
+              @if (impact.generated_at) {
+                am {{ impact.generated_at | date: 'd. MMMM yyyy, HH:mm' }}
+              }
+            </p>
+          }
+          @if (impact.strava_data) {
+            <p class="g-hint">{{ stravaNoAi }}</p>
+          } @else if (impact.ai_consent_required) {
+            <p class="g-hint">
+              Kudos Erklärungen sind aus.
+              <a [routerLink]="nav.to.account()">Im Konto einschalten</a>
+            </p>
+          } @else {
+            @if (explainFailed() || impact.ai_unavailable) {
+              <p class="g-hint" role="status">
+                Kudo antwortet gerade nicht. Die Zahlen oben stimmen trotzdem.
+              </p>
+            }
+            <button
+              type="button"
+              class="g-btn small"
+              [disabled]="explaining()"
+              (click)="explain(!!impact.summary)"
+            >
+              <app-icon name="sparkles" [size]="16" />
+              {{
+                explaining()
+                  ? 'Kudo schreibt …'
+                  : impact.summary
+                    ? 'Neu schreiben lassen'
+                    : 'Von Kudo erklären lassen'
+              }}
+            </button>
+          }
+        </div>
+      } @else if (wearImpactLoading()) {
+        <p class="g-hint">Wird berechnet …</p>
+      } @else {
+        @switch (wearProblem()) {
+          @case ('pro') {
+            <p class="g-hint explain">
+              Pro rechnet aus, welche Teile diese Fahrt wie viel Lebensdauer gekostet hat, mit dem
+              Wetter dieses Tages.
+            </p>
+            <a class="g-btn" [routerLink]="nav.to.pro()">Kudos Pro ansehen</a>
+          }
+          @case ('no_parts') {
+            @if (data.bike) {
+              <p class="g-empty">Zum Zeitpunkt dieser Fahrt war kein Teil an diesem Rad erfasst.</p>
+            } @else {
+              <p class="g-hint explain">
+                Diese Fahrt gehört zu keinem Rad, deshalb zählt sie für kein Teil.
+              </p>
+              <button type="button" class="g-btn" (click)="editing.set(true)">Rad zuordnen</button>
+            }
+          }
+          @case ('failed') {
+            <app-load-error
+              title="Der Verschleiß dieser Fahrt ließ sich nicht laden."
+              [busy]="wearImpactLoading()"
+              (retry)="loadWearNumbers()"
+            />
+          }
+        }
+      }
+    </section>
+
+    @if (windSegments()?.features?.length) {
+      <section class="g-section">
+        <div class="g-section-head">
+          <h2 class="g-section-title">Strecke</h2>
+          @if (windSource() !== 'none') {
+            <div class="g-switch" role="group" aria-label="Einfärbung der Strecke">
+              <button
+                type="button"
+                [attr.aria-pressed]="mapMode() === 'wind'"
+                (click)="setMapMode('wind')"
+              >
+                Wind
+              </button>
+              <button
+                type="button"
+                [attr.aria-pressed]="mapMode() === 'rain'"
+                (click)="setMapMode('rain')"
+              >
+                Regen
+              </button>
+            </div>
+          }
+        </div>
+        <div class="map-wrap">
+          <app-map
+            [segments]="windSegments()"
+            [mode]="mapMode()"
+            [maxAbsHeadwind]="maxAbsHeadwind()"
+            [maxPrecipitation]="maxPrecipitation()"
+            [(active)]="activeSegment"
+          ></app-map>
+        </div>
+        @if (hasProfile()) {
+          <app-wind-profile
+            class="profile"
+            [segments]="windSegments()"
+            [mode]="mapMode()"
+            [rideKm]="data.distance_km"
+            [(active)]="activeSegment"
+          />
+          <p class="g-hint how">
+            Auf einen Balken oder die Strecke zeigen, um den Abschnitt auf der Karte zu finden.
+            @if (mapMode() === 'wind') {
+              Blau ist Gegenwind, grau Rückenwind. Je kräftiger das Blau, desto stärker, gemessen an
+              der stärksten Stelle dieser Fahrt.
+            } @else {
+              Je kräftiger die Farbe, desto mehr Regen. Die Skala reicht mindestens bis 1 mm/h,
+              damit Niesel nicht wie ein Wolkenbruch aussieht.
+            }
+          </p>
+        }
+        @if (windSource() === 'coarse') {
+          <p class="g-hint caution how">
+            Für diese Fahrt liegen keine GPS-Detaildaten vor. Der Wind ist als grobe
+            Start-Ziel-Schätzung dargestellt, nicht abschnittsweise.
+          </p>
+        } @else if (windSource() === 'none') {
+          <p class="g-hint caution how">
+            Für diese Fahrt liegen keine Winddaten vor, die Strecke wird neutral dargestellt.
+          </p>
+        }
+      </section>
+    }
 
     @if (data.indoor ? null : rideId(); as id) {
       <app-aero-card [rideId]="id" [bikeId]="data.bike ?? null" />
     }
 
-    <div class="g-split">
+    @if (!data.indoor && data.weather_timeline.temperature_2m?.length) {
       <section class="g-section">
         <div class="g-section-head">
-          <h2 class="g-section-title">Kudos Auswertung</h2>
-          @if (rideSummary() && data.source !== 'strava') {
-            <button
-              type="button"
-              class="g-link-btn quiet"
-              [disabled]="rideSummaryLoading()"
-              (click)="loadRideSummary(true)"
-            >
-              Neu schreiben lassen
-            </button>
-          }
+          <h2 class="g-section-title">Temperatur</h2>
         </div>
-
-        @if (data.source === 'strava') {
-          <p class="g-hint explain">{{ stravaNoAi }}</p>
-        } @else if (rideSummary(); as sum) {
-          <p class="g-text">{{ sum.summary }}</p>
-          <p class="g-hint">
-            {{ sum.cached ? 'Aus dem Speicher' : 'Neu geschrieben' }} ·
-            {{ sum.generated_at | date: 'dd.MM.yyyy, HH:mm' }}
-          </p>
-        } @else if (rideSummaryLoading()) {
-          <p class="g-hint">Kudo schreibt …</p>
-        } @else if (rideSummaryError()) {
-          <p class="g-hint caution">{{ rideSummaryError() }}</p>
-          <button type="button" class="g-btn small retry" (click)="loadRideSummary()">
-            Nochmal versuchen
-          </button>
-        } @else {
-          <p class="g-hint explain">
-            Die Fahrt in ein paar Sätzen, von der KI aus den Zahlen oben.
-          </p>
-          <button type="button" class="g-btn" (click)="loadRideSummary()">
-            <app-icon name="sparkles" [size]="16" />
-            Schreiben lassen
-          </button>
-        }
-      </section>
-
-      @if (!data.indoor) {
-        <section class="g-section">
-          <div class="g-section-head">
-            <h2 class="g-section-title">Temperatur</h2>
-          </div>
-          @if (data.weather_timeline.temperature_2m?.length) {
-            <div class="chart-wrap">
-              <canvas #climateChart></canvas>
-            </div>
-          } @else {
-            <p class="g-empty">Keine Wetterdaten verfügbar.</p>
-          }
-        </section>
-      }
-    </div>
-
-    @if (data.source && data.source !== 'strava') {
-      <section class="g-section g-danger-zone">
-        <app-confirm-action label="Fahrt löschen" confirmLabel="Löschen" (confirmed)="deleteRide()">
-          Die Kilometer verschwinden von den Teilen, die sie gefahren haben.
-          @if (data.strava_id) {
-            Auf Strava bleibt sie liegen.
-          }
-        </app-confirm-action>
+        <div class="chart-wrap">
+          <canvas #climateChart></canvas>
+        </div>
       </section>
     }
-  } @else if (!loading() && !error()) {
-    <p class="g-empty">Diese Fahrt gibt es nicht.</p>
+
+    @if (editing() && rideId(); as id) {
+      <app-ride-edit-sheet
+        [rideId]="id"
+        [ride]="data"
+        (closed)="editing.set(false)"
+        (saved)="onEdited()"
+        (deleted)="onDeleted()"
+      />
+    }
   }
 </div>

@@ -2,9 +2,8 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { SKIP_ERROR_TOAST } from '../../../../core/interceptors/error-interceptor/error-interceptor';
 import { inject, Injectable, signal } from '@angular/core';
 import { tap } from 'rxjs';
-import { ActivityDetailModel, IndoorMount } from '../../models/activity-detail-model';
+import { ActivityDetailModel, RideEdit, StravaUpdate } from '../../models/activity-detail-model';
 import { AeroHistoryEntry, AeroMarker, AeroResult } from '../../models/aero';
-import { RideSummary } from '../../models/ride-summary';
 import { WearImpactResponse } from '../../models/wear-impact';
 import { environment } from './../../../../../environments/environment';
 
@@ -26,16 +25,12 @@ export class ActivityService {
       .pipe(tap((data) => this.activityData.set(data)));
   }
 
-  public getRideSummary(id: number, refresh = false) {
-    const params = refresh ? '?refresh=true' : '';
-    return this.http.get<RideSummary>(`${this.baseUrl}/activities/${id}/summary/${params}`);
-  }
-
   /** Was diese Fahrt die Komponenten gekostet hat (Zahlen + optionaler KI-Text). */
   public getWearImpact(id: number, refresh = false) {
     const params = refresh ? '?refresh=true' : '';
     return this.http.get<WearImpactResponse>(
       `${this.baseUrl}/activities/${id}/wear-impact/${params}`,
+      { context: new HttpContext().set(SKIP_ERROR_TOAST, true) },
     );
   }
 
@@ -64,9 +59,15 @@ export class ActivityService {
     );
   }
 
-  /** Drinnen oder draußen korrigieren; Wetter und Verschleiß rechnet der Server neu. */
-  public setIndoor(id: number, indoor: IndoorMount) {
-    return this.http.patch(`${this.baseUrl}/activities/${id}/`, { indoor });
+  /**
+   * Name, Rad oder „auf der Rolle“ ändern. Wetter und Verschleiß rechnet der Server neu; liegt die
+   * Fahrt auf Strava, ändert er sie dort mit und sagt in `strava_update`, ob das geklappt hat.
+   */
+  public updateRide(id: number, changes: RideEdit) {
+    return this.http.patch<{ strava_update?: StravaUpdate }>(
+      `${this.baseUrl}/activities/${id}/`,
+      changes,
+    );
   }
 
   /** Positionen nachträglich zuordnen (erkannte Wechsel oder eine Korrektur). */

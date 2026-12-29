@@ -10,7 +10,7 @@ export type ProfileMode = 'wind' | 'rain';
 
 /**
  * Unterhalb dieser Stärke (km/h) zählt ein Abschnitt weder als Gegen- noch als Rückenwind.
- * Höher als die Schwelle der `headwindLabel`-Pipe: die beurteilt einen Durchschnitt, hier
+ * Höher als die Schwelle in `weatherSentence()`: die beurteilt einen Durchschnitt, hier
  * geht es um einzelne Abschnitte, in denen Seitenwind kleine Reste in Fahrtrichtung lässt.
  */
 export const CROSSWIND_KMH = 2;
