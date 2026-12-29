@@ -7,7 +7,6 @@ import { StravaService } from '../../../../shared/services/strava-service/strava
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 
-import { WEATHER_CONSENT_STATE } from '../login/login';
 import { RADCOMPUTER_GRANT_STATE } from '../../../app-radcomputer/core/paths';
 
 @Component({
@@ -36,7 +35,6 @@ export class StravaCallback {
       const code = params['code'];
       const error = params['error'];
       const scope = params['scope'];
-      const weatherConsent = params['state'] === WEATHER_CONSENT_STATE;
       // Zurück aus „Upload freischalten“ im Radcomputer bzw. aus dem Konto: danach wieder dorthin.
       this.backToRadcomputer = params['state'] === RADCOMPUTER_GRANT_STATE;
       this.backToAccount = params['state'] === 'account';
@@ -57,7 +55,7 @@ export class StravaCallback {
       // Konto. Sonst ist es die Anmeldung mit Strava.
       this.stravaService.fetchUser().subscribe({
         next: () => this.connect(code, scope),
-        error: () => this.exchangeCodeWithBackend(code, scope, weatherConsent),
+        error: () => this.exchangeCodeWithBackend(code, scope),
       });
     });
   }
@@ -74,11 +72,11 @@ export class StravaCallback {
     });
   }
 
-  exchangeCodeWithBackend(code: string, scope?: string, weatherConsent = false) {
+  exchangeCodeWithBackend(code: string, scope?: string) {
     const backendUrl = `${this.baseUrl}/strava/auth/`;
 
     this.http
-      .post<any>(backendUrl, { code: code, scope: scope, weather_consent: weatherConsent })
+      .post<any>(backendUrl, { code: code, scope: scope })
       .pipe(
         // Erst den echten Stand laden (E-Mail, Einwilligungen, Upload-Recht), dann weiter.
         switchMap((res) =>

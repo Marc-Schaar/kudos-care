@@ -1,6 +1,6 @@
 # Plan: Oberfläche umbauen
 
-Stand: 29. Dezember 2026. Paket 1 bis 4 gebaut, 5 offen.
+Stand: 29. Dezember 2026. Alle fünf Pakete gebaut.
 
 - Befund mit Screenshots: [ux-audit.html](ux-audit.html)
 - Zielbild je Seite, mit nummerierten Anmerkungen: [ux-wireframe.html](ux-wireframe.html)
@@ -21,15 +21,15 @@ behauptet nichts, was sie nicht weiß, und nennt jede Sache überall gleich.
 - Änderungen an einer Fahrt, die auf Strava liegt, gehen auch dorthin.
 - Gegenwind blau, Rückenwind grau. Leistung nur, wenn sie gemessen ist.
 
-## Offen: deine Entscheidung
+## Deine Entscheidungen
 
 Zu jeder Frage steht der Vorschlag, nach dem das Wireframe gezeichnet ist.
 
 | # | Frage | Vorschlag | Nötig vor |
 | --- | --- | --- | --- |
 | E2 | Balken „jetzt bis nächste Fahrt“ in der Werkstatt (`reach-list`) streichen? | Ja. Sie zeigen den Rest, das Lineal daneben den Verbrauch; zusammen liest man sie falsch. | entschieden: ja |
-| E3 | „Mein Rad“ aus der Navigation nehmen? | Ja, vier Ziele: Start, Fahrten, Räder, Radcomputer. Bei einem Rad führt „Räder“ direkt dorthin. | Paket 5 |
-| E4 | Nach dem Wetter erst fragen, wenn die erste Fahrt da ist? | Ja, aber erst, wenn alte Fahrten nach dem Zustimmen von selbst nachgerechnet werden. | Paket 5 |
+| E3 | „Mein Rad“ aus der Navigation nehmen? | Ja, vier Ziele: Start, Fahrten, Räder, Radcomputer. Bei einem Rad führt „Räder“ direkt dorthin. | entschieden: ja |
+| E4 | Nach dem Wetter erst fragen, wenn die erste Fahrt da ist? | Ja, aber erst, wenn alte Fahrten nach dem Zustimmen von selbst nachgerechnet werden. | entschieden: ja, „Nicht jetzt“ kommt nach 30 Tagen genau einmal wieder |
 
 ## Überblick
 
@@ -39,7 +39,7 @@ Zu jeder Frage steht der Vorschlag, nach dem das Wireframe gezeichnet ist.
 | 2 Fahrt-Seite (gebaut) | Kennzahlen oben, Verschleiß als Satz, Rad änderbar | ja | drei Felder | mittel |
 | 3 Start, Werkstatt, Teil-Blatt (gebaut) | eine Aufgabenliste mit Knopf je Zeile | ja | Ersetzen zurücknehmen | groß |
 | 4 Teile und Räder beim Namen (gebaut) | Filter nach Rad, vollständiger Keller, lesbarer Verlauf | ja | Verlauf | mittel |
-| 5 Einstieg | Konto anlegen ohne Umweg, Frage zur richtigen Zeit | ja | Nachrechnen | mittel |
+| 5 Einstieg (gebaut) | Konto anlegen ohne Umweg, Frage zur richtigen Zeit | ja | Nachrechnen | mittel |
 
 Reihenfolge: 1 zuerst, denn `app-load-error` wird danach überall gebraucht. 2, 3 und 4 hängen
 nicht voneinander ab. 5 zuletzt, weil es auf der neuen Startseite aufbaut.
@@ -213,7 +213,7 @@ heute.
 | --- | --- |
 | Ansicht „Konto anlegen“ unter `/app/login/neu`: E-Mail, „Link schicken“, Strava-Knopf (Originalbild), „Ich habe schon ein Konto“. Der Aufruf bleibt `email-link/` | `login`, `app.routes.ts`, `nav.to.register()` |
 | Landing-Page: „Kostenlos starten“ führt dorthin | `landingpage.html` |
-| Leeres Konto: „Leg dein erstes Rad an.“ mit einem Knopf; keine Nullen, keine leere Strichliste | `dashboard` |
+| Leeres Konto: „Leg dein erstes Rad an.“ und drei Schritte (Rad, Teile, erste Fahrt), Knopf nur am offenen; keine Nullen, keine leere Strichliste | `dashboard` |
 | Backend: Aufgabe, die nach dem Zustimmen das Wetter der alten Fahrten holt und den Verschleiß neu rechnet; Kern aus `recompute_wind`, mit Pause wegen der Limits von Open-Meteo, je Konto nur einmal gleichzeitig | `app_dashboard/api/tasks.py`, Auslöser in `PATCH me/` |
 | Danach: Wetterfrage als Karte auf Start nach der ersten Fahrt, „Nicht jetzt“ blendet aus; Häkchen auf der Anmeldung entfällt (E4) | `dashboard`, `login`, `strava-callback` |
 | Navigation mit vier Zielen (E3) | `main-nav` |

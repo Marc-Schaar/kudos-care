@@ -2,6 +2,7 @@ import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { pageTitle } from '../../../../core/page-title/page-title';
 import { LoadFailure, loadFailure } from '../../../../shared/components/load-error/load-error';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
@@ -156,6 +157,7 @@ export class BikeGarage {
   });
 
   constructor() {
+    pageTitle(() => this.bike()?.name, this.route.snapshot?.title);
     this.route.paramMap.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe((params) => {
       this.bikeId.set(Number(params.get('id')));
       this.garage.set(null);

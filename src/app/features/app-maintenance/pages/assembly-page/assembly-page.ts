@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { pageTitle } from '../../../../core/page-title/page-title';
 import { Icon } from '../../../../shared/components/icon/icon';
 import {
   LoadError,
@@ -173,6 +174,13 @@ export class AssemblyPage {
   });
 
   constructor() {
+    pageTitle(() => {
+      const assembly = this.assembly();
+      return (
+        assembly &&
+        [this.bikeService.selectedBike()?.name, assembly.display_name].filter(Boolean).join(', ')
+      );
+    });
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       this.bikeId.set(Number(params.get('id')));
       this.assemblyId.set(Number(params.get('assemblyId')));

@@ -1,0 +1,57 @@
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  gap: 0.875rem;
+  padding: 1rem;
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+
+.current .mark {
+  border-color: var(--text);
+  color: var(--text);
+}
+
+.done .mark {
+  border-color: transparent;
+  color: var(--ok);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  padding-top: 0.2rem;
+}
+
+.step:not(.current) .g-row-title {
+  color: var(--muted);
+}
+
+.hint {
+  white-space: normal;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}

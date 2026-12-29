@@ -22,7 +22,11 @@ function entry(name: string, ...due: DueItem[]): BikeDue {
 
 describe('buildVerdict', () => {
   it('sagt, was zu tun ist, wenn es noch kein Rad gibt', () => {
-    expect(buildVerdict([]).headline).toBe('Noch kein Rad in der Garage.');
+    expect(buildVerdict([]).headline).toBe('Leg dein erstes Rad an.');
+  });
+
+  it('nennt ein neues Rad nicht das erste, wenn es schon Räder im Ruhestand gibt', () => {
+    expect(buildVerdict([], 0, 1).headline).toBe('Gerade ist kein Rad in Gebrauch.');
   });
 
   it('erkennt ein Rad ohne eingetragene Teile', () => {

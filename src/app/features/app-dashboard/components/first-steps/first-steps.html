@@ -1,0 +1,36 @@
+<ol class="g-card g-rows steps" aria-label="Erste Schritte">
+  @for (step of steps(); track step.title; let i = $index) {
+    <li
+      class="step"
+      [class.done]="step.done"
+      [class.current]="i === current()"
+      [attr.aria-current]="i === current() ? 'step' : null"
+    >
+      <span class="mark g-num" aria-hidden="true">
+        @if (step.done) {
+          <app-icon name="check" [size]="16" [stroke]="2.4" />
+        } @else {
+          {{ i + 1 }}
+        }
+      </span>
+      <div class="body">
+        <span class="g-row-title">{{ step.title }}</span>
+        @if (step.done) {
+          <span class="sr-only">erledigt</span>
+        } @else {
+          <span class="g-row-sub hint">{{ step.hint }}</span>
+        }
+        @if (i === current()) {
+          <div class="actions">
+            <a class="g-btn primary" [routerLink]="step.link">{{ step.action }}</a>
+            @if (strava() && step.viaStrava) {
+              <button type="button" class="g-btn" [disabled]="syncing()" (click)="sync.emit()">
+                {{ syncing() ? 'Gleicht ab …' : 'Mit Strava abgleichen' }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </li>
+  }
+</ol>

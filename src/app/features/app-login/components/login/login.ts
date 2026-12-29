@@ -1,13 +1,11 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
 import { StravaService } from '../../../../shared/services/strava-service/strava-service';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { PasswordReveal } from '../../../../shared/components/password-reveal/password-reveal';
-
-export const WEATHER_CONSENT_STATE = 'weather_consent';
 
 /** So lange wartet „Erneut schicken“, damit niemand das Postfach (und das Limit) zuschüttet. */
 const RESEND_COOLDOWN_S = 60;
@@ -15,9 +13,10 @@ const RESEND_COOLDOWN_S = 60;
 type Mode = 'link' | 'password' | 'sent';
 
 /**
- * Anmelden: per Passwort, per Link (zugleich Registrierung) oder mit Strava.
+ * Anmelden (`/app/login`) und Konto anlegen (`/app/login/neu`, Routen-Datum `register`).
  *
- * Das Passwortformular steht vorn, die beiden anderen Wege darunter als gleichrangige Knöpfe.
+ * Anmelden: das Passwortformular steht vorn, Link und Strava darunter als gleichrangige Knöpfe.
+ * Konto anlegen: nur Adresse und „Link schicken“ oder Strava. Beides ruft denselben Endpoint.
  * Der Link legt bei einer unbekannten Adresse ein Konto an; ob es zur Adresse schon eins
  * gibt, verrät das Formular nicht, das Backend antwortet in beiden Fällen gleich.
  * „Passwort vergessen“ hat eine eigene Seite (`ForgotPassword`).
@@ -32,15 +31,15 @@ export class Login implements OnInit {
   readonly nav = inject(NavigationService);
   private readonly stravaService = inject(StravaService);
 
+  readonly registering = inject(ActivatedRoute).snapshot.data['register'] === true;
+
   checking = signal(true);
-  mode = signal<Mode>('password');
+  mode = signal<Mode>(this.registering ? 'link' : 'password');
   busy = signal(false);
   error = signal<string | null>(null);
   /** Nach „Passwort vergessen“: der Link erlaubt danach ein neues Passwort ohne das alte. */
   sentForReset = signal(false);
   cooldown = signal(0);
-  /** Bewusst nicht vorausgewählt: eine Einwilligung muss eine aktive Handlung sein. */
-  weatherConsent = signal(false);
   devLoginEnabled = environment.devLoginEnabled;
 
   email = '';
@@ -72,7 +71,7 @@ export class Login implements OnInit {
     }
     this.busy.set(true);
     this.error.set(null);
-    this.stravaService.requestEmailLink(email, purpose, this.weatherConsent()).subscribe({
+    this.stravaService.requestEmailLink(email, purpose).subscribe({
       next: () => {
         this.busy.set(false);
         this.sentForReset.set(purpose === 'reset');
@@ -121,9 +120,7 @@ export class Login implements OnInit {
   }
 
   connectWithStrava() {
-    window.location.href = this.stravaService.stravaAuthorizeUrl(
-      this.weatherConsent() ? WEATHER_CONSENT_STATE : undefined,
-    );
+    window.location.href = this.stravaService.stravaAuthorizeUrl();
   }
 
   devLogin() {

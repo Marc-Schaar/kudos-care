@@ -1,4 +1,4 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -28,7 +28,9 @@ import { WarnClassPipe } from '../../../app-maintenance/pipes/warn-class/warn-cl
 import { BikeService } from '../../../app-maintenance/services/bike-service/bike-service';
 import { CareActions } from '../../../app-maintenance/services/care-actions/care-actions';
 import { garageDue, kmPerDay } from '../../../app-maintenance/shared/utils/utils';
+import { FirstSteps } from '../first-steps/first-steps';
 import { NextRide } from '../next-ride/next-ride';
+import { WeatherQuestion } from '../weather-question/weather-question';
 import { buildVerdict, BikeDue } from './verdict';
 
 const RECENT_RIDES = 3;
@@ -54,10 +56,12 @@ interface BikeRow {
   imports: [
     DatePipe,
     DecimalPipe,
+    FirstSteps,
     Icon,
     IntervalSheet,
     LoadError,
     NextRide,
+    NgTemplateOutlet,
     PartSheet,
     RideRow,
     RideTally,
@@ -65,6 +69,7 @@ interface BikeRow {
     Skeleton,
     TodoList,
     WarnClassPipe,
+    WeatherQuestion,
   ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
@@ -119,10 +124,45 @@ export class Dashboard implements OnInit {
     this.loadedBikes().map((bike) => ({ bike, due: garageDue(this.garages()?.get(bike.id)) })),
   );
 
-  public verdict = computed(() => buildVerdict(this.entries(), this.missingBikes().length));
+  public verdict = computed(() =>
+    buildVerdict(
+      this.entries(),
+      this.missingBikes().length,
+      this.allBikes().length - this.activeBikes().length,
+    ),
+  );
 
   /** Mindestens ein Rad hat Teile: erst dann gibt es Aufgaben oder eben keine. */
   public hasParts = computed(() => this.entries().some((entry) => entry.due.length > 0));
+
+  /**
+   * Die drei Schritte eines neuen Kontos. Erst wenn feststeht, was da ist: ein Rad, das nicht
+   * geladen hat, und Fahrten, die noch laden, sind kein offener Schritt.
+   */
+  public showSteps = computed(() => {
+    if (this.loading() || this.bikesFailed() || this.missingBikes().length > 0) return false;
+    if (this.ridesLoading()) return false;
+    if (!this.hasParts()) return true;
+    return !this.ridesFailed() && this.activities().length === 0;
+  });
+
+  /** Das Rad für "Teile eintragen": das erste ohne Teile. */
+  public stepBikeId = computed(() => {
+    const entries = this.entries();
+    return (entries.find((entry) => entry.due.length === 0) ?? entries[0])?.bike.id ?? null;
+  });
+
+  /** Ein einzelnes Rad ohne Teile sagt nichts, was die Schritte nicht schon sagen. */
+  public showBikes = computed(() => this.hasParts() || this.loadedBikes().length > 1);
+
+  /** Ohne Fahrten steht der Weg zur ersten im dritten Schritt, eine leere Bilanz braucht es nicht. */
+  public showRides = computed(
+    () => !this.showSteps() || this.syncing() || this.ridesFailed() || this.activities().length > 0,
+  );
+
+  public askForWeather = computed(
+    () => this.user()?.ask_for_weather === true && this.activities().length > 0,
+  );
 
   public todo = computed(() =>
     buildTodo(

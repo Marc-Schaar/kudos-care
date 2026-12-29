@@ -1,28 +1,28 @@
 <div class="auth-page">
   <div class="auth-card">
-    <div class="header-eyebrow">KudosCare</div>
+    <div class="header-eyebrow">Kudos Care</div>
 
     @switch (stage()) {
       @case ('checking') {
         <app-skeleton variant="bar" />
-        <h1 class="auth-title">Link wird <span class="title-accent">geprüft</span></h1>
+        <h1 class="auth-title">Link wird geprüft</h1>
       }
 
       @case ('error') {
-        <h1 class="auth-title">Das hat <span class="title-accent">nicht</span> geklappt</h1>
+        <h1 class="auth-title">Das hat nicht geklappt</h1>
         <p class="lead" role="alert">{{ errorMessage() }}</p>
         <a class="btn primary as-link" [routerLink]="nav.to.login()">Neuen Link anfordern</a>
       }
 
       @case ('reset') {
-        <h1 class="auth-title">Neues <span class="title-accent">Passwort</span></h1>
+        <h1 class="auth-title">Neues Passwort</h1>
         <p class="lead">Du bist angemeldet. Das alte Passwort brauchst du dafür nicht.</p>
         <ng-container *ngTemplateOutlet="passwordForm" />
       }
 
       @case ('welcome') {
         <p class="badge"><app-icon name="check" [size]="16" [stroke]="2.2" /> Adresse bestätigt</p>
-        <h1 class="auth-title">Willkommen bei <span class="title-accent">Kudos Care</span></h1>
+        <h1 class="auth-title">Willkommen bei Kudos Care</h1>
 
         <section class="panel">
           <div class="panel-head">

@@ -2,6 +2,7 @@ import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { pageTitle } from '../../../../core/page-title/page-title';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { IconName } from '../../../../shared/components/icon/icons';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
@@ -62,8 +63,9 @@ export class HistoryPage {
   );
 
   bikeName = computed(() => {
-    const bike = this.bikeService.selectedBike();
-    return bike?.id === this.bikeId() ? bike.name : null;
+    // Direkt aufgerufen ist noch kein Rad gewählt, die Navigation lädt aber die Liste.
+    const known = [this.bikeService.selectedBike(), ...this.bikeService.bikes()];
+    return known.find((bike) => bike?.id === this.bikeId())?.name ?? null;
   });
 
   readonly describe = describeEvent;
@@ -71,6 +73,7 @@ export class HistoryPage {
   readonly lifetime = eventLifetime;
 
   constructor() {
+    pageTitle(this.bikeName, 'Verlauf');
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       this.bikeId.set(Number(params.get('id')));
       this.load();

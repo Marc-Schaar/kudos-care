@@ -177,7 +177,8 @@ Aktionen sind `<button type="button">`, Wege sind `<a [routerLink]>`. Nie ein `d
 | `app-next-ride` | `forecast`, `due`, `bikeName`, `explain` | die Prognose als Karte aus wenigen Zeilen, ohne Liste |
 
 Dazu `NotificationService.show(text, 'success', { label: 'Rückgängig', run })` für Toasts und
-`NavigationService.to.*` für jeden Weg in der App. Pfade nie von Hand schreiben.
+`NavigationService.to.*` für jeden Weg in der App. Pfade nie von Hand schreiben. Jede Route hat einen
+`title` für den Browser-Tab, Seiten mit eigenem Namen setzen ihn mit `pageTitle()`.
 
 ## 7. Rezepte
 
@@ -364,10 +365,12 @@ Fachwörter, die am Rad üblich sind, bleiben: Kassette, Umwerfer, Tubeless.
 | --- | --- |
 | lädt | `app-skeleton` in der Form des Inhalts, nichts springt danach |
 | leer | ein Satz und der nächste Schritt; keine Nullen und leeren Diagramme |
+| neues Konto | `app-first-steps` auf Start: drei Schritte, Knopf nur am ersten offenen |
+| Einwilligung erfragen | erst, wenn es etwas zu rechnen gibt; beide Antworten als gleiche Knöpfe |
 | Fehler | siehe Rezept; der Rest der Seite bleibt benutzbar |
 | nur ein Teil geladen | sagen, was fehlt; keine Aussage über das Ganze |
 | ohne Strava | der Normalfall, kein Mangel. Strava-Knöpfe nur bei `strava_connected` |
-| ohne Wetter-Einwilligung | sagen, dass Wetter fehlt, Link ins Konto; nie „kein Aufschlag“ |
+| ohne Wetter-Einwilligung | sagen, dass Wetter fehlt, Link ins Konto; nie „kein Aufschlag“ oder „0 nass“ |
 | ohne KI-Einwilligung oder KI-Ausfall | die Zahlen stehen trotzdem; der Text ist die Zugabe |
 | Fahrt von Strava | keine KI-Texte dazu (Stravas Regeln), kurzer Hinweis statt Knopf |
 | ohne Pro | ein Hinweis an Ort und Stelle, kein Dialog. Warnungen, Ampel und Export sind nie Pro |

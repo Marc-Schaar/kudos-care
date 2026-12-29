@@ -34,8 +34,8 @@ export function isAppRoute(url: string): boolean {
  * Benutzermenü liegt aus demselben Grund hier statt in einzelnen Seiten-Headern: dort fehlte
  * es auf den Fahrten und auf jeder Rad-Seite.
  *
- * "Mein Rad" hängt an einem Bike. Solange keins gewählt ist, ist es deaktiviert statt
- * versteckt: eine Leiste, die ihre Anzahl ändert, springt beim Navigieren.
+ * Vier Ziele, immer dieselben: "Räder" führt bei einem einzigen Rad direkt dorthin, sonst zur
+ * Liste.
  *
  * Die Sichtbarkeit hängt bewusst an der Route und nicht am angemeldeten Nutzer:
  * `StravaService.user` wird erst befüllt, wenn etwas es anstößt, und die Wartungsseiten tun das
@@ -57,16 +57,19 @@ export class MainNav {
 
   readonly visible = computed(() => isAppRoute(this.url()));
 
-  /**
-   * Das zuletzt geöffnete Bike, sonst das erste aktive. `selectedBike` wird von
-   * `fetchBikeDetails()` gesetzt und überlebt den Wechsel auf andere Bereiche.
-   */
-  readonly bikeId = computed(
-    () =>
-      this.bikeService.selectedBike()?.id ??
-      this.bikeService.bikes().find((bike) => !bike.retired)?.id ??
-      null,
-  );
+  /** Eine Fahrt (`activity/:id`) und ein Rad gehören zu ihrer Liste, auch ohne unter ihr zu liegen. */
+  readonly area = computed<'rides' | 'bikes' | null>(() => {
+    const path = this.url().split(/[?#]/)[0];
+    if (path.startsWith('/app/activit')) return 'rides';
+    if (path.startsWith('/app/maintenance')) return 'bikes';
+    return null;
+  });
+
+  /** Mit genau einem aktiven Rad ist die Liste ein Umweg; ihr Rückweg steht auf der Rad-Seite. */
+  readonly bikesLink = computed(() => {
+    const active = this.bikeService.bikes().filter((bike) => !bike.retired);
+    return active.length === 1 ? this.nav.to.bike(active[0].id) : this.nav.to.bikes();
+  });
 
   constructor() {
     this.router.events

@@ -279,7 +279,8 @@ export interface Tally {
   marks: TallyMark[];
   ticks: { label: string; x: number }[];
   totalKm: number;
-  wetCount: number;
+  /** `null`: zu keiner Fahrt ist das Wetter bekannt, „0 nass“ wäre erfunden. */
+  wetCount: number | null;
   /** Monat der ersten Fahrt im Fenster ("September"), leer ohne Fahrten. */
   since: string;
 }
@@ -346,7 +347,9 @@ export function buildTally(activities: Activity[], now: Date, months = 6): Tally
     marks,
     ticks,
     totalKm: marks.reduce((sum, mark) => sum + mark.km, 0),
-    wetCount: marks.filter((mark) => mark.wet).length,
+    wetCount: rides.some((ride) => rideWeather(ride)?.avgPrecipitation != null)
+      ? marks.filter((mark) => mark.wet).length
+      : null,
     since: sinceLabel(marks, now),
   };
 }
