@@ -2,6 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
+import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { BikeHeader } from '../../components/bike-header/bike-header';
@@ -30,6 +31,7 @@ import { needsAttention, partsLabel, worstStatus } from '../../shared/utils/util
     GarageSheets,
     Icon,
     ReachList,
+    LoadError,
     RouterLink,
     Skeleton,
     WarnClassPipe,

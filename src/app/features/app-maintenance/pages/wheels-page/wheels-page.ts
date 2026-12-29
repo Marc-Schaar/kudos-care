@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
+import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { GarageSheets } from '../../components/garage-sheets/garage-sheets';
@@ -14,7 +15,7 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
  */
 @Component({
   selector: 'app-wheels-page',
-  imports: [GarageSheets, Icon, RadKeller, RouterLink, Skeleton],
+  imports: [GarageSheets, Icon, LoadError, RadKeller, RouterLink, Skeleton],
   providers: [BikeGarage],
   template: `
     <div class="g-page">
@@ -36,6 +37,14 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
           (switch)="g.switching.set($event)"
           (link)="g.linkingWheels.set($event.members)"
           (addSet)="g.addingSet.set(true)"
+        />
+      } @else if (g.failed(); as reason) {
+        <app-load-error
+          class="board"
+          [title]="g.failedTitle()"
+          [failure]="reason"
+          [busy]="g.loading()"
+          (retry)="g.reload()"
         />
       } @else if (g.loading()) {
         <app-skeleton class="board" [count]="2" height="140px" />

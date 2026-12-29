@@ -2,6 +2,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
+import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { GarageSheets } from '../../components/garage-sheets/garage-sheets';
@@ -14,7 +15,16 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
  */
 @Component({
   selector: 'app-cellar-page',
-  imports: [DatePipe, DecimalPipe, GarageSheets, Icon, RouterLink, Skeleton, WarnClassPipe],
+  imports: [
+    DatePipe,
+    DecimalPipe,
+    GarageSheets,
+    Icon,
+    LoadError,
+    RouterLink,
+    Skeleton,
+    WarnClassPipe,
+  ],
   providers: [BikeGarage],
   templateUrl: './cellar-page.html',
   styleUrl: './cellar-page.css',

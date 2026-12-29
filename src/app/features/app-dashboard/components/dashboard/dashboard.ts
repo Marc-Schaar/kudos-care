@@ -3,6 +3,7 @@ import { Component, OnInit, computed, effect, inject, signal } from '@angular/co
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, map, Observable, of, switchMap } from 'rxjs';
 import { Icon } from '../../../../shared/components/icon/icon';
+import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
@@ -35,8 +36,8 @@ const RECENT_RIDES = 5;
  * Satz: muss ich mich um etwas kümmern? Darunter das Rad als Zeichnung, dann die Reihenfolge.
  *
  * Lädt dafür je aktivem Rad den Stand der Baugruppen. Die Bike-Liste allein kennt nur eine Ampel
- * je Rad, und daraus lässt sich kein Satz bilden. Ein Rad, dessen Stand nicht lädt, fällt nicht
- * ins Gewicht: die übrigen sollen trotzdem erscheinen.
+ * je Rad, und daraus lässt sich kein Satz bilden. Ein Rad, dessen Stand nicht lädt, hält die
+ * übrigen nicht auf, steht aber als solches da: der Satz oben spricht nur über geladene.
  */
 @Component({
   selector: 'app-dashboard',
@@ -47,6 +48,7 @@ const RECENT_RIDES = 5;
     DecimalPipe,
     DueRow,
     Icon,
+    LoadError,
     NextRide,
     RideRow,
     RideTally,
@@ -76,7 +78,12 @@ export class Dashboard implements OnInit {
   /** Prognose je Rad. Fehlt ein Eintrag, fehlt nur die Prognose, nicht das Rad. */
   private forecasts = signal<Map<number, NextRideForecast>>(new Map());
   public ridesLoading = signal(true);
-  public loading = computed(() => this.garages() === null);
+  public ridesFailed = signal(false);
+  /** Die Räder selbst ließen sich nicht laden, es gibt also gar keinen Stand. */
+  public bikesFailed = signal(false);
+  /** Es läuft gerade ein Abruf, auch wenn schon etwas dasteht. */
+  public reloading = signal(false);
+  public loading = computed(() => this.garages() === null && !this.bikesFailed());
 
   /** Das vom Nutzer gewählte Rad. Ohne Wahl steht das dringendste in der Zeichnung. */
   private chosenBikeId = signal<number | null>(null);
@@ -85,18 +92,22 @@ export class Dashboard implements OnInit {
 
   public activeBikes = computed(() => this.bikeService.bikes().filter((bike) => !bike.retired));
 
-  private entries = computed<BikeDue[]>(() => {
-    const garages = this.garages();
-    return this.activeBikes().map((bike) => ({
-      bike,
-      due: garageDue(garages?.get(bike.id)),
-    }));
-  });
+  public loadedBikes = computed(() =>
+    this.activeBikes().filter((bike) => this.garages()?.has(bike.id)),
+  );
+  /** Räder, deren Stand fehlt: sie zählen in keinem Satz mit, auch nicht als "in Ordnung". */
+  public missingBikes = computed(() =>
+    this.garages() ? this.activeBikes().filter((bike) => !this.garages()!.has(bike.id)) : [],
+  );
 
-  public verdict = computed(() => buildVerdict(this.entries()));
+  private entries = computed<BikeDue[]>(() =>
+    this.loadedBikes().map((bike) => ({ bike, due: garageDue(this.garages()?.get(bike.id)) })),
+  );
+
+  public verdict = computed(() => buildVerdict(this.entries(), this.missingBikes().length));
 
   public focusBike = computed<BikeList | null>(() => {
-    const bikes = this.activeBikes();
+    const bikes = this.loadedBikes();
     const chosen = bikes.find((bike) => bike.id === this.chosenBikeId());
     if (chosen) return chosen;
     const ranked = [...this.entries()].sort(
@@ -166,17 +177,35 @@ export class Dashboard implements OnInit {
 
   ngOnInit() {
     this.reload();
-    this.stravaService.fetchActivities().subscribe({
-      complete: () => this.ridesLoading.set(false),
-      error: () => this.ridesLoading.set(false),
-    });
+    this.loadRides();
     // Ohne Strava gibt es keinen Abgleich; die Abfrage endete sonst in einem 403.
     if (this.user()?.strava_connected) {
       this.stravaService.checkOngoingSync().subscribe();
     }
   }
 
-  private reload() {
+  /** "Nochmal versuchen" holt alles nach, was fehlt, nicht nur den Abschnitt am Knopf. */
+  public retry() {
+    if (this.bikesFailed() || this.missingBikes().length > 0) this.reload();
+    if (this.ridesFailed()) this.loadRides();
+  }
+
+  public loadRides() {
+    this.ridesLoading.set(true);
+    this.stravaService.fetchActivities().subscribe({
+      next: () => {
+        this.ridesFailed.set(false);
+        this.ridesLoading.set(false);
+      },
+      error: () => {
+        this.ridesFailed.set(true);
+        this.ridesLoading.set(false);
+      },
+    });
+  }
+
+  public reload() {
+    this.reloading.set(true);
     this.bikeService
       .fetchBikes()
       .pipe(
@@ -191,8 +220,20 @@ export class Dashboard implements OnInit {
         ),
       )
       .subscribe({
-        next: (garages) => this.garages.set(garages),
-        error: () => this.garages.set(new Map()),
+        next: (garages) => {
+          this.garages.set(garages);
+          this.bikesFailed.set(false);
+          this.reloading.set(false);
+        },
+        error: () => {
+          this.reloading.set(false);
+          // Nach einer Aktion steht der alte Stand noch da: dann nur sagen, dass er alt ist.
+          if (this.garages()) {
+            this.notifications.show('Der neue Stand ließ sich nicht laden.', 'error');
+          } else {
+            this.bikesFailed.set(true);
+          }
+        },
       });
   }
 

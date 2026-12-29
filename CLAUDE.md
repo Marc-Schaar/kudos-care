@@ -35,6 +35,9 @@ Hand oder per Strava-Sync, selbst erfasste auf Wunsch zu Strava hochgeladen, Ver
 - **Icons:** `shared/components/icon` mit Pfaddaten aus Lucide (ISC) in `icons.ts`, kein
   Laufzeit-Paket, keine Emoji/Glyphen als Icons. Neue Icons aus Lucide übernehmen.
 - Kein UI-Framework (kein Material/PrimeNG) — Komponenten sind handgebaut.
+- **Vor jeder Änderung an der Oberfläche `docs/design.md` lesen**: wann welcher Baustein,
+  Aufbau einer Seite, Zustände (laden, leer, Fehler), Wortliste, Checkliste. Zielbild und Umbau
+  stehen in `docs/plaene/ux-wireframe.html` und `docs/plaene/ux-umbau.md`.
 - **State Management**: Signals in `providedIn:'root'`-Services (kein NgRx/Akita). RxJS
   bleibt Transport-/Async-Layer für HTTP-Calls und Timer (siehe unten).
 - **Testing**: **Vitest** (`@angular/build:unit-test`), nicht Karma/Jasmine.
@@ -162,7 +165,8 @@ features/
     "1 überfällig" neben "6 überfällig" auf der Rad-Seite). Darunter die Werkstattzeichnung
     des dringendsten Rads (Umschalter bei mehreren), "Als Nächstes dran" mit `Erledigt`,
     Strichliste und letzte Fahrten. Lädt dafür `assemblies/` je aktivem Rad; ein Rad, das
-    nicht lädt, blendet die übrigen nicht aus.
+    nicht lädt, blendet die übrigen nicht aus: der Satz nennt dann die geladenen beim Namen
+    (`buildVerdict(entries, missing)`), das fehlende steht als eigene Zeile darunter.
     **Nächste Fahrt** (`components/next-ride`, Logik in `forecast.ts`, getestet) unter der
     Zeichnung: "In 3 Tagen fährst du wahrscheinlich wieder, rund 46 km" plus "Vor der
     nächsten Fahrt prüfen". Daten aus `GET bikes/<id>/next-ride/`, getrennt von
@@ -508,6 +512,9 @@ shared/
     `needs_email` gesetzt ist. Liegt in `core/app.html`, damit er unabhängig von der
     Landing-Route erscheint; „Später" merkt sich das in `sessionStorage` (nicht
     `localStorage` — sonst käme er nie wieder).
+  components/load-error              — „ließ sich nicht laden" mit „Nochmal versuchen". Jede Seite
+    prüft den Fehler **vor** „leer"; ihre Anfragen tragen `SKIP_ERROR_TOAST`. `loadFailure(err)`
+    trennt 404 (`missing`, ohne Knopf) von allem anderen. Rezept in `docs/design.md`.
   components/skeleton                — Loading-Skeleton (variant: block/row/bar, count, height/width)
   pipes/abs
   services/notification-service, strava-service
@@ -801,7 +808,8 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   gesetzt ist → erlaubt; sonst `GET /strava/me/` (via Session-Cookie), Erfolg → erlaubt,
   Fehler → Redirect `/login`.
 - `errorInterceptor` fängt alle `HttpErrorResponse`s global ab, zeigt deutschen Toast via
-  `NotificationService`, wirft danach weiter.
+  `NotificationService`, wirft danach weiter. Fehler beim Laden einer Seite zeigt sie selbst
+  (`app-load-error`, `SKIP_ERROR_TOAST`).
 
 ## State Management
 

@@ -81,6 +81,20 @@
   color: var(--muted);
 }
 
+/* ── Nicht geladen ─────────────────────────────────────────────────────────── */
+
+.missing {
+  display: block;
+  margin-top: 1.5rem;
+}
+
+.missing-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+}
+
 /* ── Rad ───────────────────────────────────────────────────────────────────
    Die Leiste mit Name und Umschalter steht über allem, was dieses Rad betrifft, und trennt es
    mit einer Linie vom Satz oben, der für alle Räder gilt. */

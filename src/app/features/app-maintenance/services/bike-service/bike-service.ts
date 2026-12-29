@@ -40,6 +40,9 @@ function dayBody(on?: string | null): { on?: string } {
   return on ? { on } : {};
 }
 
+/** Die Seite zeigt den Fehler selbst (`app-load-error`), ein Toast käme doppelt. */
+const quiet = () => new HttpContext().set(SKIP_ERROR_TOAST, true);
+
 @Injectable({
   providedIn: 'root',
 })
@@ -53,15 +56,17 @@ export class BikeService {
   // ── Räder ──────────────────────────────────────────────────────────────────
 
   fetchBikes(): Observable<BikeList[]> {
-    return this.http.get<{ bikes: BikeList[] }>(`${this.baseUrl}/bikes/`).pipe(
-      map((response) => response.bikes),
-      tap((res) => this.bikes.set(res)),
-    );
+    return this.http
+      .get<{ bikes: BikeList[] }>(`${this.baseUrl}/bikes/`, { context: quiet() })
+      .pipe(
+        map((response) => response.bikes),
+        tap((res) => this.bikes.set(res)),
+      );
   }
 
   fetchBikeDetails(bikeId: number) {
     return this.http
-      .get<BikeDetail>(`${this.baseUrl}/bikes/${bikeId}/`)
+      .get<BikeDetail>(`${this.baseUrl}/bikes/${bikeId}/`, { context: quiet() })
       .pipe(tap((res) => this.selectedBike.set(res)));
   }
 
@@ -119,7 +124,9 @@ export class BikeService {
   /** Der Verlauf eines Rads, neueste zuerst. */
   fetchHistory(bikeId: number): Observable<HistoryEvent[]> {
     return this.http
-      .get<{ events: HistoryEvent[] }>(`${this.baseUrl}/bikes/${bikeId}/history/`)
+      .get<{ events: HistoryEvent[] }>(`${this.baseUrl}/bikes/${bikeId}/history/`, {
+        context: quiet(),
+      })
       .pipe(map((response) => response.events));
   }
 
@@ -287,7 +294,9 @@ export class BikeService {
   // ── Baugruppen ─────────────────────────────────────────────────────────────
 
   fetchAssemblies(bikeId: number) {
-    return this.http.get<AssembliesResponse>(`${this.baseUrl}/bikes/${bikeId}/assemblies/`);
+    return this.http.get<AssembliesResponse>(`${this.baseUrl}/bikes/${bikeId}/assemblies/`, {
+      context: quiet(),
+    });
   }
 
   createAssembly(bikeId: number, payload: CreateAssemblyPayload) {

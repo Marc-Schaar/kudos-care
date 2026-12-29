@@ -14,6 +14,8 @@
       </p>
       @if (loading()) {
         <app-skeleton height="3.25rem" width="min(30rem, 100%)" />
+      } @else if (bikesFailed()) {
+        <h1 class="g-verdict">Deine Räder ließen sich nicht laden.</h1>
       } @else {
         <h1 class="g-verdict">{{ verdict().headline }}</h1>
         <!-- Der Untertitel nennt das erste fällige Teil. Steht die Liste darunter, wäre das doppelt. -->
@@ -31,12 +33,12 @@
         <button
           type="button"
           class="g-btn"
-          [class.primary]="!loading() && activeBikes().length === 0"
+          [class.primary]="!loading() && !bikesFailed() && activeBikes().length === 0"
           [disabled]="syncing()"
           (click)="syncNow()"
         >
           <app-icon name="refresh-cw" [size]="16" [class.spin]="syncing()" />
-          {{ syncing() ? 'Synchronisiere…' : 'Mit Strava abgleichen' }}
+          {{ syncing() ? 'Gleicht ab …' : 'Mit Strava abgleichen' }}
         </button>
       } @else {
         <a class="g-btn" [routerLink]="nav.to.addRide()">
@@ -65,7 +67,32 @@
     </div>
   }
 
-  @if (loading()) {
+  @if (missingBikes().length > 0) {
+    <section class="g-card g-rows missing" aria-label="Nicht geladene Räder" role="alert">
+      @for (bike of missingBikes(); track bike.id) {
+        <div class="missing-row">
+          <span class="g-dot"></span>
+          <span class="g-row-main">
+            <span class="g-row-title">{{ bike.name }}</span
+            >&ngsp;
+            <span class="g-row-sub">ließ sich nicht laden</span>
+          </span>
+          <button type="button" class="g-btn small" [disabled]="reloading()" (click)="retry()">
+            {{ reloading() ? 'Lädt …' : 'Nochmal versuchen' }}
+          </button>
+        </div>
+      }
+    </section>
+  }
+
+  @if (bikesFailed()) {
+    <app-load-error
+      class="missing"
+      title="Ob etwas ansteht, lässt sich gerade nicht sagen."
+      [busy]="reloading()"
+      (retry)="retry()"
+    />
+  } @else if (loading()) {
     <app-skeleton class="drawing-skeleton" height="clamp(14rem, 34vw, 26rem)" />
   } @else if (focusBike(); as bike) {
     <!-- Die Leiste gilt für alles darunter: Zeichnung, Liste und Prognose zeigen dieses Rad. -->
@@ -84,9 +111,9 @@
           </span>
         </div>
 
-        @if (activeBikes().length > 1) {
+        @if (loadedBikes().length > 1) {
           <div class="g-switch" role="group" aria-label="Rad wählen">
-            @for (other of activeBikes(); track other.id) {
+            @for (other of loadedBikes(); track other.id) {
               <button
                 type="button"
                 class="bike-tab"
@@ -164,7 +191,7 @@
         </div>
       }
     </section>
-  } @else {
+  } @else if (missingBikes().length === 0) {
     <a class="g-btn primary first-bike" [routerLink]="nav.to.bikes()">Rad anlegen</a>
   }
 
@@ -176,7 +203,13 @@
         <app-icon name="chevron-right" [size]="16" />
       </a>
     </div>
-    @if (ridesLoading()) {
+    @if (ridesFailed()) {
+      <app-load-error
+        title="Deine Fahrten ließen sich nicht laden."
+        [busy]="ridesLoading()"
+        (retry)="retry()"
+      />
+    } @else if (ridesLoading()) {
       <app-skeleton variant="row" [count]="4" height="3.25rem" />
     } @else if (activities().length > 0) {
       <div class="rides-layout">

@@ -7,7 +7,12 @@ function bike(name: string): BikeList {
   return { id: 1, name } as BikeList;
 }
 
-function item(status: WarnStatus, ratio: number | null, title = 'Kette', remaining = 'noch 10 km'): DueItem {
+function item(
+  status: WarnStatus,
+  ratio: number | null,
+  title = 'Kette',
+  remaining = 'noch 10 km',
+): DueItem {
   return { key: title + ratio, status, ratio, title, remaining } as DueItem;
 }
 
@@ -36,7 +41,12 @@ describe('buildVerdict', () => {
 
   it('nennt zuerst das, was am weitesten drüber ist, und was sonst noch ansteht', () => {
     const verdict = buildVerdict([
-      entry('Renner', item('critical', 2, 'Kette', '5 km drüber'), item('critical', 9, 'Akku', '20 Tage drüber'), item('warn', 0.9)),
+      entry(
+        'Renner',
+        item('critical', 2, 'Kette', '5 km drüber'),
+        item('critical', 9, 'Akku', '20 Tage drüber'),
+        item('warn', 0.9),
+      ),
     ]);
     expect(verdict.lead).toBe('Zuerst: Akku, 20 Tage drüber. Dazu eine Sache bald fällig.');
   });
@@ -71,5 +81,18 @@ describe('buildVerdict', () => {
   it('erfindet keine Reihenfolge, wenn nirgends eine Lebensdauer hinterlegt ist', () => {
     const verdict = buildVerdict([entry('Renner', item('unknown', null, 'Sattel', ''))]);
     expect(verdict.lead).toBe('Für die eingetragenen Teile ist noch keine Lebensdauer hinterlegt.');
+  });
+
+  it('spricht nicht für Räder, die nicht geladen haben', () => {
+    const ok = [entry('Renner', item('ok', 0.1)), entry('Gravel', item('ok', 0.2))];
+    expect(buildVerdict(ok).headline).toBe('An deinen Rädern ist alles in Ordnung.');
+    expect(buildVerdict(ok, 1).headline).toBe('Am Renner und am Gravel ist alles in Ordnung.');
+    expect(buildVerdict([entry('Renner'), entry('Gravel')], 1).headline).toBe(
+      'Renner und Gravel sind noch nicht eingerichtet.',
+    );
+  });
+
+  it('verwechselt „nichts geladen“ nicht mit „kein Rad“', () => {
+    expect(buildVerdict([], 2).headline).toBe('Deine Räder ließen sich nicht laden.');
   });
 });

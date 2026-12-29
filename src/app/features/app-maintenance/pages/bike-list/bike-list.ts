@@ -2,6 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
+import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { BikeArt } from '../../components/bike-art/bike-art';
@@ -18,6 +19,7 @@ import { BikeService } from '../../services/bike-service/bike-service';
     BikeFormSheet,
     DecimalPipe,
     Icon,
+    LoadError,
     RouterLink,
     Skeleton,
     WarnClassPipe,
@@ -31,6 +33,7 @@ export class BikeListPage implements OnInit {
   private readonly bikeService = inject(BikeService);
 
   loading = signal(true);
+  failed = signal(false);
   creating = signal(false);
 
   private bikes = this.bikeService.bikes;
@@ -38,9 +41,20 @@ export class BikeListPage implements OnInit {
   retiredBikes = computed(() => this.bikes().filter((bike) => bike.retired));
 
   ngOnInit() {
+    this.load();
+  }
+
+  load() {
+    this.loading.set(true);
     this.bikeService.fetchBikes().subscribe({
-      next: () => this.loading.set(false),
-      error: () => this.loading.set(false),
+      next: () => {
+        this.failed.set(false);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.failed.set(true);
+        this.loading.set(false);
+      },
     });
   }
 

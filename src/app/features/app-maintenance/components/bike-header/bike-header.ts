@@ -53,7 +53,7 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
           }
         </p>
       </header>
-    } @else {
+    } @else if (!g.failed()) {
       <app-skeleton height="3rem" width="min(20rem, 100%)" />
     }
 

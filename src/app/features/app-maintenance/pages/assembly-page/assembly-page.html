@@ -6,6 +6,16 @@
 
   @if (loading() && !garage()) {
     <app-skeleton [count]="3" height="96px" />
+  } @else if (failed(); as reason) {
+    <app-load-error
+      class="first"
+      [title]="
+        reason === 'missing' ? 'Dieses Rad gibt es nicht.' : 'Die Baugruppe ließ sich nicht laden.'
+      "
+      [failure]="reason"
+      [busy]="loading()"
+      (retry)="reload()"
+    />
   } @else if (assembly(); as asm) {
     <header class="head">
       <div class="head-text">

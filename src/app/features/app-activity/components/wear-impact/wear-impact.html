@@ -25,6 +25,12 @@
       Am teuersten war sie für den Bereich {{ top.label }}: +{{ top.extraPct }} % durch
       {{ top.driverLabel }}.
     </p>
+  } @else if (indoor()) {
+    <p class="g-hint why">Auf der Rolle zählen nur die Kilometer, kein Wetter.</p>
+  } @else if (!hasWeather()) {
+    <p class="g-hint why">
+      Für diese Fahrt fehlt das Wetter, der Verschleiß ist nur nach Kilometern gerechnet.
+    </p>
   } @else {
     <p class="g-hint why">Das Wetter hat bei dieser Fahrt nichts zusätzlich gekostet.</p>
   }
@@ -44,7 +50,7 @@
               <h3 class="area-name">{{ row.label }}</h3>
               @if (row.extraPct > 0) {
                 <span class="area-extra g-num">+{{ row.extraPct }} % {{ row.driverLabel }}</span>
-              } @else {
+              } @else if (hasWeather()) {
                 <span class="area-extra none">kein Aufschlag</span>
               }
             </div>
