@@ -125,6 +125,8 @@ export interface CurrentUser {
   /** Gerundete Streckenpunkte an Open-Meteo, baut auf `weather_consent` auf. */
   route_weather_consent: boolean;
   ai_consent: boolean;
+  /** Prüfungen und Fahrten dürfen die Verschleiß-Rechnung für alle verbessern. */
+  calibration_consent?: boolean;
   /** Radcomputer: Strava-Recht activity:write erteilt (Upload) */
   can_upload?: boolean;
   /** Radcomputer: Strava-Recht read_all erteilt (private Routen) */
@@ -139,6 +141,7 @@ export interface UserSettingsPatch {
   weather_consent?: boolean;
   route_weather_consent?: boolean;
   ai_consent?: boolean;
+  calibration_consent?: boolean;
   auto_upload_to_strava?: boolean;
   rider_weight_kg?: number | null;
 }

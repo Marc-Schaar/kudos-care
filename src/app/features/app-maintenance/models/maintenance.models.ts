@@ -76,6 +76,8 @@ export interface ComponentTemplate {
   follows_wheel: boolean;
   /** Zu welchen Bremsen das Teil passt. Leer = kein Bremsteil. */
   brake_types?: BrakeType[];
+  /** Womit man den Zustand bei einer Prüfung angibt. */
+  measure_kind?: MeasureKind;
   notes: string;
   group: number | null;
   group_name: string | null;
@@ -93,19 +95,35 @@ export interface CreateTemplatePayload {
 
 // ── ComponentCheck ("Prüfen/Freigeben") ────────────────────────────────────────
 
+/** Stufen, Kettenlehre (Längung in %, 0 = „unter 0,5“) oder Restbelag in mm. */
+export type MeasureKind = 'estimate' | 'chain_wear' | 'pad_mm';
+
 export interface ComponentCheckSummary {
   checked_at: string;
   condition_pct: number | null;
+  /** Leer bei Prüfungen von vor den Messwerten oder ohne Zustandsangabe. */
+  measure_kind?: MeasureKind | '';
+  measure_value?: number | null;
   snooze_km: number | null;
   snooze_days: number | null;
   note: string;
 }
 
 export interface ComponentCheckPayload {
+  /** Nur bei `estimate`; aus einem Messwert rechnet das Backend den Zustand selbst. */
   condition_pct?: number | null;
+  measure_kind?: MeasureKind;
+  measure_value?: number | null;
   snooze_km?: number | null;
   snooze_days?: number | null;
   note?: string;
+}
+
+/** Was die eigenen Prüfungen über die Lebensdauer sagen. Null = kein Vorschlag. */
+export interface LifeEstimate {
+  suggested_warn_km: number | null;
+  current_warn_km: number | null;
+  check_count: number;
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────

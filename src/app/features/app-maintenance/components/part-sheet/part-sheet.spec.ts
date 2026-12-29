@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { LOCALE_ID } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import localeDe from '@angular/common/locales/de';
@@ -9,6 +9,7 @@ import {
   AssembliesResponse,
   BikeComponent,
   ComponentSlot,
+  MeasureKind,
   WarnStatus,
   WearBasis,
 } from '../../models/maintenance.models';
@@ -24,7 +25,11 @@ describe('PartSheet: Wetteraufschlag', () => {
     };
   });
 
-  function render(basis: Partial<WearBasis>, status: WarnStatus = 'ok') {
+  function render(
+    basis: Partial<WearBasis>,
+    status: WarnStatus = 'ok',
+    measureKind: MeasureKind = 'estimate',
+  ) {
     TestBed.configureTestingModule({
       imports: [PartSheet],
       providers: [
@@ -62,6 +67,7 @@ describe('PartSheet: Wetteraufschlag', () => {
       template: 13,
       display_name: 'Bremsbeläge Felge hinten',
       mounted_component: component,
+      template_detail: { supports_condition_estimate: true, measure_kind: measureKind },
     } as unknown as ComponentSlot;
     const garage = {
       assemblies: [],
@@ -77,7 +83,7 @@ describe('PartSheet: Wetteraufschlag', () => {
     fixture.componentRef.setInput('garage', garage);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    return { el, text: el.textContent!.replace(/\s+/g, ' ') };
+    return { fixture, el, text: el.textContent!.replace(/\s+/g, ' ') };
   }
 
   // Regressionstest: neben „noch 397 km“ stand nur der Aufschlag seit Einbau (962 km), der
@@ -113,5 +119,46 @@ describe('PartSheet: Wetteraufschlag', () => {
     };
     expect(primary('critical')).toBe('Durch neues ersetzen');
     expect(primary('ok')).toBe('Prüfen / Freigeben');
+  });
+
+  function submitCheck(kind: MeasureKind, fill: (sheet: PartSheet) => void) {
+    const { fixture } = render({}, 'ok', kind);
+    const sheet = fixture.componentInstance;
+    sheet.view.set('check');
+    fixture.detectChanges();
+    fill(sheet);
+    sheet.check();
+    const http = TestBed.inject(HttpTestingController);
+    const el = fixture.nativeElement as HTMLElement;
+    return { el, body: http.expectOne((r) => r.url.endsWith('/check/')).request.body };
+  }
+
+  it('schickt den Messwert der Kettenlehre, auch „unter 0,5“', () => {
+    const { el, body } = submitCheck('chain_wear', (s) => s.measureValue.set(0));
+    expect(el.textContent).toContain('Kettenlehre zeigt');
+    expect(body).toMatchObject({ measure_kind: 'chain_wear', measure_value: 0 });
+    expect(body.condition_pct).toBeUndefined();
+  });
+
+  it('schickt sonst die gewählte Stufe und ohne Angabe gar keinen Zustand', () => {
+    expect(submitCheck('estimate', (s) => s.conditionPct.set(40)).body).toMatchObject({
+      measure_kind: 'estimate',
+      condition_pct: 40,
+    });
+    TestBed.resetTestingModule();
+    expect(submitCheck('estimate', () => undefined).body.measure_kind).toBeUndefined();
+  });
+
+  it('schlägt die eigene Lebensdauer vor und übernimmt sie am Teil', () => {
+    const { fixture, el } = render({});
+    const http = TestBed.inject(HttpTestingController);
+    http
+      .expectOne((r) => r.url.endsWith('/life-estimate/'))
+      .flush({ suggested_warn_km: 12600, current_warn_km: 10000, check_count: 3 });
+    fixture.detectChanges();
+    expect(el.textContent!.replace(/\s+/g, ' ')).toContain('eher 12.600 km statt 10.000 km');
+    fixture.componentInstance.adoptLife(12600);
+    const patch = http.expectOne((r) => r.method === 'PATCH');
+    expect(patch.request.body).toEqual({ custom_warn_km: 12600 });
   });
 });

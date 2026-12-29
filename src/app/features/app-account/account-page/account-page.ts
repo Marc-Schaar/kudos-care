@@ -12,7 +12,11 @@ import {
 } from '../../../shared/services/strava-service/strava-service';
 import { ConfirmAction } from '../../../shared/components/confirm-action/confirm-action';
 
-type ConsentKey = 'weather_consent' | 'route_weather_consent' | 'ai_consent';
+type ConsentKey =
+  | 'weather_consent'
+  | 'route_weather_consent'
+  | 'ai_consent'
+  | 'calibration_consent';
 type Flag = ConsentKey | 'email_notifications_enabled' | 'auto_upload_to_strava';
 
 /**

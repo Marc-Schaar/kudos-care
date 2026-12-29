@@ -1,5 +1,5 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
@@ -7,7 +7,9 @@ import {
   AssembliesResponse,
   BikeAssembly,
   BikeComponent,
+  ComponentCheckPayload,
   ComponentSlot,
+  LifeEstimate,
 } from '../../models/maintenance.models';
 import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
 import { WarnLabelPipe } from '../../pipes/warn-label/warn-label-pipe';
@@ -23,6 +25,25 @@ import {
 import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-sheet';
 import { PartForm } from '../part-form/part-form';
 import { WearMeter } from '../wear-meter/wear-meter';
+
+/**
+ * Beschriebene Stufen statt eines freien Prozentfelds: „60 %“ meint jeder anders, und aus den
+ * Angaben lernt die Verschleiß-Rechnung.
+ */
+const CONDITION_STAGES = [
+  { pct: 95, label: 'Wie neu' },
+  { pct: 70, label: 'Leicht benutzt' },
+  { pct: 40, label: 'Deutlich abgenutzt' },
+  { pct: 15, label: 'Fast am Ende' },
+  { pct: 0, label: 'Verschlissen' },
+] as const;
+
+const CHAIN_READINGS = [
+  { value: 0, label: 'Unter 0,5 %' },
+  { value: 0.5, label: '0,5 %' },
+  { value: 0.75, label: '0,75 %' },
+  { value: 1, label: '1,0 % oder mehr' },
+] as const;
 
 type View = 'main' | 'edit' | 'replace' | 'check' | 'move' | 'delete';
 
@@ -46,7 +67,7 @@ type View = 'main' | 'edit' | 'replace' | 'check' | 'move' | 'delete';
   templateUrl: './part-sheet.html',
   styleUrl: './part-sheet.css',
 })
-export class PartSheet {
+export class PartSheet implements OnInit {
   component = input.required<BikeComponent>();
   slot = input.required<ComponentSlot>();
   /** Die Baugruppe des Platzes. Null bei Alt-Plätzen ohne Baugruppe. */
@@ -66,10 +87,16 @@ export class PartSheet {
   actionDate = signal(this.today);
 
   // Prüfen
+  readonly stages = CONDITION_STAGES;
+  readonly chainReadings = CHAIN_READINGS;
   conditionPct = signal<number | null>(null);
+  measureValue = signal<number | null>(null);
   snoozeKm = signal<number | null>(null);
   snoozeDays = signal<number | null>(null);
   checkNote = signal('');
+
+  // Lebensdauer aus den eigenen Prüfungen
+  lifeEstimate = signal<LifeEstimate | null>(null);
 
   // Umziehen
   moveSlotId = signal<number | null>(null);
@@ -174,6 +201,23 @@ export class PartSheet {
     return Math.round(component.weather_wear_km - component.wear_km);
   });
 
+  ngOnInit() {
+    // Ohne Prüfung gibt es nichts zu schätzen; bei einem neuen Teil zählt die Vorgeschichte des
+    // Platzes, deshalb hier nicht auf `last_check` schauen.
+    if (this.component().status === 'retired') return;
+    this.bikeService.fetchLifeEstimate(this.component().id).subscribe({
+      next: (estimate) => this.lifeEstimate.set(estimate),
+      error: () => undefined,
+    });
+  }
+
+  adoptLife(km: number) {
+    this.act(
+      this.bikeService.updateComponent(this.component().id, { custom_warn_km: km }),
+      'Lebensdauer übernommen.',
+    );
+  }
+
   private act(request: Observable<unknown>, message: string) {
     this.busy.set(true);
     request.subscribe({
@@ -242,10 +286,21 @@ export class PartSheet {
     );
   }
 
+  /** Der Zustand in der Form, in der er angegeben wurde. */
+  private measured(): ComponentCheckPayload {
+    const kind = this.slot().template_detail.measure_kind ?? 'estimate';
+    if (kind === 'estimate') {
+      const pct = this.conditionPct();
+      return pct === null ? {} : { measure_kind: kind, condition_pct: pct };
+    }
+    const value = this.measureValue();
+    return value === null ? {} : { measure_kind: kind, measure_value: value };
+  }
+
   check() {
     this.act(
       this.bikeService.checkComponent(this.component().id, {
-        condition_pct: this.conditionPct(),
+        ...this.measured(),
         snooze_km: this.snoozeKm(),
         snooze_days: this.snoozeDays(),
         note: this.checkNote().trim(),

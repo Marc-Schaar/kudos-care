@@ -16,6 +16,7 @@ import {
   BulkInstalledAtResult,
   CheckInstructions,
   ComponentCheckPayload,
+  LifeEstimate,
   BrakeType,
   ComponentGroupCatalog,
   ComponentSlot,
@@ -205,6 +206,13 @@ export class BikeService {
       `${this.baseUrl}/components/${componentId}/check/`,
       payload,
     );
+  }
+
+  /** Beiwerk im Teile-Blatt: fällt es aus, fehlt nur der Vorschlag. */
+  fetchLifeEstimate(componentId: number) {
+    return this.http.get<LifeEstimate>(`${this.baseUrl}/components/${componentId}/life-estimate/`, {
+      context: new HttpContext().set(SKIP_ERROR_TOAST, true),
+    });
   }
 
   undoCheck(componentId: number) {

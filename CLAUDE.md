@@ -111,6 +111,8 @@ features/
     über den OAuth-`state` durch den Strava-Roundtrip. KI: das Backend antwortet mit 403
     `ai_consent_required`, `aiConsentInterceptor` zeigt `ai-consent-dialog` und wiederholt die
     Anfrage; KI-Aufrufstellen wissen davon nichts. Beides auf der Konto-Seite widerrufbar.
+    `calibration_consent` (Prüfungen für die Verschleiß-Rechnung aller auswerten) gibt nichts an
+    Dritte und steht dort deshalb in einem eigenen Abschnitt, Vorgabe aus.
     **Keine KI auf Strava-Daten** (Stravas API Policy §5.3, auch nicht mit Einwilligung):
     Fahrten mit `source: 'strava'` zeigen statt „Schreiben lassen“ einen Hinweis
     (`ActivityDetail.stravaNoAi`), `wear-impact` meldet `strava_data: true`, die übrigen
@@ -360,6 +362,10 @@ features/
     nie die Tacho-km gegen die Lebensdauer, sonst steht „1.303 von 2.000 km" neben „Überfällig".
     Überfällig ist „Durch neues ersetzen" die Hauptaktion (`part-form [replaces]`: erst das neue
     Teil anlegen und aufziehen, dann das alte ausmustern; scheitert das, liegt es im Regal).
+    Geprüft wird nach `template_detail.measure_kind`: Kettenlehre, Restbelag in mm oder
+    beschriebene Stufen, **nie ein freies Prozentfeld** (daraus lernt die Kalibrierung im
+    Backend). `life-estimate/` schlägt die eigene Lebensdauer vor, übernommen als
+    `custom_warn_km`.
     **Kettenpflege:** Wachs und Öl schließen sich aus (`lubesConflict()`, in Checkliste und
     „Teil oder Pflege hinzufügen"), Tauch- und Tropfwachs nicht. Vorhandenes bleibt stehen.
     **Vorne/hinten kommt aus dem Feld, nicht aus dem Namen**: `bike-diagram-component`

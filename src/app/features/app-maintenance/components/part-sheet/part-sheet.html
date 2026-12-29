@@ -21,21 +21,53 @@
     @case ('check') {
       <form class="g-form" (ngSubmit)="check()">
         <p class="g-hint">
-          Du hast dir das Teil angesehen und es darf weiterfahren. Der Status zählt ab jetzt neu.
+          Der Status zählt ab jetzt neu. Gibst du den Zustand an, rechnet die App nur noch mit dem
+          Rest der Lebensdauer, außer du legst unten selbst fest, wann du wieder prüfst.
         </p>
         @if (slot().template_detail.supports_condition_estimate) {
-          <label class="g-field">
-            <span class="g-label">Geschätzter Restzustand (%)</span>
-            <input
-              class="g-input"
-              type="number"
-              name="condition"
-              min="0"
-              max="100"
-              inputmode="numeric"
-              [(ngModel)]="conditionPct"
-            />
-          </label>
+          @switch (slot().template_detail.measure_kind) {
+            @case ('chain_wear') {
+              <label class="g-field">
+                <span class="g-label">Kettenlehre zeigt</span>
+                <select class="g-input" name="chainWear" [(ngModel)]="measureValue">
+                  <option [ngValue]="null">Nicht gemessen</option>
+                  @for (reading of chainReadings; track reading.value) {
+                    <option [ngValue]="reading.value">{{ reading.label }}</option>
+                  }
+                </select>
+                <span class="g-hint">Ab 0,75 % gehört die Kette gewechselt.</span>
+              </label>
+            }
+            @case ('pad_mm') {
+              <label class="g-field">
+                <span class="g-label">Restbelag (mm)</span>
+                <input
+                  class="g-input"
+                  type="number"
+                  name="padMm"
+                  min="0"
+                  max="10"
+                  step="0.1"
+                  inputmode="decimal"
+                  [(ngModel)]="measureValue"
+                />
+                <span class="g-hint">
+                  Nur der Belag, ohne Trägerplatte. Neu sind es etwa 2 mm, bei 0,5 mm ist Schluss.
+                </span>
+              </label>
+            }
+            @default {
+              <label class="g-field">
+                <span class="g-label">Zustand</span>
+                <select class="g-input" name="condition" [(ngModel)]="conditionPct">
+                  <option [ngValue]="null">Keine Angabe</option>
+                  @for (stage of stages; track stage.pct) {
+                    <option [ngValue]="stage.pct">{{ stage.label }}</option>
+                  }
+                </select>
+              </label>
+            }
+          }
         }
         <div class="g-two">
           <label class="g-field">
@@ -202,6 +234,17 @@
             @if (weatherText(); as text) {
               <p class="g-text">{{ text }}</p>
             }
+          </div>
+        }
+
+        @if (lifeEstimate()?.suggested_warn_km; as km) {
+          <div class="g-note">
+            Nach deinen Prüfungen hält dieses Teil bei dir eher {{ km | number: '1.0-0' }} km statt
+            {{ component().effective_warn_km | number: '1.0-0' }} km.
+            <br />
+            <button type="button" class="g-link-btn" [disabled]="busy()" (click)="adoptLife(km)">
+              Übernehmen
+            </button>
           </div>
         }
 

@@ -314,6 +314,34 @@
       </div>
     </section>
 
+    <!-- Eigener Abschnitt: hier geht nichts an Dritte. -->
+    <section class="g-section">
+      <h2 class="group">Verschleiß-Rechnung</h2>
+      <div class="g-card g-rows">
+        <div class="g-row">
+          <div class="g-row-main">
+            <span class="g-row-title">Mit meinen Prüfungen verbessern</span>
+            <span class="g-row-sub">
+              Wir werten deine Prüfungen und das Wetter deiner Fahrten aus, damit die Rechnung für
+              alle genauer wird. Die Daten bleiben bei uns, Strava-Fahrten zählen nicht mit.
+            </span>
+          </div>
+          <button
+            type="button"
+            class="toggle"
+            role="switch"
+            aria-label="Mit meinen Prüfungen verbessern"
+            [attr.aria-checked]="!!u.calibration_consent"
+            [class.on]="u.calibration_consent"
+            [disabled]="saving()"
+            (click)="toggle('calibration_consent')"
+          >
+            {{ u.calibration_consent ? 'AN' : 'AUS' }}
+          </button>
+        </div>
+      </div>
+    </section>
+
     <section class="g-section">
       <div class="g-card g-rows">
         <div class="g-row">
