@@ -124,8 +124,9 @@ features/
     von Garmin-Geräten nennen das Gerät (`device_name`, Policy §4.4).
     **Schriften** sind selbst gehostet (`@fontsource`), nicht zurück zu Google Fonts wechseln.
   app-login/                   — Login (`/app/login`: Passwort vorn, darunter „Mit
-    E-Mail-Link“ und Strava als gleich große Knöpfe; die Wetter-Einwilligung gilt für beide
-    Wege, die ein Konto anlegen), „Passwort vergessen“ als eigene Seite
+    E-Mail-Link“ und Strava als gleich große Knöpfe), „Konto anlegen“ (`/app/login/neu`, dieselbe
+    Komponente mit Routen-Datum `register`, Ziel von „Kostenlos starten“; nach dem Wetter fragt
+    erst die Startseite), „Passwort vergessen“ als eigene Seite
     (`/app/login/passwort-vergessen`, Adresse per Router-State, nicht in der URL), Link-Seite (`/app/login/link?token=`, löst den Mail-Link ein, entfernt den Token
     aus der Adresszeile; neues Konto → Begrüßung mit optionalem Passwort, „Passwort
     vergessen" → Passwortfeld), Strava-OAuth-Callback (`/app/strava-callback`), authGuard.
@@ -134,6 +135,9 @@ features/
     „Strava verbinden" im Konto und „Upload freischalten" im Radcomputer gleichermaßen
     (`StravaService.stravaAuthorizeUrl(state)`, `state` = Rückweg). login.html verlinkt auf
     `/` (Landing-Page).
+  core/page-title/              — Titel im Browser-Tab. Jede Route nennt nur ihren Ort (`title`),
+    `PageTitle` hängt „– Kudos Care“ an; Rad und Fahrt setzen ihren Namen nach dem Laden mit
+    `pageTitle(() => name, ort)`.
   core/native/                  — **Store-Apps (Capacitor, `native/android`, `native/ios`, `capacitor.config.ts`)**:
     `isNativeApp()`/`IS_NATIVE_APP` (Token, damit Interceptor-Tests es setzen können),
     `app-session.ts` (Sitzungsschlüssel im localStorage), `app-links.ts` (App Links →
@@ -170,6 +174,11 @@ features/
     Werkstattzeichnung steht nur im Showroom. Lädt `assemblies/` je aktivem Rad; ein Rad, das
     nicht lädt, blendet die übrigen nicht aus: der Satz nennt dann die geladenen beim Namen
     (`buildVerdict(entries, missing)`), das fehlende steht als eigene Zeile darunter.
+    **Neues Konto:** `components/first-steps` (Rad, Teile, erste Fahrt; Knopf nur am ersten
+    offenen Schritt) steht, bis alle drei erledigt sind, solange bleibt „Gefahren" weg.
+    **Wetterfrage:** `components/weather-question`, sobald eine Fahrt da ist und das Backend
+    `ask_for_weather` meldet; „Nicht jetzt" ist `PATCH me/ {weather_prompt_declined: true}`,
+    beide Knöpfe sind gleich (Einwilligung, kein bevorzugter Weg).
     **Nächste Fahrt** (`components/next-ride`, Logik in `forecast.ts`, getestet) ist **eine
     Karte mit wenigen Zeilen für das Rad, das als Nächstes fährt**: wann und wie weit, Wetter,
     „Danach überfällig: Kette." Daten aus `GET bikes/<id>/next-ride/`, getrennt von
@@ -487,7 +496,10 @@ shared/
   components/main-nav                — **App-Chrome**: am Handy Kopfzeile (Wortmarke +
                                        Benutzermenü) und Leiste unten, ab 960px eine
                                        Seitenleiste (`--rail`). Vier Ziele: Start ·
-                                       Fahrten · Räder · Mein Rad. `isAppRoute()` entscheidet
+                                       Fahrten · Räder · Radcomputer. „Räder“ führt bei
+                                       genau einem aktiven Rad direkt dorthin
+                                       (`bikesLink`), zur Liste geht es dann über den
+                                       Rückweg der Rad-Seite. `isAppRoute()` entscheidet
                                        auch das Layout in `core/app.html` (`.in-app`).
                                        Stößt `fetchUser()`/`fetchBikes()` selbst an.
                                        Liegt in der App-Shell (`core/app.html`), nicht im
@@ -759,8 +771,8 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   `bikes/:id/baugruppen/:assemblyId` = **Baugruppe**. Die alte Adresse
   `werkstatt/:assemblyId` leitet auf `baugruppen/` um und muss **hinter**
   `laufraeder`/`keller`/`verlauf` stehen, sonst hält sie die drei für eine Id. Alle
-  Unterseiten liegen unter `bikes/:id`, damit „Mein Rad" in der Navigation aktiv bleibt
-  (`routerLinkActive` ohne `exact`). Ein Shell-Wrapper existiert hier **nicht**: die
+  Unterseiten liegen unter `bikes/:id`, damit „Räder" in der Navigation aktiv bleibt
+  (`MainNav.area`, auch für `activity/:id` unter „Fahrten"). Ein Shell-Wrapper existiert hier **nicht**: die
   Navigationsleiste liegt global in `core/app.html`.
   **Achtung:** Parent-Route selbst ist nicht mit `authGuard` versehen — vor Änderungen
   an Maintenance-Routing prüfen, ob das beabsichtigt ist.

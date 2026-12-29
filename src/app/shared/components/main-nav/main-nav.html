@@ -15,32 +15,26 @@
       <span class="nav-label">Start</span>
     </a>
 
-    <a class="nav-item" [routerLink]="nav.to.activities()" routerLinkActive="active">
+    <!-- Fahrt und Rad liegen unter eigenen Adressen, routerLinkActive erkennt sie nicht. -->
+    <a
+      class="nav-item"
+      [routerLink]="nav.to.activities()"
+      [class.active]="area() === 'rides'"
+      [attr.aria-current]="area() === 'rides' ? 'page' : null"
+    >
       <app-icon name="route" [size]="22" />
       <span class="nav-label">Fahrten</span>
     </a>
 
     <a
       class="nav-item"
-      [routerLink]="nav.to.bikes()"
-      routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: true }"
+      [routerLink]="bikesLink()"
+      [class.active]="area() === 'bikes'"
+      [attr.aria-current]="area() === 'bikes' ? 'page' : null"
     >
       <app-icon name="bike" [size]="22" />
       <span class="nav-label">Räder</span>
     </a>
-
-    @if (bikeId(); as id) {
-      <a class="nav-item" [routerLink]="nav.to.bike(id)" routerLinkActive="active">
-        <app-icon name="wrench" [size]="22" />
-        <span class="nav-label">Mein Rad</span>
-      </a>
-    } @else {
-      <span class="nav-item disabled" aria-disabled="true">
-        <app-icon name="wrench" [size]="22" />
-        <span class="nav-label">Mein Rad</span>
-      </span>
-    }
 
     <a class="nav-item" [routerLink]="nav.to.radcomputer()" routerLinkActive="active">
       <app-icon name="compass" [size]="22" />

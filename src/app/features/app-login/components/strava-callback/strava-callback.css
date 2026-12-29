@@ -37,10 +37,6 @@
   margin: 1rem 0 0.75rem;
 }
 
-.title-accent {
-  color: var(--accent);
-}
-
 .auth-sub {
   font-family: 'DM Mono', monospace;
   font-size: 0.78rem;

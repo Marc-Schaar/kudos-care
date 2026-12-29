@@ -20,7 +20,7 @@ export const RADCOMPUTER_ROUTES: Routes = [
     component: RadcomputerShell,
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'fahrt' },
-      { path: 'fahrt', title: 'Radcomputer – Kudos Care', component: RidePage },
+      { path: 'fahrt', title: 'Radcomputer', component: RidePage },
       { path: 'menue', title: 'Menü – Radcomputer', component: MenuPage },
       { path: 'menue/route', title: 'Routenplanung – Radcomputer', component: RoutePlanPage },
       { path: 'menue/training', title: 'Training – Radcomputer', component: WorkoutPage },

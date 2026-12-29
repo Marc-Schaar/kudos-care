@@ -1,4 +1,4 @@
-import { provideRouter } from '@angular/router';
+import { provideRouter, TitleStrategy } from '@angular/router';
 
 import { routes } from './app.routes';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
@@ -6,6 +6,7 @@ import { provideHttpClient, withInterceptors, withXsrfConfiguration } from '@ang
 import { appSessionInterceptor } from './interceptors/app-session-interceptor/app-session-interceptor';
 import { aiConsentInterceptor } from './interceptors/ai-consent-interceptor/ai-consent-interceptor';
 import { authInterceptor } from './interceptors/auth-interceptor/auth-interceptor';
+import { PageTitle } from './page-title/page-title';
 import { csrfInterceptor } from './interceptors/csrf-interceptor/csrf-interceptor';
 import { errorInterceptor } from './interceptors/error-interceptor/error-interceptor';
 import { LOCALE_ID } from '@angular/core';
@@ -19,6 +20,7 @@ export const appConfig: ApplicationConfig = {
     { provide: LOCALE_ID, useValue: 'de' },
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
+    { provide: TitleStrategy, useExisting: PageTitle },
     provideHttpClient(
       withInterceptors([
         authInterceptor,

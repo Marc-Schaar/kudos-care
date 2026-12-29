@@ -1,13 +1,13 @@
 <div class="auth-page">
   <div class="auth-card">
-    <div class="header-eyebrow">KudosCare</div>
+    <div class="header-eyebrow">Kudos Care</div>
 
     @if (checking()) {
       <div class="loading-bar"></div>
-      <h1 class="auth-title">Wird <span class="title-accent">geprüft</span></h1>
+      <h1 class="auth-title">Wird geprüft</h1>
       <p class="auth-sub">Sitzung wird geprüft …</p>
     } @else if (mode() === 'sent') {
-      <h1 class="auth-title">Schau ins <span class="title-accent">Postfach</span></h1>
+      <h1 class="auth-title">Schau ins Postfach</h1>
       <p class="lead">
         Wir haben einen Link an <strong>{{ email.trim() }}</strong> geschickt.
         @if (sentForReset()) {
@@ -37,12 +37,18 @@
         <button type="button" class="link-btn" (click)="setMode('link')">
           Andere Adresse eingeben
         </button>
-        <button type="button" class="link-btn" (click)="setMode('password')">
-          Zurück zur Anmeldung
-        </button>
+        @if (registering) {
+          <button type="button" class="link-btn" (click)="nav.goTo(nav.to.login())">
+            Zurück zur Anmeldung
+          </button>
+        } @else {
+          <button type="button" class="link-btn" (click)="setMode('password')">
+            Zurück zur Anmeldung
+          </button>
+        }
       </div>
     } @else {
-      <h1 class="auth-title">Verschleiß im <span class="title-accent">Griff</span></h1>
+      <h1 class="auth-title">{{ registering ? 'Konto anlegen' : 'Anmelden' }}</h1>
 
       @if (mode() === 'password') {
         <form class="stack" (ngSubmit)="loginWithPassword()">
@@ -85,7 +91,11 @@
         </form>
       } @else {
         <p class="lead">
-          Ohne Passwort: Wir schicken dir einen Link. Gibt es noch kein Konto, legt er es an.
+          {{
+            registering
+              ? 'Wir schicken dir einen Link. Ein Klick darauf legt dein Konto an, ein Passwort brauchst du nicht.'
+              : 'Ohne Passwort: Wir schicken dir einen Link, ein Klick darauf meldet dich an.'
+          }}
         </p>
         <form class="stack" (ngSubmit)="sendLink()">
           <div class="field">
@@ -104,7 +114,7 @@
             <p class="form-error" role="alert">{{ message }}</p>
           }
           <button type="submit" class="btn primary" [disabled]="busy()">
-            {{ busy() ? 'Wird verschickt …' : 'Anmeldelink schicken' }}
+            {{ busy() ? 'Wird verschickt …' : 'Link schicken' }}
           </button>
         </form>
       }
@@ -112,7 +122,9 @@
       <div class="divider" aria-hidden="true"><span>oder</span></div>
 
       <div class="alt-logins">
-        @if (mode() === 'password') {
+        @if (registering) {
+          <!-- Hier gibt es kein Passwort: es lässt sich nach dem ersten Anmelden setzen. -->
+        } @else if (mode() === 'password') {
           <button type="button" class="alt-btn" (click)="setMode('link')">
             <app-icon name="mail" [size]="20" />
             Mit E-Mail-Link anmelden
@@ -133,25 +145,18 @@
         </button>
       </div>
 
-      <!-- Link und Strava legen ein neues Konto an: die Einwilligung gilt für beide Wege. -->
-      <label class="consent">
-        <input
-          type="checkbox"
-          [checked]="weatherConsent()"
-          (change)="weatherConsent.set($any($event.target).checked)"
-        />
-        <span>
-          Neues Konto: Wetter einrechnen. Startpunkt und Datum jeder Fahrt gehen an Open-Meteo.
-          Jederzeit im Konto widerrufbar.
-          <a [routerLink]="nav.to.privacy()">Mehr dazu</a>
-        </span>
-      </label>
-
       @if (devLoginEnabled) {
         <button (click)="devLogin()" class="dev-login-btn" type="button">Dev-Login (Mock)</button>
       }
     }
 
-    <p class="landing-hint">Neu hier? <a [routerLink]="nav.to.landing()">Was ist Kudos Care?</a></p>
+    <p class="landing-hint">
+      @if (registering) {
+        <a [routerLink]="nav.to.login()">Ich habe schon ein Konto</a>
+      } @else {
+        <span>Neu hier? <a [routerLink]="nav.to.register()">Konto anlegen</a></span>
+      }
+      <a [routerLink]="nav.to.landing()">Was ist Kudos Care?</a>
+    </p>
   </div>
 </div>

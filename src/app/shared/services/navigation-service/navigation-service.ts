@@ -34,6 +34,8 @@ export class NavigationService {
     imprint: (): RouteCommands => ['/impressum'],
     privacy: (): RouteCommands => ['/datenschutz'],
     login: (): RouteCommands => ['/app/login'],
+    /** Konto anlegen: Ziel von „Kostenlos starten“. */
+    register: (): RouteCommands => ['/app/login', 'neu'],
     /** Link zum Zurücksetzen anfordern. Die Adresse geht per Router-State mit, nicht in der URL. */
     forgotPassword: (): RouteCommands => ['/app/login', 'passwort-vergessen'],
     dashboard: (): RouteCommands => ['/app/dashboard'],

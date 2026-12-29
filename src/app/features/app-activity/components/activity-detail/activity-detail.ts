@@ -10,6 +10,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { pageTitle } from '../../../../core/page-title/page-title';
 import { ActivityService } from '../../services/activity-service/activity-service';
 import {
   Chart,
@@ -201,6 +202,10 @@ export class ActivityDetail implements OnInit {
   private readonly surface2 = getComputedStyle(document.documentElement)
     .getPropertyValue('--surface2')
     .trim();
+
+  constructor() {
+    pageTitle(() => this.activityService.activityData()?.name);
+  }
 
   ngOnInit(): void {
     Chart.defaults.font.family = "'DM Mono', monospace";

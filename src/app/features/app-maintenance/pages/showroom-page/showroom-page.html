@@ -80,10 +80,12 @@
                       <dt>Fahrten</dt>
                       <dd class="g-num">{{ year.ride_count }}</dd>
                     </div>
-                    <div>
-                      <dt>davon nass</dt>
-                      <dd class="g-num wet">{{ year.wet_ride_count }}</dd>
-                    </div>
+                    @if (year.wet_ride_count > 0 || !weatherOff()) {
+                      <div>
+                        <dt>davon nass</dt>
+                        <dd class="g-num wet">{{ year.wet_ride_count }}</dd>
+                      </div>
+                    }
                   </dl>
 
                   @if (balance(); as b) {

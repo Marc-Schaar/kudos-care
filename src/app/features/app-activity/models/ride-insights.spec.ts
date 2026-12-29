@@ -187,6 +187,12 @@ describe('buildTally', () => {
     expect(tally.wetCount).toBe(1);
     expect(buildTally([], now).marks).toEqual([]);
   });
+
+  it('behauptet ohne Wetterdaten nicht „0 nass“', () => {
+    expect(buildTally([ride({ id: 1 }), ride({ id: 2 })], now).wetCount).toBeNull();
+    const dry = ride({ id: 3, weather_data: { precipitation: [0], temperature_2m: [10] } });
+    expect(buildTally([dry], now).wetCount).toBe(0);
+  });
 });
 
 describe('Seit wann die Strichliste zählt', () => {

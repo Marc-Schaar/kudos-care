@@ -10,10 +10,14 @@ import { Routes } from '@angular/router';
  * Die Navigationsleiste liegt bewusst NICHT hier, sondern in der App-Shell
  * (`shared/components/main-nav`): sobald sie auf Fahrten und Start verweist, muss sie
  * auch dort stehen bleiben.
+ *
+ * `title` nennt den Ort; den Namen des Rads setzen die Seiten davor (`pageTitle()`). Der Showroom
+ * hat keinen, dort steht nur das Rad.
  */
 export const MAINTENANCE_ROUTES: Routes = [
   {
     path: '',
+    title: 'Räder',
     loadComponent: () =>
       import('../features/app-maintenance/pages/bike-list/bike-list').then((m) => m.BikeListPage),
   },
@@ -26,6 +30,7 @@ export const MAINTENANCE_ROUTES: Routes = [
   },
   {
     path: 'bikes/:id/werkstatt',
+    title: 'Werkstatt',
     loadComponent: () =>
       import('../features/app-maintenance/pages/workshop-page/workshop-page').then(
         (m) => m.WorkshopPage,
@@ -33,16 +38,19 @@ export const MAINTENANCE_ROUTES: Routes = [
   },
   {
     path: 'bikes/:id/werkstatt/laufraeder',
+    title: 'Laufräder',
     loadComponent: () =>
       import('../features/app-maintenance/pages/wheels-page/wheels-page').then((m) => m.WheelsPage),
   },
   {
     path: 'bikes/:id/werkstatt/keller',
+    title: 'Keller',
     loadComponent: () =>
       import('../features/app-maintenance/pages/cellar-page/cellar-page').then((m) => m.CellarPage),
   },
   {
     path: 'bikes/:id/werkstatt/verlauf',
+    title: 'Verlauf',
     loadComponent: () =>
       import('../features/app-maintenance/pages/history-page/history-page').then(
         (m) => m.HistoryPage,
@@ -50,6 +58,7 @@ export const MAINTENANCE_ROUTES: Routes = [
   },
   {
     path: 'bikes/:id/baugruppen/:assemblyId',
+    title: 'Baugruppe',
     loadComponent: () =>
       import('../features/app-maintenance/pages/assembly-page/assembly-page').then(
         (m) => m.AssemblyPage,

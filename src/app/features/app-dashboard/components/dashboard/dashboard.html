@@ -43,6 +43,18 @@
     </section>
   }
 
+  @if (showSteps()) {
+    <app-first-steps
+      class="steps"
+      [bikeId]="stepBikeId()"
+      [hasParts]="hasParts()"
+      [hasRides]="activities().length > 0"
+      [strava]="!!user()?.strava_connected"
+      [syncing]="syncing()"
+      (sync)="syncNow()"
+    />
+  }
+
   @if (bikesFailed()) {
     <app-load-error
       class="missing"
@@ -62,43 +74,47 @@
       />
     }
 
+    <ng-container [ngTemplateOutlet]="weather" />
+
     <div class="g-split">
-      <section class="g-section" aria-labelledby="bikes-title">
-        <div class="g-section-head">
-          <h2 class="g-section-title" id="bikes-title">Räder</h2>
-        </div>
-        <div class="g-card g-rows">
-          @for (row of bikeRows(); track row.bike.id) {
-            <a
-              class="g-row"
-              [routerLink]="row.open ? nav.to.bike(row.bike.id) : nav.to.workshop(row.bike.id)"
-            >
-              <span class="g-row-main">
-                <span class="g-row-title">{{ row.bike.name }}</span>
-                <span class="g-row-sub">
-                  @if (row.open) {
-                    {{ row.bike.bike_type_display }}
-                    @if (row.bike.total_distance_km != null) {
-                      ·
-                      <span class="g-num"
-                        >{{ row.bike.total_distance_km | number: '1.0-0' }} km</span
-                      >
+      @if (showBikes()) {
+        <section class="g-section" aria-labelledby="bikes-title">
+          <div class="g-section-head">
+            <h2 class="g-section-title" id="bikes-title">Räder</h2>
+          </div>
+          <div class="g-card g-rows">
+            @for (row of bikeRows(); track row.bike.id) {
+              <a
+                class="g-row"
+                [routerLink]="row.open ? nav.to.bike(row.bike.id) : nav.to.workshop(row.bike.id)"
+              >
+                <span class="g-row-main">
+                  <span class="g-row-title">{{ row.bike.name }}</span>
+                  <span class="g-row-sub">
+                    @if (row.open) {
+                      {{ row.bike.bike_type_display }}
+                      @if (row.bike.total_distance_km != null) {
+                        ·
+                        <span class="g-num"
+                          >{{ row.bike.total_distance_km | number: '1.0-0' }} km</span
+                        >
+                      }
+                    } @else {
+                      Noch keine Teile eingetragen
                     }
-                  } @else {
-                    Noch keine Teile eingetragen
-                  }
+                  </span>
                 </span>
-              </span>
-              @if (row.open) {
-                <span class="g-pill" [class]="row.status | warnClass">{{ row.open }}</span>
-              } @else {
-                <span class="g-btn small" aria-hidden="true">Einrichten</span>
-              }
-              <app-icon class="g-chevron" name="chevron-right" [size]="18" />
-            </a>
-          }
-        </div>
-      </section>
+                @if (row.open) {
+                  <span class="g-pill" [class]="row.status | warnClass">{{ row.open }}</span>
+                } @else {
+                  <span class="g-btn small" aria-hidden="true">Einrichten</span>
+                }
+                <app-icon class="g-chevron" name="chevron-right" [size]="18" />
+              </a>
+            }
+          </div>
+        </section>
+      }
 
       @if (nextRide(); as next) {
         <section class="g-section" aria-labelledby="next-title">
@@ -113,80 +129,86 @@
         </section>
       }
     </div>
-  } @else if (missingBikes().length === 0) {
-    <div class="first-bike">
-      <a class="g-btn primary" [routerLink]="nav.to.bikes()">Rad anlegen</a>
-    </div>
+  } @else {
+    <ng-container [ngTemplateOutlet]="weather" />
   }
 
-  <section class="g-section rides">
-    <div class="g-section-head">
-      <h2 class="g-section-title">Gefahren</h2>
-      <a class="g-section-link" [routerLink]="nav.to.activities()">
-        Alle Fahrten
-        <app-icon name="chevron-right" [size]="16" />
-      </a>
-    </div>
-    @if (ridesFailed()) {
-      <app-load-error
-        title="Deine Fahrten ließen sich nicht laden."
-        [busy]="ridesLoading()"
-        (retry)="retry()"
-      />
-    } @else if (ridesLoading()) {
-      <app-skeleton variant="row" [count]="4" height="3.25rem" />
-    } @else if (activities().length > 0) {
-      <div class="rides-layout">
-        <app-ride-tally class="tally" [activities]="activities()" />
-        <div class="g-card g-rows">
-          @for (ride of recentRides(); track ride.id) {
-            <app-ride-row [ride]="ride" [bikes]="allBikes()" />
+  @if (showRides()) {
+    <section class="g-section rides">
+      <div class="g-section-head">
+        <h2 class="g-section-title">Gefahren</h2>
+        <a class="g-section-link" [routerLink]="nav.to.activities()">
+          Alle Fahrten
+          <app-icon name="chevron-right" [size]="16" />
+        </a>
+      </div>
+      @if (ridesFailed()) {
+        <app-load-error
+          title="Deine Fahrten ließen sich nicht laden."
+          [busy]="ridesLoading()"
+          (retry)="retry()"
+        />
+      } @else if (ridesLoading()) {
+        <app-skeleton variant="row" [count]="4" height="3.25rem" />
+      } @else if (activities().length > 0) {
+        <div class="rides-layout">
+          <app-ride-tally class="tally" [activities]="activities()" />
+          <div class="g-card g-rows">
+            @for (ride of recentRides(); track ride.id) {
+              <app-ride-row [ride]="ride" [bikes]="allBikes()" />
+            }
+          </div>
+        </div>
+      } @else {
+        <p class="g-empty">
+          Noch keine Fahrten. Zeichne eine mit dem Radcomputer auf, lade eine Datei hoch oder trag
+          sie von Hand ein{{
+            user()?.strava_connected ? '; „Mit Strava abgleichen“ holt die von dort' : ''
+          }}.
+        </p>
+      }
+
+      <div class="ride-actions">
+        <a class="g-btn" [routerLink]="nav.to.addRide()">
+          <app-icon name="plus" [size]="16" />
+          Fahrt hinzufügen
+        </a>
+        @if (user()?.strava_connected) {
+          <button type="button" class="g-btn" [disabled]="syncing()" (click)="syncNow()">
+            <app-icon name="refresh-cw" [size]="16" [class.spin]="syncing()" />
+            {{ syncing() ? 'Gleicht ab …' : 'Mit Strava abgleichen' }}
+          </button>
+          @if (syncing()) {
+            <button type="button" class="g-btn ghost" (click)="cancelSync()">Abbrechen</button>
+          }
+        }
+      </div>
+      @if (syncing() && syncProgress(); as progress) {
+        <div class="progress" role="status">
+          @if (progress.total) {
+            <div class="progress-track">
+              <div
+                class="progress-fill"
+                [style.width.%]="(progress.current / progress.total) * 100"
+              ></div>
+            </div>
+            <span class="g-num progress-label"
+              >{{ progress.current }} / {{ progress.total }} neue Fahrten</span
+            >
+          } @else {
+            <span class="g-num progress-label">{{ progress.current }} neue Fahrten</span>
           }
         </div>
-      </div>
-    } @else {
-      <p class="g-empty">
-        Noch keine Fahrten. Zeichne eine mit dem Radcomputer auf, lade eine Datei hoch oder trag sie
-        von Hand ein{{
-          user()?.strava_connected ? '; „Mit Strava abgleichen“ holt die von dort' : ''
-        }}.
-      </p>
-    }
-
-    <div class="ride-actions">
-      <a class="g-btn" [routerLink]="nav.to.addRide()">
-        <app-icon name="plus" [size]="16" />
-        Fahrt hinzufügen
-      </a>
-      @if (user()?.strava_connected) {
-        <button type="button" class="g-btn" [disabled]="syncing()" (click)="syncNow()">
-          <app-icon name="refresh-cw" [size]="16" [class.spin]="syncing()" />
-          {{ syncing() ? 'Gleicht ab …' : 'Mit Strava abgleichen' }}
-        </button>
-        @if (syncing()) {
-          <button type="button" class="g-btn ghost" (click)="cancelSync()">Abbrechen</button>
-        }
       }
-    </div>
-    @if (syncing() && syncProgress(); as progress) {
-      <div class="progress" role="status">
-        @if (progress.total) {
-          <div class="progress-track">
-            <div
-              class="progress-fill"
-              [style.width.%]="(progress.current / progress.total) * 100"
-            ></div>
-          </div>
-          <span class="g-num progress-label"
-            >{{ progress.current }} / {{ progress.total }} neue Fahrten</span
-          >
-        } @else {
-          <span class="g-num progress-label">{{ progress.current }} neue Fahrten</span>
-        }
-      </div>
-    }
-  </section>
+    </section>
+  }
 </div>
+
+<ng-template #weather>
+  @if (askForWeather()) {
+    <app-weather-question class="weather" />
+  }
+</ng-template>
 
 @if (opened(); as open) {
   @if (open.entry.item.component && open.entry.item.slot && openedGarage(); as garage) {

@@ -36,9 +36,10 @@ function describe(item: DueItem): string {
  * während die Rad-Seite daneben "6 überfällig" meldete.
  *
  * `missing` sind Räder, deren Stand nicht geladen hat. Dann spricht der Satz nicht mehr von
- * "deinen Rädern", sondern nennt die, von denen er etwas weiß.
+ * "deinen Rädern", sondern nennt die, von denen er etwas weiß. `retired` sind Räder im Ruhestand:
+ * mit ihnen wäre ein neues Rad nicht das erste.
  */
-export function buildVerdict(entries: BikeDue[], missing = 0): Verdict {
+export function buildVerdict(entries: BikeDue[], missing = 0, retired = 0): Verdict {
   if (entries.length === 0 && missing > 0) {
     return {
       headline: 'Deine Räder ließen sich nicht laden.',
@@ -49,8 +50,8 @@ export function buildVerdict(entries: BikeDue[], missing = 0): Verdict {
 
   if (entries.length === 0) {
     return {
-      headline: 'Noch kein Rad in der Garage.',
-      lead: 'Hol deine Räder von Strava oder leg eins von Hand an.',
+      headline: retired > 0 ? 'Gerade ist kein Rad in Gebrauch.' : 'Leg dein erstes Rad an.',
+      lead: 'Dann seine Teile. Ab der ersten Fahrt rechnet Kudos Care mit.',
       tone: 'unknown',
     };
   }

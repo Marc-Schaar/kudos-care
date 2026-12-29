@@ -1,11 +1,11 @@
 <div class="auth-page">
   <div class="auth-card">
-    <div class="header-eyebrow">KudosCare</div>
+    <div class="header-eyebrow">Kudos Care</div>
 
     @switch (status()) {
       @case ('loading') {
         <app-skeleton variant="bar" />
-        <h1 class="auth-title">Wird <span class="title-accent">verbunden</span></h1>
+        <h1 class="auth-title">Wird verbunden</h1>
         <p class="auth-sub">Verbindung mit Strava wird hergestellt …</p>
       }
       @case ('error') {
@@ -17,7 +17,7 @@
       }
       @case ('success') {
         <div class="status-icon status-ok">✓</div>
-        <h1 class="auth-title">Erfolgreich <span class="title-accent">verbunden</span></h1>
+        <h1 class="auth-title">Erfolgreich verbunden</h1>
         <p class="auth-sub">
           {{
             connected()

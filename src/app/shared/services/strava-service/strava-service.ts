@@ -16,7 +16,7 @@ import { NavigationService } from '../../../shared/services/navigation-service/n
 export const STRAVA_SCOPE = 'profile:read_all,activity:read_all,activity:write,read_all';
 
 /** Wohin der Strava-Callback danach führt bzw. was er mitnimmt (OAuth-`state`). */
-export type StravaAuthState = 'weather_consent' | 'radcomputer' | 'account';
+export type StravaAuthState = 'radcomputer' | 'account';
 
 /** Herkunft einer Fahrt, wie das Backend sie speichert (`RideSource`). */
 export type RideSource = 'strava' | 'recorder' | 'file' | 'manual';
@@ -126,6 +126,8 @@ export interface CurrentUser {
   weather_consent: boolean;
   /** Gerundete Streckenpunkte an Open-Meteo, baut auf `weather_consent` auf. */
   route_weather_consent: boolean;
+  /** Darf die Startseite nach dem Wetter fragen? „Nicht jetzt“ zählt das Backend mit. */
+  ask_for_weather?: boolean;
   ai_consent: boolean;
   /** Prüfungen und Fahrten dürfen die Verschleiß-Rechnung für alle verbessern. */
   calibration_consent?: boolean;
@@ -141,6 +143,8 @@ export interface UserSettingsPatch {
   email?: string;
   email_notifications_enabled?: boolean;
   weather_consent?: boolean;
+  /** „Nicht jetzt“ auf der Karte der Startseite. */
+  weather_prompt_declined?: true;
   route_weather_consent?: boolean;
   ai_consent?: boolean;
   calibration_consent?: boolean;
@@ -326,14 +330,10 @@ export class StravaService {
    * Schickt einen Anmeldelink, oder einen Link, der das Konto anlegt. Das Backend antwortet
    * in beiden Fällen gleich, das Formular verrät nicht, welche Adressen ein Konto haben.
    */
-  public requestEmailLink(email: string, purpose: 'login' | 'reset', weatherConsent = false) {
+  public requestEmailLink(email: string, purpose: 'login' | 'reset') {
     return this.http.post<{ status: string }>(
       `${this.baseUrl}/auth/email-link/`,
-      {
-        email,
-        purpose,
-        weather_consent: weatherConsent,
-      },
+      { email, purpose },
       { context: quiet() },
     );
   }
