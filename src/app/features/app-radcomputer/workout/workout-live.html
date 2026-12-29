@@ -37,6 +37,10 @@
     </div>
     @if (trainerText(); as text) {
       <p class="next trainer">{{ text }}</p>
+    } @else if (noTrainer()) {
+      <a class="next trainer" [routerLink]="rc.trainer">
+        Keine Rolle verbunden. <u>Rolle verbinden</u>
+      </a>
     }
 
     <p class="next">
@@ -67,9 +71,7 @@
       }
     </p>
     <rc-workout-chart [workout]="workout" />
-    <button type="button" class="btn primary" (click)="player.start()">
-      {{ player.status() === 'done' ? 'Noch einmal starten' : 'Training starten' }}
-    </button>
+    <rc-workout-start />
     <a class="btn" [routerLink]="rc.training">Anderes Training</a>
   </section>
 }

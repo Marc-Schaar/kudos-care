@@ -88,6 +88,10 @@ export class RouteGuide {
   async plan(place: Place): Promise<NavRoute | null> {
     const from = this.gps.position() ?? this.gps.fix();
     if (!from) {
+      if (this.gps.blocked) {
+        this.toasts.show('Auf der Rolle ist der Standort aus.');
+        return null;
+      }
       this.gps.start();
       this.toasts.show('Noch kein Standort. Warte auf GPS und versuche es dann erneut.');
       return null;

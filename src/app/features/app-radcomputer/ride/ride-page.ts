@@ -18,6 +18,7 @@ import {
   effectivePages,
   fieldDef,
   flatSpan,
+  indoorPages,
   pageLayout,
 } from './fields';
 
@@ -129,10 +130,12 @@ export class RidePage {
 
   /**
    * Eigene Datenseiten aus den Einstellungen, dahinter Karte und – solange ein Training
-   * geladen ist – die Trainingsseite. Die Datenseiten heißen intern `data`, `data-1` …
+   * geladen ist – die Trainingsseite. Auf der Rolle ohne Karte und ohne Felder für draußen. Die Datenseiten heißen intern `data`, `data-1` …
    */
   protected readonly pages = computed<RidePageDef[]>(() => {
-    const data = effectivePages(this.settings.value().dataPages).map((page, i) => {
+    const indoor = this.ride.indoor();
+    const own = effectivePages(this.settings.value().dataPages);
+    const data = (indoor ? indoorPages(own) : own).map((page, i) => {
       const defs = page.fields.map(fieldDef).filter((d): d is FieldDef => d != null);
       const layout = pageLayout(defs.length);
       return {
@@ -146,7 +149,7 @@ export class RidePage {
         rows: layout.rows,
       };
     });
-    const extra: RidePageDef[] = [{ key: 'map', name: 'Karte' }];
+    const extra: RidePageDef[] = indoor ? [] : [{ key: 'map', name: 'Karte' }];
     if (this.player.workout() != null) extra.push({ key: 'workout', name: 'Training' });
     return [...data, ...extra];
   });

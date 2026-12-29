@@ -32,10 +32,12 @@
           <dt>Distanz <span>km</span></dt>
           <dd class="digits">{{ d.facts.km }}</dd>
         </div>
-        <div>
-          <dt>Anstieg <span>m</span></dt>
-          <dd class="digits">{{ d.facts.ascent }}</dd>
-        </div>
+        @if (d.facts.ascent != null) {
+          <div>
+            <dt>Anstieg <span>m</span></dt>
+            <dd class="digits">{{ d.facts.ascent }}</dd>
+          </div>
+        }
       </dl>
       @if (d.facts.extra) {
         <p class="extra">{{ d.facts.extra }}</p>
@@ -106,7 +108,13 @@
               View on Strava
             </a>
           }
-          <p class="hint">Wetter und Verschleiß sind in der nächsten Minute da.</p>
+          <p class="hint">
+            {{
+              d.facts.ascent == null
+                ? 'Der Verschleiß ist in der nächsten Minute da.'
+                : 'Wetter und Verschleiß sind in der nächsten Minute da.'
+            }}
+          </p>
         }
         <button type="button" class="btn" [class.primary]="!d.rideId" (click)="newRide()">
           Zur Fahrtseite
@@ -138,15 +146,17 @@
           <dt>Distanz <span>km</span></dt>
           <dd class="digits">{{ facts().km }}</dd>
         </div>
-        <div>
-          <dt>Anstieg <span>m</span></dt>
-          <dd class="digits">{{ facts().ascent }}</dd>
-        </div>
+        @if (facts().ascent != null) {
+          <div>
+            <dt>Anstieg <span>m</span></dt>
+            <dd class="digits">{{ facts().ascent }}</dd>
+          </div>
+        }
       </dl>
       @if (facts().extra) {
         <p class="extra">{{ facts().extra }}</p>
       }
-      @if (!route()) {
+      @if (!route() && !ride.indoor()) {
         <p class="hint">Ohne GPS-Strecke aufgezeichnet, deshalb gibt es keine Karte.</p>
       }
     } @else {

@@ -180,22 +180,24 @@
     <section class="map-section">
       <div class="g-section-head">
         <h2 class="g-section-title">Strecke</h2>
-        <div class="g-switch" role="group" aria-label="Einfärbung der Strecke">
-          <button
-            type="button"
-            [attr.aria-pressed]="mapMode() === 'wind'"
-            (click)="setMapMode('wind')"
-          >
-            Wind
-          </button>
-          <button
-            type="button"
-            [attr.aria-pressed]="mapMode() === 'rain'"
-            (click)="setMapMode('rain')"
-          >
-            Regen
-          </button>
-        </div>
+        @if (!data.indoor) {
+          <div class="g-switch" role="group" aria-label="Einfärbung der Strecke">
+            <button
+              type="button"
+              [attr.aria-pressed]="mapMode() === 'wind'"
+              (click)="setMapMode('wind')"
+            >
+              Wind
+            </button>
+            <button
+              type="button"
+              [attr.aria-pressed]="mapMode() === 'rain'"
+              (click)="setMapMode('rain')"
+            >
+              Regen
+            </button>
+          </div>
+        }
       </div>
       <div class="route" [class.with-areas]="wearImpact()?.breakdown?.distance_km != null">
         <div class="route-main">
@@ -298,7 +300,7 @@
       }
     </dl>
 
-    @if (rideId(); as id) {
+    @if (data.indoor ? null : rideId(); as id) {
       <app-aero-card [rideId]="id" [bikeId]="data.bike ?? null" />
     }
 
@@ -344,18 +346,20 @@
         }
       </section>
 
-      <section class="g-section">
-        <div class="g-section-head">
-          <h2 class="g-section-title">Temperatur</h2>
-        </div>
-        @if (data.weather_timeline.temperature_2m?.length) {
-          <div class="chart-wrap">
-            <canvas #climateChart></canvas>
+      @if (!data.indoor) {
+        <section class="g-section">
+          <div class="g-section-head">
+            <h2 class="g-section-title">Temperatur</h2>
           </div>
-        } @else {
-          <p class="g-empty">Keine Wetterdaten verfügbar.</p>
-        }
-      </section>
+          @if (data.weather_timeline.temperature_2m?.length) {
+            <div class="chart-wrap">
+              <canvas #climateChart></canvas>
+            </div>
+          } @else {
+            <p class="g-empty">Keine Wetterdaten verfügbar.</p>
+          }
+        </section>
+      }
     </div>
 
     @if (data.source && data.source !== 'strava') {

@@ -179,10 +179,14 @@ export class RideRecorder {
 
   setIndoor(on: boolean): void {
     if (on === this.indoor() || !this.canSwitchIndoor()) return;
-    this.indoor.set(on);
-    if (on) this.gps.stop();
-    else if (this.status() === 'running') this.gps.start();
+    this.applyIndoor(on);
+    if (this.status() === 'running') this.gps.start();
     this.persist();
+  }
+
+  private applyIndoor(on: boolean): void {
+    this.indoor.set(on);
+    this.gps.setBlocked(on);
   }
 
   /** Läuft nach jedem Sekundentakt der Aufzeichnung. `counting` ist falsch, solange pausiert ist. */
@@ -209,7 +213,7 @@ export class RideRecorder {
     }
     const running = this.status() === 'running';
     this.wake.keepAwake(running);
-    if (running && !this.indoor()) this.gps.start();
+    if (running) this.gps.start();
   }
 
   start(): void {
@@ -267,7 +271,7 @@ export class RideRecorder {
     this.laps.set([newLap(0, emptyStats(), null)]);
     this.positions.set([]);
     this.autoPaused.set(false);
-    this.indoor.set(this.trainer.state() === 'on');
+    this.applyIndoor(this.trainer.state() === 'on');
     this.track = [];
     this.trackLength.set(0);
     this.refAlt = null;
@@ -335,7 +339,7 @@ export class RideRecorder {
     this.stats.set({ ...emptyStats(), ...saved.stats });
     this.laps.set(saved.laps.map((lap) => ({ ...lap, label: lap.label ?? null })));
     this.positions.set(Array.isArray(saved.positions) ? saved.positions : []);
-    this.indoor.set(saved.indoor === true);
+    this.applyIndoor(saved.indoor === true);
     this.track = saved.track;
     this.trackLength.set(saved.track.length);
     this.status.set('paused');
@@ -378,7 +382,7 @@ export class RideRecorder {
   }
 
   private onFix(fix: GpsFix): void {
-    // Die Karte darf GPS auch auf der Rolle einschalten; die Fahrt nutzt es nicht.
+    // Im Demo-Modus kommen auch auf der Rolle Positionen; die Fahrt nutzt sie nicht.
     if (this.indoor()) {
       this.prevFix = null;
       return;

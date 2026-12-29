@@ -695,7 +695,11 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   sobald niemand tritt. ERG ist Pro (`pro === false` sperrt, offline läuft es weiter), Verbinden
   und Aufzeichnen frei. Ein eigener Leistungsmesser hat Vorrang vor den Watt der Rolle.
   **Drinnen** (`RideRecorder.indoor`) ist GPS aus, Strecke = Tempo der Rolle, Auto-Pause kommt
-  vom Treten; umschalten geht nur vor der Fahrt. Gespeicherte Trainings: `workout/workout-library.ts`
+  vom Treten; umschalten geht nur vor der Fahrt. Die GPS-Sperre sitzt in `Gps.setBlocked()`
+  (gesetzt nur von `RideRecorder`), damit auch Karte oder Routenplanung keine Standort-Abfrage
+  auslösen. Felder für draußen filtert `ride/fields.ts::indoorPages()`; neue Felder dort einordnen.
+  Ein Training startet über `workout/workout-start.ts`, das ohne Rolle erst fragt, wo gefahren
+  wird; so lange ist „Start“ in der Leiste daneben gesperrt. Gespeicherte Trainings: `workout/workout-library.ts`
   (Konto, Kopie in `radcomputer.workouts.v1`, offline Geladenes wird nachgereicht). Das laufende
   Training liegt in `radcomputer.workout.v1` und übersteht ein Neuladen, die Rolle muss man dann
   neu verbinden. Fehlt sie mitten in der Fahrt (`ride.trainerMissing()`), steht oben „Rolle

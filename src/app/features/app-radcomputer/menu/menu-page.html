@@ -19,12 +19,21 @@
 
   <!-- Sensoren zuerst: vor dem Losfahren ist das die erste Frage. -->
   <div class="sensors" role="group" aria-label="Sensoren">
-    <button type="button" class="sensor" [attr.data-state]="gps.state()" (click)="onGps()">
-      <span class="sensor-head"
-        ><span class="sense" [attr.data-state]="gps.state()"></span>GPS</span
-      >
-      <span class="sensor-sub">{{ gpsText() }}</span>
-    </button>
+    @if (ride.indoor()) {
+      <a class="sensor" [attr.data-state]="trainer.state()" [routerLink]="rc.trainer">
+        <span class="sensor-head"
+          ><span class="sense" [attr.data-state]="trainer.state()"></span>Rolle</span
+        >
+        <span class="sensor-sub">{{ sensorText[trainer.state()] }}</span>
+      </a>
+    } @else {
+      <button type="button" class="sensor" [attr.data-state]="gps.state()" (click)="onGps()">
+        <span class="sensor-head"
+          ><span class="sense" [attr.data-state]="gps.state()"></span>GPS</span
+        >
+        <span class="sensor-sub">{{ gpsText() }}</span>
+      </button>
+    }
     <button
       type="button"
       class="sensor"
@@ -48,15 +57,17 @@
   </div>
 
   <nav class="list" aria-label="Menü">
-    <a class="item" [class.set]="guide.route()" [routerLink]="rc.route">
-      <span class="plate" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M7 21V11a3 3 0 0 1 3-3h9M15 4l4 4-4 4" /></svg>
-      </span>
-      <span class="text">
-        <span class="name">Routenplanung</span>
-        <span class="sub">{{ routeText() }}</span>
-      </span>
-    </a>
+    @if (!ride.indoor()) {
+      <a class="item" [class.set]="guide.route()" [routerLink]="rc.route">
+        <span class="plate" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M7 21V11a3 3 0 0 1 3-3h9M15 4l4 4-4 4" /></svg>
+        </span>
+        <span class="text">
+          <span class="name">Routenplanung</span>
+          <span class="sub">{{ routeText() }}</span>
+        </span>
+      </a>
+    }
     <a class="item" [class.set]="player.workout()" [routerLink]="rc.training">
       <span class="plate" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M3 20h18M5 20v-5h4v5M10 20V7h4v13M15 20v-9h4v9" /></svg>

@@ -32,6 +32,12 @@ export class Gps {
   /** Im Demo-Modus kommen die Positionen aus der Simulation. */
   simulated = false;
 
+  /**
+   * Fahrt auf der Rolle: kein Standort, egal wer ihn anfordert. Die Sperre sitzt hier, weil
+   * schon die Karte sonst die Standort-Abfrage des Handys auslöst. Gesetzt von `RideRecorder`.
+   */
+  blocked = false;
+
   readonly state = signal<SensorState>('off');
   readonly accuracy = signal<number | null>(null);
   /** Letzte brauchbare Position, mit ergänzter Geschwindigkeit und Kursrichtung. */
@@ -59,7 +65,7 @@ export class Gps {
   }
 
   start(): void {
-    if (this.simulated || this.watchId != null || this.nativeWatch != null) return;
+    if (this.blocked || this.simulated || this.watchId != null || this.nativeWatch != null) return;
     if (isNativeApp()) {
       this.startNative();
       return;
@@ -98,8 +104,12 @@ export class Gps {
     );
   }
 
-  /** GPS aus, etwa auf der Rolle. */
-  stop(): void {
+  setBlocked(blocked: boolean): void {
+    this.blocked = blocked;
+    if (blocked) this.stop();
+  }
+
+  private stop(): void {
     if (this.simulated) return;
     if (this.watchId != null) navigator.geolocation.clearWatch(this.watchId);
     this.watchId = null;

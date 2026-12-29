@@ -132,7 +132,9 @@
       >
         Runde
       </button>
-      <button type="button" class="btn primary" (click)="onMain()">{{ mainLabel() }}</button>
+      <button type="button" class="btn primary" [disabled]="mainBlocked()" (click)="onMain()">
+        {{ mainLabel() }}
+      </button>
     }
   </footer>
 </div>

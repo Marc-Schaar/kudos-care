@@ -231,6 +231,27 @@ export function effectivePages(
   return own.length ? own : DEFAULT_PAGES.map((p) => ({ ...p, fields: [...p.fields] }));
 }
 
+/** Diese Gruppen brauchen Standort, Straße oder Wetter. */
+const OUTDOOR_GROUPS: readonly FieldGroup[] = ['Höhe', 'Navigation', 'Wetter', 'Aerodynamik'];
+const OUTDOOR_KEYS: readonly string[] = ['daylight', 'sunset', 'gpsAccuracy', 'bell'];
+
+export function worksIndoor(def: FieldDef): boolean {
+  return !OUTDOOR_GROUPS.includes(def.group) && !OUTDOOR_KEYS.includes(def.key);
+}
+
+/**
+ * Die Datenseiten für die Rolle: dieselben Seiten ohne Felder, die drinnen nichts anzeigen.
+ * Leere Seiten fallen weg; bleibt gar keine, gelten die Standardseiten.
+ */
+export function indoorPages(pages: readonly DataPageConfig[]): DataPageConfig[] {
+  const strip = (list: readonly DataPageConfig[]): DataPageConfig[] =>
+    list
+      .map((p) => ({ name: p.name, fields: p.fields.filter((k) => worksIndoor(BY_KEY.get(k)!)) }))
+      .filter((p) => p.fields.length > 0);
+  const own = strip(pages);
+  return own.length ? own : strip(DEFAULT_PAGES);
+}
+
 export type FieldSize = 'hero' | 'normal' | 'wide';
 
 /**

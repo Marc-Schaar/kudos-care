@@ -65,7 +65,8 @@ const TAG_OPTIONS: readonly { key: TagKey; label: string }[] = [
 interface Facts {
   time: string;
   km: string;
-  ascent: string;
+  /** `null` auf der Rolle */
+  ascent: string | null;
   extra: string;
 }
 
@@ -162,7 +163,7 @@ export class SavePage {
     return {
       time: fmtTime(stats.movingMs),
       km: num(stats.distanceM / 1000, 2),
-      ascent: num(stats.ascentM, 0),
+      ascent: this.ride.indoor() ? null : num(stats.ascentM, 0),
       extra: extra.join(', '),
     };
   });

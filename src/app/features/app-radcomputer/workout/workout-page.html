@@ -26,9 +26,7 @@
           <button type="button" class="btn" (click)="player.stop()">Training beenden</button>
         </div>
       } @else {
-        <button type="button" class="btn primary" (click)="start()">
-          {{ player.status() === 'done' ? 'Training noch einmal starten' : 'Training starten' }}
-        </button>
+        <rc-workout-start (started)="showOnRide()" />
       }
 
       <ol class="steps">

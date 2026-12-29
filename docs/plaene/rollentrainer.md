@@ -45,6 +45,9 @@ Sync-Byte, wie GoldenCheetah und qdomyos-zwift.
 - Rolle lässt los bei Pause, freiem Schritt, Trainingsende und wenn man aufhört zu treten. Sonst
   stünde man beim Antreten vor einer Wand.
 - ±5 % während der Fahrt.
+- Der Start fragt „Auf der Rolle“ oder „Draußen“, wenn noch keine Rolle verbunden ist. Auf der
+  Rolle fragt die App nie nach dem Standort.
+- Auf der Rolle fehlt alles von draußen: Karte, Routen, Wind, Wetter, Höhe, Aero, Klingel.
 - Reißt die Verbindung ab, versucht die App achtmal, sie wieder aufzubauen. Klappt das nicht,
   pausiert die Fahrt samt Training, und oben steht ein großer Knopf „Rolle verbinden“.
 - Nach einem Neuladen läuft das Training an derselben Stelle weiter. Die Rolle muss man selbst

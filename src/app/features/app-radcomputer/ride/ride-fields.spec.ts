@@ -12,6 +12,7 @@ import {
   effectivePages,
   fieldDef,
   flatSpan,
+  indoorPages,
   pageLayout,
   powerReading,
   powerZone,
@@ -48,6 +49,20 @@ describe('Datenseiten', () => {
   it('fällt ohne eigene Seiten auf die Standardseiten zurück', () => {
     expect(effectivePages([])).toEqual(DEFAULT_PAGES);
     expect(effectivePages(null)).toEqual(DEFAULT_PAGES);
+  });
+
+  it('zeigt auf der Rolle nichts von draußen', () => {
+    expect(indoorPages(DEFAULT_PAGES)[1]).toEqual({
+      name: 'Schnitt',
+      fields: ['avgSpeed', 'avgPower', 'maxPower', 'elapsed'],
+    });
+    const pages = indoorPages([
+      { name: 'Berg', fields: ['altitude', 'grade', 'wind', 'temperature', 'navNext', 'sunset'] },
+      { name: 'Watt', fields: ['power', 'aero', 'woTarget'] },
+    ]);
+    expect(pages).toEqual([{ name: 'Watt', fields: ['power', 'woTarget'] }]);
+    // Nur Seiten für draußen: Standardseiten statt einer leeren Anzeige.
+    expect(indoorPages([{ name: 'Wind', fields: ['wind'] }])[0].name).toBe('Fahrt');
   });
 
   it('überspringt unbekannte Felder und leere Seiten, statt zu brechen', () => {

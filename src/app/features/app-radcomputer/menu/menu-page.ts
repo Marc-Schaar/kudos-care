@@ -87,7 +87,7 @@ export class MenuPage {
     if (!workout) return 'Trainingsdatei laden';
     return this.player.status() === 'running' ? `${workout.name} läuft` : workout.name;
   });
-  private readonly trainer = inject(Trainer);
+  protected readonly trainer = inject(Trainer);
   protected readonly trainerOn = computed(() => this.trainer.state() === 'on');
   protected readonly trainerText = computed(() => {
     if (this.trainerOn()) return `${this.trainer.name() || 'Rolle'} verbunden`;

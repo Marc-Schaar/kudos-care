@@ -11,6 +11,7 @@ import { FTMS } from '../core/trainer-protocols';
 import { TrainerControl } from './trainer-control';
 import { makeWorkout } from './workout-models';
 import { WorkoutPlayer } from './workout-player';
+import { WorkoutStart } from './workout-start';
 
 const dv = (...b: number[]): DataView => new DataView(Uint8Array.from(b).buffer);
 
@@ -239,6 +240,53 @@ describe('Rolle und Training', () => {
     const { track } = ride.snapshot();
     expect(track.every((p) => p[1] == null && p[2] == null)).toBe(true);
     expect(track.at(-1)![7]).toBe(200);
+  });
+
+  describe('Standort', () => {
+    const watchPosition = vi.fn(() => 1);
+    beforeEach(() => {
+      watchPosition.mockClear();
+      vi.stubGlobal('navigator', {
+        geolocation: { watchPosition, clearWatch: vi.fn() },
+      });
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    function clickStart(label: string): void {
+      TestBed.inject(WorkoutPlayer).load(
+        makeWorkout('Test', [{ label: 'Belastung', durationS: 60, fromW: 200, toW: 200 }]),
+      );
+      const fixture = TestBed.createComponent(WorkoutStart);
+      fixture.detectChanges();
+      const buttons = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')];
+      buttons.find((b) => b.textContent?.includes(label))!.click();
+    }
+
+    it('wird auf der Rolle nie angefragt, auch ohne verbundene Rolle', () => {
+      clickStart('Auf der Rolle');
+      expect(TestBed.inject(RideRecorder).status()).toBe('running');
+      TestBed.inject(Gps).start(); // etwa von der Karte
+      TestBed.inject(RideRecorder).toggle();
+      TestBed.inject(RideRecorder).toggle();
+      expect(watchPosition).not.toHaveBeenCalled();
+    });
+
+    it('bleibt nach dem Neuladen einer Rollenfahrt aus', () => {
+      clickStart('Auf der Rolle');
+      TestBed.inject(RideRecorder).persist();
+      openTab(fake);
+      TestBed.inject(RideRecorder).toggle();
+      expect(watchPosition).not.toHaveBeenCalled();
+    });
+
+    it('läuft draußen und bei der nächsten Fahrt nach der Rolle wieder', () => {
+      clickStart('Auf der Rolle');
+      const ride = TestBed.inject(RideRecorder);
+      ride.reset();
+      expect(ride.indoor()).toBe(false);
+      clickStart('Draußen');
+      expect(watchPosition).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('eine draußen begonnene Fahrt bleibt draußen', async () => {

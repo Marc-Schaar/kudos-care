@@ -10,6 +10,7 @@ import { WorkoutChart } from './workout-chart';
 import { Compliance } from './workout-models';
 import { TrainerControl } from './trainer-control';
 import { WorkoutPlayer, describeTarget } from './workout-player';
+import { WorkoutStart } from './workout-start';
 import { RC } from '../core/paths';
 
 const VERDICT: Record<Compliance, string> = {
@@ -22,7 +23,7 @@ const VERDICT: Record<Compliance, string> = {
 /** Trainingsseite der Fahrt. Laden und Auswählen geschieht im Menü unter „Training“. */
 @Component({
   selector: 'rc-workout-live',
-  imports: [WorkoutChart, RouterLink],
+  imports: [WorkoutChart, WorkoutStart, RouterLink],
   templateUrl: './workout-live.html',
   styleUrl: './workout-live.css',
 })
@@ -47,6 +48,11 @@ export class WorkoutLive {
     const load = this.trainer.applied();
     return load?.mode === 'erg' ? `Rolle hält ${load.watts} W` : 'Rolle läuft frei';
   });
+
+  /** Sonst steht oben schon der große Knopf „Rolle verbinden“. */
+  protected readonly noTrainer = computed(
+    () => this.ride.indoor() && this.trainer.state() === 'off' && !this.ride.trainerMissing(),
+  );
 
   protected readonly fmtTime = fmtTime;
   protected readonly describeTarget = describeTarget;

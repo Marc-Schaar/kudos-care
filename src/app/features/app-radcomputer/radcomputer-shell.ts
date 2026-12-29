@@ -133,6 +133,18 @@ export class RadcomputerShell {
     () => !this.controlsFloating() || this.view.revealed(),
   );
 
+  /**
+   * Neben einem bereiten Training fragt erst dessen Knopf „Rolle oder draußen“. Ein Start hier
+   * unten liefe daran vorbei und fragte auf der Rolle nach dem Standort.
+   */
+  protected readonly mainBlocked = computed(
+    () =>
+      this.ride.status() === 'idle' &&
+      !this.ride.indoor() &&
+      this.player.workout() != null &&
+      (this.onRide() ? this.view.page() === 'workout' : this.url().startsWith(RC.training)),
+  );
+
   /** Windbalken am Rand: auf allen Fahrtseiten, sobald Winddaten vorliegen. */
   protected readonly showWindBar = computed(
     () => this.onRide() && !this.ride.indoor() && this.wind.current() != null,
@@ -143,7 +155,7 @@ export class RadcomputerShell {
    */
   protected readonly showAeroBar = computed(() => {
     const state = this.aero.state();
-    return this.onRide() && (state === 'ok' || state === 'settling');
+    return this.onRide() && !this.ride.indoor() && (state === 'ok' || state === 'settling');
   });
   protected readonly aeroTestStrip = computed(() => {
     const block = this.aeroTest.block();
@@ -157,7 +169,7 @@ export class RadcomputerShell {
   /** Nächster Abbiegehinweis, sichtbar überall außer auf der Kartenseite. */
   protected readonly navStrip = computed<NavStrip | null>(() => {
     const p = this.guide.progress();
-    if (!p || (this.onRide() && this.view.page() === 'map')) return null;
+    if (!p || this.ride.indoor() || (this.onRide() && this.view.page() === 'map')) return null;
     if (p.offRoute)
       return { kind: 'uturn', distance: fmtDistance(p.offM), text: 'Route verlassen', off: true };
     if (!p.nextCue || p.cueDistM == null) return null;
@@ -199,14 +211,16 @@ export class RadcomputerShell {
   }
 
   /** Bedienleiste mit Klingel: nur auf der Fahrt, und nur wenn eingeschaltet. */
-  protected readonly bellKey = computed(() => this.onRide() && this.settings.value().bellButton);
+  protected readonly bellKey = computed(
+    () => this.onRide() && !this.ride.indoor() && this.settings.value().bellButton,
+  );
 
   /**
    * Start/Pause/Weiter. Zugleich der verlässlichste Tipp, um auf dem iPhone die Erlaubnis
    * für den Kompass zu holen: Er dreht die Karte im Stand.
    */
   protected onMain(): void {
-    if (this.settings.value().headingUp) this.heading.enable();
+    if (this.settings.value().headingUp && !this.ride.indoor()) this.heading.enable();
     this.ride.toggle();
   }
 

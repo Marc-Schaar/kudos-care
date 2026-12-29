@@ -10,12 +10,13 @@ import { SubHeader } from '../menu/sub-header';
 import { WorkoutChart } from './workout-chart';
 import { SavedWorkout, WorkoutLibrary } from './workout-library';
 import { WorkoutPlayer, describeTarget } from './workout-player';
+import { WorkoutStart } from './workout-start';
 import { RC } from '../core/paths';
 
 /** Trainings laden und verwalten. Gefahren wird es auf der Trainingsseite der Fahrt. */
 @Component({
   selector: 'rc-workout-page',
-  imports: [WorkoutChart, RouterLink, SubHeader],
+  imports: [WorkoutChart, WorkoutStart, RouterLink, SubHeader],
   templateUrl: './workout-page.html',
   styleUrl: './workout-page.css',
 })
@@ -46,11 +47,6 @@ export class WorkoutPage {
   protected async forget(saved: SavedWorkout): Promise<void> {
     if (!(await this.library.remove(saved)))
       this.toasts.show('Löschen geht nur mit Verbindung zu Kudos Care.');
-  }
-
-  protected start(): void {
-    this.player.start();
-    this.showOnRide();
   }
 
   protected loadDemo(): void {
