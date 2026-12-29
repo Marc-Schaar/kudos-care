@@ -36,7 +36,7 @@ import { CareActions } from '../../services/care-actions/care-actions';
 import { intervalRemaining, partDetail, partRemaining } from '../../shared/utils/utils';
 
 /**
- * Eine Baugruppe: je Platz das montierte Teil und die Alternativen im Regal. Aufziehen ist
+ * Eine Baugruppe: je Platz das montierte Teil und die Alternativen im Keller. Aufziehen ist
  * ein Tipp, denn das ist der häufigste Handgriff (Reifen A runter, Reifen B drauf).
  *
  * Lädt den Stand des ganzen Rads statt nur der Baugruppe: das Blatt zum Umziehen und die

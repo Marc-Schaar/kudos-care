@@ -171,7 +171,7 @@ export class BikeService {
     return this.http.delete(`${this.baseUrl}/components/${componentId}/`);
   }
 
-  /** Dieses Teil drauf, das bisherige wandert ins Regal. Ab da zaehlen die km hierfuer. */
+  /** Dieses Teil drauf, das bisherige wandert in den Keller. Ab da zaehlen die km hierfuer. */
   mountComponent(componentId: number, on?: string | null) {
     return this.http.post<BikeComponent>(
       `${this.baseUrl}/components/${componentId}/mount/`,
@@ -179,7 +179,7 @@ export class BikeService {
     );
   }
 
-  /** Abnehmen, aber behalten: liegt danach im Regal. */
+  /** Abnehmen, aber behalten: liegt danach im Keller. */
   unmountComponent(componentId: number, on?: string | null) {
     return this.http.post<BikeComponent>(
       `${this.baseUrl}/components/${componentId}/unmount/`,
@@ -194,7 +194,7 @@ export class BikeService {
     );
   }
 
-  /** Aus Versehen ausgemustert, oder doch noch gut: zurueck ins Regal. */
+  /** Aus Versehen ausgemustert, oder doch noch gut: zurueck in den Keller. */
   restoreComponent(componentId: number) {
     return this.http.post<BikeComponent>(`${this.baseUrl}/components/${componentId}/restore/`, {});
   }

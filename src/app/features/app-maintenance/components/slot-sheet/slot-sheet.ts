@@ -18,7 +18,7 @@ export class SlotSheet implements OnInit {
 
   closed = output<void>();
   changed = output<void>();
-  /** Ein weiteres Teil für diesen Platz, zum Beispiel zweite Bremsbeläge fürs Regal. */
+  /** Ein weiteres Teil für diesen Platz, zum Beispiel zweite Bremsbeläge für den Keller. */
   addPart = output<void>();
 
   private readonly bikeService = inject(BikeService);

@@ -140,7 +140,7 @@
         <app-ride-tally class="tally" [activities]="activities()" />
         <div class="g-card g-rows">
           @for (ride of recentRides(); track ride.id) {
-            <app-ride-row [ride]="ride" />
+            <app-ride-row [ride]="ride" [bikes]="allBikes()" />
           }
         </div>
       </div>

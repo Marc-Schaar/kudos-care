@@ -22,6 +22,7 @@ import {
   needsAttention,
   sortByUrgency,
 } from '../../shared/utils/utils';
+import { CellarPart, retiredParts, spareParts } from '../../shared/utils/cellar';
 import { StravaService } from '../../../../shared/services/strava-service/strava-service';
 import { BikeService } from '../bike-service/bike-service';
 import { CareActions } from '../care-actions/care-actions';
@@ -120,8 +121,11 @@ export class BikeGarage {
    */
   openCount = computed(() => this.criticalCount() || this.warnCount());
 
-  /** Gute Teile, deren Laufrad ausgemustert wurde: die brauchen einen neuen Platz. */
-  orphans = computed(() => (this.garage()?.spare_components ?? []).filter((s) => s.orphaned));
+  /** Gute Einzelteile im Keller. */
+  spares = computed(() => {
+    const garage = this.garage();
+    return garage ? spareParts(garage) : [];
+  });
 
   /** Bereiche, die sich noch anlegen lassen. Laufräder haben ihren eigenen Weg. */
   canAddAssembly = computed(() =>
@@ -129,6 +133,10 @@ export class BikeGarage {
   );
 
   retired = computed(() => this.garage()?.retired_assemblies ?? []);
+  retiredParts = computed(() => {
+    const garage = this.garage();
+    return garage ? retiredParts(garage) : [];
+  });
   ungrouped = computed(() => this.garage()?.ungrouped_slots ?? []);
 
   /** Die Namen der gekoppelten Teile — die Sätze zeigen, was mitwechselt. */
@@ -217,16 +225,30 @@ export class BikeGarage {
     this.actions.markDone(interval, () => this.reload());
   }
 
-  openOrphan(spareId: number) {
-    for (const assembly of this.retired()) {
-      for (const slot of assembly.slots) {
-        const component = slot.spare_components.find((part) => part.id === spareId);
-        if (component) {
-          this.openPart.set({ component, slot, assembly });
-          return;
-        }
-      }
-    }
+  openCellarPart({ component, slot, assembly }: CellarPart, start: PartSheetStart = 'main') {
+    this.openPart.set({ component, slot, assembly, start });
+  }
+
+  /** Dieses Teil drauf; was dort saß, geht in den Keller. */
+  mountPart(part: CellarPart) {
+    const before = part.slot.mounted_component;
+    this.bikeService.mountComponent(part.component.id).subscribe(() => {
+      const old = before && before.label !== part.slot.display_name ? before.label : null;
+      this.notifications.show(
+        before
+          ? `${part.name} getauscht. ${old ?? 'Das bisherige Teil'} liegt jetzt im Keller.`
+          : `${part.name} aufgezogen.`,
+        'success',
+      );
+      this.reload();
+    });
+  }
+
+  restorePart(part: CellarPart) {
+    this.bikeService.restoreComponent(part.component.id).subscribe(() => {
+      this.notifications.show(`${part.name} liegt wieder bei den Teilen im Keller.`, 'success');
+      this.reload();
+    });
   }
 
   openUngrouped(slot: ComponentSlot) {

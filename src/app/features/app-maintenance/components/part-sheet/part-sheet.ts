@@ -50,8 +50,11 @@ const CHAIN_READINGS = [
 type DayStep = 'mount' | 'unmount' | 'retire';
 type View = 'main' | 'edit' | 'replace' | 'check' | 'move' | 'delete' | DayStep;
 
-/** Wo das Blatt aufgeht: beim Teil, oder gleich beim Prüfen ("Prüfen" auf dem Zettel). */
-export type PartSheetStart = 'main' | 'check';
+/**
+ * Wo das Blatt aufgeht: beim Teil, gleich beim Prüfen ("Prüfen" auf dem Zettel) oder beim Umziehen
+ * ("Platz wählen" im Keller).
+ */
+export type PartSheetStart = 'main' | 'check' | 'move';
 
 /** Schritte, die nur den Tag wissen müssen. */
 const DAY_STEPS: Record<DayStep, { verb: string; date: string; text: string }> = {
@@ -236,7 +239,9 @@ export class PartSheet implements OnInit {
   });
 
   ngOnInit() {
-    this.view.set(this.start());
+    if (this.start() !== 'move') this.view.set(this.start());
+    // Ohne passenden Platz bliebe die Auswahl leer; das Teil selbst sagt dann, was geht.
+    else if (this.targets().length > 0) this.startMove();
     // Ohne Prüfung gibt es nichts zu schätzen; bei einem neuen Teil zählt die Vorgeschichte des
     // Platzes, deshalb hier nicht auf `last_check` schauen.
     if (this.component().status === 'retired') return;

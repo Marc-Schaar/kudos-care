@@ -197,7 +197,8 @@ features/
     `models/ride-insights.ts` liest aus `GET /activities/` (liefert `track` als WKT und
     `weather_data`): Routenform (`route-glyph`), nass ab 0,5 mm/h im Stundenmittel,
     Monatsgruppen, Strichliste (`ride-tally`). `ride-row` ist die gemeinsame Zeile für Start
-    und Fahrtenliste. **Achtung:** der Endpoint liefert alle Fahrten samt Track ohne
+    und Fahrtenliste; die Herkunft steht nur auf der Fahrt-Seite. Die Fahrtenliste filtert nach
+    Rad über `?rad=<id>|ohne` (für Liste **und** Strichliste). **Achtung:** der Endpoint liefert alle Fahrten samt Track ohne
     Pagination (~5 kB je Fahrt) — bei großen Konten im Backend kürzen, dann hier anpassen.
     Die Karte nutzt OpenFreeMap `dark`/`positron` passend zum Farbmodus (die bunte
     `liberty` erschlug die Einfärbung). Wind in **km/h** (Open-Meteo-Default).
@@ -336,8 +337,9 @@ features/
     (`.g-tile`: Laufräder + jeder Bereich, Kachel nennt das Dringendste darin), „Ohne
     Baugruppe" nur wenn vorhanden, „Nicht am Rad" → Keller. Hier sitzt auch der
     Setup-Stepper für ein neues Rad (Radliste und Dashboard „Rad einrichten" führen hierher).
-    Darunter `pages/wheels-page` (Rad | Keller) und `pages/cellar-page` (wartende Sätze, Im
-    Regal ohne Platz, Ausgemustertes mit Zurückholen) und `pages/history-page` (**Verlauf**,
+    Darunter `pages/wheels-page` (Rad | Keller) und `pages/cellar-page` (Laufradsätze, alle
+    guten Einzelteile, Ausgemustertes samt einzelner Teile; Listen aus `shared/utils/cellar.ts`,
+    getestet; „Aufziehen" wirkt sofort, ein Teil ohne Platz bekommt „Platz wählen") und `pages/history-page` (**Verlauf**,
     `GET bikes/<id>/history/`: `collapseSwitches()` macht aus den vier Zeilen eines Satzwechsels
     „Alu → Carbon gewechselt", rät bei mehreren Wechseln am selben Tag aber nicht; nach Monat gruppiert, Filter Alle/Tausch/Prüfung/Pflege,
     Zeilen führen zur Baugruppe; Sätze und Filter in `shared/utils/history.ts`, getestet —
@@ -378,7 +380,7 @@ features/
     **Teile-Blatt** (`part-sheet`): oben die Zahl aus `wear_basis`, darunter Tacho + Wetter;
     nie die Tacho-km gegen die Lebensdauer, sonst steht „1.303 von 2.000 km" neben „Überfällig".
     Überfällig ist „Durch neues ersetzen" die Hauptaktion (`part-form [replaces]`: erst das neue
-    Teil anlegen und aufziehen, dann das alte ausmustern; scheitert das, liegt es im Regal).
+    Teil anlegen und aufziehen, dann das alte ausmustern; scheitert das, liegt es im Keller).
     Geprüft wird nach `template_detail.measure_kind`: Kettenlehre, Restbelag in mm oder
     beschriebene Stufen, **nie ein freies Prozentfeld** (daraus lernt die Kalibrierung im
     Backend). `life-estimate/` schlägt die eigene Lebensdauer vor, übernommen als

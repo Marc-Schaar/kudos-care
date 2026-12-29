@@ -78,18 +78,20 @@ export function collapseSwitches(events: HistoryEvent[]): HistoryEntry[] {
 
 /** Der Satz zu einem Eintrag: was passiert ist, in der Sprache der Werkstatt. */
 export function describeEvent(event: HistoryEntry): string {
+  // Beim Teil sagt der Platz, worum es geht ("Kette"); das Produkt steht darunter.
+  const name = event.part || event.title;
   switch (event.kind) {
     case 'installed':
-      return `${event.title} eingebaut`;
+      return event.replaces ? `${name} ersetzt` : `${name} eingebaut`;
     case 'retired':
     case 'assembly_retired':
-      return `${event.title} ausgemustert`;
+      return `${name} ausgemustert`;
     case 'checked':
       return event.condition_pct != null
-        ? `${event.title} geprüft, noch ${event.condition_pct} %`
-        : `${event.title} geprüft und freigegeben`;
+        ? `${name} geprüft, noch ${event.condition_pct} %`
+        : `${name} geprüft und freigegeben`;
     case 'done':
-      return `${event.title} erledigt`;
+      return `${name} erledigt`;
     case 'mounted':
       return event.replaced
         ? `${event.replaced} → ${event.title} gewechselt`
@@ -97,6 +99,36 @@ export function describeEvent(event: HistoryEntry): string {
     case 'parked':
       return `${event.title} in den Keller`;
   }
+}
+
+/** Die Zeile unter dem Satz: wo, welches Produkt, welche Notiz. */
+export function eventDetail(event: HistoryEntry): string {
+  return [event.where, event.product, event.note && `„${event.note}“`].filter(Boolean).join(' · ');
+}
+
+const km = (value: number): string => `${Math.round(value).toLocaleString('de-DE')} km`;
+
+/** Näher beieinander als das ist kein Unterschied, sondern eine Fahrt mehr oder weniger. */
+const SAME_LIFE = 0.03;
+
+/**
+ * Wie lange das Teil gehalten hat: "Das alte Teil hielt 2.140 km, 310 km weniger als das davor."
+ * "Teil" statt des Namens, weil Kette, Reifen und Bremsbeläge verschiedene Artikel brauchen. Leer
+ * ohne km: "hielt 0 km" stünde da, wenn die Fahrten von damals fehlen.
+ */
+export function eventLifetime(event: HistoryEntry): string {
+  if (event.kind === 'retired') {
+    return event.km && event.km >= 1 ? `Hielt ${km(event.km)}.` : '';
+  }
+  const old = event.replaces;
+  if (!old || old.km < 1) return '';
+  const lasted = `Das alte Teil hielt ${km(old.km)}`;
+  if (!old.previous_km || old.previous_km < 1) return `${lasted}.`;
+  const difference = Math.round(old.km) - Math.round(old.previous_km);
+  if (Math.abs(difference) <= old.previous_km * SAME_LIFE) {
+    return `${lasted}, etwa so viel wie das davor.`;
+  }
+  return `${lasted}, ${km(Math.abs(difference))} ${difference > 0 ? 'mehr' : 'weniger'} als das davor.`;
 }
 
 export interface HistoryMonth {

@@ -1,6 +1,6 @@
 # Plan: Oberfläche umbauen
 
-Stand: 29. Dezember 2026. Paket 1 bis 3 gebaut, 4 und 5 offen.
+Stand: 29. Dezember 2026. Paket 1 bis 4 gebaut, 5 offen.
 
 - Befund mit Screenshots: [ux-audit.html](ux-audit.html)
 - Zielbild je Seite, mit nummerierten Anmerkungen: [ux-wireframe.html](ux-wireframe.html)
@@ -38,7 +38,7 @@ Zu jeder Frage steht der Vorschlag, nach dem das Wireframe gezeichnet ist.
 | 1 Falsche Aussagen abstellen (gebaut) | Ausfälle sehen nicht mehr aus wie „alles gut“ | ja | – | klein |
 | 2 Fahrt-Seite (gebaut) | Kennzahlen oben, Verschleiß als Satz, Rad änderbar | ja | drei Felder | mittel |
 | 3 Start, Werkstatt, Teil-Blatt (gebaut) | eine Aufgabenliste mit Knopf je Zeile | ja | Ersetzen zurücknehmen | groß |
-| 4 Teile und Räder beim Namen | Filter nach Rad, vollständiger Keller, lesbarer Verlauf | ja | Verlauf | mittel |
+| 4 Teile und Räder beim Namen (gebaut) | Filter nach Rad, vollständiger Keller, lesbarer Verlauf | ja | Verlauf | mittel |
 | 5 Einstieg | Konto anlegen ohne Umweg, Frage zur richtigen Zeit | ja | Nachrechnen | mittel |
 
 Reihenfolge: 1 zuerst, denn `app-load-error` wird danach überall gebraucht. 2, 3 und 4 hängen
@@ -186,6 +186,19 @@ Verlauf, was passiert ist.
 Tausche am selben Tag, Query-Zahl wächst nicht. Frontend: `history.spec.ts`; `ride-row` (neu):
 Regenfahrt zeigt `droplets` und „nass“, trockene nicht; Filter samt „Ohne Rad“ und Zurück-Taste;
 Keller zeigt auch Teile, deren Baugruppe noch da ist.
+
+**Entschieden und beim Bauen dazugekommen:**
+
+- „Aufziehen“ im Keller tauscht sofort, ohne Rückfrage; der Toast sagt, was dafür in den Keller ging.
+  Einen anderen Tag wählt man im Teil-Blatt.
+- Auch einzeln Ausgemustertes steht im Keller, eingeklappt, mit „Zurückholen“.
+- Fahrten ohne Rad: „ohne Rad“ in Gelb an der Zeile, dazu der Filter. Kein Hinweis über der Liste.
+- „Das alte Teil hielt 2.140 km, 310 km weniger als das davor.“ „Teil“, weil Kette, Reifen und
+  Bremsbeläge verschiedene Artikel brauchen. Bis 3 % Abstand heißt es „etwa so viel“.
+- Der Server meldet den Tausch als `installed` mit `replaces` statt als neue Art. So versteht ihn
+  auch die alte Oberfläche, und die Reihenfolge beim Ausrollen ist egal.
+- Platz- und Teil-Id liefert der Verlauf nicht: eine Zeile führt zur Baugruppe, mehr braucht sie nicht.
+- Die Strichliste beginnt am Monatsersten, sonst fehlten in „Seit Juli“ die ersten Julitage.
 
 **Fertig, wenn** ein abgenommener Bremsbelag im Keller steht und eine Regenfahrt aussieht wie
 heute.

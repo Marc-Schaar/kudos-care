@@ -168,7 +168,7 @@ Aktionen sind `<button type="button">`, Wege sind `<a [routerLink]>`. Nie ein `d
 | `app-due-row` | `item`, `note`, `bikeName`, `limitLabel`, `(opened)`, `(acted)` | eine fällige Sache mit ihrem Knopf, nur über `app-todo-list` |
 | `app-wear-meter` | `part` oder `ratio` + `status`, `limitLabel` | Lineal der Lebensdauer; das Wort „Grenze“ nur beim ersten in einer Liste |
 | `app-wear-legend` | – | erklärt das Lineal, einmal je Liste |
-| `app-ride-row` | `ride` | eine Fahrt, überall dieselbe |
+| `app-ride-row` | `ride`, `bikes` | eine Fahrt, überall dieselbe. Mit `bikes` steht das Rad dabei, sobald es mehrere gibt; fehlt es, steht „ohne Rad“ in Gelb |
 | `app-ride-tally` | `activities`, `months` | Strichliste mit Summe |
 | `app-bike-header` | `onBike` | Kopf von Showroom und Werkstatt |
 | `app-garage-sheets` | – | alle Blätter zu Teilen und Baugruppen eines Rads |
@@ -404,11 +404,10 @@ Einblenden der Seite, das Nachgeben der Tasten und das Hinübergleiten beim Lauf
 
 Nicht als Vorbild nehmen. Wer die Datei ohnehin umbaut, räumt sie mit auf.
 
-- Großbuchstaben: `ride-row.ts`, `account-page.css`, `aero-card.css`, `login.css`,
+- Großbuchstaben: `account-page.css`, `aero-card.css`, `login.css`,
   `login-link.css`, `strava-callback.css`, `legal-page.css`.
 - Einzelnes Lime-Wort in den Überschriften der Anmeldung (`title-accent`); die Anmeldung hat
   eigene Knöpfe und Felder statt `g-*`.
-- „Regal“ in mehreren Texten (Paket 4).
 
 ## 16. Neues Feature: so vorgehen
 

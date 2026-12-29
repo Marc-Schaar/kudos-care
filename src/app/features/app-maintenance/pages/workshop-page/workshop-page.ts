@@ -129,10 +129,10 @@ export class WorkshopPage {
   cellarSummary = computed(() => {
     const parts: string[] = [];
     const sets = this.g.board().keller.length;
-    const shelf = this.g.orphans().length;
-    const retired = this.g.retired().length;
+    const spares = this.g.spares().length;
+    const retired = this.g.retired().length + this.g.retiredParts().length;
     if (sets > 0) parts.push(sets === 1 ? '1 Satz wartet' : `${sets} Sätze warten`);
-    if (shelf > 0) parts.push(shelf === 1 ? '1 Teil im Regal' : `${shelf} Teile im Regal`);
+    if (spares > 0) parts.push(spares === 1 ? '1 Teil' : `${spares} Teile`);
     if (retired > 0) parts.push(`${retired} ausgemustert`);
     return parts.length > 0 ? parts.join(', ') : 'Leer';
   });

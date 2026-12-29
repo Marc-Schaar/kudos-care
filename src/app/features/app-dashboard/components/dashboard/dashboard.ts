@@ -104,6 +104,7 @@ export class Dashboard implements OnInit {
 
   private wasSyncing = false;
 
+  public allBikes = this.bikeService.bikes;
   public activeBikes = computed(() => this.bikeService.bikes().filter((bike) => !bike.retired));
 
   public loadedBikes = computed(() =>

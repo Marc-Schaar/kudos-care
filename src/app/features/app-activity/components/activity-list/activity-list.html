@@ -3,7 +3,7 @@
     <h1 class="g-title">Fahrten</h1>
     <a class="g-btn primary" [routerLink]="nav.to.addRide()">
       <app-icon name="plus" [size]="16" />
-      Fahrt
+      Fahrt hinzufügen
     </a>
   </header>
 
@@ -18,7 +18,29 @@
     <app-skeleton class="tally" height="5rem" />
     <app-skeleton variant="row" [count]="6" height="3.25rem" />
   } @else if (activities().length > 0) {
-    <app-ride-tally class="tally" [activities]="activities()" />
+    <app-ride-tally class="tally" [activities]="shown()" />
+
+    @if (canFilter()) {
+      <label class="g-field filter">
+        <span class="g-label">Rad</span>
+        <select class="g-input" name="rad" [ngModel]="filter()" (ngModelChange)="select($event)">
+          <option ngValue="all">Alle Räder</option>
+          @for (bike of choices(); track bike.id) {
+            <option [ngValue]="bike.id">{{ bike.name }}</option>
+          }
+          @if (hasUnassigned() || filter() === 'none') {
+            <option ngValue="none">Ohne Rad</option>
+          }
+        </select>
+      </label>
+    }
+
+    @if (filter() === 'none' && shown().length > 0) {
+      <p class="g-hint note">
+        Diese Fahrten zählen bei keinem Teil als Verschleiß. Öffne eine Fahrt, um ihr ein Rad zu
+        geben.
+      </p>
+    }
 
     @for (month of months(); track month.key) {
       <section class="month">
@@ -31,10 +53,18 @@
         </div>
         <div class="g-card g-rows">
           @for (ride of month.rides; track ride.id) {
-            <app-ride-row [ride]="ride" />
+            <app-ride-row [ride]="ride" [bikes]="rowBikes()" />
           }
         </div>
       </section>
+    } @empty {
+      <p class="g-empty empty">
+        {{
+          filter() === 'none'
+            ? 'Jede Fahrt hat ein Rad.'
+            : 'Mit diesem Rad gibt es noch keine Fahrten.'
+        }}
+      </p>
     }
   } @else {
     <p class="g-empty empty">

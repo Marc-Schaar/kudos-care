@@ -217,8 +217,8 @@
   }}</time>
   <span class="g-row-main">
     <span class="g-row-title">{{ describe(event) }}</span>
-    @if (event.where) {
-      <span class="g-row-sub">{{ event.where }}</span>
+    @if (detail(event); as text) {
+      <span class="g-row-sub">{{ text }}</span>
     }
   </span>
 </ng-template>
