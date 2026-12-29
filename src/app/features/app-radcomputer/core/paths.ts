@@ -6,6 +6,7 @@ export const RC = {
   menu: `${BASE}/menue`,
   route: `${BASE}/menue/route`,
   training: `${BASE}/menue/training`,
+  trainer: `${BASE}/menue/rolle`,
   save: `${BASE}/menue/speichern`,
   settings: `${BASE}/menue/einstellungen`,
   dataPages: `${BASE}/menue/einstellungen/datenseiten`,

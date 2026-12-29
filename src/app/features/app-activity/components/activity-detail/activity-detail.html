@@ -73,6 +73,32 @@
           }
         }
       </p>
+      <p class="indoor">
+        <label for="ride-indoor">Gefahren</label>
+        <select
+          id="ride-indoor"
+          class="g-input"
+          [disabled]="indoorBusy()"
+          (change)="setIndoor($event)"
+        >
+          <option value="" [selected]="!data.indoor">draußen</option>
+          <option value="direct" [selected]="data.indoor === 'direct'">
+            auf der Rolle, Direktantrieb
+          </option>
+          <option value="wheel_on" [selected]="data.indoor === 'wheel_on'">
+            auf der Rolle, mit Hinterrad
+          </option>
+        </select>
+      </p>
+      @if (data.indoor) {
+        <p class="g-hint">
+          @if (data.indoor === 'direct') {
+            Laufräder, Bremsen und Federung verschleißen dabei nicht, der Antrieb schon.
+          } @else {
+            Vorderrad, Bremsen und Federung verschleißen dabei nicht, Antrieb und Hinterrad schon.
+          }
+        </p>
+      }
     </header>
 
     <!-- Die Rechnung: was die Fahrt das Rad gekostet hat -->
@@ -213,7 +239,13 @@
               </p>
             }
           } @else {
-            <p class="g-empty">Keine Streckendaten verfügbar.</p>
+            <p class="g-empty">
+              {{
+                data.indoor
+                  ? 'Auf der Rolle gibt es keine Strecke.'
+                  : 'Keine Streckendaten verfügbar.'
+              }}
+            </p>
           }
           @if (wearImpact(); as impact) {
             @if (impact.breakdown.distance_km != null) {

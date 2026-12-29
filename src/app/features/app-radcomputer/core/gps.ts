@@ -98,6 +98,16 @@ export class Gps {
     );
   }
 
+  /** GPS aus, etwa auf der Rolle. */
+  stop(): void {
+    if (this.simulated) return;
+    if (this.watchId != null) navigator.geolocation.clearWatch(this.watchId);
+    this.watchId = null;
+    this.stopNative();
+    this.state.set('off');
+    this.accuracy.set(null);
+  }
+
   private nativeWatch: Promise<string> | null = null;
 
   private startNative(): void {

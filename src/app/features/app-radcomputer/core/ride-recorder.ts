@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 
 import { AudioFeedback } from './audio-feedback';
 import { num, speakDuration } from './format';
@@ -21,6 +21,7 @@ import { SettingsStore } from './settings-store';
 import { store } from './storage';
 import { Ticker } from './ticker';
 import { Toasts } from './toasts';
+import { Trainer } from './trainer';
 
 /**
  * Die laufende Fahrt liegt in Stücken im localStorage: ein kleiner Kopf (Zustand, Zahlen,
@@ -55,6 +56,7 @@ interface SavedRide {
   laps: Lap[];
   track: TrackPoint[];
   positions?: PositionMark[];
+  indoor?: boolean;
 }
 
 interface SavedMeta {
@@ -62,6 +64,7 @@ interface SavedMeta {
   stats: RideStats;
   laps: Lap[];
   positions?: PositionMark[];
+  indoor?: boolean;
   /** So viele Trackpunkte gehören dazu, verteilt auf `chunks` Stücke. */
   points: number;
   chunks: number;
@@ -94,6 +97,7 @@ export class RideRecorder {
   private readonly ticker = inject(Ticker);
   private readonly gps = inject(Gps);
   private readonly sensors = inject(Sensors);
+  private readonly trainer = inject(Trainer);
   private readonly settings = inject(SettingsStore);
   private readonly wake = inject(ScreenWake);
   private readonly audio = inject(AudioFeedback);
@@ -121,6 +125,14 @@ export class RideRecorder {
   readonly positions = signal<PositionMark[]>([]);
   readonly currentPosition = computed(() => this.positions().at(-1) ?? null);
 
+  /**
+   * Fahrt auf der Rolle: kein GPS (es zeichnete die Wohnadresse auf und brächte das Wetter
+   * von draußen an die Kette), Tempo und Strecke von der Rolle, Auto-Pause nach dem Treten.
+   */
+  readonly indoor = signal(false);
+  /** Tempo in m/s, drinnen von der Rolle, draußen vom GPS. */
+  readonly speed = computed(() => (this.indoor() ? this.trainer.speed() : this.gps.speed()));
+
   readonly displayState = computed<RideDisplayState>(() =>
     this.status() === 'running' && this.autoPaused() ? 'auto' : this.status(),
   );
@@ -131,6 +143,16 @@ export class RideRecorder {
     this.restore();
     this.gps.onFix((fix) => this.onFix(fix));
     this.ticker.onTick((now, dt) => this.advance(now, dt));
+    // Rolle verbunden: die Fahrt findet drinnen statt, außer sie hat draußen schon begonnen.
+    effect(() => {
+      if (this.trainer.state() === 'on' && untracked(() => this.canSwitchIndoor()))
+        untracked(() => this.setIndoor(true));
+    });
+    // Ohne Rolle zählt drinnen keine Strecke mehr, das Training liefe aber weiter: anhalten.
+    effect(() => {
+      if (this.trainer.lost() && untracked(() => this.indoor() && this.status() === 'running'))
+        untracked(() => this.toggle());
+    });
     // Safari meldet das Schließen über pagehide, Chrome friert Tabs mit freeze ein.
     const win = this.doc.defaultView;
     win?.addEventListener('pagehide', () => this.persist());
@@ -139,6 +161,28 @@ export class RideRecorder {
     this.doc.addEventListener('visibilitychange', () => {
       if (this.doc.visibilityState === 'hidden') this.persist();
     });
+  }
+
+  /** Diese Fahrt lief mit einer Rolle, die jetzt fehlt (Abriss oder neu geladene Seite). */
+  readonly trainerMissing = computed(
+    () =>
+      this.indoor() &&
+      this.status() !== 'idle' &&
+      this.stats().distanceM > 0 &&
+      this.trainer.state() === 'off',
+  );
+
+  /** Drinnen oder draußen steht fest, sobald Strecke aufgezeichnet ist. */
+  canSwitchIndoor(): boolean {
+    return this.status() === 'idle' || this.stats().distanceM === 0;
+  }
+
+  setIndoor(on: boolean): void {
+    if (on === this.indoor() || !this.canSwitchIndoor()) return;
+    this.indoor.set(on);
+    if (on) this.gps.stop();
+    else if (this.status() === 'running') this.gps.start();
+    this.persist();
   }
 
   /** Läuft nach jedem Sekundentakt der Aufzeichnung. `counting` ist falsch, solange pausiert ist. */
@@ -165,7 +209,7 @@ export class RideRecorder {
     }
     const running = this.status() === 'running';
     this.wake.keepAwake(running);
-    if (running) this.gps.start();
+    if (running && !this.indoor()) this.gps.start();
   }
 
   start(): void {
@@ -223,6 +267,7 @@ export class RideRecorder {
     this.laps.set([newLap(0, emptyStats(), null)]);
     this.positions.set([]);
     this.autoPaused.set(false);
+    this.indoor.set(this.trainer.state() === 'on');
     this.track = [];
     this.trackLength.set(0);
     this.refAlt = null;
@@ -238,6 +283,7 @@ export class RideRecorder {
       laps: this.laps(),
       track: this.track,
       positions: this.positions(),
+      indoor: this.indoor(),
     };
   }
 
@@ -259,6 +305,7 @@ export class RideRecorder {
       stats: this.stats(),
       laps: this.laps(),
       positions: this.positions(),
+      indoor: this.indoor(),
       points,
       chunks,
     };
@@ -288,6 +335,7 @@ export class RideRecorder {
     this.stats.set({ ...emptyStats(), ...saved.stats });
     this.laps.set(saved.laps.map((lap) => ({ ...lap, label: lap.label ?? null })));
     this.positions.set(Array.isArray(saved.positions) ? saved.positions : []);
+    this.indoor.set(saved.indoor === true);
     this.track = saved.track;
     this.trackLength.set(saved.track.length);
     this.status.set('paused');
@@ -315,7 +363,14 @@ export class RideRecorder {
     this.storedChunks = meta.chunks;
     // Runden, die hinter einem fehlenden Stück begannen, zeigen sonst ins Leere.
     const laps = meta.laps.filter((lap, i) => i === 0 || lap.trackIdx <= track.length);
-    return { status: meta.status, stats: meta.stats, laps, track, positions: meta.positions };
+    return {
+      status: meta.status,
+      stats: meta.stats,
+      laps,
+      track,
+      positions: meta.positions,
+      indoor: meta.indoor,
+    };
   }
 
   private counting(): boolean {
@@ -323,6 +378,11 @@ export class RideRecorder {
   }
 
   private onFix(fix: GpsFix): void {
+    // Die Karte darf GPS auch auf der Rolle einschalten; die Fahrt nutzt es nicht.
+    if (this.indoor()) {
+      this.prevFix = null;
+      return;
+    }
     const prev = this.prevFix;
     this.prevFix = fix;
     const counting = this.counting();
@@ -363,9 +423,11 @@ export class RideRecorder {
     const counting = !this.autoPaused();
     if (counting) {
       const power = this.sensors.power();
+      const rolled = this.indoor() ? ((this.trainer.speed() ?? 0) * dtMs) / 1000 : 0;
       this.stats.update((s) => ({
         ...s,
         movingMs: s.movingMs + dtMs,
+        distanceM: s.distanceM + rolled,
         pwrSum: power != null ? s.pwrSum + power : s.pwrSum,
         pwrN: power != null ? s.pwrN + 1 : s.pwrN,
         pwrMax: power != null && power > s.pwrMax ? power : s.pwrMax,
@@ -379,7 +441,7 @@ export class RideRecorder {
           ),
         );
       }
-      const pos = this.gps.position();
+      const pos = this.indoor() ? null : this.gps.position();
       const cadence = this.sensors.cadence();
       this.track.push([
         now,
@@ -404,8 +466,12 @@ export class RideRecorder {
     const speed = this.gps.speed();
     const threshold = this.settings.autoPauseSpeed();
     const was = this.autoPaused();
-    // Ohne GPS-Geschwindigkeit (z. B. auf der Rolle) gibt es keine Auto-Pause.
-    const now = enabled && speed != null && speed < (was ? threshold + RESUME_MARGIN : threshold);
+    // Ohne Messwert gibt es keine Auto-Pause: draußen zählt das GPS-Tempo, auf der Rolle, ob
+    // getreten wird (die Schwungmasse läuft noch lange nach).
+    const still = this.indoor()
+      ? this.sensors.pedalling() === false
+      : speed != null && speed < (was ? threshold + RESUME_MARGIN : threshold);
+    const now = enabled && still;
     if (now === was) return;
     this.autoPaused.set(now);
     if (now) this.audio.say('Auto-Pause');

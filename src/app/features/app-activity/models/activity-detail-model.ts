@@ -2,6 +2,9 @@ import { ActivityFeature } from './activity-feature';
 import { WeatherTimeline } from './weather-timeline';
 import { WindSegmentCollection } from './wind-segments';
 
+/** Entscheidet, welche Teile die Fahrt verschleißt (`wears_indoor` im Backend). */
+export type IndoorMount = '' | 'direct' | 'wheel_on';
+
 export interface ActivityDetailModel {
   name: string;
   distance_km: number | null;
@@ -12,6 +15,8 @@ export interface ActivityDetailModel {
   /** Woher die Fahrt stammt; beim Trennen von Strava wird nur `strava` gelöscht. */
   source?: 'strava' | 'recorder' | 'file' | 'manual';
   strava_id?: number | null;
+  /** Auf der Rolle gefahren und wie; leer = draußen. */
+  indoor?: IndoorMount;
   /** Aufzeichnungsgerät laut Strava, etwa „Garmin Edge 530“; leer, wenn unbekannt. */
   device_name?: string;
   strava_upload?: {

@@ -10,6 +10,7 @@
 **Pläne**
 - [Aerodynamik](plaene/aerodynamik.md) — CdA und Positionsvergleich, umgesetzt
 - [Monetarisierung](plaene/monetarisierung.md) — Strava-Regeln, Pro-Abo, Store-Apps
+- [Rollentrainer](plaene/rollentrainer.md) — verbinden, Watt vorgeben, Verschleiß je Teil; gebaut, Test an echter Rolle offen
 
 **Einrichtung**
 - [Kudos Pro mit Paddle](einrichtung/pro-paddle.md) — vom Sandbox-Konto bis zum Verkaufsstart

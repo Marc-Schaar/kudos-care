@@ -69,6 +69,8 @@ export interface Activity {
   source?: RideSource;
   strava_id?: number | null;
   strava_upload_status?: StravaUploadStatus | null;
+  /** Auf der Rolle gefahren; leer = draußen. */
+  indoor?: '' | 'direct' | 'wheel_on';
   /** WKT aus PostGIS, `SRID=4326;LINESTRING (lng lat, ...)`. Null ohne GPS. */
   track?: string | null;
   /** Null, solange keine Wetter-Einwilligung vorliegt oder die Fahrt nicht nachgerechnet ist. */

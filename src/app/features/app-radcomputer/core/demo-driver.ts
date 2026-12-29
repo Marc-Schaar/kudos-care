@@ -13,6 +13,7 @@ import { RideRecorder } from './ride-recorder';
 import { Sensors } from './sensors';
 import { SettingsStore } from './settings-store';
 import { buildTcx } from './tcx';
+import { Trainer } from './trainer';
 import { Wind } from './wind';
 
 const M_PER_DEG_LAT = 111320;
@@ -33,6 +34,7 @@ export class DemoDriver {
   private readonly audio = inject(AudioFeedback);
   private readonly settings = inject(SettingsStore);
   private readonly wind = inject(Wind);
+  private readonly trainer = inject(Trainer);
 
   readonly active = new URLSearchParams(this.doc.location.search).has('demo');
 
@@ -80,6 +82,7 @@ export class DemoDriver {
         gps: this.gps,
         sensors: this.sensors,
         wind: this.wind,
+        trainer: this.trainer,
         buildTcx,
       },
     });
@@ -167,7 +170,11 @@ export class DemoDriver {
     });
 
     // Leistung: Zielwert des laufenden Trainings treffen, sonst gleichmäßig rollen.
-    const target = this.player.status() === 'running' ? this.player.targetW() : null;
+    // Auf der Demo-Rolle zählt, was sie wirklich vorgegeben bekam.
+    const load = this.trainer.applied();
+    const planned = this.player.status() === 'running' ? this.player.targetW() : null;
+    const target = load?.mode === 'erg' ? load.watts : planned;
+    if (this.trainer.state() === 'on') this.trainer.feed({ speed: v });
     const watts =
       v > 0 ? Math.round((target ?? 190) + Math.sin(t / 3) * (target == null ? 25 : 6)) : 0;
     const cadence = v > 0 ? 88 + Math.sin(t / 5) * 4 : 0;

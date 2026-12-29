@@ -39,6 +39,11 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
           {{ current.bike_type_display }}
           @if (current.total_distance_km != null) {
             · <span class="g-num">{{ current.total_distance_km | number: '1.0-0' }} km</span>
+            @if ((current.indoor_distance_km ?? 0) >= 1) {
+              , davon
+              <span class="g-num">{{ current.indoor_distance_km | number: '1.0-0' }}</span>
+              auf der Rolle
+            }
           }
           @if (current.retired) {
             · im Ruhestand

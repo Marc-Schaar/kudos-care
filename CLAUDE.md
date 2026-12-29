@@ -687,7 +687,22 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   in `RouteGuide` getrennt (`routeFromGpx`/`routeFromFile`/`plan` liefern nur die Route,
   `start()` übernimmt und sagt an); die laufende Route bleibt bis dahin unberührt. Die
   Neuberechnung unterwegs geht ohne Vorschau.
-- `?demo` an der Adresse simuliert GPS und Sensoren (Beispielroute/-training im Menü).
+- **Rollentrainer** (`menue/rolle`, Plan: `docs/plaene/rollentrainer.md`). `core/trainer-protocols.ts`
+  baut und liest nur Bytes (FTMS, Tacx FE-C, Wahoo, reine Leistung), `core/ble-link.ts` verdeckt
+  Web Bluetooth und das native Plugin, `core/trainer.ts` hält die Verbindung und schickt immer nur
+  die neueste Vorgabe. **`workout/trainer-control.ts` ist die einzige Stelle, die der Rolle Watt
+  vorgibt**: sanfter Einstieg nach dem Antreten, loslassen bei Pause, freiem Schritt, Ende und
+  sobald niemand tritt. ERG ist Pro (`pro === false` sperrt, offline läuft es weiter), Verbinden
+  und Aufzeichnen frei. Ein eigener Leistungsmesser hat Vorrang vor den Watt der Rolle.
+  **Drinnen** (`RideRecorder.indoor`) ist GPS aus, Strecke = Tempo der Rolle, Auto-Pause kommt
+  vom Treten; umschalten geht nur vor der Fahrt. Gespeicherte Trainings: `workout/workout-library.ts`
+  (Konto, Kopie in `radcomputer.workouts.v1`, offline Geladenes wird nachgereicht). Das laufende
+  Training liegt in `radcomputer.workout.v1` und übersteht ein Neuladen, die Rolle muss man dann
+  neu verbinden. Fehlt sie mitten in der Fahrt (`ride.trainerMissing()`), steht oben „Rolle
+  verbinden“; nach dem letzten gescheiterten Versuch (`trainer.lost`) pausiert die Fahrt.
+  Ob und wie eine Fahrt auf der Rolle war, ändert man auf der Fahrt-Seite
+  (`PATCH activities/<id>/ {indoor}`); welche Teile dabei zählen, entscheidet nur das Backend.
+- `?demo` an der Adresse simuliert GPS, Sensoren und eine Rolle (Beispielroute/-training im Menü).
 
 ## Routing (`core/app.routes.ts`, `maintenances.routes.ts`)
 
@@ -699,7 +714,7 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   `login/link` → lazy, alle drei ungeschützt, `dashboard` → eager, `authGuard`, `activities`/`activities/neu`/`activity/:id`/`konto` →
   lazy (`loadComponent`), `authGuard`, `maintenance` → `loadChildren` →
   `MAINTENANCE_ROUTES`, `radcomputer` → `loadChildren` → `RADCOMPUTER_ROUTES`, `authGuard`
-  (Unterseiten `fahrt`, `menue`, `menue/route|training|speichern|einstellungen`). Kein Template/keine Komponente baut diese Pfade selbst
+  (Unterseiten `fahrt`, `menue`, `menue/route|training|rolle|speichern|einstellungen`). Kein Template/keine Komponente baut diese Pfade selbst
   zusammen — `shared/services/navigation-service` liefert sie bereits mit dem
   `app/`-Präfix, das ist die einzige Stelle, die eine Änderung hier kennen muss
   (Ausnahme: `login.ts` baut die Strava-`redirect_uri` clientseitig aus

@@ -54,7 +54,7 @@
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Damit die Aufzeichnung weiterläuft, wenn der Bildschirm aus ist oder du eine andere App öffnest.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Für Leistungsmesser und Pulsgurt während der Fahrt.</string>
+	<string>Für Leistungsmesser, Pulsgurt und Rollentrainer während der Fahrt.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>

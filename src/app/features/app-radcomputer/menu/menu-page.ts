@@ -10,6 +10,7 @@ import { SettingsStore } from '../core/settings-store';
 import { Strava } from '../core/strava';
 import { Toasts } from '../core/toasts';
 import { TouchLock } from '../core/touch-lock';
+import { Trainer } from '../core/trainer';
 import { RouteGuide } from '../nav/route-guide';
 import { effectivePages } from '../ride/fields';
 import { WorkoutPlayer } from '../workout/workout-player';
@@ -85,6 +86,12 @@ export class MenuPage {
     const workout = this.player.workout();
     if (!workout) return 'Trainingsdatei laden';
     return this.player.status() === 'running' ? `${workout.name} läuft` : workout.name;
+  });
+  private readonly trainer = inject(Trainer);
+  protected readonly trainerOn = computed(() => this.trainer.state() === 'on');
+  protected readonly trainerText = computed(() => {
+    if (this.trainerOn()) return `${this.trainer.name() || 'Rolle'} verbunden`;
+    return this.trainer.state() === 'busy' ? 'verbindet …' : 'Verbinden, Watt vorgeben lassen';
   });
   protected readonly saveText = computed(() => {
     if (!this.ride.hasData()) return 'Noch nichts aufgezeichnet';

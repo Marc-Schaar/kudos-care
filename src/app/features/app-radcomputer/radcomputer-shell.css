@@ -229,3 +229,10 @@ main {
     transition: none;
   }
 }
+
+/* Rolle weg: die Fahrt steht, bis sie wieder verbunden ist. */
+.reconnect {
+  display: block;
+  width: calc(100% - 2 * var(--gutter));
+  margin: 8px var(--gutter);
+}
