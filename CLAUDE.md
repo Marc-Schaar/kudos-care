@@ -192,7 +192,7 @@ features/
     Grundposition je Rad über `aero-history/`). Gewicht: Fahrer im Konto
     (`rider_weight_kg` über `PATCH me/`), Rad im Rad-Formular (`weight_kg`), beide über
     `shared/utils/parse-weight.ts`.
-    pipes/headwind-label, services/activity-service
+    services/activity-service
     `models/ride-insights.ts` liest aus `GET /activities/` (liefert `track` als WKT und
     `weather_data`): Routenform (`route-glyph`), nass ab 0,5 mm/h im Stundenmittel,
     Monatsgruppen, Strichliste (`ride-tally`). `ride-row` ist die gemeinsame Zeile für Start
@@ -214,15 +214,24 @@ features/
     km-Achse wird auf Stravas `distance_km` gestreckt, sonst nennt die Seite zwei Längen
     (GPS-Abschnitte summieren sich anders). Wind ist relativ zur Fahrt skaliert, Regen mit
     Untergrenze `RAIN_SCALE_FLOOR_MM` (sonst sieht Niesel wie Wolkenbruch aus) — Karte und
-    Profil müssen dieselbe Skala benutzen. Der Befund-Satz im Kopf ("18 von 42 km gegen den
-    Wind") erscheint nur bei `wind_source = stream`.
+    Profil müssen dieselbe Skala benutzen. Der Befund in der Wetterzeile ("18 von 42 km gegen
+    den Wind") erscheint nur bei `wind_source = stream`.
     `wind_source` steuert den Hinweis darunter: `coarse` = grobe Start-Ziel-Schätzung,
     `none` = keine Winddaten, Route neutral (Normalfall vor dem `recompute_wind`-Backfill).
-    **Aufbau:** oben die Rechnung „Was diese Fahrt gekostet hat" (`app-wear-impact view="sum"`),
-    lädt von selbst per `?numbers_only=true` (nie ein KI-Aufruf; Kudos Text erst per Knopf).
-    Darunter „Strecke": Karte, Windprofil und Verlauf in einer Spalte, die Bereiche
-    (`view="areas"`, nur der teuerste aufgeklappt) daneben, dann die Fahrtzahlen.
-    Dort der **Verschleiß-Verlauf** (`components/wear-trace`, Logik in `models/wear-trace.ts`,
+    **Aufbau der Fahrt-Seite:** Kopf (Rad als Link, Herkunft, „Bearbeiten“), Kennzahlen,
+    Wetterzeile (`weatherSentence()`), „Verschleiß“, Strecke, Aerodynamik, Temperatur. Was
+    fehlt, entfällt samt Abschnitt; ohne `moving_time` heißt der Schnitt „Schnitt mit Pausen“
+    (`averageSpeed()`). Watt gibt es nur gemessen, Stravas Schätzung liefert der Server nicht.
+    **Verschleiß:** `app-wear-impact` (`view="top"`: Satz und drei Teile), „Alle N Teile“ klappt
+    die Bereiche (`view="areas"`) und den Verlauf auf. Lädt von selbst per `?numbers_only=true`
+    (nie ein KI-Aufruf); `wearProblem` sagt, warum nichts dasteht (`pro`/`no_parts`/`failed`).
+    **Ein** KI-Text je Fahrt, erst auf Knopfdruck, zu Fahrt und Verschleiß zusammen. Bei
+    Regen als Ursache, aber < `WET_MM_PER_HOUR` während der Fahrt, heißt es „die nasse Straße“.
+    **Bearbeiten** (`components/ride-edit-sheet`): Name, Rad samt „Kein Rad“, draußen/Rolle,
+    löschen (nur nicht aus Strava). Schickt nur Geändertes; liegt die Fahrt auf Strava, ändert der
+    Server sie dort mit und meldet in `strava_update`, was daraus wurde.
+    **Windfarben:** Gegenwind `--rain`, Rückenwind `--border-strong`, auf Karte und Profil gleich.
+    Der **Verschleiß-Verlauf** (`components/wear-trace`, Logik in `models/wear-trace.ts`,
     getestet): gefahrene km gegen Verschleiß über die Distanz, schraffiert der Aufschlag
     (blau nur bei Regen, wie `wear-impact`). Liest `segment_extra_km` aus dem Backend und
     rechnet selbst nichts; endet auf gefahren + `extra_km`, also derselben Zahl wie der

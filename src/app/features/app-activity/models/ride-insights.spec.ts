@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { Activity } from '../../../shared/services/strava-service/strava-service';
 import {
+  averageSpeed,
   buildTally,
   formatDuration,
   groupByMonth,
   rideClock,
   rideWeather,
   routePath,
+  weatherSentence,
+  WET_MM_PER_HOUR,
 } from './ride-insights';
 
 function ride(overrides: Partial<Activity> = {}): Activity {
@@ -206,5 +209,51 @@ describe('formatDuration', () => {
     expect(formatDuration(5400)).toBe('1 h 30 min');
     expect(formatDuration(1800)).toBe('30 min');
     expect(formatDuration(null)).toBe('–');
+  });
+});
+
+describe('averageSpeed', () => {
+  it('rechnet mit der Fahrzeit', () => {
+    expect(averageSpeed(30, 3600, 5400)).toEqual({ kmh: 30, withPauses: false });
+  });
+
+  it('sagt ohne Fahrzeit, dass die Pausen mitzählen', () => {
+    expect(averageSpeed(30, null, 5400)).toEqual({ kmh: 20, withPauses: true });
+  });
+
+  it('behauptet ohne Strecke oder Zeit nichts', () => {
+    expect(averageSpeed(null, 3600, 3600)).toBeNull();
+    expect(averageSpeed(30, null, null)).toBeNull();
+  });
+});
+
+describe('weatherSentence', () => {
+  it('nennt Regen, Temperatur und Wind', () => {
+    expect(
+      weatherSentence({
+        precipitation: 4.8,
+        temperature: 21.2,
+        windSentence: '25 von 62 km gegen den Wind.',
+        avgHeadwind: 3,
+      }),
+    ).toBe('Regen 4,8 mm/h, 21 °C. 25 von 62 km gegen den Wind.');
+  });
+
+  it('zieht dieselbe Grenze wie die Regentropfen in der Fahrtenliste', () => {
+    const at = (precipitation: number) => weatherSentence({ precipitation, temperature: null });
+    expect(at(WET_MM_PER_HOUR)).toBe('Regen 0,2 mm/h.');
+    expect(at(0.1)).toBe('Kaum Regen.');
+    expect(at(0)).toBe('Trocken.');
+  });
+
+  it('nimmt bei grober Schätzung den Durchschnitt, ab 1 km/h', () => {
+    const wind = (avgHeadwind: number) =>
+      weatherSentence({ precipitation: 0, temperature: -0.3, avgHeadwind });
+    expect(wind(-8)).toBe('Trocken, 0 °C. Im Schnitt 8 km/h Rückenwind.');
+    expect(wind(0.4)).toBe('Trocken, 0 °C.');
+  });
+
+  it('bleibt ohne Wetterdaten weg', () => {
+    expect(weatherSentence({ precipitation: null, temperature: null })).toBeNull();
   });
 });

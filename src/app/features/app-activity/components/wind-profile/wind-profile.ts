@@ -115,9 +115,9 @@ export class WindProfile {
 
   private fill(value: number | null, intensity: number): string {
     if (value == null) return 'var(--border)';
-    const base =
-      this.mode() === 'rain' ? 'var(--rain)' : value >= 0 ? 'var(--critical)' : 'var(--ok)';
-    return `color-mix(in srgb, ${base} ${Math.round(25 + intensity * 75)}%, var(--muted))`;
+    // Rückenwind ist grau wie auf der Karte; dass er schiebt, sagt schon die Seite der Nulllinie.
+    const base = value >= 0 ? 'var(--rain)' : 'var(--border-strong)';
+    return `color-mix(in srgb, ${base} ${Math.round(25 + intensity * 75)}%, var(--border-strong))`;
   }
 
   onPointer(event: PointerEvent, plot: HTMLElement): void {

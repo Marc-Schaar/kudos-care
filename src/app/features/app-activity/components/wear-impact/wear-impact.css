@@ -5,69 +5,35 @@
   container-type: inline-size;
 }
 
-/* ── Die Rechnung ──────────────────────────────────────────────────────────────
-   Dieselbe Strecke zweimal auf einer Achse: einmal gefahren, einmal verschlissen. */
+/* ── Der Satz und die drei Teile ───────────────────────────────────────────── */
 
-.sum {
-  display: grid;
-  gap: 0.6rem;
-}
-
-.sum-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 0.15rem 1rem;
-}
-
-.sum-row dt {
-  font-size: var(--t-sm);
-  color: var(--muted);
-}
-
-.sum-bar {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  display: flex;
-  height: 1.25rem;
-}
-
-.sum-km {
-  grid-column: 2;
-  grid-row: 1;
-  font-size: var(--t-lg);
-  font-weight: 500;
-  text-align: right;
-}
-
-@container (min-width: 30rem) {
-  .sum-row {
-    grid-template-columns: 7rem minmax(0, 1fr) 6.5rem;
-  }
-
-  .sum-bar {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .sum-km {
-    grid-column: 3;
-  }
-}
-
-.why {
-  margin-top: 0.5rem;
+.finding {
   max-width: 60ch;
+  font-size: var(--t-md);
+  line-height: 1.45;
+}
+
+.parts.top {
+  gap: 0;
+  margin-top: 0.5rem;
+}
+
+.parts.top .part {
+  padding: 0.6rem 0;
+}
+
+.parts.top .part + .part {
+  border-top: 1px solid var(--border);
+}
+
+.parts.top .part-share {
+  color: var(--text);
 }
 
 /* ── Der Maßstab ───────────────────────────────────────────────────────────────
    --base: wo „gefahren" endet, gleich für jede Zeile. Jeder Balken trägt an dieser Stelle
    eine Marke; untereinander lesen sie sich als eine Linie, ohne durch die Teilezeilen zu
    laufen. Der Aufschlag rechts davon ist der Überstand. */
-
-.scale {
-  margin-top: 1.5rem;
-}
 
 .ridden {
   position: relative;
@@ -157,7 +123,7 @@
   --hatch: var(--rain);
 }
 
-/* Der eine Moment der Seite: der Aufschlag wächst aus der Linie heraus. */
+/* Beim Aufklappen: der Aufschlag wächst aus der Linie heraus. */
 @media (prefers-reduced-motion: no-preference) {
   .extra {
     animation: grow 0.6s var(--ease-out) both;

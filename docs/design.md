@@ -50,7 +50,7 @@ Jede Farbe hat genau eine Aufgabe.
 | --- | --- | --- |
 | `--accent` (Lime) | die eine Hauptaktion einer Ansicht, „hier bist du“, Fokus | Erfolg, Zierde, einzelne Wörter |
 | `--ok` `--warn` `--critical` | Zustand von Teilen und Pflege | Wind, Löschen als Zierde, Diagramme ohne Status |
-| `--rain` (Blau) | Wetter | Links, Hinweise |
+| `--rain` (Blau) | Wetter: Regen, Gegenwind (Rückenwind ist `--border-strong`) | Links, Hinweise |
 | `--muted` | Nebensätze, Beschriftungen | Text, den man zum Handeln braucht |
 | `--border-strong` | Linien, die man auch ohne Text lesen muss | normale Rahmen |
 
@@ -401,8 +401,6 @@ Nicht als Vorbild nehmen. Wer die Datei ohnehin umbaut, räumt sie mit auf.
   `login-link.css`, `strava-callback.css`, `legal-page.css`.
 - Einzelnes Lime-Wort in den Überschriften der Anmeldung (`title-accent`); die Anmeldung hat
   eigene Knöpfe und Felder statt `g-*`.
-- Wind in Rot und Grün auf der Karte (`map.ts`). Ziel, Paket 2: Gegenwind `--rain`, Rückenwind
-  grau.
 - „Regal“ in mehreren Texten (Paket 4).
 
 ## 16. Neues Feature: so vorgehen

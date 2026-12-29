@@ -21,15 +21,18 @@ import {
   CategoryScale,
   Tooltip,
 } from 'chart.js';
-import { ActivityDetailModel, IndoorMount } from '../../models/activity-detail-model';
-import { RideSummary } from '../../models/ride-summary';
+import { ActivityDetailModel } from '../../models/activity-detail-model';
 import { WearImpactResponse } from '../../models/wear-impact';
 import { WeatherTimeline } from '../../models/weather-timeline';
 import { Map } from '../map/map';
-import { AbsPipe } from '../../../../shared/pipes/abs/abs-pipe';
-import { HeadwindLabelPipe } from '../../pipes/headwind-label/headwind-label-pipe';
 import { Icon } from '../../../../shared/components/icon/icon';
-import { formatDuration, mean } from '../../models/ride-insights';
+import {
+  averageSpeed,
+  formatDuration,
+  mean,
+  weatherSentence,
+  WET_MM_PER_HOUR,
+} from '../../models/ride-insights';
 import {
   hasProfileData,
   profileSegments,
@@ -43,38 +46,38 @@ import { WearTrace } from '../wear-trace/wear-trace';
 import { AeroCard } from '../aero-card/aero-card';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
-import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
 import { StravaService } from '../../../../shared/services/strava-service/strava-service';
 import {
   LoadError,
   LoadFailure,
   loadFailure,
 } from '../../../../shared/components/load-error/load-error';
-import { ConfirmAction } from '../../../../shared/components/confirm-action/confirm-action';
+import { RideEditSheet } from '../ride-edit-sheet/ride-edit-sheet';
 
 Chart.register(LineController, LineElement, PointElement, LinearScale, CategoryScale, Tooltip);
 
 type MapMode = 'wind' | 'rain';
 
 const SOURCE_TEXT: Record<string, string> = {
-  strava: 'Von Strava',
-  recorder: 'Mit dem Radcomputer aufgezeichnet',
-  file: 'Aus einer Datei importiert',
-  manual: 'Von Hand eingetragen',
+  strava: 'von Strava',
+  recorder: 'mit dem Radcomputer aufgezeichnet',
+  file: 'aus einer Datei importiert',
+  manual: 'von Hand eingetragen',
 };
+
+/** Warum statt der Zahlen zum Verschleiß etwas anderes dasteht. */
+type WearProblem = 'pro' | 'no_parts' | 'failed';
 
 @Component({
   selector: 'app-activity-detail',
   imports: [
-    ConfirmAction,
+    RideEditSheet,
     LoadError,
     Map,
     WindProfile,
     WearImpact,
     WearTrace,
     AeroCard,
-    AbsPipe,
-    HeadwindLabelPipe,
     DatePipe,
     DecimalPipe,
     Icon,
@@ -115,10 +118,10 @@ export class ActivityDetail implements OnInit {
   public hasProfile = computed(() => hasProfileData(this.profileRows(), this.mapMode()));
 
   /**
-   * Der Befund-Satz unter dem Titel. Nur bei abschnittsgenauen Daten: die grobe
+   * Wie viel der Strecke gegen den Wind ging, für die Wetterzeile. Nur bei abschnittsgenauen Daten: die grobe
    * Start-Ziel-Schätzung kennt nur eine Richtung und würde "42 von 42 km" behaupten.
    */
-  public verdict = computed(() => {
+  private verdict = computed(() => {
     if (this.windSource() !== 'stream') return null;
     const verdict = windVerdict(this.profileRows());
     return verdict ? verdictSentence(verdict) : null;
@@ -138,28 +141,51 @@ export class ActivityDetail implements OnInit {
     ),
   );
 
-  /** Das Wetter der Fahrt als zwei Zahlen für die Kopfzeile. */
-  public climate = computed(() => {
+  private precipitation = computed(() => {
     const data = this.activityService.activityData();
-    const weather = data?.weather_timeline;
-    return {
-      temperature: mean(weather?.temperature_2m),
-      precipitation: data?.ride_precipitation ?? mean(weather?.precipitation),
-    };
+    return data?.ride_precipitation ?? mean(data?.weather_timeline?.precipitation);
+  });
+
+  public wet = computed(() => (this.precipitation() ?? 0) >= WET_MM_PER_HOUR);
+
+  /** Das Wetter in einem Satz; `null` auf der Rolle und ohne Wetterdaten. */
+  public weather = computed(() => {
+    const data = this.activityService.activityData();
+    if (!data || data.indoor) return null;
+    return weatherSentence({
+      precipitation: this.precipitation(),
+      temperature: mean(data.weather_timeline?.temperature_2m),
+      windSentence: this.verdict(),
+      avgHeadwind: data.weather_timeline?.avg_headwind,
+    });
+  });
+
+  public speed = computed(() => {
+    const data = this.activityService.activityData();
+    return averageSpeed(data?.distance_km, data?.moving_time, data?.elapsed_time);
+  });
+
+  /** Gesamtdauer, wenn sie mindestens eine Minute über der Fahrzeit liegt. */
+  public withPauses = computed(() => {
+    const data = this.activityService.activityData();
+    const { moving_time: moving, elapsed_time: elapsed } = data ?? {};
+    return moving && elapsed && elapsed - moving >= 60 ? elapsed : null;
   });
 
   private activityId: number | null = null;
   /** Für Karten, die selbst laden (Aerodynamik). */
   public readonly rideId = signal<number | null>(null);
-  public rideSummary = signal<RideSummary | null>(null);
-  public rideSummaryLoading = signal(false);
-  public rideSummaryError = signal<string | null>(null);
-
   public wearImpact = signal<WearImpactResponse | null>(null);
   public wearImpactLoading = signal(false);
-  public wearImpactError = signal<string | null>(null);
-  /** Die Zahlen gehören zu Pro und der Nutzer hat es nicht. */
-  public wearNeedsPro = signal(false);
+  public wearProblem = signal<WearProblem | null>(null);
+  /** Alle Bereiche und der Verlauf, eingeklappt bis jemand danach fragt. */
+  public allParts = signal(false);
+
+  /** Kudo schreibt gerade bzw. ist an dieser Fahrt gescheitert. Die Zahlen bleiben stehen. */
+  public explaining = signal(false);
+  public explainFailed = signal(false);
+
+  public editing = signal(false);
 
   private climateChart: Chart | undefined;
 
@@ -189,25 +215,20 @@ export class ActivityDetail implements OnInit {
       this.error.set(null);
       // Der Dienst hält die zuletzt geöffnete Fahrt: lädt diese nicht, stünde sonst die alte da.
       this.activityService.activityData.set(null);
-      this.rideSummary.set(null);
-      this.rideSummaryError.set(null);
-      this.wearImpact.set(null);
-      this.wearImpactError.set(null);
-      this.wearNeedsPro.set(false);
+      this.allParts.set(false);
+      this.editing.set(false);
       this.activeSegment.set(null);
-      this.wearImpactLoading.set(false);
       this.getActivityDetail(id);
       this.loadWearNumbers(id);
     });
   }
 
-  // ── Herkunft, Upload zu Strava, Löschen ─────────────────────────────────────
+  // ── Herkunft, Upload zu Strava, Bearbeiten ──────────────────────────────────
   private readonly kudos = inject(StravaService);
-  private readonly notifications = inject(NotificationService);
   public uploadBusy = signal(false);
 
   public sourceText(source: string | undefined): string {
-    return SOURCE_TEXT[source ?? 'strava'] ?? 'Von Strava';
+    return SOURCE_TEXT[source ?? 'strava'] ?? 'von Strava';
   }
 
   /** Stravas API Policy §5.3: keine KI auf Strava-Daten, auch nicht mit Einwilligung. */
@@ -221,28 +242,19 @@ export class ActivityDetail implements OnInit {
     return device && /^garmin\b/i.test(device) ? device : null;
   }
 
-  public indoorBusy = signal(false);
+  /** Name, Rad oder Rolle geändert: Kennzahlen, Wetter und Verschleiß können andere sein. */
+  public onEdited() {
+    this.editing.set(false);
+    this.reload();
+  }
 
-  /** Strava kennt nur „auf der Rolle“, nicht den Aufbau: darum lässt es sich hier ändern. */
-  public setIndoor(event: Event) {
-    const select = event.target as HTMLSelectElement;
-    const id = this.activityId;
-    if (id == null) return;
-    this.indoorBusy.set(true);
-    this.activityService.setIndoor(id, select.value as IndoorMount).subscribe({
-      next: () => {
-        this.indoorBusy.set(false);
-        if (this.activityId !== id) return;
-        this.rideSummary.set(null);
-        this.wearImpact.set(null);
-        this.getActivityDetail(id);
-        this.loadWearNumbers(id);
-      },
-      error: () => {
-        this.indoorBusy.set(false);
-        select.value = this.activityService.activityData()?.indoor ?? '';
-      },
-    });
+  public onDeleted() {
+    this.editing.set(false);
+    this.nav.goTo(this.nav.to.activities());
+  }
+
+  public showsUpload(data: ActivityDetailModel): boolean {
+    return ['pending', 'processing', 'failed'].includes(data.strava_upload?.status ?? '');
   }
 
   public retryUpload() {
@@ -260,62 +272,33 @@ export class ActivityDetail implements OnInit {
     });
   }
 
-  public deleteRide() {
-    if (this.activityId == null) return;
-    this.kudos.deleteRide(this.activityId).subscribe({
+  /** Kudos Text zur Fahrt und ihrem Verschleiß; die Zahlen darüber stehen schon. */
+  public explain(refresh = false) {
+    const id = this.activityId;
+    if (id == null || this.explaining()) return;
+    this.explaining.set(true);
+    this.explainFailed.set(false);
+    this.activityService.getWearImpact(id, refresh).subscribe({
       next: (res) => {
-        this.notifications.show(
-          res.still_on_strava
-            ? 'Fahrt gelöscht. Auf Strava liegt sie noch und käme beim nächsten Abgleich zurück.'
-            : 'Fahrt gelöscht.',
-          'success',
-        );
-        this.nav.goTo(this.nav.to.activities());
-      },
-    });
-  }
-
-  public loadRideSummary(refresh = false) {
-    if (this.activityId == null || this.rideSummaryLoading()) return;
-    this.rideSummaryLoading.set(true);
-    this.rideSummaryError.set(null);
-    this.activityService.getRideSummary(this.activityId, refresh).subscribe({
-      next: (res) => {
-        this.rideSummaryLoading.set(false);
-        this.rideSummary.set(res);
-      },
-      error: (err) => {
-        this.rideSummaryLoading.set(false);
-        this.rideSummaryError.set(
-          err?.error?.error ?? 'KI-Auswertung konnte nicht geladen werden.',
-        );
-      },
-    });
-  }
-
-  public loadWearImpact(refresh = false) {
-    if (this.activityId == null || this.wearImpactLoading()) return;
-    this.wearImpactLoading.set(true);
-    this.wearImpactError.set(null);
-    this.activityService.getWearImpact(this.activityId, refresh).subscribe({
-      next: (res) => {
-        this.wearImpactLoading.set(false);
+        if (this.activityId !== id) return;
+        this.explaining.set(false);
         this.wearImpact.set(res);
       },
-      error: (err) => {
-        this.wearImpactLoading.set(false);
-        this.wearImpactError.set(
-          err?.error?.error ?? 'Verschleiß-Auswertung konnte nicht geladen werden.',
-        );
+      error: () => {
+        if (this.activityId !== id) return;
+        this.explaining.set(false);
+        this.explainFailed.set(true);
       },
     });
   }
 
-  /**
-   * Die Rechnung steht oben auf der Seite und lädt deshalb von selbst. Ohne Pro steht dort der
-   * Weg zur Pro-Seite, bei jedem anderen Fehler bleibt der Knopf zum Nachladen.
-   */
-  private loadWearNumbers(id: number) {
+  /** Die Zahlen laden von selbst. Fehlen sie, steht der Grund da und was man tun kann. */
+  public loadWearNumbers(id = this.activityId) {
+    if (id == null) return;
+    this.wearImpact.set(null);
+    this.wearProblem.set(null);
+    this.explaining.set(false);
+    this.explainFailed.set(false);
     this.wearImpactLoading.set(true);
     this.activityService.getWearNumbers(id).subscribe({
       next: (res) => {
@@ -326,7 +309,10 @@ export class ActivityDetail implements OnInit {
       error: (err) => {
         if (this.activityId !== id) return;
         this.wearImpactLoading.set(false);
-        this.wearNeedsPro.set(err?.error?.code === 'pro_required');
+        const code = err?.error?.code;
+        this.wearProblem.set(
+          code === 'pro_required' ? 'pro' : code === 'no_data' ? 'no_parts' : 'failed',
+        );
       },
     });
   }
@@ -427,6 +413,10 @@ export class ActivityDetail implements OnInit {
         },
       },
     };
+  }
+
+  public allPartsLabel(count: number): string {
+    return count === 1 ? 'Das eine Teil im Einzelnen' : `Alle ${count} Teile`;
   }
 
   public formatDuration = formatDuration;

@@ -1,6 +1,6 @@
 # Plan: Oberfläche umbauen
 
-Stand: 29. Dezember 2026. Paket 1 gebaut, 2 bis 5 offen.
+Stand: 29. Dezember 2026. Paket 1 und 2 gebaut, 3 bis 5 offen.
 
 - Befund mit Screenshots: [ux-audit.html](ux-audit.html)
 - Zielbild je Seite, mit nummerierten Anmerkungen: [ux-wireframe.html](ux-wireframe.html)
@@ -17,6 +17,9 @@ behauptet nichts, was sie nicht weiß, und nennt jede Sache überall gleich.
 - Farben, Schriften und Materialien bleiben. Es ändern sich Aufbau, Reihenfolge und Texte.
 - Verschleiß-Rechnung, Ampel-Grenzen und Mails bleiben unberührt.
 - Fünf Pakete, jedes für sich auslieferbar.
+- **E1, ein KI-Text je Fahrt:** ein Knopf, der Text beschreibt Fahrt und Verschleiß zusammen.
+- Änderungen an einer Fahrt, die auf Strava liegt, gehen auch dorthin.
+- Gegenwind blau, Rückenwind grau. Leistung nur, wenn sie gemessen ist.
 
 ## Offen: deine Entscheidung
 
@@ -24,7 +27,6 @@ Zu jeder Frage steht der Vorschlag, nach dem das Wireframe gezeichnet ist.
 
 | # | Frage | Vorschlag | Nötig vor |
 | --- | --- | --- | --- |
-| E1 | Zwei KI-Texte je Fahrt („Erklären lassen“ und „Kudos Auswertung“) oder einer? | Einer, die Erklärung zum Verschleiß. Die Auswertung wiederholt Zahlen, die darüber stehen. | Paket 2 |
 | E2 | Balken „jetzt bis nächste Fahrt“ in der Werkstatt (`reach-list`) streichen? | Ja. Sie zeigen den Rest, das Lineal daneben den Verbrauch; zusammen liest man sie falsch. | Paket 3 |
 | E3 | „Mein Rad“ aus der Navigation nehmen? | Ja, vier Ziele: Start, Fahrten, Räder, Radcomputer. Bei einem Rad führt „Räder“ direkt dorthin. | Paket 5 |
 | E4 | Nach dem Wetter erst fragen, wenn die erste Fahrt da ist? | Ja, aber erst, wenn alte Fahrten nach dem Zustimmen von selbst nachgerechnet werden. | Paket 5 |
@@ -34,7 +36,7 @@ Zu jeder Frage steht der Vorschlag, nach dem das Wireframe gezeichnet ist.
 | Paket | Ergebnis | Frontend | Backend | Umfang |
 | --- | --- | --- | --- | --- |
 | 1 Falsche Aussagen abstellen (gebaut) | Ausfälle sehen nicht mehr aus wie „alles gut“ | ja | – | klein |
-| 2 Fahrt-Seite | Kennzahlen oben, Verschleiß als Satz, Rad änderbar | ja | drei Felder | mittel |
+| 2 Fahrt-Seite (gebaut) | Kennzahlen oben, Verschleiß als Satz, Rad änderbar | ja | drei Felder | mittel |
 | 3 Start, Werkstatt, Teil-Blatt | eine Aufgabenliste mit Knopf je Zeile | ja | – | groß |
 | 4 Teile und Räder beim Namen | Filter nach Rad, vollständiger Keller, lesbarer Verlauf | ja | Verlauf | mittel |
 | 5 Einstieg | Konto anlegen ohne Umweg, Frage zur richtigen Zeit | ja | Nachrechnen | mittel |

@@ -49,13 +49,11 @@ export class Map implements AfterViewInit, OnDestroy {
   private pendingData: WindSegmentCollection | null = null;
 
   /**
-   * Farben aus den globalen Design-Tokens statt hartkodiert, damit Karte und
-   * Charts dieselbe Ampel sprechen.
+   * Farben aus den globalen Design-Tokens. Keine Ampelfarben: Wind ist kein Zustand eines Teils.
    */
   private readonly colors = {
-    ok: this.cssVar('--ok', '#4ade80'),
-    critical: this.cssVar('--critical', '#f43f5e'),
-    muted: this.cssVar('--muted', '#8a8e9d'),
+    /** Rückenwind, trocken: mittleres Grau, das sich in beiden Themes vom Blau absetzt. */
+    neutral: this.cssVar('--border-strong', '#6b7080'),
     rain: this.cssVar('--rain', '#38bdf8'),
     text: this.cssVar('--text', '#e8e9ec'),
   };
@@ -228,7 +226,7 @@ export class Map implements AfterViewInit, OnDestroy {
     this.fitBoundsToSegments(data);
   }
 
-  /** Grün = Rückenwind, Grau = neutral, Rot = Gegenwind — relativ zum Maximum der Fahrt. */
+  /** Grau = kein Gegenwind, Blau = stärkster Gegenwind dieser Fahrt. Rückenwind bleibt grau. */
   private windLineColorExpression(maxAbs: number): maplibregl.ExpressionSpecification {
     // Ohne Wind gäbe es keine Spanne zum Interpolieren; 1 km/h hält die Skala gültig.
     const span = maxAbs > 0 ? maxAbs : 1;
@@ -236,12 +234,10 @@ export class Map implements AfterViewInit, OnDestroy {
       'interpolate',
       ['linear'],
       ['coalesce', ['get', 'headwind'], 0],
-      -span,
-      this.colors.ok,
       0,
-      this.colors.muted,
+      this.colors.neutral,
       span,
-      this.colors.critical,
+      this.colors.rain,
     ];
   }
 
@@ -253,7 +249,7 @@ export class Map implements AfterViewInit, OnDestroy {
       ['linear'],
       ['coalesce', ['get', 'precipitation'], 0],
       0,
-      this.colors.muted,
+      this.colors.neutral,
       span,
       this.colors.rain,
     ];
