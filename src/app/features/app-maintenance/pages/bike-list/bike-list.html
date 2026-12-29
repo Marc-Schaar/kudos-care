@@ -7,7 +7,14 @@
     </button>
   </header>
 
-  @if (loading()) {
+  @if (failed()) {
+    <app-load-error
+      class="garage"
+      title="Deine Räder ließen sich nicht laden."
+      [busy]="loading()"
+      (retry)="load()"
+    />
+  } @else if (loading()) {
     <div class="garage">
       <app-skeleton [count]="2" height="15rem" />
     </div>

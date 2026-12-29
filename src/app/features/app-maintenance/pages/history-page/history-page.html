@@ -24,10 +24,7 @@
   </div>
 
   @if (failed()) {
-    <div class="g-note warn first">
-      Der Verlauf ließ sich nicht laden.
-      <button type="button" class="g-link-btn" (click)="load()">Noch einmal versuchen</button>
-    </div>
+    <app-load-error class="first" title="Der Verlauf ließ sich nicht laden." (retry)="load()" />
   } @else if (events() === null) {
     <app-skeleton class="first" [count]="4" height="56px" />
   } @else if (months().length === 0) {

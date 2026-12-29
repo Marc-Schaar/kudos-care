@@ -20,6 +20,11 @@ function subject(amount: number): string {
   return amount === 1 ? 'Eine Sache' : `${amount} Dinge`;
 }
 
+function names(entries: BikeDue[], and = ' und '): string {
+  const all = entries.map((entry) => entry.bike.name);
+  return [all.slice(0, -1).join(', '), all.at(-1)].filter(Boolean).join(and);
+}
+
 /** "Kette, noch 709 km" oder nur "Kette", wenn es keine Grenze gibt, gegen die man misst. */
 function describe(item: DueItem): string {
   return item.remaining ? `${item.title}, ${item.remaining}` : item.title;
@@ -29,8 +34,19 @@ function describe(item: DueItem): string {
  * Der eine Satz oben auf der Startseite. Er beantwortet die Frage, wegen der man die App öffnet,
  * bevor man eine Zahl lesen muss, und zählt Dinge statt Räder: vorher stand hier "1 überfällig",
  * während die Rad-Seite daneben "6 überfällig" meldete.
+ *
+ * `missing` sind Räder, deren Stand nicht geladen hat. Dann spricht der Satz nicht mehr von
+ * "deinen Rädern", sondern nennt die, von denen er etwas weiß.
  */
-export function buildVerdict(entries: BikeDue[]): Verdict {
+export function buildVerdict(entries: BikeDue[], missing = 0): Verdict {
+  if (entries.length === 0 && missing > 0) {
+    return {
+      headline: 'Deine Räder ließen sich nicht laden.',
+      lead: 'Ob etwas ansteht, lässt sich deshalb gerade nicht sagen.',
+      tone: 'unknown',
+    };
+  }
+
   if (entries.length === 0) {
     return {
       headline: 'Noch kein Rad in der Garage.',
@@ -45,7 +61,9 @@ export function buildVerdict(entries: BikeDue[]): Verdict {
       headline:
         entries.length === 1
           ? `${entries[0].bike.name} ist noch nicht eingerichtet.`
-          : 'Deine Räder sind noch nicht eingerichtet.',
+          : missing > 0
+            ? `${names(entries)} sind noch nicht eingerichtet.`
+            : 'Deine Räder sind noch nicht eingerichtet.',
       lead: 'Trag die Teile ein, dann rechnet Kudos Care mit.',
       tone: 'unknown',
     };
@@ -67,7 +85,8 @@ export function buildVerdict(entries: BikeDue[]): Verdict {
     const bikes = affected('critical');
     const verb = critical === 1 ? 'ist' : 'sind';
     const place = bikes.length === 1 ? ` am ${bikes[0].bike.name}` : '';
-    const more = warn > 0 ? ` Dazu ${warn === 1 ? 'eine Sache' : `${warn} Dinge`} bald fällig.` : '';
+    const more =
+      warn > 0 ? ` Dazu ${warn === 1 ? 'eine Sache' : `${warn} Dinge`} bald fällig.` : '';
     return {
       headline: `${subject(critical)}${place} ${verb} überfällig.`,
       lead: `Zuerst${where}: ${describe(first.item)}.${more}`,
@@ -92,7 +111,9 @@ export function buildVerdict(entries: BikeDue[]): Verdict {
     headline:
       withParts.length === 1
         ? `Am ${withParts[0].bike.name} ist alles in Ordnung.`
-        : 'An deinen Rädern ist alles in Ordnung.',
+        : missing > 0
+          ? `Am ${names(withParts, ' und am ')} ist alles in Ordnung.`
+          : 'An deinen Rädern ist alles in Ordnung.',
     lead: next
       ? `Als Nächstes${where}: ${describe(next.item)}.`
       : 'Für die eingetragenen Teile ist noch keine Lebensdauer hinterlegt.',

@@ -170,7 +170,7 @@ export class StravaService {
   public triggerSync() {
     return this.http.post<{ status: string }>(`${this.baseUrl}/strava/sync/`, {}).pipe(
       tap(() => {
-        this.notificationService.show('Synchronisierung gestartet…', 'info');
+        this.notificationService.show('Abgleich mit Strava gestartet.', 'info');
         this.startPolling();
       }),
     );
@@ -186,7 +186,7 @@ export class StravaService {
     return this.fetchSyncStatus().pipe(
       tap((res) => {
         if (res.sync_status === 'running') {
-          this.notificationService.show('Synchronisierung läuft im Hintergrund…', 'info');
+          this.notificationService.show('Der Abgleich mit Strava läuft im Hintergrund.', 'info');
           this.startPolling();
         }
       }),
@@ -225,7 +225,13 @@ export class StravaService {
             `Synchronisierung abgeschlossen (${res.last_sync_count ?? 0} Aktivitäten)`,
             'success',
           );
-          this.fetchActivities().subscribe();
+          this.fetchActivities().subscribe({
+            error: () =>
+              this.notificationService.show(
+                'Abgeglichen, aber die Fahrten ließen sich nicht neu laden.',
+                'error',
+              ),
+          });
         } else if (res.sync_status === 'error') {
           this.notificationService.show(
             res.sync_error || 'Synchronisierung fehlgeschlagen',
@@ -467,12 +473,11 @@ export class StravaService {
     }>(`${this.baseUrl}/activities/${activityId}/`, { context });
   }
 
+  /** Leise: wer die Fahrten zeigt, zeigt auch, dass sie nicht laden (`app-load-error`). */
   public fetchActivities() {
-    return this.http.get<Activity[]>(`${this.baseUrl}/activities/`).pipe(
-      tap((res) => {
-        this.activities.set(res);
-      }),
-    );
+    return this.http
+      .get<Activity[]>(`${this.baseUrl}/activities/`, { context: quiet() })
+      .pipe(tap((res) => this.activities.set(res)));
   }
 
   public logout() {

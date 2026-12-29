@@ -1,0 +1,426 @@
+# Design: wie Kudos Care aussieht, funktioniert und spricht
+
+Lies diese Datei, bevor du eine Oberfläche baust oder änderst. Sie gilt für alles nach dem
+Login (`g-*`). Die Landing-Page und der Radcomputer haben eigene Regeln, siehe
+[Abgrenzung](#abgrenzung).
+
+- **Werte** (Farben, Größen, Schatten) stehen nur in `src/styles.css`, die Klassen in
+  `src/app/features/app-maintenance/garage.css`. Hier steht, wann man was nimmt.
+- **Zielbild je Seite:** [plaene/ux-wireframe.html](plaene/ux-wireframe.html), im Browser öffnen.
+- **Reihenfolge des Umbaus:** [plaene/ux-umbau.md](plaene/ux-umbau.md).
+- Was mit **Ziel, Paket n** markiert ist, gibt es im Code noch nicht. Baut ein neues Feature
+  darauf auf, erst dieses Paket umsetzen oder mit den heutigen Bausteinen auskommen, nichts
+  Drittes erfinden.
+
+## 1. Worum es geht
+
+Jemand öffnet die App kurz vor oder nach einer Fahrt, oft am Handy, und will wissen: **Muss ich
+etwas tun?** Alles andere ist zweitrangig. Daraus folgt:
+
+1. **Erst die Antwort, dann die Zahl, dann die Herleitung.** „2 Dinge am Grizl sind überfällig.“
+   steht über „Kette, 398 km drüber“, und das über „gefahren 2.340 km, mit Wetter 2.898 km“.
+2. **Eine Seite beantwortet eine Frage.** Was nicht dazu beiträgt, gehört auf eine andere Seite
+   oder hinter „Alle 26 Teile“.
+3. **Eine Sache steht an einer Stelle.** Dieselbe Aufgabe nicht im Satz, in der Liste und in der
+   Prognose wiederholen.
+4. **Behaupte nur, was du weißt.** „Alles in Ordnung“, „Noch keine Fahrten“ und „kein Aufschlag“
+   sind Aussagen. Sie stehen erst da, wenn die Daten sie belegen.
+5. **Verschleiß und Fälligkeit rechnet nur der Server.** Der Client sortiert, formatiert und
+   formuliert.
+
+| Seite | Frage |
+| --- | --- |
+| Start | Muss ich etwas tun? |
+| Fahrten | Was bin ich gefahren, und mit welchem Rad? |
+| Fahrt | Wie war die Fahrt, und was hat sie die Teile gekostet? |
+| Rad: Showroom | Wie steht das Rad da, und wie war sein Jahr? |
+| Rad: Werkstatt | Was ist zu tun, und wo mache ich es? |
+| Teil-Blatt | Wie lange hält das Teil noch, und was mache ich jetzt damit? |
+| Keller | Was habe ich noch liegen? |
+| Verlauf | Wann habe ich das zuletzt gemacht? |
+
+Eine neue Seite braucht zuerst so eine Frage. Beantwortet eine vorhandene Seite sie schon, wird
+es ein Abschnitt dort.
+
+## 2. Farbe
+
+Jede Farbe hat genau eine Aufgabe.
+
+| Token | Aufgabe | Nie für |
+| --- | --- | --- |
+| `--accent` (Lime) | die eine Hauptaktion einer Ansicht, „hier bist du“, Fokus | Erfolg, Zierde, einzelne Wörter |
+| `--ok` `--warn` `--critical` | Zustand von Teilen und Pflege | Wind, Löschen als Zierde, Diagramme ohne Status |
+| `--rain` (Blau) | Wetter | Links, Hinweise |
+| `--muted` | Nebensätze, Beschriftungen | Text, den man zum Handeln braucht |
+| `--border-strong` | Linien, die man auch ohne Text lesen muss | normale Rahmen |
+
+- Eine Ansicht hat **höchstens einen** Lime-Knopf. Ist nichts zu tun, hat sie keinen.
+- Zustand ist immer **Form und Farbe**: Kreis in Ordnung, Dreieck bald fällig, Raute überfällig,
+  Ring keine Daten. `.g-dot` und `.g-pill` liefern beides über `item.status | warnClass`.
+- Text auf Lime oder Ampelflächen nimmt `--accent-ink`, nie `#fff`.
+- Keine festen Farbwerte in Komponenten. Abstufungen über `color-mix()` aus einem Token.
+- Dunkel ist die Vorgabe, hell folgt dem System. Beide immer ansehen.
+- Glow (`--glow-*`, `--text-glow-*`) gibt es nur an Status und Hauptaktion. Diese Tokens nie auf
+  `none` setzen: sie stehen in Schatten-Listen, dort macht `none` die ganze Regel ungültig.
+
+## 3. Material
+
+Drei Materialien, jedes mit einer Bedeutung.
+
+| Material | Klasse | Bedeutung |
+| --- | --- | --- |
+| Graphit | `.g-card`, `.g-tile`, `.g-btn` | das Rad und seine Daten; Tasten geben beim Drücken nach |
+| Zeichenpapier | `.g-paper` | **nur Aufgaben.** Der Zettel „Zu tun“, sonst nichts |
+| Eingelassen | `.g-input`, `.g-seg`, Lineal | Vertiefung: hier legt man etwas hinein oder liest etwas ab |
+
+`.g-paper` ist in beiden Modi hell und setzt eigene Tokens. Inhalte darin brauchen keine
+Sonderregeln, solange sie Tokens benutzen. Höchstens ein Zettel je Seite.
+
+Karten nicht ineinander schachteln. Eine Karte fasst Gleichartiges zusammen; ein einzelner Satz
+braucht keine.
+
+## 4. Schrift und Zahlen
+
+- **Barlow** für Text, **Barlow Condensed** für Überschriften, **DM Mono** nur für Zahlen
+  (`.g-num`). Kein Fließtext in Mono.
+- Größen nur aus der Skala `--t-xs` bis `--t-3xl`. Nichts unter 12 px. Eingabefelder 16 px, sonst
+  zoomt iOS hinein.
+- Überschriften in normaler Schreibung. Keine Großbuchstaben-Etiketten, keine kleine Zeile über
+  der Überschrift, kein einzelnes farbiges Wort darin.
+- Text höchstens etwa 70 Zeichen breit (`.g-lead`, `.g-text` können das schon).
+
+| Klasse | Wofür | Je Seite |
+| --- | --- | --- |
+| `.g-verdict` | der Befund, der die Seite trägt | höchstens einmal |
+| `.g-title` | Seitentitel, `h1` | einmal, wenn es keinen Befund gibt |
+| `.g-lead` | ein Satz direkt darunter | höchstens einmal |
+| `.g-section-title` | Abschnitt, `h2` | nach Bedarf |
+| `.g-row-title` / `.g-row-sub` | Zeile / Kleinzeile | je Zeile |
+| `.g-hint` | Erklärung zu einem Element | sparsam |
+
+**Zahlen**
+
+- Deutsch: `{{ km | number: '1.0-0' }} km` oder `{{ km | km }}`. Tausenderpunkt, Dezimalkomma.
+- Zahl und Einheit nie trennen: `&nbsp;` oder `white-space: nowrap`.
+- Ganze Kilometer bei Verschleiß, eine Nachkommastelle bei einer Fahrt.
+- Fahrtzeiten immer mit `| date: '…' : 'UTC'`. Der Server schickt Ortszeit, die als UTC
+  beschriftet ist. Ohne `'UTC'` verschiebt sich die Uhrzeit.
+- Eine Zahl ohne Zeitraum oder Bezug sagt nichts: „Seit September: 31 Fahrten“, nicht „31 Fahrten“.
+
+## 5. Abstände und Breiten
+
+- Seite ist `.g-page` (Breite, Rand und Einblendung sind geregelt), Abschnitt ist `.g-section`.
+- Seitenrand ist `--gutter`. Was fest am Bildschirmrand klebt, rechnet `env(safe-area-inset-*)`
+  selbst ein.
+- Radien: `--r-s` Kleines, `--r-m` Knöpfe und Felder, `--r-l` Karten.
+- Erst das Handy bauen, dann mit `min-width` erweitern. Vorhandene Stufen benutzen:
+
+| ab | was sich ändert |
+| --- | --- |
+| 640 / 720 px | Nebenwerte erscheinen, zwei Kacheln nebeneinander |
+| 960 px | Navigation wandert vom unteren Rand in die Seitenleiste |
+| 1160 px | `.g-split` wird zweispaltig: links die Hauptsache, rechts das Nebenbei |
+
+- Antippbares ist mindestens 44 px hoch. `.g-btn.small` regelt das für Finger selbst.
+- Nichts verlässt sich auf Hover. Was nur beim Überfahren erscheint, gibt es am Handy nicht.
+
+## 6. Bausteine
+
+Erst hier suchen, dann bauen. Kein UI-Framework.
+
+### Klassen
+
+| Klasse | Nimm sie für | Nicht für |
+| --- | --- | --- |
+| `.g-card` + `.g-rows` + `.g-row` | Listen. Die ganze Zeile ist die Trefferfläche | einzelne Werte |
+| `.g-tile` | ein Ort, zu dem die ganze Fläche führt | Knöpfe |
+| `.g-paper` | der Zettel „Zu tun“ | Hinweise, Werbung |
+| `.g-shelf` | was im Keller liegt, gestrichelt | normale Listen |
+| `.g-stats` + `.g-stat` (`dl`/`dt`/`dd`) | zwei bis fünf Kennzahlen | eine einzelne Zahl |
+| `.g-seg` | zwei Ansichten derselben Sache oder ein Filter, volle Breite | Aktionen |
+| `.g-switch` | kleiner Umschalter an einem Diagramm oder Abschnitt | Navigation |
+| `.g-pill`, `.g-dot` | Zustand | Kategorien, Schlagworte |
+| `.g-count` | wie viel hinter einem Ziel wartet | Gesamtzahlen |
+| `.g-note` | Hinweis im Seitenfluss (`.warn`, `.accent`) | Fehler nach einer Aktion, das ist ein Toast |
+| `.g-empty` | leere Liste mit dem nächsten Schritt | Ladefehler |
+
+### Knöpfe
+
+| Klasse | Rolle |
+| --- | --- |
+| `.g-btn.primary` | die eine Hauptaktion |
+| `.g-btn` | jede weitere Aktion |
+| `.g-btn.ghost` | Abbrechen, Zurück |
+| `.g-btn.danger` | führt zu einer Rückfrage; nur über `app-confirm-action` |
+| `.g-link-btn` | Nebenweg im Text |
+| `.g-icon-btn` | nur ein Icon, immer mit `aria-label` |
+
+Aktionen sind `<button type="button">`, Wege sind `<a [routerLink]>`. Nie ein `div` mit Klick.
+
+### Komponenten
+
+| Komponente | Eingänge | Wofür |
+| --- | --- | --- |
+| `app-bottom-sheet` | `title`, `(closed)` | alles, was über der Seite aufgeht. Einblenden mit `@if` |
+| `app-confirm-action` | `label`, `confirmLabel`, `busy`, `(confirmed)` | Löschen und anderes ohne Zurück. Die Folgen stehen als Inhalt darin |
+| `app-skeleton` | `variant` (`block`, `row`, `bar`), `count`, `height`, `width` | Laden, in der Form dessen, was kommt |
+| `app-icon` | `name`, `size`, `stroke` | jedes Icon. Neue aus Lucide nach `icons.ts` |
+| `app-due-row` | `item`, `link`, `actions`, `meter`, `note`, `(opened)`, `(done)` | eine fällige Sache |
+| `app-wear-meter` | `part` oder `ratio` + `status` | Lineal der Lebensdauer |
+| `app-wear-legend` | – | erklärt das Lineal, einmal je Liste |
+| `app-ride-row` | `ride` | eine Fahrt, überall dieselbe |
+| `app-ride-tally` | `activities`, `months` | Strichliste mit Summe |
+| `app-bike-header` | `onBike` | Kopf von Showroom und Werkstatt |
+| `app-garage-sheets` | – | alle Blätter zu Teilen und Baugruppen eines Rads |
+| `app-load-error` | `title`, `failure`, `busy`, `(retry)` | etwas ließ sich nicht laden; bei `failure="missing"` (404) ohne Knopf |
+| `app-todo-list` | – | **Ziel, Paket 3.** Der Zettel auf Start und in der Werkstatt |
+
+Dazu `NotificationService.show(text, 'success', { label: 'Rückgängig', run })` für Toasts und
+`NavigationService.to.*` für jeden Weg in der App. Pfade nie von Hand schreiben.
+
+## 7. Rezepte
+
+### Seite
+
+```html
+<div class="g-page">
+  <a class="g-back" [routerLink]="nav.to.workshop(bikeId())">
+    <app-icon name="chevron-left" [size]="16" />
+    Werkstatt
+  </a>
+  <h1 class="g-title">Verlauf</h1>
+
+  <section class="g-section" aria-labelledby="rides-title">
+    <div class="g-section-head">
+      <h2 class="g-section-title" id="rides-title">Gefahren</h2>
+      <a class="g-section-link" [routerLink]="nav.to.activities()">Alle Fahrten</a>
+    </div>
+    …
+  </section>
+</div>
+```
+
+Der Zurück-Link nennt das Ziel („Werkstatt“), nicht „Zurück“.
+
+### Liste mit allen Zuständen
+
+Diese Reihenfolge ist Pflicht: **Fehler, Laden, leer, Inhalt.** Steht „leer“ vor „Fehler“,
+behauptet die Seite nach einem Ausfall, es gäbe nichts.
+
+```html
+@if (failed()) {
+  <app-load-error
+    title="Deine Fahrten ließen sich nicht laden."
+    [busy]="loading()"
+    (retry)="load()"
+  />
+} @else if (rides() === null) {
+  <app-skeleton variant="row" [count]="6" />
+} @else if (rides()!.length === 0) {
+  <p class="g-empty">Noch keine Fahrten. Zeichne eine auf oder lade eine Datei hoch.</p>
+} @else {
+  <div class="g-card g-rows">
+    @for (ride of rides()!; track ride.id) {
+      <app-ride-row [ride]="ride" />
+    }
+  </div>
+}
+```
+
+`null` heißt „noch nicht geladen“, `[]` heißt „geladen und leer“. Nie mit `[]` starten und nie im
+Fehlerfall auf `[]` setzen. Zeigt die Seite den Fehler selbst, bekommt die Anfrage
+`new HttpContext().set(SKIP_ERROR_TOAST, true)`, sonst erscheint er doppelt.
+
+- Ein Klick auf „Nochmal versuchen“ holt alles nach, was auf der Seite fehlt, nicht nur den
+  Abschnitt am Knopf.
+- `failed` bleibt beim neuen Versuch stehen, bis die Antwort da ist (`busy` sperrt den Knopf).
+  Sonst springt die Seite.
+- Steht nach einer Aktion schon ein Stand da und nur das Nachladen scheitert, bleibt er stehen;
+  ein Toast sagt „Der neue Stand ließ sich nicht laden.“
+- Fehlt eins von mehreren Rädern, zählt es in keinem Satz mit: der Befund nennt die geladenen
+  beim Namen, das fehlende steht mit Ring darunter (`dashboard`).
+- Ohne Daten keine Verneinung: „kein Aufschlag“ nur, wenn Wetter da ist (`wear-impact`).
+
+Vorlage im Code: `pages/history-page`.
+
+### Blatt
+
+```html
+@if (editing()) {
+  <app-bottom-sheet title="Fahrt bearbeiten" (closed)="editing.set(false)">
+    <form class="g-form" (ngSubmit)="save()">
+      <label class="g-field">
+        <span class="g-label">Name</span>
+        <input class="g-input" name="name" [(ngModel)]="name" />
+      </label>
+      <button type="submit" class="g-btn primary" [disabled]="busy()">
+        {{ busy() ? 'Speichert …' : 'Speichern' }}
+      </button>
+    </form>
+    <app-confirm-action label="Fahrt löschen" [busy]="busy()" (confirmed)="remove()">
+      Die Fahrt verschwindet, und ihre Kilometer zählen für kein Teil mehr.
+    </app-confirm-action>
+  </app-bottom-sheet>
+}
+```
+
+- Blatt für eine Sache, die man in unter einer Minute erledigt. Was länger dauert oder einen Link
+  verdient, ist eine Seite.
+- Ein Blatt öffnet kein zweites. Weitere Schritte wechseln den Inhalt des Blatts.
+- Beschriftung steht über dem Feld, nie nur als Platzhalter.
+- Der Hauptknopf nennt die Tat und steht zuletzt, Löschen darunter mit Abstand.
+
+### Aktion mit Rückmeldung
+
+1. Knopf sperren, Text wechselt in die Verlaufsform („Speichert …“).
+2. Erfolg: Blatt schließt, Zahlen laden neu, Toast in der Vergangenheit („Kette ersetzt.“).
+3. Lässt es sich zurücknehmen, trägt der Toast „Rückgängig“.
+4. Fehler: Blatt bleibt offen, Eingaben bleiben stehen, der Text sagt, was zu tun ist.
+
+Lieber „Rückgängig“ anbieten als vorher fragen. Gefragt wird nur, wenn es kein Zurück gibt.
+
+## 8. Verschleiß und Aufgaben zeigen
+
+- Der Client formuliert, der Server rechnet. „noch 640 km“ und „398 km drüber“ kommen aus
+  `partRemaining()` und `intervalRemaining()` (`shared/utils/utils.ts`), Grundlage ist
+  `wear_basis`. Nie `wear_km` selbst gegen eine Grenze halten: nach einer Prüfung stimmt das nicht.
+- Fällige Dinge sind `DueItem`s aus `buildDueList()` / `garageDue()`. Keine zweite Liste bauen.
+- Wetteraufschlag steht neben den gefahrenen Kilometern, nicht statt ihrer.
+- Die Aktion an einer Zeile folgt dem Zustand (**Ziel, Paket 3**; „Erledigt“ gibt es schon):
+
+| Zustand | Aktion |
+| --- | --- |
+| Teil überfällig | Ersetzen |
+| Teil bald fällig | Prüfen |
+| Pflege fällig | Erledigt |
+
+- Reihenfolge überall gleich: erst Überfälliges, dann bald Fälliges, darin das Eiligste zuerst.
+- Neue Stellen, die Zustände zusammenzählen, zählen dieselben Dinge wie der Satz oben auf der Seite.
+
+## 9. Fahrten in Listen
+
+- Eine Fahrt ist immer `app-ride-row`.
+- **Regenfahrten tragen die Regentropfen**: Icon `droplets`, 15 px, `--rain`, zwischen Text und
+  Kilometern, mit verstecktem „nass“ für Vorleseprogramme. So entschieden, nicht durch ein Wort,
+  eine Farbe oder eine Zahl ersetzen. Wann eine Fahrt nass ist, sagt `rideWeather()`.
+- In der Zeile steht nur, was beim Suchen hilft: Name, Datum, Dauer, Rad, Regen, Kilometer.
+  Herkunft und Gerät stehen auf der Fahrt-Seite (**Ziel, Paket 4**; heute fehlt das Rad, und die
+  Herkunft steht in der Zeile).
+- Fahrten von Strava brauchen dort „View on Strava“ und bei Garmin den Gerätenamen nah am Titel.
+  Das verlangen Stravas Regeln.
+
+## 10. Sprache
+
+Deutsch, Du, aktiv, kurze Sätze. Beschreibe, was passiert, nicht wie das System es nennt.
+
+### Wortliste
+
+| Sag | Nicht |
+| --- | --- |
+| Rad | Bike |
+| Fahrt | Aktivität, Ride |
+| Teil | Komponente |
+| Keller | Regal, Garage, Lager |
+| ersetzen: altes ab, neues drauf | tauschen, wechseln |
+| wechseln: Laufradsatz gegen Laufradsatz | tauschen |
+| abnehmen: kommt in den Keller | ausbauen, einlagern |
+| aufziehen: aus dem Keller ans Rad | montieren, aktivieren |
+| ausmustern: verschlissen, Verlauf bleibt | entsorgen, archivieren |
+| löschen: samt Verlauf weg | entfernen |
+| prüfen | freigeben |
+| erledigt (Pflege) | abgeschlossen, geloggt |
+| überfällig / bald fällig / in Ordnung / keine Daten | kritisch, Warnung, ok, unbekannt |
+| Mit Strava abgleichen | Sync, synchronisieren |
+| Konto | Benutzermenü, Profil |
+| Kudo (der KI-Assistent) | KI, Assistent |
+
+Fachwörter, die am Rad üblich sind, bleiben: Kassette, Umwerfer, Tubeless.
+
+### Regeln
+
+- **Ein Name von Anfang bis Ende.** „Ersetzen“ an der Zeile, „Kette ersetzen“ als Titel,
+  „Ersetzen“ am Knopf, „Kette ersetzt.“ als Toast.
+- **Das Teil zuerst, das Produkt danach.** „Kette“, darunter „Shimano CN-HG701“.
+- **Knöpfe sind Verben**: „Fahrt hinzufügen“, nicht „Fahrt“ oder „OK“.
+- **Fehler** sagen, was fehlt und was man tun kann: „Die Fahrten ließen sich nicht laden.“ plus
+  „Nochmal versuchen“. Keine Entschuldigung, kein Fehlercode. Eine Ursache nur nennen, wenn sie
+  feststeht: „braucht Internet“ ist falsch, wenn der Server gestört ist.
+- **Leere Listen** laden zum ersten Schritt ein und nennen Strava nur, wenn es verbunden ist
+  oder als eine von mehreren Möglichkeiten.
+- **Laden**: „Speichert …“, „Lädt …“, „Kudo schreibt …“. Leerzeichen vor dem Auslassungszeichen.
+- Kein Pfeil hinter Beschriftungen, keine Ausrufezeichen, keine Emoji.
+- Punkte zum Trennen (`·`) nur in der Kleinzeile, höchstens zwei.
+
+## 11. Zustände, die jede Ansicht kennt
+
+| Zustand | Verhalten |
+| --- | --- |
+| lädt | `app-skeleton` in der Form des Inhalts, nichts springt danach |
+| leer | ein Satz und der nächste Schritt; keine Nullen und leeren Diagramme |
+| Fehler | siehe Rezept; der Rest der Seite bleibt benutzbar |
+| nur ein Teil geladen | sagen, was fehlt; keine Aussage über das Ganze |
+| ohne Strava | der Normalfall, kein Mangel. Strava-Knöpfe nur bei `strava_connected` |
+| ohne Wetter-Einwilligung | sagen, dass Wetter fehlt, Link ins Konto; nie „kein Aufschlag“ |
+| ohne KI-Einwilligung oder KI-Ausfall | die Zahlen stehen trotzdem; der Text ist die Zugabe |
+| Fahrt von Strava | keine KI-Texte dazu (Stravas Regeln), kurzer Hinweis statt Knopf |
+| ohne Pro | ein Hinweis an Ort und Stelle, kein Dialog. Warnungen, Ampel und Export sind nie Pro |
+| ein Rad / viele Räder | bei einem Rad keine Auswahl; ab zweien steht dabei, welches gemeint ist |
+| sehr lange Namen | umbrechen oder kürzen, nie aus der Karte laufen |
+
+## 12. Bewegung
+
+Bewegung beantwortet eine Handlung oder zeigt, wohin etwas gegangen ist. Vorhanden sind das kurze
+Einblenden der Seite, das Nachgeben der Tasten und das Hinübergleiten beim Laufradwechsel
+(`.g-cross-*`). Mehr braucht es selten. Dauer 0,1 bis 0,25 s mit `--ease-out`, immer in
+`@media (prefers-reduced-motion: no-preference)`. Nichts blinkt oder pulsiert dauerhaft.
+
+## 13. Zugänglichkeit
+
+- Reihenfolge der Überschriften stimmt: ein `h1`, darunter `h2`, keine Stufe auslassen.
+- Icon ohne Text braucht `aria-label`; schmückende Icons sind versteckt.
+- Diagramm bekommt `role="img"` und einen Satz als `aria-label`, der das Ergebnis nennt.
+- Umschalter tragen `aria-pressed`, Aufklappbares `aria-expanded` oder `<details>`.
+- Alles mit der Tastatur erreichbar; den Fokusrahmen nicht entfernen.
+- Farbe ist nie der einzige Unterschied.
+- Text mindestens 4,5:1, bedeutungstragende Linien 3:1, in beiden Modi.
+
+## 14. Abgrenzung
+
+- **Radcomputer** (`.rc`, `radcomputer.css`): Vollbild am Lenker, gelesen bei Sonne aus einem
+  Meter. Eigene Klassen (`.btn`, `.hint`), große Ziffern, eigenes Farbschema. `g-*` dort nicht
+  benutzen und umgekehrt. Sprache und Wortliste gelten.
+- **Landing-Page**: eigener Auftritt mit Großbuchstaben, eigene Stylesheets. Nichts daraus in die
+  App übernehmen.
+- **E-Mails**: im Backend, tabellenbasiert, helle Tokens.
+
+## 15. Abweichungen im Bestand
+
+Nicht als Vorbild nehmen. Wer die Datei ohnehin umbaut, räumt sie mit auf.
+
+- Großbuchstaben: `ride-row.ts`, `account-page.css`, `aero-card.css`, `login.css`,
+  `login-link.css`, `strava-callback.css`, `legal-page.css`.
+- Einzelnes Lime-Wort in den Überschriften der Anmeldung (`title-accent`); die Anmeldung hat
+  eigene Knöpfe und Felder statt `g-*`.
+- Wind in Rot und Grün auf der Karte (`map.ts`). Ziel, Paket 2: Gegenwind `--rain`, Rückenwind
+  grau.
+- „Regal“ in mehreren Texten (Paket 4).
+
+## 16. Neues Feature: so vorgehen
+
+1. Welche Frage beantwortet es, und auf welcher Seite steht sie heute? Dort einbauen.
+2. Was sieht man zuerst, wenn man nur zwei Sekunden hinschaut?
+3. Bausteine aus Abschnitt 6 wählen. Fehlt einer, begründen und hier eintragen.
+4. Texte vor dem Code schreiben: Titel, Knopf, Toast, leer, Fehler. Gegen die Wortliste prüfen.
+5. Zustände aus Abschnitt 11 durchgehen.
+6. Bauen, dann in der echten App ansehen.
+
+### Fertig, wenn
+
+- [ ] bei 390 px und 1440 px, hell und dunkel angesehen; kein Querscrollen
+- [ ] Laden, leer, Fehler und Teilausfall gesehen, nicht nur angenommen
+- [ ] mit einem Konto ohne Strava und ohne Wetter-Einwilligung geprüft
+- [ ] höchstens ein Lime-Knopf, Farben nur aus Tokens, Status mit Form
+- [ ] mit der Tastatur bedienbar, Trefferflächen 44 px
+- [ ] Wörter aus der Wortliste, ein Name von Knopf bis Toast
+- [ ] Zahlen stimmen mit denen auf den anderen Seiten überein
+- [ ] neuer Baustein oder neue Regel steht in dieser Datei

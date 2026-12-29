@@ -103,3 +103,39 @@ describe('lifeInRides', () => {
     expect(lifeInRides(120)).toBe('diese Fahrt allein war länger als seine Lebensdauer');
   });
 });
+
+describe('WearImpact ohne Aufschlag', () => {
+  function text(conditions: WearImpactBreakdown['conditions'], indoor = false): string {
+    TestBed.configureTestingModule({
+      imports: [WearImpact],
+      providers: [{ provide: LOCALE_ID, useValue: 'de' }],
+    });
+    const fixture = TestBed.createComponent(WearImpact);
+    fixture.componentRef.setInput('breakdown', {
+      ...breakdown,
+      conditions,
+      categories: [breakdown.categories[1]],
+    });
+    fixture.componentRef.setInput('indoor', indoor);
+    fixture.detectChanges();
+    return (fixture.nativeElement as HTMLElement).textContent!;
+  }
+  const none = { precipitation: null, temperature: null, wind_speed: null };
+
+  it('verneint den Aufschlag nur, wenn das Wetter bekannt ist', () => {
+    expect(text({ precipitation: 0, temperature: 18, wind_speed: 5 })).toContain(
+      'nichts zusätzlich gekostet',
+    );
+  });
+
+  it('sagt ohne Wetterdaten, dass sie fehlen', () => {
+    const shown = text(none);
+    expect(shown).toContain('fehlt das Wetter');
+    expect(shown).not.toContain('kein Aufschlag');
+    expect(shown).not.toContain('nichts zusätzlich');
+  });
+
+  it('vermisst auf der Rolle kein Wetter', () => {
+    expect(text(none, true)).toContain('Auf der Rolle');
+  });
+});

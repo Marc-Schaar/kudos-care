@@ -49,6 +49,14 @@ export class WearImpact {
   /** Die Fahrt-Seite zeigt Rechnung (`sum`) und Bereiche (`areas`) an zwei Stellen. */
   view = input<'all' | 'sum' | 'areas'>('all');
 
+  /** Auf der Rolle gibt es kein Wetter, es fehlt also auch keins. */
+  indoor = input(false);
+
+  /** Ohne Wetterdaten lässt sich ein Aufschlag weder nennen noch verneinen. */
+  readonly hasWeather = computed(() =>
+    Object.values(this.breakdown().conditions ?? {}).some((value) => value != null),
+  );
+
   /** Kleinster Vollausschlag: ein Aufschlag von 2 % soll nicht wie eine Verdopplung aussehen. */
   private readonly scaleFloor = 1.25;
 

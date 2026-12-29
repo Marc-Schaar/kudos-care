@@ -7,7 +7,14 @@
     </a>
   </header>
 
-  @if (loading()) {
+  @if (failed()) {
+    <app-load-error
+      class="tally"
+      title="Deine Fahrten ließen sich nicht laden."
+      [busy]="loading()"
+      (retry)="load()"
+    />
+  } @else if (loading()) {
     <app-skeleton class="tally" height="5rem" />
     <app-skeleton variant="row" [count]="6" height="3.25rem" />
   } @else if (activities().length > 0) {

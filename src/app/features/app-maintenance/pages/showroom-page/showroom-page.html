@@ -1,7 +1,15 @@
 <div class="g-page">
   <app-bike-header [onBike]="onBike()" />
 
-  @if (g.loading() && !g.garage()) {
+  @if (g.failed(); as reason) {
+    <app-load-error
+      class="drawing"
+      [title]="g.failedTitle()"
+      [failure]="reason"
+      [busy]="g.loading()"
+      (retry)="retry()"
+    />
+  } @else if (g.loading() && !g.garage()) {
     <app-skeleton class="drawing" height="clamp(14rem, 34vw, 26rem)" />
   }
 
@@ -51,70 +59,79 @@
 
       <div class="g-split">
         <!-- Die Bilanz des Jahres -->
-        <section class="g-section" aria-labelledby="year-title">
-          @if (stats(); as year) {
-            <div class="g-section-head">
-              <h2 class="g-section-title" id="year-title">{{ year.year }} bisher</h2>
-            </div>
-            <div class="g-card year">
-              @if (year.ride_count === 0) {
-                <p class="g-hint">
-                  In diesem Jahr noch keine Fahrt mit diesem Rad. Sobald Strava eine meldet, steht
-                  hier die Bilanz.
-                </p>
-              } @else {
-                <dl class="figures">
-                  <div>
-                    <dt>gefahren</dt>
-                    <dd class="g-num">{{ year.distance_km | number: '1.0-0' }} km</dd>
-                  </div>
-                  <div>
-                    <dt>Fahrten</dt>
-                    <dd class="g-num">{{ year.ride_count }}</dd>
-                  </div>
-                  <div>
-                    <dt>davon nass</dt>
-                    <dd class="g-num wet">{{ year.wet_ride_count }}</dd>
-                  </div>
-                </dl>
-
-                @if (balance(); as b) {
-                  <div class="balance">
-                    <p class="balance-text">
-                      Am stärksten traf das Wetter {{ b.subject }}:
-                      <span class="g-num extra">+{{ b.extraKm | number: '1.0-0' }} km</span>
-                      zusätzlicher Verschleiß.
-                    </p>
-                    <ul class="bars" aria-label="Wodurch der Verschleiß entstand">
-                      @for (bar of b.bars; track bar.driver) {
-                        <li class="bar">
-                          <span class="bar-label">{{ bar.label }}</span>
-                          <span class="bar-track" aria-hidden="true">
-                            <span
-                              class="bar-fill"
-                              [class]="'driver-' + bar.driver"
-                              [style.width.%]="bar.pct"
-                            ></span>
-                          </span>
-                          <span class="g-num bar-km">+{{ bar.km | number: '1.0-0' }} km</span>
-                        </li>
-                      }
-                    </ul>
-                    @if (b.others) {
-                      <p class="g-hint">Danach: {{ b.others }}.</p>
-                    }
-                  </div>
-                } @else {
-                  <p class="g-hint balance">
-                    Das Wetter hat in diesem Jahr keinen zusätzlichen Verschleiß gekostet.
+        @if (!statsHidden()) {
+          <section class="g-section" aria-label="Bilanz des Jahres">
+            @if (stats(); as year) {
+              <div class="g-section-head">
+                <h2 class="g-section-title">{{ year.year }} bisher</h2>
+              </div>
+              <div class="g-card year">
+                @if (year.ride_count === 0) {
+                  <p class="g-hint">
+                    In diesem Jahr noch keine Fahrt mit diesem Rad. Sobald eine dazukommt, steht
+                    hier die Bilanz.
                   </p>
+                } @else {
+                  <dl class="figures">
+                    <div>
+                      <dt>gefahren</dt>
+                      <dd class="g-num">{{ year.distance_km | number: '1.0-0' }} km</dd>
+                    </div>
+                    <div>
+                      <dt>Fahrten</dt>
+                      <dd class="g-num">{{ year.ride_count }}</dd>
+                    </div>
+                    <div>
+                      <dt>davon nass</dt>
+                      <dd class="g-num wet">{{ year.wet_ride_count }}</dd>
+                    </div>
+                  </dl>
+
+                  @if (balance(); as b) {
+                    <div class="balance">
+                      <p class="balance-text">
+                        Am stärksten traf das Wetter {{ b.subject }}:
+                        <span class="g-num extra">+{{ b.extraKm | number: '1.0-0' }} km</span>
+                        zusätzlicher Verschleiß.
+                      </p>
+                      <ul class="bars" aria-label="Wodurch der Verschleiß entstand">
+                        @for (bar of b.bars; track bar.driver) {
+                          <li class="bar">
+                            <span class="bar-label">{{ bar.label }}</span>
+                            <span class="bar-track" aria-hidden="true">
+                              <span
+                                class="bar-fill"
+                                [class]="'driver-' + bar.driver"
+                                [style.width.%]="bar.pct"
+                              ></span>
+                            </span>
+                            <span class="g-num bar-km">+{{ bar.km | number: '1.0-0' }} km</span>
+                          </li>
+                        }
+                      </ul>
+                      @if (b.others) {
+                        <p class="g-hint">Danach: {{ b.others }}.</p>
+                      }
+                    </div>
+                  } @else {
+                    <p class="g-hint balance">
+                      @if (weatherOff()) {
+                        Das Wetter ist im Konto ausgeschaltet, der Verschleiß zählt hier nur nach
+                        Kilometern.
+                      } @else {
+                        Das Wetter hat in diesem Jahr keinen zusätzlichen Verschleiß gekostet.
+                      }
+                    </p>
+                  }
                 }
-              }
-            </div>
-          } @else {
-            <app-skeleton height="14rem" />
-          }
-        </section>
+              </div>
+            } @else if (statsFailed()) {
+              <app-load-error title="Die Jahresbilanz ließ sich nicht laden." (retry)="retry()" />
+            } @else {
+              <app-skeleton height="14rem" />
+            }
+          </section>
+        }
 
         <!-- Was zuletzt am Rad passiert ist -->
         <section class="g-section" aria-labelledby="recent-title">
@@ -148,6 +165,8 @@
                 erledigst, steht es hier.
               </p>
             }
+          } @else if (recentFailed()) {
+            <app-load-error title="Der Verlauf ließ sich nicht laden." (retry)="retry()" />
           } @else {
             <app-skeleton [count]="3" height="56px" />
           }
@@ -172,7 +191,7 @@
             [disabled]="g.reportLoading()"
             (click)="g.loadReport(true)"
           >
-            {{ g.reportLoading() ? 'Kudo schreibt…' : 'Neu schreiben lassen' }}
+            {{ g.reportLoading() ? 'Kudo schreibt …' : 'Neu schreiben lassen' }}
           </button>
         } @else {
           <p class="g-hint explain">
@@ -185,7 +204,7 @@
             (click)="g.loadReport()"
           >
             <app-icon class="spark" name="sparkles" [size]="16" />
-            {{ g.reportLoading() ? 'Kudo schreibt…' : 'Zustandsbericht von Kudo' }}
+            {{ g.reportLoading() ? 'Kudo schreibt …' : 'Zustandsbericht von Kudo' }}
           </button>
         }
       </section>

@@ -45,6 +45,11 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
 import { StravaService } from '../../../../shared/services/strava-service/strava-service';
+import {
+  LoadError,
+  LoadFailure,
+  loadFailure,
+} from '../../../../shared/components/load-error/load-error';
 import { ConfirmAction } from '../../../../shared/components/confirm-action/confirm-action';
 
 Chart.register(LineController, LineElement, PointElement, LinearScale, CategoryScale, Tooltip);
@@ -62,6 +67,7 @@ const SOURCE_TEXT: Record<string, string> = {
   selector: 'app-activity-detail',
   imports: [
     ConfirmAction,
+    LoadError,
     Map,
     WindProfile,
     WearImpact,
@@ -88,7 +94,7 @@ export class ActivityDetail implements OnInit {
   @ViewChild('climateChart') climateChartRef?: ElementRef;
 
   public loading = signal(false);
-  public error = signal<string | null>(null);
+  public error = signal<LoadFailure | null>(null);
   public mapMode = signal<MapMode>('wind');
   /** Abschnitt, auf den gerade gezeigt wird, geteilt zwischen Karte und Windprofil. */
   public activeSegment = signal<number | null>(null);
@@ -180,6 +186,9 @@ export class ActivityDetail implements OnInit {
       const id = +params['id'];
       this.activityId = id;
       this.rideId.set(id);
+      this.error.set(null);
+      // Der Dienst hält die zuletzt geöffnete Fahrt: lädt diese nicht, stünde sonst die alte da.
+      this.activityService.activityData.set(null);
       this.rideSummary.set(null);
       this.rideSummaryError.set(null);
       this.wearImpact.set(null);
@@ -322,19 +331,25 @@ export class ActivityDetail implements OnInit {
     });
   }
 
+  public reload() {
+    if (this.activityId == null) return;
+    this.getActivityDetail(this.activityId);
+    this.loadWearNumbers(this.activityId);
+  }
+
   getActivityDetail(id: number) {
     this.loading.set(true);
-    this.error.set(null);
     this.activityService.getActivityDetail(id).subscribe({
       next: (data: ActivityDetailModel) => {
         this.loading.set(false);
+        this.error.set(null);
         afterNextRender(() => this.renderCharts(data.weather_timeline), {
           injector: this.injector,
         });
       },
-      error: () => {
+      error: (err) => {
         this.loading.set(false);
-        this.error.set('Aktivität konnte nicht geladen werden.');
+        this.error.set(loadFailure(err));
       },
     });
   }

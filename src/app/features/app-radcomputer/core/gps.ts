@@ -94,7 +94,7 @@ export class Gps {
           this.watchId = null;
           this.state.set('err');
           this.toasts.show(
-            'Standortzugriff abgelehnt. In den iOS-Einstellungen für diesen Browser erlauben, dann GPS antippen.',
+            'Standortzugriff abgelehnt. In den Einstellungen des Geräts erlauben, dann GPS antippen.',
           );
         } else if (Date.now() - this.lastAnyAt > 10000) {
           this.state.set('busy');

@@ -19,7 +19,10 @@ export class ActivityService {
 
   public getActivityDetail(id: number) {
     return this.http
-      .get<ActivityDetailModel>(`${this.baseUrl}/activities/${id}/`)
+      .get<ActivityDetailModel>(`${this.baseUrl}/activities/${id}/`, {
+        // Die Seite zeigt den Fehler selbst.
+        context: new HttpContext().set(SKIP_ERROR_TOAST, true),
+      })
       .pipe(tap((data) => this.activityData.set(data)));
   }
 

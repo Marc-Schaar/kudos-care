@@ -88,12 +88,12 @@
           <button type="button" class="g-btn ghost" (click)="closed.emit()">Abbrechen</button>
           <button type="button" class="g-btn primary" [disabled]="busy()" (click)="confirm()">
             <app-icon name="arrow-left-right" [size]="16" />
-            {{ busy() ? 'Wechselt…' : 'Jetzt wechseln' }}
+            {{ busy() ? 'Wechselt …' : 'Jetzt wechseln' }}
           </button>
         </div>
       }
     </div>
   } @else {
-    <p class="g-hint">Wird geladen…</p>
+    <p class="g-hint">Wird geladen …</p>
   }
 </app-bottom-sheet>

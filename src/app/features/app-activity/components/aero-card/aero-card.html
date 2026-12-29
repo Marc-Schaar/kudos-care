@@ -220,10 +220,10 @@
         }
       }
     } @else if (loading()) {
-      <p class="g-hint">Wird berechnet…</p>
+      <p class="g-hint">Wird berechnet …</p>
     } @else if (failed()) {
       <p class="g-hint caution">Die Aerodynamik ließ sich gerade nicht berechnen.</p>
-      <button type="button" class="g-btn small" (click)="load()">Erneut versuchen</button>
+      <button type="button" class="g-btn small" (click)="load()">Nochmal versuchen</button>
     }
   </section>
 }

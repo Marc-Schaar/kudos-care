@@ -8,11 +8,16 @@
     <div class="loading-bar"></div>
   }
 
-  @if (error()) {
-    <p class="g-note warn alert">
-      <app-icon name="triangle-alert" [size]="18" />
-      {{ error() }}
-    </p>
+  @if (error(); as failure) {
+    <app-load-error
+      class="alert"
+      [title]="
+        failure === 'missing' ? 'Diese Fahrt gibt es nicht.' : 'Die Fahrt ließ sich nicht laden.'
+      "
+      [failure]="failure"
+      [busy]="loading()"
+      (retry)="reload()"
+    />
   }
 
   @if (activityService.activityData(); as data) {
@@ -119,7 +124,12 @@
 
       @if (wearImpact(); as impact) {
         @if (impact.breakdown.distance_km != null) {
-          <app-wear-impact class="impact" view="sum" [breakdown]="impact.breakdown" />
+          <app-wear-impact
+            class="impact"
+            view="sum"
+            [indoor]="!!data.indoor"
+            [breakdown]="impact.breakdown"
+          />
         } @else {
           <p class="g-empty">
             Diese Fahrt ist keinem Rad zugeordnet, deshalb lässt sich kein Verschleiß ausrechnen.
@@ -138,7 +148,7 @@
           <p class="g-hint below">{{ stravaNoAi }}</p>
         } @else if (impact.ai_consent_required) {
           <p class="g-hint below">
-            Die Zahlen stehen. Kudos Erklärung ist aus, du kannst sie im Benutzermenü einschalten.
+            Die Zahlen stehen. Kudos Erklärung ist aus, du kannst sie im Konto einschalten.
           </p>
         } @else if (impact.ai_unavailable) {
           <p class="g-hint below">
@@ -152,11 +162,11 @@
             (click)="loadWearImpact()"
           >
             <app-icon name="sparkles" [size]="16" />
-            {{ wearImpactLoading() ? 'Kudo schreibt…' : 'Von Kudo erklären lassen' }}
+            {{ wearImpactLoading() ? 'Kudo schreibt …' : 'Von Kudo erklären lassen' }}
           </button>
         }
       } @else if (wearImpactLoading()) {
-        <p class="g-hint">Wird berechnet…</p>
+        <p class="g-hint">Wird berechnet …</p>
       } @else if (wearNeedsPro()) {
         <p class="g-hint explain">
           Pro rechnet aus, welche Teile diese Fahrt wie viel Lebensdauer gekostet hat, mit dem
@@ -166,7 +176,7 @@
       } @else if (wearImpactError()) {
         <p class="g-hint caution">{{ wearImpactError() }}</p>
         <button type="button" class="g-btn small retry" (click)="loadWearImpact()">
-          Erneut versuchen
+          Nochmal versuchen
         </button>
       } @else {
         <p class="g-hint explain">
@@ -329,11 +339,11 @@
             {{ sum.generated_at | date: 'dd.MM.yyyy, HH:mm' }}
           </p>
         } @else if (rideSummaryLoading()) {
-          <p class="g-hint">Kudo schreibt…</p>
+          <p class="g-hint">Kudo schreibt …</p>
         } @else if (rideSummaryError()) {
           <p class="g-hint caution">{{ rideSummaryError() }}</p>
           <button type="button" class="g-btn small retry" (click)="loadRideSummary()">
-            Erneut versuchen
+            Nochmal versuchen
           </button>
         } @else {
           <p class="g-hint explain">

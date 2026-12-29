@@ -183,8 +183,8 @@
     }
   } @else if (stravaFailed()) {
     <div class="stack">
-      <p class="hint">Strava-Routen nicht geladen. Die Liste braucht Internet.</p>
-      <button type="button" class="btn" (click)="loadStravaList()">Erneut versuchen</button>
+      <p class="hint">Die Strava-Routen ließen sich nicht laden.</p>
+      <button type="button" class="btn" (click)="loadStravaList()">Nochmal versuchen</button>
     </div>
   } @else {
     <p class="hint">Routen werden geladen …</p>

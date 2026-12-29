@@ -201,7 +201,7 @@
       <button type="button" class="g-btn ghost" (click)="skipped.emit()">Überspringen</button>
     }
     <button type="submit" class="g-btn primary" [disabled]="saving() || selectedCount() === 0">
-      {{ saving() ? 'Wird angelegt…' : saveLabel() + ' (' + selectedCount() + ')' }}
+      {{ saving() ? 'Wird angelegt …' : saveLabel() + ' (' + selectedCount() + ')' }}
     </button>
   </div>
 </form>

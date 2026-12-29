@@ -4,6 +4,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { Icon } from '../../../../shared/components/icon/icon';
+import {
+  LoadError,
+  LoadFailure,
+  loadFailure,
+} from '../../../../shared/components/load-error/load-error';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
@@ -50,6 +55,7 @@ import { intervalRemaining, partDetail, partRemaining } from '../../shared/utils
     LinksSheet,
     PartForm,
     PartSheet,
+    LoadError,
     RouterLink,
     Skeleton,
     SlotSheet,
@@ -71,6 +77,7 @@ export class AssemblyPage {
   assemblyId = signal(0);
   garage = signal<AssembliesResponse | null>(null);
   loading = signal(true);
+  failed = signal<LoadFailure | null>(null);
   busy = signal(false);
   /** Plätze, deren ausgemusterte Teile aufgeklappt sind. */
   expanded = signal<ReadonlySet<number>>(new Set());
@@ -169,21 +176,30 @@ export class AssemblyPage {
       this.bikeId.set(Number(params.get('id')));
       this.assemblyId.set(Number(params.get('assemblyId')));
       this.garage.set(null);
-      this.loading.set(true);
+      this.failed.set(null);
       this.reload();
     });
   }
 
   reload() {
+    this.loading.set(true);
     forkJoin([
       this.bikeService.fetchBikeDetails(this.bikeId()),
       this.bikeService.fetchAssemblies(this.bikeId()),
     ]).subscribe({
       next: ([, garage]) => {
         this.garage.set(garage);
+        this.failed.set(null);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false),
+      error: (err) => {
+        this.loading.set(false);
+        if (this.garage()) {
+          this.notifications.show('Der neue Stand ließ sich nicht laden.', 'error');
+        } else {
+          this.failed.set(loadFailure(err));
+        }
+      },
     });
   }
 

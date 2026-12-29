@@ -2,6 +2,7 @@ import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { LoadFailure, loadFailure } from '../../../../shared/components/load-error/load-error';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
 import {
@@ -45,6 +46,11 @@ export class BikeGarage {
   bikeId = signal(0);
   garage = signal<AssembliesResponse | null>(null);
   loading = signal(true);
+  /** Warum das Rad fehlt. Ein leeres Rad ist etwas anderes als eins, das nicht lädt. */
+  failed = signal<LoadFailure | null>(null);
+  failedTitle = computed(() =>
+    this.failed() === 'missing' ? 'Dieses Rad gibt es nicht.' : 'Das Rad ließ sich nicht laden.',
+  );
   setupDismissed = signal(false);
 
   // Offene Blätter
@@ -131,21 +137,34 @@ export class BikeGarage {
       this.bikeId.set(Number(params.get('id')));
       this.garage.set(null);
       this.report.set(null);
-      this.loading.set(true);
+      this.failed.set(null);
       this.reload();
     });
   }
 
   reload() {
+    const bikeId = this.bikeId();
+    this.loading.set(true);
     forkJoin([
-      this.bikeService.fetchBikeDetails(this.bikeId()),
-      this.bikeService.fetchAssemblies(this.bikeId()),
+      this.bikeService.fetchBikeDetails(bikeId),
+      this.bikeService.fetchAssemblies(bikeId),
     ]).subscribe({
       next: ([, garage]) => {
+        if (bikeId !== this.bikeId()) return;
         this.garage.set(garage);
+        this.failed.set(null);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false),
+      error: (err) => {
+        if (bikeId !== this.bikeId()) return;
+        this.loading.set(false);
+        // Nach einer Aktion steht der alte Stand noch da: dann nur sagen, dass er alt ist.
+        if (this.garage()) {
+          this.notifications.show('Der neue Stand ließ sich nicht laden.', 'error');
+        } else {
+          this.failed.set(loadFailure(err));
+        }
+      },
     });
   }
 
@@ -215,16 +234,19 @@ export class BikeGarage {
   onSetCreated(wheels: BikeAssembly[]) {
     this.addingSet.set(false);
     // Frisch geladen fragen, was mitwechselt: die neuen Laufräder stehen erst danach im Stand.
-    this.bikeService.fetchAssemblies(this.bikeId()).subscribe((garage) => {
-      this.garage.set(garage);
-      const ids = new Set(wheels.map((wheel) => wheel.id));
-      const fresh = [...garage.assemblies, ...garage.parked_assemblies].filter((assembly) =>
-        ids.has(assembly.id),
-      );
-      const hasPads = garage.assemblies.some((assembly) =>
-        assembly.slots.some((slot) => slot.template_detail.follows_wheel),
-      );
-      if (hasPads && fresh.length > 0) this.linkingWheels.set(fresh);
+    this.bikeService.fetchAssemblies(this.bikeId()).subscribe({
+      next: (garage) => {
+        this.garage.set(garage);
+        const ids = new Set(wheels.map((wheel) => wheel.id));
+        const fresh = [...garage.assemblies, ...garage.parked_assemblies].filter((assembly) =>
+          ids.has(assembly.id),
+        );
+        const hasPads = garage.assemblies.some((assembly) =>
+          assembly.slots.some((slot) => slot.template_detail.follows_wheel),
+        );
+        if (hasPads && fresh.length > 0) this.linkingWheels.set(fresh);
+      },
+      error: () => this.notifications.show('Der neue Stand ließ sich nicht laden.', 'error'),
     });
   }
 

@@ -8,7 +8,15 @@
     <p class="g-lead">Alles, was gerade nicht am Rad ist. Hier sammelt nichts Kilometer.</p>
   </header>
 
-  @if (g.loading() && !g.garage()) {
+  @if (g.failed(); as reason) {
+    <app-load-error
+      class="first"
+      [title]="g.failedTitle()"
+      [failure]="reason"
+      [busy]="g.loading()"
+      (retry)="g.reload()"
+    />
+  } @else if (g.loading() && !g.garage()) {
     <app-skeleton class="first" [count]="3" height="64px" />
   }
 
