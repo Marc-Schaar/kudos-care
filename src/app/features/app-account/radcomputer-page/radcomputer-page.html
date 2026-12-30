@@ -1,0 +1,117 @@
+@let s = store.value();
+
+<div class="g-page account">
+  <h1 class="g-title">Radcomputer</h1>
+
+  <section class="g-section">
+    <h2 class="group">Klingel</h2>
+    <div class="g-card g-rows">
+      <div class="g-row bell">
+        <label class="g-row-main" for="bell-sound">
+          <span class="g-row-title">Klang</span>
+          <span class="g-row-sub">{{ bellHint() }}</span>
+        </label>
+        <select
+          id="bell-sound"
+          class="g-input"
+          [disabled]="!store.ready()"
+          (change)="pickBell($event)"
+        >
+          @for (group of bells; track group.label) {
+            <optgroup [label]="group.label">
+              @for (bell of group.sounds; track bell.value) {
+                <option [value]="bell.value" [selected]="s.bellSound === bell.value">
+                  {{ bell.label }}
+                </option>
+              }
+            </optgroup>
+          }
+        </select>
+        <button type="button" class="g-btn" (click)="ring()">Klingeln</button>
+      </div>
+      <app-setting-switch
+        label="In der Bedienleiste zeigen"
+        [on]="s.bellButton"
+        [disabled]="!store.ready()"
+        (toggled)="store.patch({ bellButton: !s.bellButton })"
+      >
+        Auf der Karte und als Datenfeld gibt es sie auch. Im Stummmodus des iPhones bleibt sie
+        still.
+      </app-setting-switch>
+    </div>
+  </section>
+
+  <section class="g-section">
+    <h2 class="group">Auto-Pause</h2>
+    <div class="g-card g-rows">
+      <label class="g-row">
+        <span class="g-row-main">
+          <span class="g-row-title">Pausieren unter (km/h)</span>
+          <span class="g-row-sub">
+            Weiter geht es, sobald du etwa 1 km/h schneller bist. Ein- und ausschalten kannst du sie
+            am Lenker.
+          </span>
+        </span>
+        <input
+          class="g-input g-num"
+          type="number"
+          inputmode="decimal"
+          step="0.5"
+          [min]="pauseRange.min"
+          [max]="pauseRange.max"
+          [disabled]="!store.ready()"
+          [value]="pauseKmh()"
+          (change)="setPause($event)"
+        />
+      </label>
+      <app-setting-switch
+        label="Auch im Training"
+        [on]="s.autoPauseInWorkout"
+        [disabled]="!store.ready()"
+        (toggled)="store.patch({ autoPauseInWorkout: !s.autoPauseInWorkout })"
+      >
+        Sonst läuft das Intervall an der Ampel weiter.
+      </app-setting-switch>
+    </div>
+  </section>
+
+  <section class="g-section">
+    <h2 class="group">Routen</h2>
+    <div class="g-card g-rows">
+      <div class="g-row">
+        <label class="g-row-main" for="routing">
+          <span class="g-row-title">Routendienst</span>
+          <span class="g-row-sub">
+            @if (s.routingProvider === 'brouter') {
+              Plant über Radwege und ruhige Straßen.
+            } @else {
+              Sagt beim Abbiegen die Straßennamen an.
+            }
+          </span>
+        </label>
+        <select
+          id="routing"
+          class="g-input"
+          [disabled]="!store.ready()"
+          (change)="pickProvider($event)"
+        >
+          <option value="brouter" [selected]="s.routingProvider === 'brouter'">BRouter</option>
+          <option value="osrm" [selected]="s.routingProvider === 'osrm'">OSRM</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="g-section">
+    <h2 class="group">Am Lenker</h2>
+    <div class="g-card g-rows">
+      <a class="g-row link-row" [routerLink]="rc.settings">
+        <div class="g-row-main">
+          <span class="g-row-title">Einstellungen im Radcomputer</span>
+          <span class="g-row-sub">Farben, Datenseiten, Ton, Karte, Training.</span>
+        </div>
+        <app-icon name="chevron-right" [size]="18" />
+      </a>
+    </div>
+  </section>
+</div>

@@ -81,6 +81,36 @@ export const routes: Routes = [
           import('../features/app-account/account-page/account-page').then((m) => m.AccountPage),
       },
       {
+        path: 'konto/fahrer',
+        title: 'Fahrer',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('../features/app-account/rider-page/rider-page').then((m) => m.RiderPage),
+      },
+      {
+        path: 'konto/radcomputer',
+        title: 'Radcomputer einrichten',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('../features/app-account/radcomputer-page/radcomputer-page').then(
+            (m) => m.RadcomputerPage,
+          ),
+      },
+      {
+        path: 'konto/strava',
+        title: 'Strava',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('../features/app-account/strava-page/strava-page').then((m) => m.StravaPage),
+      },
+      {
+        path: 'konto/daten',
+        title: 'Daten',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('../features/app-account/data-page/data-page').then((m) => m.DataPage),
+      },
+      {
         path: 'activity/:id',
         title: 'Fahrt',
         canActivate: [authGuard],

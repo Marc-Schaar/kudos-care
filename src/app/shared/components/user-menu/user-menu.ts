@@ -1,15 +1,42 @@
-import { Component, computed, inject } from '@angular/core';
+import {
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  OnDestroy,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { Icon } from '../icon/icon';
-import { NavigationService } from '../../services/navigation-service/navigation-service';
+import {
+  NavigationService,
+  RouteCommands,
+} from '../../services/navigation-service/navigation-service';
 import { StravaService } from '../../services/strava-service/strava-service';
+import { lockScroll, unlockScroll } from '../bottom-sheet/scroll-lock';
+import { Icon } from '../icon/icon';
+import { IconName } from '../icon/icons';
+
+interface MenuItem {
+  label: string;
+  /** Der Stand, wenn es einen gibt, sonst was dahinter liegt. */
+  sub: string;
+  icon: IconName;
+  to: RouteCommands;
+  /** Hier fehlt etwas, dasselbe Zeichen wie der Punkt am Avatar. */
+  attention?: boolean;
+}
+
+/** So weit nach rechts gewischt, geht das Menü zu. */
+const SWIPE_CLOSE_PX = 70;
 
 /**
- * Der Zugang zum Konto, im Chrome der App (`main-nav`).
+ * Benutzermenü im Chrome der App (`main-nav`): die Wege zu Konto und Einstellungen, Abmelden.
+ * Eingestellt wird nichts hier, jedes Thema hat seine Seite unter `/app/konto`.
  *
- * War ein Dropdown mit allen Einstellungen; seit Konten ohne Strava (Adresse bestätigen,
- * Passwort, Strava verbinden und trennen) ist das Konto eine eigene Seite und das hier nur
- * noch der Weg dorthin. Der Punkt zeigt, dass dort etwas zu erledigen ist.
+ * Am Handy gleitet es vom rechten Rand herein, dort sitzt der Avatar, und lässt sich dorthin
+ * zurückwischen. Ab 960 px steht es als Karte über dem Avatar am Fuß der Seitenleiste. Beides ist
+ * derselbe `<dialog>`: Fokus, Escape und die Sperre dahinter bringt er mit.
  */
 @Component({
   selector: 'app-user-menu',
@@ -17,20 +44,146 @@ import { StravaService } from '../../services/strava-service/strava-service';
   templateUrl: './user-menu.html',
   styleUrl: './user-menu.css',
 })
-export class UserMenu {
+export class UserMenu implements OnDestroy {
   readonly nav = inject(NavigationService);
   private readonly stravaService = inject(StravaService);
+  private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
 
-  user = this.stravaService.user;
+  readonly user = this.stravaService.user;
+  readonly open = signal(false);
+  readonly closing = signal(false);
 
-  initial = computed(() => {
+  readonly initial = computed(() => {
     const name = this.user()?.firstname?.trim();
-    return name ? name.charAt(0).toUpperCase() : '·';
+    return name ? name.charAt(0).toUpperCase() : '';
   });
 
   /** Keine Adresse (keine Warnungen) oder eine unbestätigte (keine Anmeldung damit). */
-  attention = computed(() => {
+  readonly attention = computed(() => {
     const u = this.user();
     return !!u && (u.needs_email || (!!u.email && !u.email_verified));
   });
+
+  readonly items = computed<MenuItem[]>(() => {
+    const u = this.user();
+    if (!u) return [];
+    return [
+      {
+        label: 'Konto',
+        sub: !u.email
+          ? 'E-Mail-Adresse fehlt'
+          : u.email_verified
+            ? 'Anmeldung, Mails'
+            : 'E-Mail-Adresse bestätigen',
+        icon: 'user',
+        to: this.nav.to.account(),
+        attention: this.attention(),
+      },
+      {
+        label: 'Fahrer',
+        sub: 'Gewicht, FTP, Sitzpositionen',
+        icon: 'zap',
+        to: this.nav.to.riderSettings(),
+      },
+      {
+        label: 'Radcomputer einrichten',
+        sub: 'Klingel, Auto-Pause, Routen',
+        icon: 'sliders-horizontal',
+        to: this.nav.to.radcomputerSettings(),
+      },
+      {
+        label: 'Strava',
+        sub: !u.strava_connected
+          ? 'Nicht verbunden'
+          : u.can_upload
+            ? 'Verbunden'
+            : 'Verbunden, Hochladen nicht erlaubt',
+        icon: 'link',
+        to: this.nav.to.stravaSettings(),
+      },
+      {
+        label: 'Daten',
+        sub: 'Wetter, KI, Export',
+        icon: 'shield-check',
+        to: this.nav.to.dataSettings(),
+      },
+      {
+        label: 'Kudos Pro',
+        sub: u.pro ? 'Aktiv' : 'Prognose, Laufradsätze, Aerodynamik',
+        icon: 'sparkles',
+        to: this.nav.to.pro(),
+      },
+    ];
+  });
+
+  show() {
+    const dialog = this.dialog()?.nativeElement;
+    if (!dialog || this.open()) return;
+    dialog.showModal();
+    lockScroll();
+    this.open.set(true);
+  }
+
+  /** Erst hinausgleiten, dann schließen: ein geschlossener Dialog ist sofort weg. */
+  async close() {
+    const dialog = this.dialog()?.nativeElement;
+    if (!dialog || !this.open() || this.closing()) return;
+    this.closing.set(true);
+    // Die Klasse muss stehen, bevor nach ihrer Animation gefragt wird.
+    dialog.classList.add('closing');
+    await Promise.allSettled(dialog.getAnimations?.().map((a) => a.finished) ?? []);
+    dialog.close();
+    dialog.style.removeProperty('--drag');
+    this.closing.set(false);
+    this.onClosed();
+  }
+
+  /** Auch der Browser darf schließen, etwa beim zweiten Escape. */
+  onClosed() {
+    if (!this.open()) return;
+    this.open.set(false);
+    unlockScroll();
+  }
+
+  onCancel(event: Event) {
+    event.preventDefault();
+    void this.close();
+  }
+
+  /** Ein Klick auf den Hintergrund trifft den Dialog selbst, nicht sein Innenleben. */
+  onDialogClick(event: MouseEvent) {
+    if (event.target === this.dialog()?.nativeElement) void this.close();
+  }
+
+  logout() {
+    void this.close();
+    this.stravaService.logout();
+  }
+
+  // ── Wegwischen ─────────────────────────────────────────────────────────────
+  private dragFrom: number | null = null;
+  private dragged = 0;
+
+  dragStart(event: PointerEvent) {
+    if (event.pointerType !== 'touch') return;
+    this.dragFrom = event.clientX;
+    this.dragged = 0;
+  }
+
+  dragMove(event: PointerEvent) {
+    if (this.dragFrom === null) return;
+    this.dragged = Math.max(0, event.clientX - this.dragFrom);
+    this.dialog()?.nativeElement.style.setProperty('--drag', `${this.dragged}px`);
+  }
+
+  dragEnd(released: boolean) {
+    if (this.dragFrom === null) return;
+    this.dragFrom = null;
+    if (released && this.dragged > SWIPE_CLOSE_PX) void this.close();
+    else this.dialog()?.nativeElement.style.removeProperty('--drag');
+  }
+
+  ngOnDestroy() {
+    this.onClosed();
+  }
 }

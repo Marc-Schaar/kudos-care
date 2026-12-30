@@ -74,6 +74,12 @@ export class AudioFeedback {
   /** Zählt die Tipps, damit nur der letzte klingelt. */
   private ring = 0;
 
+  /**
+   * Der Radcomputer ist offen: Sprachpaket (5 MB) vorab laden, unterwegs fehlt oft das Netz. Die
+   * Klingel-Vorschau im Konto braucht es nicht.
+   */
+  readonly onBike = signal(false);
+
   /** Letzter Hinweis als Text, unabhängig davon, ob er gesprochen oder gepiept wurde. */
   readonly lastMessage = signal('');
 
@@ -84,7 +90,7 @@ export class AudioFeedback {
       if (BELL_SAMPLES.has(sound)) void this.download(sound);
     });
     effect(() => {
-      if (this.settings.value().audio === 'speech') void this.loadVoice();
+      if (this.onBike() && this.settings.value().audio === 'speech') void this.loadVoice();
     });
   }
 

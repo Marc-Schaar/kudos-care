@@ -196,7 +196,7 @@
           } @else if (impact.ai_consent_required) {
             <p class="g-hint">
               Kudos Erklärungen sind aus.
-              <a [routerLink]="nav.to.account()">Im Konto einschalten</a>
+              <a [routerLink]="nav.to.dataSettings()">Im Konto einschalten</a>
             </p>
           } @else {
             @if (explainFailed() || impact.ai_unavailable) {

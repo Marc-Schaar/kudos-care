@@ -4,6 +4,7 @@ import { StravaService } from '../../../shared/services/strava-service/strava-se
 import { AudioFeedback } from './audio-feedback';
 import { angleDiff, bearing, haversine } from './geo';
 import { AeroPosition, AeroPositionKey, TrackPoint } from './models';
+import { effectivePositions } from './positions';
 import { RideBike } from './ride-bike';
 import { RideRecorder } from './ride-recorder';
 import { SettingsStore } from './settings-store';
@@ -85,31 +86,6 @@ export function bikeMassAndCrr(bike: { bike_type: string; weight_kg?: number | n
     massKg: bike?.weight_kg || (DEFAULT_BIKE_KG[type] ?? DEFAULT_BIKE_KG_OTHER),
     crr: CRR[type] ?? CRR_OTHER,
   };
-}
-
-export const POSITION_NAMES: Record<AeroPositionKey, string> = {
-  hoods: 'Bremsgriffe',
-  drops: 'Unterlenker',
-  tops: 'Oberlenker',
-  aerobars: 'Aufleger',
-};
-export const POSITION_KEYS = Object.keys(POSITION_NAMES) as AeroPositionKey[];
-export const DEFAULT_POSITIONS: AeroPosition[] = [
-  { key: 'hoods', name: POSITION_NAMES.hoods },
-  { key: 'drops', name: POSITION_NAMES.drops },
-];
-
-/** Die Positionen aus den Einstellungen, ohne Doppelte; leer = Vorgabe. */
-export function effectivePositions(
-  list: readonly AeroPosition[] | null | undefined,
-): AeroPosition[] {
-  const seen = new Set<string>();
-  const own = (list ?? []).filter(
-    (p) => POSITION_KEYS.includes(p.key) && !seen.has(p.key) && seen.add(p.key),
-  );
-  return own.length
-    ? own.slice(0, 4).map((p) => ({ key: p.key, name: p.name.trim() || POSITION_NAMES[p.key] }))
-    : DEFAULT_POSITIONS;
 }
 
 export function airDensity(tempC: number | null, altitudeM: number | null): number {

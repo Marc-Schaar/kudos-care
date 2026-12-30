@@ -80,7 +80,7 @@ const STEPS = [
   'Ausfahren',
 ];
 
-/** Wie `POSITION_NAMES` in `aero.ts`; eigene Namen spricht die Systemstimme. */
+/** Wie `POSITION_NAMES` in `positions.ts`; eigene Namen spricht die Systemstimme. */
 const POSITIONS = ['Bremsgriffe', 'Unterlenker', 'Oberlenker', 'Aufleger'];
 
 const ORDINALS = ['erste', 'zweite', 'dritte', 'vierte', 'fünfte', 'sechste', 'siebte', 'achte'];

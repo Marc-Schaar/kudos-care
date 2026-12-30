@@ -9,7 +9,7 @@ import { voicePhrases } from './voice-phrases';
 import { CUE_TEXT } from '../nav/nav-models';
 import { intensityLabel } from '../workout/workout-parsers';
 import { describeTarget } from '../workout/workout-player';
-import { POSITION_NAMES } from './aero';
+import { POSITION_NAMES } from './positions';
 import { speakDistance, speakDuration } from './format';
 
 const started: string[] = [];
@@ -146,7 +146,7 @@ describe('AudioFeedback.say', () => {
     vi.unstubAllGlobals();
   });
 
-  async function speaker(): Promise<AudioFeedback> {
+  async function speaker(onBike = true): Promise<AudioFeedback> {
     TestBed.configureTestingModule({
       providers: [
         {
@@ -156,10 +156,19 @@ describe('AudioFeedback.say', () => {
       ],
     });
     const audio = TestBed.inject(AudioFeedback);
+    audio.onBike.set(onBike);
     TestBed.tick();
     await vi.advanceTimersByTimeAsync(10);
     return audio;
   }
+
+  it('lädt das Sprachpaket erst im Radcomputer, nicht für die Klingel im Konto', async () => {
+    const audio = await speaker(false);
+    expect(fetch).not.toHaveBeenCalledWith(VOICE_FILE);
+    audio.onBike.set(true);
+    TestBed.tick();
+    expect(fetch).toHaveBeenCalledWith(VOICE_FILE);
+  });
 
   it('setzt die Ansage aus Aufnahmen zusammen, eine nach der anderen', async () => {
     const audio = await speaker();

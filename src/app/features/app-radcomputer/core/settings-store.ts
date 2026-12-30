@@ -101,8 +101,14 @@ export class SettingsStore {
 
   /** Erst nach dem ersten Abgleich mit dem Konto speichern, sonst überschreibt ein altes Gerät die Werte. */
   private readonly loaded = signal(false);
-  /** Zuletzt gesendeter Stand, damit übernommene Serverwerte nicht gleich zurückgeschickt werden. */
-  private lastSent = '';
+  /** Mit dem Konto abgeglichen oder daran gescheitert: ab jetzt springt kein Wert mehr um. */
+  readonly ready = this.loaded.asReadonly();
+  /**
+   * Stand im Konto, soweit bekannt. Geschickt wird nur, was davon abweicht: am Laptop und am
+   * Lenker stellt man Verschiedenes ein, und keins von beiden darf das andere zurücksetzen.
+   */
+  private known: Record<string, unknown> | null = null;
+  private loading: Promise<void> | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
@@ -115,7 +121,13 @@ export class SettingsStore {
       clearTimeout(this.timer);
       this.timer = setTimeout(() => void this.save(body), SAVE_DELAY_MS);
     });
-    void this.fetch();
+    void this.refresh();
+  }
+
+  /** Holt den Stand aus dem Konto. Noch nicht Gespeichertes von hier bleibt dabei stehen. */
+  refresh(): Promise<void> {
+    this.loading ??= this.fetch().finally(() => (this.loading = null));
+    return this.loading;
   }
 
   patch(part: Partial<Settings>): void {
@@ -128,8 +140,10 @@ export class SettingsStore {
         this.http.get<ApiSettings>(this.url, { context: this.context }),
       );
       if (body.stored) {
-        this.value.update((v) => ({ ...v, ...fromApi(body) }));
-        this.lastSent = JSON.stringify(this.toApi());
+        const pending = this.known ? this.changes(this.toApi()) : {};
+        this.value.update((v) => ({ ...v, ...fromApi({ ...body, ...pending }) }));
+        this.known = { ...this.toApi() };
+        for (const field of Object.keys(pending)) this.known[field] = body[field];
       }
       // Ohne gespeicherte Werte schickt der erste Durchlauf des Effekts die lokalen Werte
       // hoch: so wandern die bisher nur im Browser gespeicherten Einstellungen ins Konto.
@@ -140,12 +154,20 @@ export class SettingsStore {
     }
   }
 
+  private changes(body: Record<string, unknown>): Record<string, unknown> {
+    const known = this.known;
+    if (!known) return body;
+    return Object.fromEntries(
+      Object.entries(body).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(known[k])),
+    );
+  }
+
   private async save(body: Record<string, unknown>): Promise<void> {
-    const json = JSON.stringify(body);
-    if (json === this.lastSent) return;
+    const changes = this.changes(body);
+    if (Object.keys(changes).length === 0) return;
     try {
-      await firstValueFrom(this.http.put(this.url, body, { context: this.context }));
-      this.lastSent = json;
+      await firstValueFrom(this.http.put(this.url, changes, { context: this.context }));
+      this.known = { ...this.known, ...changes };
     } catch {
       // Bleibt lokal gespeichert und geht mit der nächsten Änderung mit.
     }

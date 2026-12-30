@@ -70,7 +70,9 @@ export class StravaCallback {
       next: () => {
         this.connected.set(true);
         this.status.set('success');
-        const target = this.backToRadcomputer ? this.nav.to.radcomputer() : this.nav.to.account();
+        const target = this.backToRadcomputer
+          ? this.nav.to.radcomputer()
+          : this.nav.to.stravaSettings();
         setTimeout(() => this.nav.goTo(target), 1500);
       },
       error: (err) => this.showError(err),
@@ -94,7 +96,7 @@ export class StravaCallback {
           const fallback = this.backToRadcomputer
             ? this.nav.to.radcomputer()
             : this.backToAccount
-              ? this.nav.to.account()
+              ? this.nav.to.stravaSettings()
               : this.nav.to.dashboard();
           // Radcomputer-Freigabe hat Vorrang vor einem gemerkten Ziel aus einer Mail.
           setTimeout(
@@ -122,7 +124,7 @@ export class StravaCallback {
         'Dieses Strava-Konto gehört schon zu einem anderen Kudos-Care-Konto. Melde dich dort an, oder melde dich bei Strava ab und verbinde ein anderes.';
     } else if (code === 'strava_already_connected') {
       this.errorMessage =
-        'Du bist schon mit einem anderen Strava-Konto verbunden. Trenne es zuerst unter „Konto“.';
+        'Du bist schon mit einem anderen Strava-Konto verbunden. Trenne es zuerst unter Konto → Strava.';
     } else {
       this.errorMessage =
         'Die Verbindung mit Strava hat nicht geklappt. Bitte versuch es noch einmal.';
@@ -131,6 +133,6 @@ export class StravaCallback {
   }
 
   retry() {
-    this.nav.goTo(this.stravaService.user() ? this.nav.to.account() : this.nav.to.login());
+    this.nav.goTo(this.stravaService.user() ? this.nav.to.stravaSettings() : this.nav.to.login());
   }
 }

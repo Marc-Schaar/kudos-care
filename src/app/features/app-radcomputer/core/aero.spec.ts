@@ -7,7 +7,6 @@ import {
   AeroWindow,
   airDensity,
   bikeMassAndCrr,
-  effectivePositions,
   evaluateWindow,
   fitWindError,
   ratioToFit,
@@ -15,6 +14,7 @@ import {
   sector,
   windowPowerBalance,
 } from './aero';
+import { effectivePositions } from './positions';
 import { AeroTest, blockSeconds, testSequence } from './aero-test';
 import { TrackPoint } from './models';
 import { RideBike } from './ride-bike';
