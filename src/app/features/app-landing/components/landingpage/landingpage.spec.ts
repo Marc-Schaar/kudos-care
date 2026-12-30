@@ -40,8 +40,16 @@ describe('Landingpage', () => {
 
   it('nennt ohne Eingabe den voreingestellten Regen', () => {
     expect(page.closingLine()).toBe(
-      'Bei 4,0\u00a0mm/h Regen zählen 100\u00a0km für die Kette wie 280\u00a0km.',
+      'Bei starkem Regen zählen 100\u00a0km für die Kette wie 280\u00a0km.',
     );
+  });
+
+  it('sagt den Regen in Worten, passend zu den Stufen der Formel', () => {
+    const words = [0, 0.5, 1, 3.9, 4, 10].map((rain) => {
+      slide('precipitation', rain);
+      return page.rainLabel();
+    });
+    expect(words).toEqual(['keiner', 'leicht', 'mäßig', 'mäßig', 'stark', 'stark']);
   });
 
   it('übernimmt das eingestellte Wetter in den Abschluss', () => {
@@ -55,17 +63,17 @@ describe('Landingpage', () => {
     slide('precipitation', 0);
     slide('temperature', 18);
     slide('windSpeed', 10);
-    expect(page.closingLine()).toBe('Bei deinem Wetter zählt jeder Kilometer einmal.');
+    expect(page.closingLine()).toBe('Bei deinem Wetter zählt jeder Kilometer nur einmal.');
     expect(page.multipliers().every((row) => row.factor === '×1,0' && row.driver === '')).toBe(
       true,
     );
   });
 
-  it('nennt je Baugruppe den stärksten Treiber', () => {
+  it('nennt je Teil den stärksten Treiber', () => {
     slide('precipitation', 0);
     slide('temperature', 38);
-    const wheels = page.multipliers().find((row) => row.label === 'Laufräder');
-    expect(wheels).toMatchObject({ label: 'Laufräder', driver: 'Hitze', factor: '×1,6' });
+    const wheels = page.multipliers().find((row) => row.label === 'Reifen');
+    expect(wheels).toMatchObject({ label: 'Reifen', driver: 'Hitze', factor: '×1,6' });
     // Der Balken läuft von ×1 bis zur Kappe der Formel bei ×3.
     expect(wheels!.fill).toBeCloseTo(0.3, 1);
   });

@@ -382,13 +382,10 @@
   color: var(--mark-b);
 }
 
-/* ── Telefon: das Rad steht ganz in der dunklen Hälfte, die Linie ist die Fahrbahn ── */
+/* ── Telefon: kleinere Bilder, weniger Beiwerk ────────────────────────────── */
 @media (max-width: 760px) {
   .tread,
   .near {
-    display: none;
-  }
-  :host(.skin-paper) .layer {
     display: none;
   }
   .land__photo--far {
@@ -405,19 +402,6 @@
   }
   .land__photo--rush {
     background-image: url('/landing/land-rush-m.webp');
-  }
-  .mark {
-    left: var(--gutter);
-  }
-  .mark b:first-child {
-    position: static;
-    padding-right: 0.32rem;
-  }
-  .mark b:last-child {
-    padding-left: 0;
-  }
-  :host(.skin-paper) .mark {
-    display: none;
   }
 }
 

@@ -18,7 +18,8 @@
   position: relative;
   /* Beim Wechsel schieben sich die Karten seitlich hinaus. */
   overflow-x: clip;
-  min-height: 100vh;
+  /* `dvh` statt `vh`: mit eingeblendeter Adressleiste ist `100vh` höher als das Fenster. */
+  min-height: 100dvh;
   background: #0e0f11;
   color: var(--text);
   display: grid;
@@ -73,7 +74,7 @@
     background: none;
     border: 0;
     box-shadow: none;
-    --room: max(100vw, 177.8vh);
+    --room: max(100vw, 177.8dvh);
     --wide: min(340px, calc(var(--room) * 0.224 - 2.5rem));
     justify-self: start;
     width: var(--wide);
@@ -362,6 +363,9 @@
   line-height: 1.45;
   color: var(--muted);
 }
+.fine + .stack {
+  margin-top: 0.75rem;
+}
 .fine.center {
   text-align: center;
   margin-top: 0.5rem;
@@ -450,4 +454,61 @@
   color: var(--muted);
   font: 500 var(--t-xs) var(--font-text);
   cursor: pointer;
+}
+
+/* Niedrige Fenster, vor allem Telefone mit eingeblendeter Browserleiste: enger gesetzt, damit die
+   Karte ohne Rollen hineinpasst. */
+@media (max-height: 760px) {
+  .auth-card {
+    margin-block: 0.75rem 2.75rem;
+    padding: 1.25rem;
+  }
+  .header-eyebrow {
+    margin-bottom: 0.35rem;
+  }
+  .auth-title {
+    margin-bottom: 0.75rem;
+    font-size: 2rem;
+  }
+  .lead {
+    margin-bottom: 1rem;
+  }
+  .divider {
+    margin: 0.875rem 0 0.75rem;
+  }
+  .landing-hint {
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 0.5rem 1rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    font-size: 0.8125rem;
+  }
+}
+@media (max-height: 600px) {
+  .header-eyebrow {
+    display: none;
+  }
+  .auth-title {
+    margin-bottom: 0.5rem;
+    font-size: 1.7rem;
+  }
+  .stack,
+  .alt-logins {
+    gap: 0.5rem;
+  }
+  .field {
+    gap: 0.2rem;
+  }
+  .field-input,
+  .btn {
+    height: 44px;
+  }
+  .divider {
+    margin: 0.6rem 0 0.5rem;
+  }
+  .landing-hint {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+  }
 }

@@ -122,7 +122,7 @@ export class Login implements OnInit {
   loginWithPassword() {
     const email = this.email.trim();
     if (!email || !this.password) {
-      this.error.set('Bitte Adresse und Passwort eingeben.');
+      this.error.set('Bitte gib deine E-Mail-Adresse und dein Passwort ein.');
       return;
     }
     this.busy.set(true);
@@ -138,7 +138,8 @@ export class Login implements OnInit {
         this.error.set(
           err?.status === 429
             ? 'Zu viele Versuche. Bitte warte eine Minute.'
-            : (err?.error?.error ?? 'Anmeldung fehlgeschlagen.'),
+            : (err?.error?.error ??
+                'Die Anmeldung hat nicht geklappt. Bitte versuch es noch einmal.'),
         );
       },
     });

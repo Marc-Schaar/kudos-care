@@ -5,7 +5,7 @@ import { Meta } from '@angular/platform-browser';
 export const SITE_URL = 'https://kudoscare.marc-schaar.com';
 
 const DEFAULT_DESCRIPTION =
-  'Kudos Care zählt zu jeder Fahrt das Wetter mit und sagt dir, wann Kette, Reifen und Bremsbeläge fällig sind. Mit oder ohne Strava.';
+  'Kudos Care rechnet das Wetter jeder Fahrt mit und sagt dir, wann Kette, Reifen und Bremsbeläge verschlissen sind. Mit oder ohne Strava.';
 
 interface SeoPage {
   /** Ganzer Tab-Titel, wenn „Seitenname – Kudos Care“ nicht reicht. */
@@ -16,7 +16,7 @@ interface SeoPage {
 /** Nur diese Seiten dürfen in Suchmaschinen. Alles andere liegt hinter dem Login. */
 const PUBLIC_PAGES: Record<string, SeoPage> = {
   '/': {
-    title: 'Kudos Care – Fahrrad-Verschleiß tracken, mit Wetter',
+    title: 'Kudos Care – Wissen, wann dein Fahrrad Wartung braucht',
     description: DEFAULT_DESCRIPTION,
   },
   '/impressum': { description: 'Impressum von Kudos Care.' },

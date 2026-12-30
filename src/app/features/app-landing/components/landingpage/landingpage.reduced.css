@@ -5,6 +5,7 @@
 /* ── Reduzierte Bewegung: keine gepinnte Strecke, alles liegt im Fluss ────── */
 @media (prefers-reduced-motion: reduce), (max-height: 520px) and (orientation: landscape) {
   .kc {
+    --extra: 0px;
     --frame-w: min(74vw, 100svh);
   }
   .kc-track {
@@ -236,10 +237,15 @@
     padding-inline: 0;
   }
   .kc-hero__l p,
-  .kc-hero__l .kc-cta,
-  .kc-close .kc-cta,
   .kc-close p.kc-foot {
     position: static;
+  }
+  /* Nie `static`: die Fläche des Knopfs ist ein absolutes `::before` und deckte sonst die ganze
+     Seite zu. */
+  .kc-hero__l .kc-cta,
+  .kc-close .kc-cta {
+    position: relative;
+    inset: auto;
   }
   .kc-hero__l p {
     margin-bottom: 1rem;
