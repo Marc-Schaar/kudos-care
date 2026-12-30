@@ -94,6 +94,12 @@ features/
     Aussteuerungsanzeigen der Baugruppen (`level-meter.ts`).
     **Die Stile sind auf sechs Dateien verteilt** (`landingpage.css`, `.panels`, `.control`,
     `.parts`, `.responsive`, `.reduced`, in dieser Reihenfolge), weil das Budget je Stylesheet gilt.
+    **Am Telefon bleibt die Trennlinie senkrecht**, mit denselben zwei Spalten: waagrecht wanderte
+    sie in Scrollrichtung und las sich nicht als Vergleich. Kameraeinstellungen und Linie dafür in
+    `SHOTS_PHONE`/`DIVIDER_PHONE`, Texte gleiten seitlich von der Linie her. Die Bühne ist `100svh`
+    hoch, das Bild reicht um `--extra` (`100lvh - 100svh`) darunter, dorthin, wo die Adressleiste
+    einklappt. Anmeldeseiten und Werkstatt rechnen in `dvh`, nie in `vh`: das ist auf iOS höher als
+    das Fenster und scrollt dann immer.
     Auf dem Foto steht Text ohne Kasten, lesbar durch einen weich auslaufenden Schatten
     (`--scrim` in `landingpage.panels.css`).
     **„Kostenlos starten“ schwenkt zur Anmeldung** (`shared/services/camera-pan`): Landing-Page und

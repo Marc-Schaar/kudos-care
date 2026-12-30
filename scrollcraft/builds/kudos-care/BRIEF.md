@@ -248,3 +248,14 @@ sondern der Raum neben der Straße: Wer bei Regen heimkommt, schwenkt durch das 
 - **In der Werkstatt** wechselt das Formular seine Größe weich, und die Knöpfe haben denselben Übergang wie
   der Knopf der Landing-Page.
 - **Reduzierte Bewegung:** kein Schwenk, ein normaler Seitenwechsel.
+
+## Nachtrag: Einfachere Texte, Telefon mit senkrechter Linie
+
+Wunsch des Auftraggebers: leicht verständlich, nicht zu technisch, professionell und trotzdem locker. Am
+Telefon überzeugte die waagrechte Trennlinie nicht, und die Anmeldung soll ohne Rollen passen.
+
+- **Überschrift:** „Regen setzt der Kette zu. Dein Tacho merkt nichts.“
+- **Regen in Worten** (leicht, mäßig, stark) statt in Millimetern, im Abschluss drei Schritte bis zur ersten Mail.
+- **Telefon:** dieselbe Teilung wie am großen Bildschirm. Links Foto und Kette, rechts Zeichnung und Tacho,
+  alles bewegt sich quer zum Scrollen.
+- **Einwilligung genau benannt:** Zustimmung brauchen nur die standortbezogenen Wetterdaten.
