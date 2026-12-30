@@ -1,6 +1,7 @@
 import { effect, inject, Injectable } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
+import { Seo } from '../seo/seo';
 
 const APP = 'Kudos Care';
 
@@ -11,6 +12,7 @@ const APP = 'Kudos Care';
 @Injectable({ providedIn: 'root' })
 export class PageTitle extends TitleStrategy {
   private readonly title = inject(Title);
+  private readonly seo = inject(Seo);
   private path: string | null = null;
 
   override updateTitle(snapshot: RouterStateSnapshot): void {
@@ -18,7 +20,9 @@ export class PageTitle extends TitleStrategy {
     const path = snapshot.url.split(/[?#]/)[0];
     if (path === this.path) return;
     this.path = path;
-    this.set(this.buildTitle(snapshot));
+    const ownTitle = this.seo.apply(path);
+    if (ownTitle) this.title.setTitle(ownTitle);
+    else this.set(this.buildTitle(snapshot));
   }
 
   set(name: string | undefined): void {

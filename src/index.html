@@ -2,14 +2,49 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <title>Kudos Care</title>
+  <title>Kudos Care – Fahrrad-Verschleiß tracken, mit Wetter</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Vor dem offiziellen Launch: nicht crawlen/indexieren, per Link trotzdem erreichbar. -->
+  <meta name="description" content="Kudos Care zählt zu jeder Fahrt das Wetter mit und sagt dir, wann Kette, Reifen und Bremsbeläge fällig sind. Mit oder ohne Strava.">
+  <!-- Vor dem offiziellen Launch: nicht crawlen/indexieren, per Link trotzdem erreichbar.
+       Zum Launch diese Zeile löschen und public/robots.txt öffnen. -->
   <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
+
+  <!-- Link-Vorschau. Steht fest im HTML, weil Messenger kein JavaScript ausführen. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kudos Care">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:url" content="https://kudoscare.marc-schaar.com/">
+  <meta property="og:title" content="Deine Kette zählt anders als dein Tacho.">
+  <meta property="og:description" content="Verschleiß am Fahrrad tracken, mit Regen, Hitze, Kälte und Wind jeder Fahrt.">
+  <meta property="og:image" content="https://kudoscare.marc-schaar.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Kudos Care: Deine Kette zählt anders als dein Tacho.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0e0f11" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#e4e6e3" media="(prefers-color-scheme: light)">
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Kudos Care",
+      "url": "https://kudoscare.marc-schaar.com/",
+      "description": "Wartungs-Tracking für Fahrräder, das das Wetter jeder Fahrt mitzählt.",
+      "applicationCategory": "SportsApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "de"
+    }
+  </script>
 </head>
 <body>
   <app-root></app-root>
+  <noscript>Kudos Care braucht JavaScript.</noscript>
 </body>
 </html>
