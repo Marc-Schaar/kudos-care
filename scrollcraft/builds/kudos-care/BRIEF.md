@@ -157,3 +157,94 @@ stehen, bis das Papier schrumpft (`HINT_END`, Ende des Vergleichs). Bei reduzier
 entfällt sie, dort scrollt die Seite normal.
 Die Nebentexte erklären jetzt den Ablauf (Strava, Kudo, Ampel, Vorhersage-Mail, Einwilligung);
 der fünfte Vergleich (Fahrrhythmus) bekommt seine Cue-Zeit aus derselben Verteilung.
+
+## Nachtrag: das echte Rad
+
+Wunsch des Auftraggebers: die Scroll-Animation mit dem Rad auf ein neues Level bringen, mit
+Higgsfield, aber sehr wenigen Credits. Der Rest ist eigene Entscheidung. Damit gelten oben
+„Keine Fotos“ (Fakten) und „Material: keins“ (Thema 8) nicht mehr.
+
+**Idee:** Papier ist die Theorie, die dunkle Seite die Wirklichkeit. Rechts bleibt die Zeichnung,
+links steht dasselbe Rad als Foto und wird dreckig, während der Tacho nichts davon merkt. An der
+Trennlinie läuft jede gezeichnete Linie in das fotografierte Bauteil.
+
+**Material:** zwei Standbilder, kein Video. Teileblatt sauber, dasselbe Blatt dreckig. Räder,
+Kurbel und Kette bewegt der Browser, dadurch hängt alles weiter an Scroll, Reglern und Formel.
+
+| Ebene | Neu | Bewegung |
+|---|---|---|
+| Motiv, dunkel | Foto aus Einzelteilen, Kette in der Ampelfarbe | wie die Zeichnung, bei Tempo unscharfe Speichen |
+| Dreck | dreckiges Blatt über dem sauberen | mit den nassen Kilometern, vor der neuen Kette gewaschen |
+| Straße | Spiegelung und Spritzwasser | mit Regen und Radtempo, trocknet langsam ab |
+
+- **Erster Blick:** Das Foto wischt einmal über die Zeichnung, sobald es geladen ist. Ohne Bilder
+  bleibt die Zeichnung, die Seite funktioniert genauso.
+- **Kamera:** Im Regen näher dran, aber mit Straße im Bild, weil die Spiegelung zum Regen gehört.
+  Am Telefon steht das Rad auf der Trennlinie, auch wenn sie wandert.
+- **Peak:** bleibt der Regen an der Linie. Der Dreck verstärkt ihn, er ist kein zweiter Höhepunkt.
+- **Reduzierte Bewegung und flache Fenster:** Foto im Endzustand der Saison, dreckig, ohne Loop.
+
+## Nachtrag: Landschaft, Pedale, Radcomputer und stehendes Licht
+
+Wunsch des Auftraggebers: Hintergrund, Pedale und Radcomputer ebenfalls als Foto, und das Licht auf den
+drehenden Teilen von ihnen lösen, weil es wie eine Unwucht aussah.
+
+**Idee:** dieselbe wie beim Rad. Links die Landschaft als Foto, rechts dieselben Umrisse als Linie, an
+der Trennlinie läuft jede Hügelkante weiter.
+
+| Ebene | Neu | Bewegung |
+|---|---|---|
+| Hügel, Waldkante, Bäume | Foto, je eine nahtlose Kachel | je ferner, desto langsamer und desto weniger Kamerafahrt |
+| Straße | Foto mit Randlinie und Gras, im Regen nass | schlupffrei unter den Reifen, bei Tempo unscharf |
+| Leitpfosten | Foto, Reflektor in Lime | vor dem Rad, der letzte ist durch, wenn es bei 1.000 km steht |
+| Pedale | Foto, das hintere im Schatten | hängen an der Kurbel und bleiben waagerecht |
+| Radcomputer | Foto, flach von der Seite, vom Bildschirm nur ein Streifen in Lime | fest am Lenker |
+| Licht und Schatten | eigene Ebene über Rädern, Kassette, Kettenblatt | steht still, nur das Teil dreht sich |
+
+- **Himmel oben fast schwarz**, damit die Texte darauf stehen können. Der Kleintext der dunklen Seite ist
+  dafür etwas heller als vorher.
+- **Hinter den Reglern und dem Vergleich** tritt die Landschaft mit dem Rad zurück, aber nicht so weit.
+
+## Nachtrag: Texte, Regen, Zeichnung, Knopf und Anzeigen
+
+Wunsch des Auftraggebers: Die Texte wirkten zu schlicht, vor allem auf viel Hintergrund. Regen detaillierter,
+Zeichnung hochwertiger, ein Hover mit Übergang am Knopf, und die Balken der Baugruppen sollen sich beim Drehen
+am Wetter langsam füllen wie an einem alten Verstärker.
+
+**Idee:** Die Texte bekommen die Instrumente, von denen sie sprechen, statt Kästen und Schmuck.
+
+| Ebene | Neu | Bewegung |
+|---|---|---|
+| Tachostand, Kettenverschleiß | Zählwerk mit rollenden Ziffern, Skala mit Warn- und Grenzmarke | mit der Fahrt |
+| Text auf Foto | kein Kasten, weich auslaufender Schatten hinter den Zeilen | steht |
+| Regen | drei Tiefen, Tropfen mit Kopf und Spur, Aufschlag auf Rad und Straße, Tropfen laufen an der Trennlinie ab | aus Regen und Wind der Daten |
+| Zeichnung | Schraffur statt Fläche, Kleinteile, Achsen, Maß 28″, Millimeterpapier | Papier wandert mit der Trennlinie |
+| Baugruppen | 20 Lampen je Zeile von ×1 bis zur Kappe ×3, Lime, Orange, Rot | in knapp 0,5 s hinauf, die Spitze bleibt kurz stehen und fällt Lampe für Lampe |
+| Knopf | im Hover wird die Fläche etwas größer und heller, die Schrift steht | 0,2 s |
+
+- **Der Faktor springt sofort**, nur die Lampen laufen nach. Die Zahl ist die Aussage.
+- **Reduzierte Bewegung:** Lampen und Knopf wechseln ohne Übergang.
+
+## Nachtrag: Stückliste, Schwenk zur Anmeldung, Werkstatt
+
+Wunsch des Auftraggebers: Die Zahlen am Rad im Schlussbild besser darstellen, der Radcomputer zeigte zu viel
+Bildschirm, und „Kostenlos starten“ soll wie in einer 3D-Szene zur Seite schwenken und bei der Anmeldung
+ankommen, die einen eigenen Hintergrund haben darf.
+
+**Idee:** Die Zahlen werden zur Stückliste einer technischen Zeichnung. Und die Anmeldung ist kein neuer Ort,
+sondern der Raum neben der Straße: Wer bei Regen heimkommt, schwenkt durch das offene Tor in die Werkstatt.
+
+| Ebene | Neu | Bewegung |
+|---|---|---|
+| Zahlen am Rad | keine Kästen: Skala, Zahl, Teil und Restweg auf einer Linie unter dem Rad, je Teil eine Hinweislinie | zählen mit dem Scrollen hoch |
+| Schwenk | Landing-Page und Werkstatt als zwei Wände, die sich an einer Kante berühren | 1,2 s, Text und Rad ziehen schneller vorbei als die Wand |
+| Anmeldung | Foto einer dunklen Werkstatt, links das Tor zur Straße, ein Rad unter der Lampe | steht |
+| Formular | frei auf der dunklen Wand, sonst auf Glas | kommt im Schwenk mit herein |
+
+- **Steht die Trennlinie im Rad** (Startszene am Desktop), bleibt das Rad beim Schwenk an der Wand, sonst
+  risse es an der Linie auf.
+- **Zurück geht es genauso:** „Was ist Kudos Care?“ dreht die Kamera wieder zur Straße. Das Formular geht als
+  Teil der Wand mit hinaus.
+- **In der Werkstatt** wechselt das Formular seine Größe weich, und die Knöpfe haben denselben Übergang wie
+  der Knopf der Landing-Page.
+- **Reduzierte Bewegung:** kein Schwenk, ein normaler Seitenwechsel.
