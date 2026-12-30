@@ -120,7 +120,8 @@ import { buildTally, TallyMark } from '../../models/ride-insights';
     .bar {
       width: 7px;
       background: color-mix(in srgb, var(--text) 62%, transparent);
-      mask-image: repeating-linear-gradient(to top, #000 0 4px, transparent 0 6px);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect y='33%25' width='100%25' height='67%25' rx='1.5'/%3E%3C/svg%3E")
+        0 100% / 100% 6px round;
       transition: background-color 0.1s var(--ease-out);
     }
 

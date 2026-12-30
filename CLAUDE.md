@@ -632,12 +632,15 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   `styles.css`). Kudos und Radcomputer nutzen dieselben Variablennamen (`--bg`, `--muted`,
   `--ok` …) mit anderen Werten — Radcomputer-Regeln deshalb nie ohne `.rc`-Präfix global
   machen. Tag/Nacht setzt die Shell als `data-theme` auf sich, nicht aufs Dokument.
-- **Gestaltung: Straßenschild.** Schrift DIN (`--digits`, auf dem iPhone „DIN Alternate“,
-  offline vorhanden, bewusst keine Webfonts) für Zahlen, Titel, Beschriftungen und Tasten;
-  Systemschrift nur für Fließtext. Farben je eine Aufgabe: `--go` (Lime, die Kudos-Marke) =
-  Aufnahme läuft und Hauptaktion, `--hold` = Auto-Pause/Abweichung vom Trainingsziel,
-  `--warn` = Route verlassen/Fehler. Am Tag ist `--go` Oliv mit `--go-ink` Weiß, Lime trägt
-  auf Weiß keinen Text. Sensorzustand als Form (`.sense`: Ring aus, gestrichelt sucht, Punkt
+- **Gestaltung: wie die App, nur lauter.** Barlow Condensed (`--digits`) für Zahlen, Titel,
+  Beschriftungen und Tasten, Barlow (`--text`) für Sätze; beide liegen im eigenen Bundle und sind
+  mit der ersten Ansicht da, sonst springt die DIN des Geräts ein. Eigene, größere Stufen `--d-*`
+  für die schmale Schrift. Titel in Versalien mit Linie (`.section-title`, mit Taste daneben
+  `.section-line`), Schalter AN/AUS wie `.g-toggle` (`.check-row`). Grund bleibt reines Schwarz
+  (Akku) bzw. Weiß (Sonne). Farben je eine Aufgabe: `--plate` (Limettenschild, am Tag mit
+  schwarzer Kontur) = Hauptaktion, `--go` = Aufnahme läuft (am Tag Oliv, Lime trägt auf Weiß
+  keinen Text), `--hold` = Auto-Pause/Abweichung vom Trainingsziel, `--warn` = Route
+  verlassen/Fehler. Sensorzustand als Form (`.sense`: Ring aus, gestrichelt sucht, Punkt
   verbunden, Raute Fehler). Der Abbiegehinweis ist **ein** Bauteil, `nav/cue-sign.ts`: ein
   Wegweiser-Schild, dessen Spitze in die Abbiegerichtung zeigt (Shell-Streifen und Karte),
   bei verlassener Route rot. Neue Hinweis-Anzeigen nehmen dieses Schild, keine eigene Kopie.
@@ -732,7 +735,8 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   **Pro** (`AeroLive.locked`, gesperrt nur bei `pro === false`, nicht bei unbekanntem Stand);
   die Positionstaste bleibt frei. **Positionstaste** = Datenfeld `position` (`ride/position-tile.ts`,
   zwei Positionen: Tipp wechselt, mehr: große Auswahlflächen), Wert-Feld `aero`
-  (`aeroReading()`), Balken `wind/aero-bar.ts` neben dem Windbalken. Marken liegen in
+  (`aeroReading()`), Balken `wind/aero-bar.ts` am linken Rand
+  (der Windbalken steht rechts; beide sind Lampenreihen, `wind/lamp-bar.css`). Marken liegen in
   `RideRecorder.positions` (mitgesichert und wiederhergestellt), **nicht als Runden** (die
   gingen mit der TCX zu Strava); `ride-sync.ts` schickt sie als `aero_positions` (Sekunden ab
   dem ersten Trackpunkt, Grundposition an den Anfang, falls die erste Marke später liegt).

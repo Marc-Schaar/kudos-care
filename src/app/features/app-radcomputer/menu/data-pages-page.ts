@@ -185,7 +185,7 @@ function fieldLabel(key: string): string {
     }
     .page {
       padding: 12px 0 16px;
-      border-top: 2px solid var(--fg);
+      border-top: 1px solid var(--line);
       display: grid;
       gap: 10px;
     }
@@ -203,8 +203,8 @@ function fieldLabel(key: string): string {
       display: grid;
       place-items: center;
       border: 2px solid var(--fg);
-      border-radius: 4px;
-      font-size: var(--t-xl);
+      border-radius: var(--r);
+      font-size: var(--d-xl);
     }
     /* Die Seite, die man gerade bearbeitet: Nummernschild gefüllt, wie gesetzte Einträge
        im Menü. */
@@ -219,7 +219,7 @@ function fieldLabel(key: string): string {
     }
     .page-label {
       font-family: var(--digits);
-      font-size: var(--t-xl);
+      font-size: var(--d-xl);
       font-weight: 700;
       line-height: 1.1;
       overflow: hidden;
@@ -233,13 +233,15 @@ function fieldLabel(key: string): string {
     .page-action {
       min-height: 44px;
       padding: 0 12px;
-      border: 2px solid var(--edge);
-      border-radius: 4px;
+      border: 1.5px solid var(--edge);
+      border-radius: var(--r);
       display: grid;
       place-items: center;
       font-family: var(--digits);
-      font-size: var(--t-m);
+      font-size: var(--d-m);
       font-weight: 700;
+      letter-spacing: 0.035em;
+      text-transform: uppercase;
     }
     .page.open .page-action {
       border-color: var(--fg);
@@ -256,6 +258,8 @@ function fieldLabel(key: string): string {
       gap: 1px;
       background: var(--line);
       border: 1px solid var(--line);
+      border-radius: var(--r);
+      overflow: hidden;
     }
     .preview span {
       min-width: 0;
@@ -263,7 +267,7 @@ function fieldLabel(key: string): string {
       overflow: hidden;
       background: var(--bg);
       font-family: var(--digits);
-      font-size: var(--t-s);
+      font-size: var(--d-s);
       font-weight: 700;
       color: var(--muted);
       white-space: nowrap;
@@ -308,8 +312,8 @@ function fieldLabel(key: string): string {
       flex: none;
       display: grid;
       place-items: center;
-      border: 2px solid var(--edge);
-      border-radius: 4px;
+      border: 1.5px solid var(--edge);
+      border-radius: var(--r);
     }
     .mini:disabled {
       opacity: 0.3;
@@ -319,8 +323,8 @@ function fieldLabel(key: string): string {
       height: 22px;
       fill: none;
       stroke: currentColor;
-      stroke-width: 2.6;
-      stroke-linecap: square;
+      stroke-width: 2.25;
+      stroke-linecap: round;
     }
     .page-actions {
       display: grid;
@@ -329,7 +333,7 @@ function fieldLabel(key: string): string {
     }
     .end {
       padding-top: 18px;
-      border-top: 2px solid var(--fg);
+      border-top: 1px solid var(--line);
     }
   `,
 })

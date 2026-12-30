@@ -83,8 +83,9 @@ flach.
   ansehen, `road` = gefahren. `[wet]` macht die Straße nass, aber nur, wenn es wirklich nass war.
 - **Text vor der Lampe** ist nicht lesbar. Den Satz links halten (`max-width`), sonst `--shade`
   setzen. Bei 320, 390 und 1024 px ansehen.
-- **Lampen** zeigen Mengen und Verschleiß: Kästchen statt glatter Balken (`app-status-lamps`,
-  `app-wear-meter`, `app-ride-tally`).
+- **Lampen** zeigen Mengen und Verschleiß: Kästchen mit runden Ecken statt glatter Balken
+  (`app-status-lamps`, `app-wear-meter`, `app-ride-tally`). Radius `--r-lamp`; ein Balken wird mit
+  `mask: var(--lamp-row)` zur Lampenreihe.
 - Tasten sind flach mit Kontur. Nichts sinkt ein, nichts wirft Schatten, außer Glas über dem Foto.
 - Karten nicht ineinander schachteln. Ein einzelner Satz braucht keine.
 - `.g-panel` und `.g-tile` nie ohne Foto dahinter oder darin.
@@ -436,8 +437,9 @@ auch der Regen auf der Bühne steht wie auf einem Foto.
 ## 14. Abgrenzung
 
 - **Radcomputer** (`.rc`, `radcomputer.css`): Vollbild am Lenker, gelesen bei Sonne aus einem
-  Meter. Eigene Klassen (`.btn`, `.hint`), große Ziffern, eigenes Farbschema. `g-*` dort nicht
-  benutzen und umgekehrt. Sprache und Wortliste gelten.
+  Meter. Schrift, Töne, Titel, Knöpfe und Lampen wie hier, aber größer und auf reinem Schwarz oder
+  Weiß. Eigene Klassen (`.btn`, `.hint`): `g-*` dort nicht benutzen und umgekehrt. Sprache und
+  Wortliste gelten.
 - **Landing-Page**: eigene Stylesheets. Die App teilt ihre Welt (Werkstatt, Straße, Limettenschild,
   Versalien), aber nicht das Scrollen als Erzählung, den laufenden Regen und Text in DM Mono.
 - **E-Mails**: im Backend, tabellenbasiert, helle Tokens.

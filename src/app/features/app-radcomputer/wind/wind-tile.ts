@@ -39,7 +39,7 @@ const STATE_HINT: Record<WindState, string> = {
       background: var(--bg);
       min-width: 0;
       min-height: 0;
-      padding: 8px var(--gutter) 6px;
+      padding: 8px var(--gutter) 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -54,7 +54,7 @@ const STATE_HINT: Record<WindState, string> = {
       text-overflow: ellipsis;
     }
     .label {
-      font-size: var(--t-m);
+      font-size: var(--d-m);
     }
     :host([data-kind='head']) .label {
       color: var(--head);
@@ -63,7 +63,7 @@ const STATE_HINT: Record<WindState, string> = {
       color: var(--tail);
     }
     .sub {
-      font-size: var(--t-s);
+      font-size: var(--d-s);
     }
     .value {
       display: flex;
@@ -71,7 +71,7 @@ const STATE_HINT: Record<WindState, string> = {
       line-height: 0.9;
       letter-spacing: -0.02em;
       white-space: nowrap;
-      font-size: min(13vw, 8vh);
+      font-size: min(16vw, 8.5vh);
     }
     .arrow {
       align-self: center;
@@ -81,7 +81,7 @@ const STATE_HINT: Record<WindState, string> = {
     }
     .unit {
       margin-left: 0.14em;
-      font-size: max(var(--t-m), 0.27em);
+      font-size: max(var(--d-m), 0.27em);
       letter-spacing: 0;
       color: var(--muted);
     }
@@ -92,6 +92,7 @@ const STATE_HINT: Record<WindState, string> = {
       color: var(--bg);
       -webkit-text-stroke: max(3px, 0.07em) var(--fg);
       paint-order: stroke fill;
+      letter-spacing: 0.035em;
     }
     :host-context([data-s='auto']) .num {
       -webkit-text-stroke-color: var(--hold);

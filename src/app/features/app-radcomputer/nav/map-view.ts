@@ -155,6 +155,7 @@ const RETURN_MIN_SPEED = 2;
     :host {
       height: 100%;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto minmax(0, 1fr) auto;
     }
     .banner {
@@ -167,7 +168,7 @@ const RETURN_MIN_SPEED = 2;
       display: flex;
       align-items: center;
       font-family: var(--digits);
-      font-size: var(--t-l);
+      font-size: var(--d-l);
       font-weight: 700;
       line-height: 1.25;
     }
@@ -201,7 +202,7 @@ const RETURN_MIN_SPEED = 2;
       width: 56px;
       height: 56px;
       border: 2px solid var(--fg);
-      border-radius: 4px;
+      border-radius: var(--r);
       background: var(--bg);
       font-family: var(--digits);
       font-size: 30px;
@@ -223,10 +224,10 @@ const RETURN_MIN_SPEED = 2;
       align-items: center;
       gap: 8px;
       border: 2px solid var(--fg);
-      border-radius: 4px;
+      border-radius: var(--r);
       background: var(--bg);
       font-family: var(--digits);
-      font-size: var(--t-l);
+      font-size: var(--d-l);
       font-weight: 700;
       white-space: nowrap;
     }
@@ -246,8 +247,8 @@ const RETURN_MIN_SPEED = 2;
       left: 0;
       bottom: 0;
       padding: 4px 8px;
-      font-size: 11px;
-      line-height: 14px;
+      font-size: 12px;
+      line-height: 1.2;
       background: var(--bg);
       color: var(--muted);
       text-decoration: none;
@@ -256,7 +257,7 @@ const RETURN_MIN_SPEED = 2;
     .strip {
       margin: 0;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       border-top: 1px solid var(--line);
     }
     .strip > div {
@@ -269,7 +270,7 @@ const RETURN_MIN_SPEED = 2;
     }
     .strip dt {
       font-family: var(--digits);
-      font-size: var(--t-m);
+      font-size: var(--d-m);
       font-weight: 700;
       color: var(--muted);
       display: flex;
@@ -277,9 +278,17 @@ const RETURN_MIN_SPEED = 2;
     }
     .strip dd {
       margin: 2px 0 0;
-      font-size: 32px;
+      font-size: 36px;
       line-height: 1;
       white-space: nowrap;
+    }
+    @media (max-width: 359px) {
+      .strip > div {
+        padding-inline: 8px;
+      }
+      .strip dd {
+        font-size: 30px;
+      }
     }
   `,
 })

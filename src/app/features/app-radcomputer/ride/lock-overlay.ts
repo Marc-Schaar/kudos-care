@@ -60,11 +60,11 @@ const HOLD_MS = 1200;
       gap: 12px;
       overflow: hidden;
       border: 2px solid var(--hold);
-      border-radius: 4px;
+      border-radius: var(--r);
       background: var(--bg);
       color: var(--fg);
       font-family: var(--digits);
-      font-size: var(--t-l);
+      font-size: var(--d-l);
       font-weight: 700;
       text-align: left;
     }

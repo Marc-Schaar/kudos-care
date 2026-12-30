@@ -27,7 +27,7 @@ import { RC } from '../core/paths';
       align-items: center;
       gap: 4px;
       font-family: var(--digits);
-      font-size: var(--t-l);
+      font-size: var(--d-l);
       font-weight: 700;
       color: var(--muted);
       text-decoration: none;
@@ -37,14 +37,16 @@ import { RC } from '../core/paths';
       height: 22px;
       fill: none;
       stroke: currentColor;
-      stroke-width: 2.75;
-      stroke-linecap: square;
-      stroke-linejoin: miter;
+      stroke-width: 2.25;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     h2 {
       font-family: var(--digits);
-      font-size: 34px;
-      line-height: 1;
+      font-size: 40px;
+      line-height: 1.03;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
     }
   `,
 })

@@ -1,6 +1,7 @@
 :host {
   height: 100%;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
   /* Keine Browsergesten auf der Fahrtseite: kein Zoomen, kein Ziehen. Getippt und
      waagerecht gewischt wird trotzdem, das wertet die Seite selbst aus. */
@@ -16,7 +17,8 @@
   display: grid;
   gap: 1px;
   background: var(--line);
-  grid-template-columns: 1fr 1fr;
+  /* Ohne minmax drückt eine breite Zahl die Seite bei 320 px über den Rand. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: var(--rows);
 }
 .cell {
@@ -52,7 +54,7 @@
   border-top: 1px solid var(--line);
   white-space: nowrap;
   font-family: var(--digits);
-  font-size: var(--t-m);
+  font-size: var(--d-m);
   font-weight: 700;
   color: var(--muted);
 }
@@ -70,6 +72,26 @@
   color: var(--fg);
 }
 
+/* 320 px: Zustand, Striche und Name passen nicht nebeneinander. Die Striche sagen, wo man ist. */
+@media (max-width: 359px) {
+  .meta {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .state {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lapno {
+    display: none;
+  }
+  .meta .dots button {
+    min-width: 22px;
+  }
+  .meta .dots button[aria-current='true'] {
+    min-width: 36px;
+  }
+}
+
 /* Seitenanzeige wie eine Leitlinie: kurze Striche, die aktuelle Seite ein langer. */
 .dots {
   display: flex;
@@ -83,7 +105,8 @@
 .dots button::before {
   content: '';
   width: 12px;
-  height: 4px;
+  height: 5px;
+  border-radius: 2.5px;
   background: var(--edge);
 }
 .dots button[aria-current='true'] {
@@ -91,6 +114,7 @@
 }
 .dots button[aria-current='true']::before {
   width: 30px;
-  height: 6px;
+  height: 7px;
+  border-radius: 3.5px;
   background: var(--fg);
 }

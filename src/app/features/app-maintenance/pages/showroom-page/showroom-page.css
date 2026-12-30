@@ -157,7 +157,7 @@
 .bar-track {
   height: 0.6rem;
   background: color-mix(in srgb, var(--text) 16%, transparent);
-  mask-image: repeating-linear-gradient(90deg, #000 0 calc(2.5% - 2px), transparent 0 2.5%);
+  mask: var(--lamp-row);
 }
 
 .bar-fill {

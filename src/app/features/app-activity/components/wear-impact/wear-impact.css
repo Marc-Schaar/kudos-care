@@ -101,7 +101,7 @@
 /* Aus Lampen wie das Verschleiß-Lineal. */
 .base,
 .extra {
-  mask-image: repeating-linear-gradient(90deg, #000 0 10px, transparent 0 12px);
+  mask: var(--lamp-row);
 }
 
 .bar {

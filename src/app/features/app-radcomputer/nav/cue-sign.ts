@@ -117,17 +117,17 @@ const POINT: Record<CueKind, Point> = {
       height: 48px;
     }
     .dist {
-      font-size: 30px;
+      font-size: 34px;
       line-height: 1;
       white-space: nowrap;
     }
     :host(.large) .dist {
-      font-size: 42px;
+      font-size: 48px;
     }
     .text {
       min-width: 0;
       font-family: var(--digits);
-      font-size: var(--t-l);
+      font-size: var(--d-l);
       font-weight: 700;
       line-height: 1.15;
       overflow: hidden;
@@ -136,7 +136,20 @@ const POINT: Record<CueKind, Point> = {
       -webkit-box-orient: vertical;
     }
     :host(.large) .text {
-      font-size: 19px;
+      font-size: 22px;
+    }
+    /* 320 px: sonst ist „abbiegen“ breiter als der Platz neben der Entfernung. */
+    @media (max-width: 359px) {
+      :host(.large) .dist {
+        font-size: 38px;
+      }
+      :host(.large) .text {
+        font-size: 19px;
+      }
+      :host(.large) rc-cue-arrow {
+        width: 40px;
+        height: 40px;
+      }
     }
   `,
 })

@@ -58,8 +58,7 @@
   margin: 0;
   display: grid;
   grid-template-columns: 1.3fr 1fr 1fr;
-  border-top: 2px solid var(--fg);
-  border-bottom: 1px solid var(--line);
+  border-block: 1px solid var(--line);
 }
 .facts > div {
   padding: 8px 10px 10px;
@@ -73,7 +72,7 @@
 }
 .facts dt {
   font-family: var(--digits);
-  font-size: var(--t-m);
+  font-size: var(--d-m);
   font-weight: 700;
   color: var(--muted);
   display: flex;
@@ -84,14 +83,14 @@
 }
 .facts dd {
   margin: 4px 0 0;
-  font-size: var(--t-2xl);
+  font-size: var(--d-2xl);
   line-height: 1;
   white-space: nowrap;
 }
 .extra {
   margin-top: 8px;
   font-family: var(--digits);
-  font-size: var(--t-m);
+  font-size: var(--d-m);
   font-weight: 700;
   color: var(--muted);
 }
@@ -121,7 +120,7 @@
 }
 .problem-title {
   font-family: var(--digits);
-  font-size: var(--t-l);
+  font-size: var(--d-l);
   font-weight: 700;
   color: var(--warn);
   margin-bottom: 4px;
@@ -133,7 +132,7 @@
   gap: 10px;
   min-height: 32px;
   font-family: var(--digits);
-  font-size: var(--t-l);
+  font-size: var(--d-l);
   font-weight: 700;
 }
 
@@ -193,10 +192,10 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 2px solid var(--edge);
-  border-radius: 4px;
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r);
   font-family: var(--digits);
-  font-size: var(--t-l);
+  font-size: var(--d-l);
   font-weight: 700;
 }
 .tag[aria-pressed='true'] {
@@ -223,15 +222,15 @@
 }
 .group-label {
   font-family: var(--digits);
-  font-size: var(--t-m);
+  font-size: var(--d-m);
   font-weight: 700;
 }
 textarea.description {
   min-height: 88px;
   padding: 10px 12px;
-  border: 2px solid var(--edge);
-  border-radius: 4px;
-  background: var(--bg);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r);
+  background: var(--key);
   font-size: var(--t-l);
   resize: vertical;
   width: 100%;
@@ -256,11 +255,12 @@ textarea.description:focus {
   justify-self: start;
   min-height: 40px;
   padding: 0 14px 0 10px;
-  border-radius: 4px;
-  background: var(--go);
-  color: var(--go-ink);
+  border-radius: var(--r);
+  background: var(--plate);
+  box-shadow: inset 0 0 0 1px var(--plate-edge);
+  color: var(--plate-ink);
   font-family: var(--digits);
-  font-size: var(--t-l);
+  font-size: var(--d-l);
   font-weight: 700;
 }
 .done-badge.local {
@@ -278,8 +278,9 @@ textarea.description:focus {
 }
 .done-title {
   font-family: var(--digits);
-  font-size: 34px;
+  font-size: 40px;
   line-height: 1.05;
+  text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 .done-when {
@@ -297,7 +298,7 @@ textarea.description:focus {
   border: 1px solid var(--edge);
   border-radius: 14px;
   font-family: var(--digits);
-  font-size: var(--t-m);
+  font-size: var(--d-m);
   font-weight: 700;
 }
 .done-actions {
@@ -310,7 +311,8 @@ textarea.description:focus {
   gap: 12px;
   align-items: flex-start;
   padding: 10px 12px;
-  border-left: 6px solid var(--hold);
+  border: 1.5px solid var(--hold);
+  border-radius: var(--r);
   background: var(--panel);
   font-size: var(--t-m);
   line-height: 1.4;
@@ -330,15 +332,15 @@ textarea.description:focus {
   padding: 0;
   margin-bottom: 6px;
   font-family: var(--digits);
-  font-size: var(--t-m);
+  font-size: var(--d-m);
   font-weight: 700;
 }
 .bike {
   position: relative;
   min-height: 52px;
   padding: 0 14px;
-  border: 2px solid var(--edge);
-  border-radius: 4px;
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -377,7 +379,7 @@ textarea.description:focus {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--digits);
-  font-size: var(--t-l);
+  font-size: var(--d-l);
   font-weight: 700;
 }
 .bikes .hint {

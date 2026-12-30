@@ -30,7 +30,7 @@ import { WindArrow } from './wind-arrow';
       display: grid;
       justify-items: center;
       border: 2px solid var(--fg);
-      border-radius: 4px;
+      border-radius: var(--r);
       background: var(--bg);
     }
     .arrow {
@@ -38,13 +38,13 @@ import { WindArrow } from './wind-arrow';
       height: 28px;
     }
     .digits {
-      font-size: var(--t-xl);
+      font-size: var(--d-xl);
       font-weight: 700;
       line-height: 1;
     }
     .unit {
       font-family: var(--digits);
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--muted);
     }

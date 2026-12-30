@@ -14,14 +14,14 @@
   border: 2px solid var(--fg);
   outline: 2px solid var(--fg);
   outline-offset: 2px;
-  border-radius: 3px;
+  border-radius: var(--r);
   margin: 4px;
   display: grid;
   gap: 4px;
 }
 .current .name {
   font-family: var(--digits);
-  font-size: var(--t-xl);
+  font-size: var(--d-xl);
   font-weight: 700;
   line-height: 1.15;
 }
@@ -37,8 +37,9 @@
   gap: 10px;
 }
 .where-label {
+  text-transform: uppercase;
   font-family: var(--digits);
-  font-size: var(--t-2xl);
+  font-size: var(--d-2xl);
   font-weight: 700;
   line-height: 1.1;
 }
@@ -52,9 +53,9 @@
   min-width: 0;
   min-height: 56px;
   padding: 0 14px;
-  border: 2px solid var(--edge);
-  border-radius: 4px;
-  background: var(--panel);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r);
+  background: var(--key);
   font-size: var(--t-l);
 }
 .search input:focus,
@@ -68,24 +69,16 @@
 
 .section-head {
   margin: 28px 0 14px;
-  padding-bottom: 6px;
-  border-bottom: 2px solid var(--fg);
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
-.section-head h3 {
-  font-family: var(--digits);
-  font-size: var(--t-xl);
-  line-height: 1.15;
-}
 .head-action {
   min-height: 44px;
-  margin-bottom: -6px;
   padding: 0 2px;
   font-family: var(--digits);
-  font-size: var(--t-m);
+  font-size: var(--d-m);
   font-weight: 700;
   color: var(--muted);
   text-decoration: underline;
@@ -171,13 +164,13 @@
   flex: 1;
   min-width: 0;
   font-family: var(--digits);
-  font-size: var(--t-xl);
+  font-size: var(--d-xl);
   font-weight: 700;
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
 .sign-km {
-  font-size: var(--t-xl);
+  font-size: var(--d-xl);
   white-space: nowrap;
 }
 .sign:disabled {
@@ -204,7 +197,7 @@
   flex: none;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.75;
+  stroke-width: 2.25;
   stroke-linecap: round;
 }
 .add-form {
@@ -231,8 +224,8 @@
 .place-side {
   min-height: 56px;
   padding: 8px 12px;
-  border: 2px solid var(--edge);
-  border-radius: 4px;
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r);
   font-size: var(--t-l);
 }
 .place {
@@ -282,7 +275,7 @@
 .shape path {
   fill: none;
   stroke: var(--fg);
-  stroke-width: 2.5;
+  stroke-width: 2.25;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
@@ -336,15 +329,16 @@
   gap: 4px;
 }
 .preview-name {
+  text-transform: uppercase;
   font-family: var(--digits);
-  font-size: var(--t-2xl);
+  font-size: var(--d-2xl);
   font-weight: 700;
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
 .preview-meta {
   font-family: var(--digits);
-  font-size: var(--t-m);
+  font-size: var(--d-m);
   font-weight: 700;
   color: var(--muted);
 }
@@ -366,10 +360,10 @@
   min-height: 48px;
   padding: 0 14px;
   border: 2px solid var(--fg);
-  border-radius: 4px;
+  border-radius: var(--r);
   background: var(--bg);
   font-family: var(--digits);
-  font-size: var(--t-m);
+  font-size: var(--d-m);
   font-weight: 700;
 }
 .attribution {
@@ -377,8 +371,8 @@
   left: 0;
   bottom: 0;
   padding: 4px 8px;
-  font-size: 11px;
-  line-height: 14px;
+  font-size: 12px;
+  line-height: 1.2;
   background: var(--bg);
   color: var(--muted);
   text-decoration: none;
