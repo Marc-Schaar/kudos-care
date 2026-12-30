@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
 import { Icon } from '../../../../shared/components/icon/icon';
+import { Stage } from '../../../../shared/components/stage/stage';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import {
   RideCreated,
@@ -31,7 +32,7 @@ const MAX_FILE_BYTES = 25 * 1024 * 1024;
  */
 @Component({
   selector: 'app-add-ride',
-  imports: [FormsModule, Icon, RouterLink],
+  imports: [FormsModule, Icon, RouterLink, Stage],
   templateUrl: './add-ride.html',
   styleUrl: './add-ride.css',
 })

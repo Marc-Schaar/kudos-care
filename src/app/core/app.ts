@@ -33,7 +33,7 @@ export class App {
     () => this.path().split(/[?#]/)[0] !== '/' && !isFullscreenRoute(this.path()),
   );
   /** Vor der Werkstatt (`app-workshop`) steht die Fußzeile im Bild. */
-  protected readonly atLogin = computed(() => this.path().startsWith('/app/login'));
+  protected readonly atLogin = computed(() => /^\/app\/(login|strava-callback)/.test(this.path()));
   /** Die Kamera schwenkt: die Fußzeile kommt erst, wenn das Bild steht, und geht vorher. */
   protected readonly panning = inject(CameraPan).running;
   protected readonly inApp = computed(() => isAppRoute(this.path()));

@@ -5,24 +5,22 @@ import { Icon } from '../../../../shared/components/icon/icon';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
-import { BikeArt } from '../../components/bike-art/bike-art';
 import { BikeFormSheet } from '../../components/bike-form-sheet/bike-form-sheet';
-import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
+import { BikeTile } from '../../components/bike-tile/bike-tile';
 import { WarnLabelPipe } from '../../pipes/warn-label/warn-label-pipe';
 import { BikeService } from '../../services/bike-service/bike-service';
 
-/** Die Garage: jedes Rad mit seiner Zeichnung, das dringendste sichtbar an der Ampel. */
+/** Die Garage: jedes Rad unter seiner Lampe, das dringendste sichtbar an der Ampel. */
 @Component({
   selector: 'app-bike-list',
   imports: [
-    BikeArt,
     BikeFormSheet,
+    BikeTile,
     DecimalPipe,
     Icon,
     LoadError,
     RouterLink,
     Skeleton,
-    WarnClassPipe,
     WarnLabelPipe,
   ],
   templateUrl: './bike-list.html',
@@ -39,6 +37,7 @@ export class BikeListPage implements OnInit {
   private bikes = this.bikeService.bikes;
   activeBikes = computed(() => this.bikes().filter((bike) => !bike.retired));
   retiredBikes = computed(() => this.bikes().filter((bike) => bike.retired));
+  isEmpty = computed(() => !this.loading() && !this.failed() && this.activeBikes().length === 0);
 
   ngOnInit() {
     this.load();

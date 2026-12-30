@@ -60,8 +60,10 @@
       }
 
       <div class="kudo-actions">
-        <button type="button" class="btn-cancel" (click)="skipped.emit()">Selbst einrichten</button>
-        <button type="submit" class="btn-save" [disabled]="loading()">
+        <button type="button" class="g-btn ghost" (click)="skipped.emit()">
+          Selbst einrichten
+        </button>
+        <button type="submit" class="g-btn primary" [disabled]="loading()">
           {{ loading() ? 'Kudo denkt nach …' : "Los geht's" }}
         </button>
       </div>
@@ -113,7 +115,7 @@
           />
           <button
             type="button"
-            class="btn-save"
+            class="g-btn primary"
             [disabled]="loading()"
             (click)="chooseCustomModel()"
           >
@@ -123,8 +125,10 @@
       </div>
 
       <div class="kudo-actions">
-        <button type="button" class="btn-cancel" (click)="back()">Zurück</button>
-        <button type="button" class="btn-cancel" (click)="skipped.emit()">Selbst einrichten</button>
+        <button type="button" class="g-btn ghost" (click)="back()">Zurück</button>
+        <button type="button" class="g-btn ghost" (click)="skipped.emit()">
+          Selbst einrichten
+        </button>
       </div>
     </div>
   } @else {

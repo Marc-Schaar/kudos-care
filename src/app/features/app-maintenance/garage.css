@@ -39,6 +39,45 @@
   }
 }
 
+/* Über den Umschalter gekommen: der Kopf bleibt stehen, nur was darunter wechselt, blendet ein. */
+.g-page.still {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .g-page.still > :not(app-bike-header) {
+    animation: page-in 0.22s var(--ease-out);
+  }
+}
+
+/* Der Teil der Seite, der auf der Bühne steht (shared/components/stage). Das Licht kommt dort aus
+   dem Bild. */
+.g-page.on-stage {
+  background: none;
+  padding-bottom: 0;
+}
+
+/* Und der Teil darunter. `flow-root`, damit sein Grund direkt an der Kante beginnt und nicht erst
+   beim Außenabstand des ersten Abschnitts. */
+.g-page.below-stage {
+  display: flow-root;
+  padding-top: 0;
+}
+
+/* Der Boden vor der Bühne: setzt sie nach unten fort, für das, was noch zum Rad gehört, aber nicht
+   vor das Bild. Immer dunkel, gehört also zu `.g-dark.g-photo`. */
+.g-floor {
+  margin-left: calc(-1 * var(--rail));
+  padding-left: var(--rail);
+  background: #0e0f11;
+}
+
+.g-floor > .g-page {
+  display: flow-root;
+  padding-top: 0;
+  background: none;
+}
+
 /* Zwei Spalten ab Laptop: die Hauptsache links, was man nebenbei braucht rechts. */
 .g-split {
   display: grid;
@@ -69,6 +108,15 @@
   color: var(--text);
 }
 
+/* Zurück links, Bearbeiten rechts. Der Name darunter hat so die ganze Breite für sich. */
+.g-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
 /* ── Schrift ───────────────────────────────────────────────────────────────── */
 
 .g-eyebrow {
@@ -83,27 +131,45 @@
   font-family: var(--font-display);
   font-size: var(--t-3xl);
   font-weight: 700;
-  line-height: 1;
+  line-height: 0.98;
   letter-spacing: -0.012em;
+  text-transform: uppercase;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
 .g-title {
   font-family: var(--font-display);
-  font-size: var(--t-2xl);
+  font-size: var(--t-3xl);
   font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.008em;
+  line-height: 1.03;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
   color: var(--text);
   overflow-wrap: anywhere;
+  hyphens: auto;
+  text-wrap: balance;
+}
+
+/* Die eine große Zeile auf der Bühne: Radname, Fahrtname oder Befund. */
+.g-stage-title {
+  font-family: var(--font-display);
+  font-size: var(--t-stage);
+  font-weight: 700;
+  /* Die Punkte auf Ä, Ö, Ü stehen über der Versalhöhe: enger, und sie stoßen an die Zeile darüber. */
+  line-height: 1.03;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  hyphens: auto;
   text-wrap: balance;
 }
 
 .g-lead {
   max-width: 70ch;
   font-size: var(--t-lg);
-  line-height: 1.35;
+  line-height: 1.4;
   color: var(--muted);
   text-wrap: pretty;
 }
@@ -115,31 +181,41 @@
 
 /* Zahlen und Einheiten: tabellarisch, damit sie untereinander stehen. */
 .g-num {
-  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
-  /* Ein Mono-Leerzeichen ist so breit wie eine Ziffer und reißt "1.063 km" auseinander. */
-  word-spacing: -0.3em;
 }
 
 .g-section {
   margin-top: 2.5rem;
 }
 
+/* Der Titel und eine Linie, die bis zum Rand oder bis zum Link daneben läuft. */
 .g-section-head {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
-  margin-bottom: 0.75rem;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 2.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.g-section-head::after {
+  content: '';
+  flex: 1 1 1.5rem;
+  height: 1px;
+  background: var(--border);
+}
+
+.g-section-head > * + * {
+  flex: none;
+  order: 1;
 }
 
 .g-section-title {
   font-family: var(--font-display);
   font-size: var(--t-xl);
-  font-weight: 600;
-  line-height: 1.15;
+  font-weight: 700;
+  line-height: 1.05;
+  text-transform: uppercase;
+  text-wrap: balance;
   color: var(--text);
 }
 
@@ -159,6 +235,7 @@
 }
 
 .g-hint {
+  max-width: 62ch;
   font-size: var(--t-sm);
   line-height: 1.45;
   color: var(--muted);
@@ -172,53 +249,114 @@
   text-wrap: pretty;
 }
 
+/* Nichts da ist auch eine Auskunft: ein Satz in der Zeile, ohne Kasten drumherum. */
 .g-empty {
-  padding: 1.25rem 1rem;
-  border: 1px dashed var(--border);
-  border-radius: var(--r-m);
-  font-size: var(--t-sm);
+  max-width: 60ch;
+  padding-block: 0.75rem;
   color: var(--muted);
-  text-align: center;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 /* ── Karten und Zeilen ─────────────────────────────────────────────────────── */
 
-/* Graphit: Lichtkante oben, Schlagschatten unten. Die Rahmenlinie bleibt für den hellen Modus,
-   wo der Schatten allein auf Papier zu schwach trennt. */
+/* Eine Fläche mit Kontur, flach wie auf der Landing-Page. */
 .g-card {
   background: var(--card-bg);
-  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  border-radius: var(--r-l);
-  box-shadow: var(--e-card);
+  border: 1px solid var(--card-edge);
+  border-radius: var(--r-m);
 }
 
-/* Eine Kachel ist eine Karte, die ein Ort ist: die ganze Fläche führt hin. */
-.g-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  min-height: 7.5rem;
-  padding: 0.9rem 1rem;
-  background: var(--card-bg);
-  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  border-radius: var(--r-l);
-  box-shadow: var(--e-card);
-  color: var(--text);
-  text-decoration: none;
-  transition:
-    transform 0.12s var(--ease-out),
-    border-color 0.12s var(--ease-out);
+/* Eine Liste braucht keinen Kasten: ihre Zeilen stehen zwischen Linien frei auf dem Grund. */
+.g-card.g-rows {
+  background: none;
+  border-width: 1px 0;
+  border-color: var(--border);
+  border-radius: 0;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .g-tile:hover {
-    border-color: var(--border-strong);
+/* Unter einem Titel ist dessen Linie schon da. */
+.g-section-head + .g-card.g-rows {
+  border-top: 0;
+}
+
+/* Glastafel: liegt auf einer Bühne vor dem Bild, wie die Anmeldekarte. */
+.g-panel {
+  padding: 1rem;
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  background: var(--glass-bg);
+  border-radius: var(--r-l);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    0 28px 60px -20px rgb(0 0 0 / 0.75);
+}
+
+/* Am Handy steht die Tafel mitten im Schein der Lampe. */
+@media (max-width: 639px) {
+  .g-panel {
+    background: linear-gradient(rgb(14 15 17 / 0.4) 0 0), var(--glass-bg);
   }
 }
 
-.g-tile:active {
-  transform: translateY(1px);
+@media (min-width: 640px) {
+  .g-panel {
+    padding: 1.25rem 1.75rem 1.5rem;
+  }
+}
+
+/* Eine Kachel ist ein Ort: ein Foto, das im Dunkeln steht, und die ganze Fläche führt hin. Sie ist
+   in jedem Farbmodus dunkel und trägt darum immer `g-dark g-photo`. */
+.g-tile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  min-height: 11rem;
+  padding: 0.9rem 1rem;
+  background: #0e0f11;
+  border-radius: var(--r-m);
+  text-decoration: none;
+}
+
+/* Die Kontur liegt über dem Foto. */
+.g-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: inherit;
+  pointer-events: none;
+  transition: border-color 0.2s var(--ease-out);
+}
+
+/* Das Foto, unten so dunkel, dass die Schrift davor steht. */
+.g-tile-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transition: transform 0.5s var(--ease-out);
+}
+
+.g-tile-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #0e0f11 22%, rgb(14 15 17 / 0.84) 48%, transparent 84%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.g-tile:hover::after {
+    border-color: rgb(255 255 255 / 0.36);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  a.g-tile:hover .g-tile-photo {
+    transform: scale(1.04);
+  }
 }
 
 .g-tile:focus-visible {
@@ -226,108 +364,22 @@
   outline-offset: 2px;
 }
 
-.g-tile.alarm {
-  border-color: color-mix(in srgb, var(--critical) 35%, transparent);
-}
-
 .g-tile-title {
   font-family: var(--font-display);
-  font-size: var(--t-lg);
-  font-weight: 600;
-  line-height: 1.15;
+  font-size: var(--t-xl);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
   overflow-wrap: anywhere;
-}
-
-.g-tile-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem 0.5rem;
-  margin-top: auto;
-  padding-top: 0.5rem;
 }
 
 /* Ein Teilname wie "Schaltung Akku (Di2/AXS) laden" muss in der Kachel umbrechen dürfen. */
-.g-tile-foot .g-pill {
-  flex: 1 1 auto;
+.g-tile .g-pill {
   min-width: 0;
+  line-height: 1.4;
   white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-/* Zeichenpapier: der Zettel an der Werkbank, auf dem steht, was zu tun ist. Er bleibt in beiden
-   Farbmodi hell und setzt dafür die Tokens seines Inhalts auf die Papier-Werte, damit Zeilen,
-   Ampel und Lineal darin ohne eigene Regeln lesbar sind. */
-.g-paper {
-  --text: #16181c;
-  --muted: #4b505a;
-  --border: #b9beb7;
-  --border-strong: #6d727a;
-  --surface2: rgba(22, 24, 28, 0.05);
-  --well: #d6d9d4;
-  --inset: inset 0 1px 2px rgba(40, 44, 40, 0.3), 0 1px 0 rgba(255, 255, 255, 0.75);
-  --ok: #15702f;
-  --warn: #975200;
-  --critical: #be123c;
-  --rain: #03679c;
-  --text-glow-critical: 0 0 0 transparent;
-  --text-glow-warn: 0 0 0 transparent;
-  --glow-critical: 0 0 0 transparent;
-  --glow-warn: 0 0 0 transparent;
-  --glow-ok: 0 0 0 transparent;
-
-  position: relative;
-  padding: 1.35rem 1rem 0.5rem;
-  color: var(--text);
-  background-color: #f0f2ef;
-  background-image:
-    linear-gradient(rgba(22, 24, 28, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(22, 24, 28, 0.055) 1px, transparent 1px);
-  background-size: 16px 16px;
-  border-radius: var(--r-m);
-  box-shadow:
-    inset 0 1px 0 #fff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.08),
-    0 1px 0 rgba(0, 0, 0, 0.35),
-    0 8px 14px -6px rgba(0, 0, 0, 0.45),
-    0 30px 50px -24px rgba(0, 0, 0, 0.8);
-}
-
-/* Die Klammer, die den Zettel hält. */
-.g-paper::before {
-  content: '';
-  position: absolute;
-  top: -0.7rem;
-  left: 50%;
-  width: 5.25rem;
-  height: 1.4rem;
-  margin-left: -2.625rem;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #d7dbe0 0%, #8b9098 55%, #b4b9c0 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
-    0 4px 8px rgba(0, 0, 0, 0.45);
-}
-
-.g-paper .g-rows > * + * {
-  border-top: 1px dashed var(--border);
-}
-
-.g-paper .g-row:hover {
-  background: rgba(22, 24, 28, 0.04);
-}
-
-/* Auf Papier sind Tasten immer dunkel: Werkzeug auf dem Zettel. */
-.g-paper .g-btn:not(.primary) {
-  color: #f0f2ef;
-  background: linear-gradient(180deg, #30333a, #16181c);
-  border-color: rgba(0, 0, 0, 0.4);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 2px 0 #000,
-    0 8px 12px -8px rgba(0, 0, 0, 0.7);
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 /* Das Regal im Keller: gestrichelte Kontur wie `.g-tag.keller`, da, aber nicht in Gebrauch. */
@@ -340,34 +392,48 @@
   border-top: 1px dashed var(--border);
 }
 
-/* Zwei Ansichten desselben Dings als eingelassene Leiste, die aktive steht als Taste darin. */
+/* Zwei Ansichten desselben Dings. Unter der aktiven brennt ein Leuchtstreifen, wie an der Navigation. */
 .g-seg {
+  position: relative;
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
-  padding: 4px;
-  background: var(--well);
-  border-radius: var(--r-l);
-  box-shadow: var(--inset);
+  overflow: hidden;
+  background: var(--card-bg);
+  border: 1px solid var(--card-edge);
+  border-radius: var(--r-m);
+}
+
+/* Vor dem Bild ist die Leiste aus Glas. */
+.on-stage .g-seg {
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  background: var(--glass-bg);
+  border-color: var(--glass-edge);
 }
 
 .g-seg > a,
 .g-seg > button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
+  gap: 0.6rem;
+  min-height: 3rem;
   padding: 0 0.75rem;
   background: none;
   border: 0;
-  border-radius: calc(var(--r-l) - 3px);
   color: var(--muted);
-  font: inherit;
-  font-weight: 600;
+  font: 600 1.1875rem / 1 var(--font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
   transition: color 0.12s var(--ease-out);
+}
+
+.g-seg > * + * {
+  border-left: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
 }
 
 .g-seg > a:hover,
@@ -376,16 +442,69 @@
 }
 
 .g-seg > .active,
-.g-seg > [aria-pressed='true'] {
+.g-seg > [aria-pressed='true'],
+.g-switch button.active,
+.g-switch button[aria-pressed='true'] {
   color: var(--text);
-  background: var(--key-bg);
-  box-shadow: var(--e-key);
+  background: linear-gradient(to top, var(--strip-shine), transparent 85%);
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+
+/* Mit `:has()` gibt es nur einen Leuchtstreifen, und der gleitet zur aktiven Taste. */
+@supports selector(:has(*)) {
+  .g-seg {
+    --n: 2;
+    --i: 0;
+  }
+
+  .g-seg:has(> :nth-child(3):last-child) {
+    --n: 3;
+  }
+
+  .g-seg:has(> :nth-child(4):last-child) {
+    --n: 4;
+  }
+
+  .g-seg:has(> :nth-child(2):is(.active, [aria-pressed='true'])) {
+    --i: 1;
+  }
+
+  .g-seg:has(> :nth-child(3):is(.active, [aria-pressed='true'])) {
+    --i: 2;
+  }
+
+  .g-seg:has(> :nth-child(4):is(.active, [aria-pressed='true'])) {
+    --i: 3;
+  }
+
+  .g-seg::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(100% / var(--n));
+    background: linear-gradient(to top, var(--strip-shine), transparent 85%);
+    box-shadow: inset 0 -3px 0 var(--accent);
+    transform: translateX(calc(var(--i) * 100%));
+    pointer-events: none;
+  }
+
+  .g-seg > .active,
+  .g-seg > [aria-pressed='true'] {
+    background: none;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .g-seg::before {
+    transition: transform 0.28s var(--ease-out);
+  }
 }
 
 .g-seg > a:focus-visible,
 .g-seg > button:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: -2px;
+  outline-offset: -4px;
 }
 
 /* Zähler an einem Ziel: wie viel dort wartet. */
@@ -399,8 +518,8 @@
   border-radius: 999px;
   background: var(--warn);
   color: var(--accent-ink);
-  font-size: var(--t-xs);
-  font-weight: 600;
+  font: 700 0.9375rem / 1 var(--font-display);
+  letter-spacing: 0;
   box-shadow: var(--glow-warn);
 }
 
@@ -477,9 +596,11 @@
 
 .g-row-title {
   display: block;
-  font-size: var(--t-md);
-  font-weight: 500;
-  line-height: 1.3;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.005em;
   overflow-wrap: break-word;
   hyphens: auto;
 }
@@ -488,13 +609,30 @@
   display: block;
   margin-top: 0.1rem;
   font-size: var(--t-sm);
-  line-height: 1.35;
+  line-height: 1.4;
   color: var(--muted);
 }
 
 .g-chevron {
   flex: none;
   color: var(--muted);
+  transition: transform 0.2s var(--ease-out);
+}
+
+/* In der offenen Liste beginnt die Zeile am Seitenrand, unter dem Titel. Überfahren hellt sie auf,
+   ohne dass eine Fläche mit eigenem Rand entsteht. */
+.g-card.g-rows .g-row {
+  padding-inline: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .g-card.g-rows .g-row:hover {
+    background: linear-gradient(90deg, transparent, var(--surface2) 12% 88%, transparent);
+  }
+
+  .g-row:hover .g-chevron {
+    transform: translateX(3px);
+  }
 }
 
 /* ── Status ────────────────────────────────────────────────────────────────────
@@ -575,16 +713,36 @@
 }
 
 .g-stat dt {
-  font-size: var(--t-sm);
+  font-family: var(--font-data);
+  font-size: var(--t-xs);
   color: var(--muted);
 }
 
 .g-stat dd {
   font-family: var(--font-display);
-  font-size: var(--t-xl);
-  font-weight: 600;
-  line-height: 1.15;
+  font-size: var(--t-2xl);
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* Eine große Zahl mit kleiner Einheit, die Anzeige der Landing-Page: "1.053 km". Die Einheit steht
+   in `small`. */
+.g-figure {
+  font-family: var(--font-display);
+  font-size: var(--t-3xl);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.g-figure small {
+  font-size: max(0.4em, 0.9375rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 /* ── Hinweise im Seitenfluss ───────────────────────────────────────────────── */
@@ -608,39 +766,41 @@
 
 /* ── Knöpfe ────────────────────────────────────────────────────────────────── */
 
+/* Flach wie auf Landing-Page und Anmeldung: Kontur und Versalien, keine Taste mit Kante. */
 .g-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
   min-height: 2.75rem;
-  padding: 0.5rem 1rem;
-  /* Eine Taste: Licht oben, Kante unten. Gedrückt sinkt sie um die Kante ein. */
-  background: var(--key-bg);
-  border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
-  border-radius: var(--r-m);
-  box-shadow: var(--e-key);
+  padding: 0.5rem 1.1rem;
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r-s);
   color: var(--text);
-  font: inherit;
-  font-size: var(--t-sm);
-  font-weight: 500;
+  font: 600 1.0625rem / 1.1 var(--font-display);
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   transition:
     border-color 0.12s var(--ease-out),
-    box-shadow 0.1s var(--ease-out),
-    filter 0.12s var(--ease-out),
-    transform 0.1s var(--ease-out);
+    background-color 0.12s var(--ease-out);
+}
+
+/* Vor einem Foto braucht die Schrift einen ruhigen Grund. */
+.on-stage .g-btn:not(.primary) {
+  background: rgb(14 15 17 / 0.62);
 }
 
 .g-btn:hover:not(:disabled) {
-  border-color: var(--border-strong);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+  border-color: color-mix(in srgb, var(--text) 80%, transparent);
 }
 
 .g-btn:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: var(--e-key-pressed);
+  background: color-mix(in srgb, var(--text) 18%, transparent);
 }
 
 .g-btn:disabled {
@@ -648,32 +808,59 @@
   cursor: default;
 }
 
+/* Die Hauptaktion ist die einzige gefüllte. Beim Überfahren wächst nur die Fläche, wie auf der
+   Landing-Page: skalierte Schrift wird im Übergang unscharf. */
 .g-btn.primary {
-  background: var(--accent-bg);
-  border-color: rgba(0, 0, 0, 0.2);
-  box-shadow: var(--e-accent);
-  color: var(--accent-ink);
-  font-weight: 600;
-  text-shadow: var(--accent-emboss);
+  position: relative;
+  isolation: isolate;
+  color: var(--plate-ink);
+  font-weight: 700;
 }
 
-.g-btn.primary:hover:not(:disabled) {
-  border-color: rgba(0, 0, 0, 0.2);
-  filter: brightness(1.05) saturate(1.06);
+.g-btn.primary,
+.g-btn.primary:is(:hover, :active):not(:disabled) {
+  background: none;
+  border-color: transparent;
 }
 
-.g-btn.primary:active:not(:disabled) {
-  box-shadow: var(--e-accent-pressed);
+.g-btn.primary::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--plate);
+  box-shadow: inset 0 0 0 1px var(--plate-edge);
+  transition:
+    transform 0.2s var(--ease-out),
+    filter 0.2s;
 }
 
-/* Zweitrangig: liegt flach auf, wird beim Drücken trotzdem eingedrückt. */
+@media (hover: hover) and (pointer: fine) {
+  .g-btn.primary:hover:not(:disabled)::before {
+    transform: scale(1.025, 1.05);
+    filter: brightness(1.06);
+  }
+}
+
+.g-btn.primary:active:not(:disabled)::before {
+  transform: scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g-btn.primary::before {
+    transition: none;
+  }
+
+  .g-btn.primary:not(:disabled)::before {
+    transform: none;
+  }
+}
+
+/* Zweitrangig: nur Schrift, bis man darüberfährt. */
 .g-btn.ghost {
   background: transparent;
-  box-shadow: none;
-}
-
-.g-btn.ghost:active:not(:disabled) {
-  box-shadow: var(--inset);
+  border-color: transparent;
 }
 
 .g-btn.danger {
@@ -694,7 +881,8 @@
 
 .g-btn.small {
   min-height: 2.25rem;
-  padding: 0.25rem 0.75rem;
+  padding: 0.25rem 0.8rem;
+  font-size: 1rem;
 }
 
 /* Mit dem Finger bleibt es bei 44 px, klein darf der Knopf nur unter der Maus sein. */
@@ -761,23 +949,21 @@
 .g-switch {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 2px;
-  padding: 3px;
-  background: var(--well);
-  border-radius: var(--r-m);
-  box-shadow: var(--inset);
+  overflow: hidden;
+  background: var(--card-bg);
+  border: 1px solid var(--card-edge);
+  border-radius: var(--r-s);
 }
 
 .g-switch button {
   min-height: 2.25rem;
-  padding: 0 0.75rem;
+  padding: 0 0.85rem;
   background: none;
   border: 0;
-  border-radius: calc(var(--r-m) - 2px);
   color: var(--muted);
-  font: inherit;
-  font-size: var(--t-sm);
-  font-weight: 500;
+  font: 600 1rem / 1 var(--font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
   cursor: pointer;
   transition: color 0.12s var(--ease-out);
 }
@@ -792,13 +978,45 @@
   color: var(--text);
 }
 
-.g-switch button.active,
-.g-switch button[aria-pressed='true'] {
-  background: var(--key-bg);
+/* AN/AUS: ein Schalter mit einer Lampe. Form und Wort, nicht nur Farbe. */
+.g-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 4.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  background: var(--btn-bg);
+  border: 1px solid var(--card-edge);
+  border-radius: var(--r-s);
+  color: var(--muted);
+  font: 600 1.0625rem / 1 var(--font-display);
+  letter-spacing: 0.035em;
+  cursor: pointer;
+}
+
+.g-toggle::before {
+  content: '';
+  width: 0.45rem;
+  height: 1.05rem;
+  border: 1.5px solid currentColor;
+}
+
+.g-toggle.on {
+  border-color: var(--btn-line);
   color: var(--text);
-  box-shadow:
-    inset 0 -2px 0 var(--accent),
-    var(--e-key);
+}
+
+.g-toggle.on::before {
+  background: var(--ok);
+  border-color: var(--ok);
+  box-shadow: var(--glow-ok);
+}
+
+.g-toggle:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 /* ── Formulare ─────────────────────────────────────────────────────────────── */
@@ -825,11 +1043,9 @@
   width: 100%;
   min-height: 2.75rem;
   padding: 0.5rem 0.7rem;
-  /* Eingelassen: ein Feld ist eine Vertiefung, in die man etwas legt. */
   background: var(--well);
-  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
-  border-radius: var(--r-m);
-  box-shadow: var(--inset);
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r-s);
   color: var(--text);
   font: inherit;
   font-size: 16px;
@@ -950,13 +1166,11 @@
   justify-content: center;
   width: 2.25rem;
   height: 2.25rem;
-  background: var(--key-bg);
+  background: var(--bg);
   border: 1px solid var(--border-strong);
   border-radius: 50%;
   /* Der Ring in Seitenfarbe trennt den Knopf von der Achse, die durch ihn hindurchläuft. */
-  box-shadow:
-    0 0 0 4px var(--bg),
-    var(--e-key);
+  box-shadow: 0 0 0 4px var(--bg);
   color: var(--accent);
 }
 
@@ -967,25 +1181,24 @@
   gap: 0.5rem;
   margin-bottom: 0.5rem;
   font-family: var(--font-display);
-  font-size: var(--t-lg);
-  font-weight: 600;
+  font-size: var(--t-xl);
+  font-weight: 700;
   line-height: 1.15;
+  text-transform: uppercase;
 }
 
 .g-side-title .g-sub {
   font-family: var(--font-text);
   font-weight: 400;
+  text-transform: none;
 }
 
 .g-tag {
   position: relative;
   background: var(--card-bg);
   border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
-  border-radius: var(--r-l);
-  box-shadow:
-    inset 2px 0 0 var(--accent),
-    var(--e-card),
-    var(--glow-accent);
+  border-radius: var(--r-m);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .g-tag.keller {

@@ -1,3 +1,77 @@
+/* ── Bühne ────────────────────────────────────────────────────────────────────
+   Der Satz an der Wand, daneben das Rad unter der Lampe, davor als Glas die Tafel. Alles hängt von
+   oben, denn die Tafel wird beim Aufklappen länger. */
+
+.stage {
+  --u: 0.55px;
+  --lamp: 84%;
+  --lamp-top: 6rem;
+  --shade: 0.85;
+  padding-bottom: 2.5rem;
+}
+
+.bike {
+  display: none;
+}
+
+.todo {
+  display: block;
+  margin-top: 1.75rem;
+}
+
+/* Der Satz bleibt links von der Lampe. */
+@media (max-width: 639px) {
+  .hero-text > .g-stage-title,
+  .hero-text > .g-lead {
+    max-width: 17rem;
+  }
+}
+
+@media (min-width: 960px) {
+  .stage {
+    --u: 0.5px;
+    --shade: 0;
+    /* Hier beginnt der Boden, auf dem das Rad steht. */
+    --ground-line: 18.5rem;
+    --lamp-top: calc(var(--ground-line) - 511 * var(--u));
+    --bike: calc(740 * var(--u));
+    /* Die Lampe hängt hinter dem Rad, sichtbar zwischen Sattel und Lenker. */
+    --lamp: calc(100% - max(var(--gutter), (100% - var(--rail) - 76rem) / 2) - 0.53 * var(--bike));
+    padding-bottom: 3.5rem;
+  }
+
+  .bike {
+    position: absolute;
+    left: calc(var(--lamp) - 0.47 * var(--bike));
+    top: calc(var(--ground-line) - 0.5 * var(--bike) + 24 * var(--u));
+    display: grid;
+    width: var(--bike);
+    animation: roll-in 0.5s var(--ease-out);
+  }
+
+  .hero {
+    /* Bis zur Bodenkante, abzüglich des Rands der Seite. */
+    min-height: calc(var(--ground-line) - 2.25rem);
+  }
+
+  .hero-text {
+    max-width: min(62%, 44rem);
+  }
+}
+
+@media (min-width: 1280px) {
+  .stage {
+    --u: 0.56px;
+    --ground-line: 20rem;
+  }
+}
+
+@keyframes roll-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .hero {
   display: flex;
   flex-direction: column;
@@ -58,6 +132,7 @@
 /* ── Nicht geladen ─────────────────────────────────────────────────────────── */
 
 .missing {
+  position: relative;
   display: block;
   margin-top: 1.5rem;
 }
@@ -69,19 +144,18 @@
   padding: 0.7rem 0.9rem;
 }
 
-/* ── Zettel ────────────────────────────────────────────────────────────────
-   Die Klammer sitzt über der Oberkante, der Zettel braucht Luft nach oben. */
-
-.todo,
-.todo-skeleton {
-  display: block;
-  margin-top: 2.25rem;
-}
-
 .steps,
 .weather {
+  position: relative;
   display: block;
   margin-top: 1.75rem;
+}
+
+/* ── Räder ────────────────────────────────────────────────────────────────── */
+
+.bikes {
+  display: grid;
+  gap: 0.75rem;
 }
 
 /* ── Gefahren ──────────────────────────────────────────────────────────────

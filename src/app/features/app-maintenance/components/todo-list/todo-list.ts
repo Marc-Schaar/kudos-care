@@ -6,55 +6,53 @@ import { Todo, TodoEntry } from './todo';
 const COLLAPSED = 5;
 
 /**
- * Der Zettel "Zu tun", auf der Startseite und in der Werkstatt derselbe: gleiche Reihenfolge,
- * gleiche Knöpfe. Rechnet nichts, die Posten kommen aus `buildTodo()`.
+ * Die Tafel "Zu tun", auf der Startseite und in der Werkstatt dieselbe: gleiche Reihenfolge, gleiche
+ * Knöpfe. Liegt als Glas vor dem Foto, gehört also auf eine Bühne. Rechnet nichts, die Posten kommen
+ * aus `buildTodo()`.
  */
 @Component({
   selector: 'app-todo-list',
   imports: [DueRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="g-paper" aria-labelledby="todo-title">
-      <h2 class="g-section-title" id="todo-title">Zu tun</h2>
+    <section class="g-panel" aria-labelledby="todo-title">
+      <div class="g-section-head">
+        <h2 class="g-section-title" id="todo-title">Zu tun</h2>
+      </div>
       @if (todo().entries.length > 0) {
-        <div class="g-rows rows">
+        <div class="board">
           @for (entry of visible(); track entry.key) {
             <app-due-row
               [item]="entry.item"
               [note]="entry.note"
               [bikeName]="todo().nameBikes ? entry.bike.name : null"
-              [limitLabel]="$first"
+              [lead]="$first"
               (opened)="opened.emit(entry)"
               (acted)="acted.emit(entry)"
             />
           }
-        </div>
-        @if (collapsible()) {
-          <button
-            type="button"
-            class="g-link-btn more"
-            [attr.aria-expanded]="expanded()"
-            (click)="expanded.set(!expanded())"
-          >
-            {{ expanded() ? 'Weniger anzeigen' : 'Alle ' + todo().entries.length + ' anzeigen' }}
-          </button>
-        }
-      } @else {
-        <div class="empty">
-          <p class="nothing">
-            {{
-              todo().pastNextRide
-                ? 'Nichts zu tun, auch nicht nach der nächsten Fahrt.'
-                : 'Nichts zu tun.'
-            }}
-          </p>
-          @if (todo().next; as next) {
-            <p class="g-sub">
-              Als Nächstes{{ todo().nameBikes ? ' am ' + next.bike.name : '' }}: {{ next.item.title
-              }}{{ next.item.remaining ? ', ' + next.item.remaining : '' }}.
-            </p>
+          @if (collapsible()) {
+            <button
+              type="button"
+              class="g-link-btn more"
+              [attr.aria-expanded]="expanded()"
+              (click)="expanded.set(!expanded())"
+            >
+              {{ expanded() ? 'Weniger anzeigen' : 'Alle ' + todo().entries.length + ' anzeigen' }}
+            </button>
           }
         </div>
+      } @else {
+        <p class="g-verdict nothing">Nichts zu tun.</p>
+        @if (todo().pastNextRide) {
+          <p class="g-lead">Auch nicht nach der nächsten Fahrt.</p>
+        }
+        @if (todo().next; as next) {
+          <p class="g-sub next">
+            Als Nächstes{{ todo().nameBikes ? ' am ' + next.bike.name : '' }}: {{ next.item.title
+            }}{{ next.item.remaining ? ', ' + next.item.remaining : '' }}.
+          </p>
+        }
       }
     </section>
   `,
@@ -63,20 +61,45 @@ const COLLAPSED = 5;
       display: block;
     }
 
-    .rows {
-      margin-top: 0.25rem;
+    app-due-row:not(.lead) {
+      border-top: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
     }
 
     .more {
-      margin-top: 0.25rem;
-    }
-
-    .empty {
-      padding: 0.75rem 0 0.25rem;
+      justify-self: start;
     }
 
     .nothing {
-      font-weight: 500;
+      margin-top: 0.25rem;
+      font-size: var(--t-2xl);
+    }
+
+    .next {
+      margin-top: 0.5rem;
+    }
+
+    /* Das Dringendste links, der Rest rechts daneben: so passt die Tafel ohne Rollen ins Bild. */
+    @media (min-width: 1080px) {
+      .board:has(> :nth-child(2)) {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        column-gap: clamp(2rem, 4vw, 4rem);
+        align-items: start;
+      }
+
+      .board > .lead {
+        grid-row: 1 / span 50;
+        position: sticky;
+        top: 1rem;
+      }
+
+      .board > :not(.lead) {
+        grid-column: 2;
+      }
+
+      .lead + app-due-row {
+        border-top: 0;
+      }
     }
   `,
 })

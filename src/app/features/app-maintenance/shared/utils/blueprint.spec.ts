@@ -6,7 +6,7 @@ import {
   BikeType,
   ComponentSlot,
 } from '../../models/maintenance.models';
-import { anchorFor, buildCallouts, largestWeatherGap, Point, WIDE } from './blueprint';
+import { anchorFor, buildCallouts, closeupFor, largestWeatherGap, Point, WIDE } from './blueprint';
 
 function assembly(
   id: number,
@@ -100,6 +100,19 @@ describe('anchorFor', () => {
   });
 });
 
+describe('closeupFor', () => {
+  it('zeigt am Laufrad die Nabe und nicht die Reifenkante', () => {
+    const hub = closeupFor('wheels', 'rear', 'road')!;
+    expect(hub).not.toEqual(anchorFor('wheels', 'rear', 'road'));
+    expect(hub.x).toBeLessThan(closeupFor('wheels', 'front', 'road')!.x);
+  });
+
+  it('nimmt sonst dieselbe Stelle wie die Beschriftung, ohne feste Stelle das ganze Rad', () => {
+    expect(closeupFor('drivetrain', '', 'road')).toEqual(anchorFor('drivetrain', '', 'road'));
+    expect(closeupFor('gibt-es-nicht', '', 'road')).toBeNull();
+  });
+});
+
 describe('buildCallouts', () => {
   const bike = [
     assembly(1, 'wheels', 'rear'),
@@ -124,7 +137,9 @@ describe('buildCallouts', () => {
     for (const side of ['left', 'right']) {
       const column = callouts.filter((c) => c.side === side);
       const byLabel = [...column].sort((a, b) => a.labelY - b.labelY).map((c) => c.id);
-      const byAnchor = [...column].sort((a, b) => a.anchorWide!.y - b.anchorWide!.y).map((c) => c.id);
+      const byAnchor = [...column]
+        .sort((a, b) => a.anchorWide!.y - b.anchorWide!.y)
+        .map((c) => c.id);
       expect(byLabel).toEqual(byAnchor);
     }
   });
@@ -190,7 +205,10 @@ describe('buildCallouts', () => {
 describe('largestWeatherGap', () => {
   it('nimmt das Teil mit dem größten Abstand und vergleicht zwei Zahlen desselben Teils', () => {
     const gap = largestWeatherGap([
-      assembly(1, 'drivetrain', '', [slotWith('Kette', 1000, 1300), slotWith('Kurbel', 1000, 1050)]),
+      assembly(1, 'drivetrain', '', [
+        slotWith('Kette', 1000, 1300),
+        slotWith('Kurbel', 1000, 1050),
+      ]),
     ])!;
     expect(gap.partName).toBe('Kette');
     expect(gap.km).toBe(1000);
@@ -205,7 +223,11 @@ describe('largestWeatherGap', () => {
   });
 
   it('zeigt nichts, solange das Wetter nichts ausmacht', () => {
-    expect(largestWeatherGap([assembly(1, 'wheels', 'rear', [slotWith('Reifen', 500, null)])])).toBeNull();
-    expect(largestWeatherGap([assembly(1, 'wheels', 'rear', [slotWith('Reifen', 500, 501)])])).toBeNull();
+    expect(
+      largestWeatherGap([assembly(1, 'wheels', 'rear', [slotWith('Reifen', 500, null)])]),
+    ).toBeNull();
+    expect(
+      largestWeatherGap([assembly(1, 'wheels', 'rear', [slotWith('Reifen', 500, 501)])]),
+    ).toBeNull();
   });
 });

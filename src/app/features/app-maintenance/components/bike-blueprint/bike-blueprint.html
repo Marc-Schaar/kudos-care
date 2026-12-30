@@ -34,6 +34,7 @@
   <div class="stage stage-wide">
     <app-bike-art
       class="art"
+      [grounded]="true"
       [type]="bikeType()"
       [brakes]="brakes()"
       [style.left.%]="wideArt.left"
@@ -95,10 +96,11 @@
     />
   </div>
 
-  <!-- Schmal: Nummern am Rad, die Beschriftung steht darunter. -->
+  <!-- Schmal: Nummern am Rad, die Beschriftung steht unter der Bühne (`app-blueprint-legend`). -->
   <div class="stage stage-narrow">
     <app-bike-art
       class="art"
+      [grounded]="true"
       style="left: 0; top: 0; width: 100%"
       [type]="bikeType()"
       [brakes]="brakes()"
@@ -125,29 +127,4 @@
       }"
     />
   </div>
-
-  <ol class="legend">
-    @for (callout of legendRows(); track callout.id) {
-      <li>
-        <a class="legend-row" [routerLink]="nav.to.assembly(bikeId(), callout.id)">
-          <span class="legend-number g-num" aria-hidden="true">{{ callout.number ?? '·' }}</span>
-          <span class="legend-text">
-            <span class="legend-name">
-              <span class="g-dot" [class]="callout.status | warnClass"></span>
-              {{ callout.name }}
-            </span>
-            <span class="legend-note" [title]="callout.note">{{ callout.note }}</span>
-          </span>
-          <app-icon class="g-chevron" name="chevron-right" [size]="16" />
-        </a>
-      </li>
-    }
-  </ol>
-  @if (quietCount() > 0) {
-    <div class="legend-toggle">
-      <button type="button" class="g-link-btn quiet" (click)="showAll.set(!showAll())">
-        {{ showAll() ? 'Nur Auffälliges zeigen' : quietCount() + ' weitere in Ordnung' }}
-      </button>
-    </div>
-  }
 </figure>

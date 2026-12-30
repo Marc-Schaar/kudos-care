@@ -1,5 +1,31 @@
+/* Die Werkbank rechts neben der Überschrift. */
+.stage {
+  --u: 0.5px;
+  --lamp: 78%;
+  --lamp-top: 5.5rem;
+  --shade: 0.9;
+  padding-bottom: 1.75rem;
+}
+
+@media (min-width: 960px) {
+  .stage {
+    --u: 0.72px;
+    --lamp: 66%;
+    --lamp-top: 3.5rem;
+    padding-bottom: 2.5rem;
+  }
+}
+
+/* Der Satz bleibt links von der Lampe. */
 .head .g-lead {
+  max-width: 16.5rem;
   margin-top: 0.4rem;
+}
+
+@media (min-width: 640px) {
+  .head .g-lead {
+    max-width: 24rem;
+  }
 }
 
 .filter {
@@ -16,10 +42,6 @@
   max-width: 46rem;
 }
 
-.month-title {
-  margin-bottom: 0.75rem;
-}
-
 .events {
   list-style: none;
 }
@@ -28,7 +50,7 @@
   cursor: default;
 }
 
-/* Die Marke ist eine kleine Taste: Werkzeug für Tausch, Messuhr für Prüfung, Haken für Pflege. */
+/* Werkzeug für Tausch, Messuhr für Prüfung, Haken für Pflege. */
 .mark {
   flex: none;
   display: inline-flex;
@@ -37,8 +59,7 @@
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  background: var(--key-bg);
-  box-shadow: var(--e-key);
+  border: 1px solid var(--card-edge);
   color: var(--muted);
 }
 

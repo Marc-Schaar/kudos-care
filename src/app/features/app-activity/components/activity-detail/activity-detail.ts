@@ -53,6 +53,7 @@ import {
   LoadFailure,
   loadFailure,
 } from '../../../../shared/components/load-error/load-error';
+import { Stage, StageScene } from '../../../../shared/components/stage/stage';
 import { RideEditSheet } from '../ride-edit-sheet/ride-edit-sheet';
 
 Chart.register(LineController, LineElement, PointElement, LinearScale, CategoryScale, Tooltip);
@@ -83,6 +84,7 @@ type WearProblem = 'pro' | 'no_parts' | 'failed';
     DecimalPipe,
     Icon,
     RouterLink,
+    Stage,
   ],
   providers: [DatePipe],
   templateUrl: './activity-detail.html',
@@ -148,6 +150,13 @@ export class ActivityDetail implements OnInit {
   });
 
   public wet = computed(() => (this.precipitation() ?? 0) >= WET_MM_PER_HOUR);
+
+  /** Auf der Rolle steht das Rad in der Werkstatt. Solange die Fahrt lädt, ist es dunkel. */
+  public scene = computed<StageScene | null>(() => {
+    const data = this.activityService.activityData();
+    if (!data) return null;
+    return data.indoor ? 'room' : 'road';
+  });
 
   /** Das Wetter in einem Satz; `null` auf der Rolle und ohne Wetterdaten. */
   public weather = computed(() => {

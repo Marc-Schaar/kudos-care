@@ -1,53 +1,52 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
 import { DueItem, tachoKm } from '../../shared/utils/utils';
 import { WearMeter } from '../wear-meter/wear-meter';
 
 const km = (value: number): string => Math.round(value).toLocaleString('de-DE');
 
 /**
- * Eine Zeile auf dem Zettel "Zu tun": was, wie weit noch, woraus sich das ergibt, und der eine
- * passende Knopf. Ein Tipp auf die Zeile öffnet das Teil selbst, dort lässt es sich auch ersetzen.
+ * Ein Posten auf der Tafel "Zu tun": wie weit noch, was, woraus sich das ergibt, und der eine
+ * passende Knopf. Ein Tipp daneben öffnet das Teil selbst, dort lässt es sich auch ersetzen.
+ *
+ * Mit `[lead]` groß, als Anzeige: das Dringendste. Nur sein Knopf ist die Hauptaktion.
  */
 @Component({
   selector: 'app-due-row',
-  imports: [WarnClassPipe, WearMeter],
+  imports: [WearMeter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button type="button" class="g-row row" (click)="opened.emit()">
-      <span class="g-dot dot" [class]="item().status | warnClass"></span>
-      <span class="g-row-main">
-        <span class="head">
-          <span class="g-row-title">{{ item().title }}</span>
-          @if (item().remaining) {
-            <span
-              class="g-num remaining"
-              [class.over]="item().status === 'critical'"
-              [class.soon]="item().status === 'warn'"
-              >{{ item().remaining }}</span
-            >
+    <button type="button" class="open" (click)="opened.emit()">
+      <span class="name">{{ item().title }}</span>
+      @if (figure(); as f) {
+        <span class="figure g-figure" [class]="item().status">
+          @if (f.over) {
+            {{ f.value }} <small>{{ f.unit }}&ngsp;</small><small class="word">drüber</small>
+          } @else {
+            <small class="word">noch&ngsp;</small>{{ f.value }} <small>{{ f.unit }}</small>
           }
         </span>
+      } @else if (item().remaining) {
+        <span class="figure g-figure" [class]="item().status">
+          <small class="word">{{ item().remaining }}</small>
+        </span>
+      }
+      <span class="meta">
         @if (note(); as text) {
-          <span class="g-row-sub note">{{ text }}</span>
+          <span class="note">{{ text }}</span>
         }
-        <span class="g-row-sub">{{ where() }} · {{ detail() }}</span>
-        @if (item().component; as part) {
-          <app-wear-meter class="meter" [part]="part" [limitLabel]="limitLabel()" />
-        } @else {
-          <app-wear-meter
-            class="meter"
-            [ratio]="item().ratio"
-            [status]="item().status"
-            [limitLabel]="limitLabel()"
-          />
-        }
+        {{ where() }} · {{ detail() }}
       </span>
+      @if (item().component; as part) {
+        <app-wear-meter class="meter" [part]="part" [limitLabel]="lead()" />
+      } @else {
+        <app-wear-meter class="meter" [ratio]="item().ratio" [limitLabel]="lead()" />
+      }
     </button>
 
     <button
       type="button"
-      class="g-btn small act"
+      class="g-btn act"
+      [class.primary]="lead()"
       [attr.aria-label]="action() + ': ' + item().title"
       (click)="acted.emit()"
     >
@@ -55,80 +54,159 @@ const km = (value: number): string => Math.round(value).toLocaleString('de-DE');
     </button>
   `,
   styles: `
+    /* Am Handy steht die Zahl oben neben dem Knopf und der Name hat darunter die ganze Breite. */
     :host {
-      display: flex;
-      align-items: center;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      padding-block: 0.9rem;
     }
 
-    .row {
-      flex: 1 1 auto;
-      min-width: 0;
-      align-items: flex-start;
-      /* Der Zettel hat schon Rand: am Handy zählt hier jeder Millimeter für den Namen. */
-      padding-inline: 0 0.75rem;
-    }
-
-    .dot {
-      margin-top: 0.35rem;
-    }
-
-    .head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 0 0.75rem;
-    }
-
-    .remaining {
-      flex: none;
-      font-size: var(--t-sm);
-      font-weight: 500;
+    .open {
+      grid-area: 1 / 1 / 2 / 3;
+      display: grid;
+      grid-template-areas: 'figure' 'name' 'meta' 'meter';
+      grid-template-columns: minmax(0, 1fr);
+      padding: 0;
+      background: none;
+      border: 0;
       color: var(--text);
-    }
-
-    .remaining.soon {
-      font-weight: 600;
-      color: var(--warn);
-      text-shadow: var(--text-glow-warn);
-    }
-
-    .remaining.over {
-      font-weight: 600;
-      color: var(--critical);
-      text-shadow: var(--text-glow-critical);
-    }
-
-    .note {
-      color: var(--warn);
-      font-weight: 500;
-    }
-
-    .meter {
-      margin-top: 0.4rem;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
     }
 
     .act {
-      flex: none;
-      /* Gleich breit, damit die Lineale untereinander dieselbe Skala haben. */
-      min-width: 5.5rem;
+      grid-area: 1 / 2;
+      min-width: 6.25rem;
     }
 
-    /* Sehr schmal bräche der Titel neben dem Knopf mitten im Wort. */
-    @media (max-width: 359px) {
-      :host {
-        flex-wrap: wrap;
+    .name {
+      grid-area: name;
+      font: 600 1.25rem / 1.12 var(--font-display);
+      letter-spacing: 0.005em;
+      overflow-wrap: break-word;
+      hyphens: auto;
+      transition: color 0.12s var(--ease-out);
+    }
+
+    .figure {
+      grid-area: figure;
+      align-self: center;
+      min-height: 2.75rem;
+      font-size: 2.125rem;
+      line-height: 1.3;
+      font-weight: 600;
+    }
+
+    .word {
+      color: var(--muted);
+    }
+
+    .warn .word {
+      color: var(--warn);
+    }
+
+    .critical .word {
+      color: var(--critical);
+    }
+
+    .meta {
+      grid-area: meta;
+      margin-top: 0.15rem;
+      font-size: var(--t-sm);
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    .note {
+      display: block;
+      color: var(--warn);
+    }
+
+    .meter {
+      grid-area: meter;
+      margin-top: 0.65rem;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .open:hover .name {
+        color: var(--accent);
+      }
+    }
+
+    .open:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+      border-radius: var(--r-s);
+    }
+
+    @media (min-width: 640px) {
+      :host(:not(.lead)) {
+        column-gap: 1.25rem;
+        align-items: center;
       }
 
-      .row {
-        flex: 1 1 100%;
+      :host(:not(.lead)) .open {
+        grid-column: 1;
+        grid-template-areas: 'name figure' 'meta figure' 'meter meter';
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 1.25rem;
       }
+    }
 
-      .act {
-        margin: -0.25rem 0 0.7rem 1.4rem;
+    /* ── Das Dringendste ───────────────────────────────────────────────────── */
+
+    :host(.lead) {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1.1rem;
+    }
+
+    :host(.lead) .open {
+      grid-template-areas: 'name' 'figure' 'meter' 'meta';
+    }
+
+    :host(.lead) .name {
+      font-size: var(--t-xl);
+      text-wrap: balance;
+    }
+
+    :host(.lead) .figure {
+      margin-top: 0.35rem;
+      min-height: 0;
+      font-size: clamp(3.75rem, 2.6rem + 4.4vw, 6rem);
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    :host(.lead) .figure small {
+      font-size: 0.32em;
+    }
+
+    :host(.lead) .meter {
+      --lamp: 0.8rem;
+      margin-top: 0.85rem;
+    }
+
+    :host(.lead) .meta {
+      margin-top: 0.25rem;
+    }
+
+    :host(.lead) .act {
+      min-height: 3rem;
+      font-size: 1.1875rem;
+    }
+
+    @media (min-width: 640px) {
+      :host(.lead) .act {
+        align-self: flex-start;
+        min-width: 11rem;
       }
     }
   `,
+  host: { '[class.lead]': 'lead()' },
 })
 export class DueRow {
   item = input.required<DueItem>();
@@ -136,12 +214,24 @@ export class DueRow {
   note = input<string | null>(null);
   /** Gesetzt, sobald die Liste mehrere Räder mischt. */
   bikeName = input<string | null>(null);
-  /** Das Wort "Grenze" am Lineal, nur bei der ersten Zeile. */
-  limitLabel = input(false);
+  /** Das Dringendste, groß. */
+  lead = input(false);
   opened = output<void>();
   acted = output<void>();
 
   action = computed(() => (this.item().interval ? 'Erledigt' : 'Prüfen'));
+
+  /** Die Zahl, nach der man handelt, zerlegt für die Anzeige. Genau an der Grenze steht ein Wort. */
+  figure = computed(() => {
+    const left = this.item().left;
+    const value = left ? Math.round(Math.abs(left.value)) : 0;
+    if (!left || value === 0) return null;
+    return {
+      value: km(value),
+      unit: left.unit === 'km' ? 'km' : value === 1 ? 'Tag' : 'Tage',
+      over: left.value < 0,
+    };
+  });
 
   where = computed(() => [this.bikeName(), this.item().where].filter(Boolean).join(', '));
 

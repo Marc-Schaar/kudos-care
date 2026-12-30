@@ -18,7 +18,7 @@ describe('lubesConflict', () => {
 });
 
 describe('needsAttention', () => {
-  it('nimmt nur Gelb und Rot auf den Zettel', () => {
+  it('nimmt nur Gelb und Rot auf die Tafel', () => {
     const statuses = ['ok', 'warn', 'critical', 'unknown'] as const;
     expect(statuses.filter((status) => needsAttention({ status } as DueItem))).toEqual([
       'warn',

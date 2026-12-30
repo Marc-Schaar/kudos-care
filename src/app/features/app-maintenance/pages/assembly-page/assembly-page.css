@@ -1,20 +1,60 @@
-.head {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
+/* Die Stelle am Rad, nah herangeholt: rechts neben dem Namen, am Handy dahinter. */
+.stage {
+  padding-bottom: 2.25rem;
 }
 
-.head-text {
-  flex: 1;
-  min-width: 0;
+.shot {
+  --zoom: 2.4px;
+  --wall: 0.9px;
+  --x: 78%;
+  --y: 42%;
+  z-index: -1;
 }
 
-.head .g-title {
-  overflow-wrap: anywhere;
+.shot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(transparent 45%, rgb(14 15 17 / 0.86)),
+    linear-gradient(90deg, rgb(14 15 17 / 0.9) 12%, rgb(14 15 17 / 0.15) 88%);
 }
 
-.edit {
-  flex: none;
+@media (min-width: 960px) {
+  .stage {
+    padding-bottom: 2.75rem;
+  }
+
+  .shot {
+    --zoom: clamp(3px, 0.24vw, 4.4px);
+    --wall: max(0.9px, 0.08vw);
+    --x: 74%;
+    --y: 50%;
+  }
+
+  .shot::after {
+    background:
+      linear-gradient(transparent 60%, rgb(14 15 17 / 0.8)),
+      linear-gradient(90deg, rgb(14 15 17 / 0.92) 30%, transparent 68%);
+  }
+}
+
+.head .g-sub {
+  margin-top: 0.35rem;
+}
+
+.lamps,
+.head-loading {
+  margin-top: 1.75rem;
+}
+
+.lamps {
+  max-width: 34rem;
+}
+
+.first {
+  display: block;
+  margin-top: 1.75rem;
 }
 
 .state {
@@ -26,14 +66,14 @@
 }
 
 .links {
-  margin-top: 1rem;
+  margin-top: 1.25rem;
 }
 
 /* ── Lage: dieselbe Linie wie auf der Rad-Seite, nur für diese eine Stelle ─────── */
 .lage {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 2.25rem minmax(0, 1fr);
-  margin-top: 1.25rem;
+  margin-top: 1.75rem;
 }
 
 .lage-side {
@@ -132,14 +172,11 @@ a.lage-tag:hover,
 /* Die Zahl, nach der man handelt: in Textfarbe, nicht so leise wie die Herleitung darunter. */
 .left {
   flex: none;
-  font-size: var(--t-sm);
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.1;
   color: var(--text);
-}
-
-.left.soon,
-.left.over {
-  font-weight: 600;
 }
 
 /* "1.063 km von 30.000 km" ist eine Angabe und bricht am Handy als Ganzes um. */
@@ -200,7 +237,7 @@ a.lage-tag:hover,
 
   .interval .g-row {
     flex: 1 1 auto;
-    padding-right: 0.25rem;
+    padding-right: 0.9rem;
   }
 
   .interval .mount {

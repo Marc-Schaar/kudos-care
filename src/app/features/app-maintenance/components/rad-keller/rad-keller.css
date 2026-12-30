@@ -66,6 +66,48 @@
   }
 }
 
+/* Am Rad das ganze Rad, im Keller zwei Laufräder an der Wand; der Name steht davor. */
+.shot {
+  position: relative;
+  height: 11rem;
+  overflow: hidden;
+  border-radius: var(--r-m) var(--r-m) 0 0;
+}
+
+.shot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 50%, rgb(14 15 17 / 0.9));
+}
+
+.shot app-bike-closeup {
+  --zoom: 0.92px;
+  --x: 50%;
+  --y: 44%;
+}
+
+.shot app-spare-wheels {
+  --size: 9.5rem;
+  --x: calc(50% - 7.4rem);
+  --y: 8%;
+}
+
+.shot + .tag-head {
+  position: relative;
+  margin-top: -3rem;
+}
+
+.shot + .tag-head .g-tag-name {
+  font-size: var(--t-2xl);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.km {
+  font-size: 1.5rem;
+}
+
 .tag-head {
   display: flex;
   align-items: baseline;
@@ -103,7 +145,7 @@
   color: var(--muted);
   font: inherit;
   font-size: var(--t-sm);
-  line-height: 1.35;
+  line-height: 1.4;
   text-align: left;
   cursor: pointer;
 }

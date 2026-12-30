@@ -232,7 +232,7 @@ describe('Restwert und Herleitung', () => {
 
   it('rechnet mit der Achse, die auch die Ampel bestimmt', () => {
     const component = worn({});
-    expect(partRemaining(component)).toBe('1.200 km drüber');
+    expect(partRemaining(component)).toBe('1.200\u00a0km drüber');
     expect(partDetail(component)).toBe('6.200 von 5.000 km mit Wetter');
     expect(tachoRatio(component)).toBeCloseTo(5863 / 5000);
   });
@@ -240,13 +240,13 @@ describe('Restwert und Herleitung', () => {
   // Regressionstest: ein freigegebenes Teil zeigte „863 km drüber“ neben der grünen Ampel.
   it('zählt nach einer Prüfung ab der Prüfung', () => {
     const component = worn({ used: 100, limit: 800, weather: false, since_check: true });
-    expect(partRemaining(component)).toBe('noch 700 km');
+    expect(partRemaining(component)).toBe('noch 700\u00a0km');
     expect(partDetail(component)).toBe('100 von 800 km seit der Prüfung');
   });
 
   it('zeigt nach einer Prüfung den Tacho-Stand seit der Prüfung, nicht den seit Einbau', () => {
     const component = worn({ used: 603.1, limit: 1000, tacho: 394.5, since_check: true });
-    expect(partRemaining(component)).toBe('noch 397 km');
+    expect(partRemaining(component)).toBe('noch 397\u00a0km');
     expect(tachoKm(component)).toBe(394.5);
     expect(tachoRatio(component)).toBeCloseTo(0.3945);
   });
@@ -261,7 +261,7 @@ describe('Restwert und Herleitung', () => {
       '90 von 120 Tagen',
     );
     expect(partRemaining(worn(null))).toBe('');
-    expect(partDetail(worn(null))).toBe('5.863 km');
+    expect(partDetail(worn(null))).toBe('5.863\u00a0km');
   });
 });
 

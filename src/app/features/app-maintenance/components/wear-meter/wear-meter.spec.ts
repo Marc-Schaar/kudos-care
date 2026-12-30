@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { formatTimes, WearMeter } from './wear-meter';
+import { formatTimes, litLamps, WearMeter } from './wear-meter';
 
 describe('formatTimes', () => {
   it('rundet ab, damit knapp unter 2 nicht als 2× erscheint', () => {
@@ -14,6 +14,21 @@ describe('formatTimes', () => {
   it('wird ab zehn ganzzahlig und deckelt bei 99+', () => {
     expect(formatTimes(10.24)).toBe('10×');
     expect(formatTimes(250)).toBe('99+×');
+  });
+});
+
+describe('litLamps', () => {
+  it('schaltet die Lampe an der Marke erst an, wenn auch die Ampel umspringt', () => {
+    expect(litLamps(0.79)).toBe(15);
+    expect(litLamps(0.8)).toBe(16);
+    expect(litLamps(0.999)).toBe(19);
+    expect(litLamps(1)).toBe(20);
+  });
+
+  it('gibt jedem gelaufenen Teil eine Lampe und füllt weit darüber nur die Skala', () => {
+    expect(litLamps(0)).toBe(0);
+    expect(litLamps(0.001)).toBe(1);
+    expect(litLamps(8.6)).toBe(25);
   });
 });
 

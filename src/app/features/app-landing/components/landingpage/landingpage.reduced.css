@@ -234,7 +234,8 @@
   }
   .kc-hero__title span:first-child,
   .kc-hero__title span:last-child {
-    padding-inline: 0;
+    display: block;
+    padding-inline: var(--gutter);
   }
   .kc-hero__l p,
   .kc-close p.kc-foot {

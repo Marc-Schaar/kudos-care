@@ -130,7 +130,7 @@ export class Login implements OnInit {
     this.stravaService.passwordLogin(email, this.password).subscribe({
       next: () => {
         this.busy.set(false);
-        this.nav.goToAfterLogin();
+        this.enter();
       },
       error: (err) => {
         this.busy.set(false);
@@ -151,9 +151,14 @@ export class Login implements OnInit {
 
   devLogin() {
     this.stravaService.devLogin().subscribe({
-      next: () => this.nav.goToAfterLogin(),
+      next: () => this.enter(),
       error: (err) => console.error('Dev-Login fehlgeschlagen', err),
     });
+  }
+
+  /** Gerade angemeldet: die Kamera fährt in die App. Wer es schon war, landet ohne Umweg dort. */
+  private enter() {
+    void this.pan.intoApp(() => this.nav.goToAfterLogin());
   }
 
   private fromLoginPage(): boolean {

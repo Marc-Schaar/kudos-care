@@ -16,17 +16,22 @@ Hand oder per Strava-Sync, selbst erfasste auf Wunsch zu Strava hochgeladen, Ver
 - **Tailwind CSS v4** via `@tailwindcss/postcss` (`.postcssrc.json`), importiert in
   `src/styles.css`. Dark Theme ("Graphit") als Default, `prefers-color-scheme: light` wird
   zum "Zeichenpapier" der Landing-Page. **Die Tokens in `src/styles.css` sind die einzige
-  Farbquelle**, jede Farbe hat genau eine Aufgabe: `--accent` (Lime) = Hauptaktion und "hier
-  bist du", `--ok`/`--warn`/`--critical` = nur Status, `--rain` = nur Wetter. Der helle
+  Farbquelle**, jede Farbe hat genau eine Aufgabe: `--plate` = der eine Hauptknopf
+  (Limettenschild, in jedem Modus gleich), `--accent` (Lime) = "hier bist du", `--ok`/`--warn`/`--critical` = nur Status, `--rain` = nur Wetter. Der helle
   Modus hat eigene Ampel-Werte (die dunklen lagen auf Papier unter 2:1). Text auf
   Akzent/Status-Flächen nimmt `--accent-ink`, nie `#fff` (Weiß auf `--critical` = 3,7:1).
 - **Aussparungen am Telefon:** `main.ts` setzt `viewport-fit=cover` nur im Browser, in der
   Store-App rückt die native Hülle ein. `--gutter` ist mindestens so breit wie die seitliche
   Aussparung (`--safe-inline`); was `position: fixed` am Rand liegt oder einen eigenen Abstand
   hat, muss `env(safe-area-inset-*)` selbst berücksichtigen.
-- **Schrift:** Barlow (Text), Barlow Condensed (Überschriften), DM Mono **nur für Zahlen
-  und technische Beschriftung** (`.g-num`). Fließtext in Mono ließ alles gleich viel wiegen.
-  Nichts unter 12 px.
+- **Schrift:** Barlow (Text, Zahlen im Text über `.g-num`), Barlow Condensed in Versalien
+  (Überschriften, Knöpfe, große Zahlen), DM Mono **nur für kleine technische Beschriftung**.
+  Fließtext in Mono ließ alles gleich viel wiegen. Nichts unter 12 px.
+- **Bühne:** fast jede Seite nach dem Login beginnt mit `shared/components/stage` (`app-stage`):
+  Werkstatt oder Straße der Landing-Page als Foto, in jedem Farbmodus dunkel, bis unter die
+  Navigation. Navigation, Tafel und Blätter sind Glas (`--glass-*`). Wo Lampe und Boden liegen,
+  setzt die Seite über Variablen (Kommentar in `stage.ts`). `StageState` sagt der App-Shell, dass
+  eine Bühne steht.
 - **Bausteine** in `features/app-maintenance/garage.css` (global, `g-*`), gelten für den
   ganzen Bereich nach dem Login, nicht nur die Wartung. Status ist immer **Form + Farbe**
   (`.g-dot`/`.g-pill`: Kreis ok, Dreieck warn, Raute critical, Ring unbekannt).
@@ -94,6 +99,12 @@ features/
     Aussteuerungsanzeigen der Baugruppen (`level-meter.ts`).
     **Die Stile sind auf sechs Dateien verteilt** (`landingpage.css`, `.panels`, `.control`,
     `.parts`, `.responsive`, `.reduced`, in dieser Reihenfolge), weil das Budget je Stylesheet gilt.
+    **Am Telefon bleibt die Trennlinie senkrecht**, mit denselben zwei Spalten: waagrecht wanderte
+    sie in Scrollrichtung und las sich nicht als Vergleich. Kameraeinstellungen und Linie dafür in
+    `SHOTS_PHONE`/`DIVIDER_PHONE`, Texte gleiten seitlich von der Linie her. Die Bühne ist `100svh`
+    hoch, das Bild reicht um `--extra` (`100lvh - 100svh`) darunter, dorthin, wo die Adressleiste
+    einklappt. Anmeldeseiten und Werkstatt rechnen in `dvh`, nie in `vh`: das ist auf iOS höher als
+    das Fenster und scrollt dann immer.
     Auf dem Foto steht Text ohne Kasten, lesbar durch einen weich auslaufenden Schatten
     (`--scrim` in `landingpage.panels.css`).
     **„Kostenlos starten“ schwenkt zur Anmeldung** (`shared/services/camera-pan`): Landing-Page und
@@ -206,9 +217,9 @@ features/
     Abmelden, Konto löschen. War ein Dropdown im Benutzermenü.
   app-dashboard/                — Startseite nach Login. Oben **ein Befund-Satz**
     (`verdict.ts::buildVerdict`, getestet): zählt überfällige *Dinge*, nicht Räder (vorher
-    "1 überfällig" neben "6 überfällig" auf der Rad-Seite). Darunter der **Zettel „Zu tun"
+    "1 überfällig" neben "6 überfällig" auf der Rad-Seite). Darunter die **Tafel „Zu tun"
     über alle Räder** (`app-todo-list`, siehe Werkstatt; der Radname steht nur dabei, wenn
-    mehrere Räder etwas haben), dann „Räder" (je Rad eine Zeile mit offenen Posten, ohne Teile
+    mehrere Räder etwas haben), dann „Räder" (je Rad eine Kachel, `app-bike-tile`, ohne Teile
     „Einrichten"), „Nächste Fahrt" und „Gefahren" mit Strichliste, drei Fahrten, „Fahrt
     hinzufügen" und Strava-Abgleich. Teil- und Pflegeblatt gehen hier direkt auf. Die
     Werkstattzeichnung steht nur im Showroom. Lädt `assemblies/` je aktivem Rad; ein Rad, das
@@ -222,11 +233,11 @@ features/
     **Nächste Fahrt** (`components/next-ride`, Logik in `forecast.ts`, getestet) ist **eine
     Karte mit wenigen Zeilen für das Rad, das als Nächstes fährt**: wann und wie weit, Wetter,
     „Danach überfällig: Kette." Daten aus `GET bikes/<id>/next-ride/`, getrennt von
-    `assemblies/` geladen (Zugabe, darf den Zettel nicht aufhalten). Der Server liefert nur
+    `assemblies/` geladen (Zugabe, darf die Tafel nicht aufhalten). Der Server liefert nur
     Schlüssel + `status_today`/`status_then`; Titel und Restwert kommen aus den vorhandenen
     `DueItem`s (`part-<id>`/`interval-<id>`), damit ein Teil nicht an zwei Stellen verschieden
     heißt. Genannt wird nur, was die Fahrt **neu** über eine Grenze schiebt; schon heute
-    Fälliges steht auf dem Zettel. Der **Wetterbericht für den Fahrtag** (`weather.ts`,
+    Fälliges steht auf der Tafel. Der **Wetterbericht für den Fahrtag** (`weather.ts`,
     getestet) hat dieselbe Wortwahl wie die Vorhersage-Mail (`presentation.py::weather_note`
     im Backend), beide nachziehen; der Verschleiß-Satz kommt fertig vom Server
     (`forecast.weather.report.wear.text`) und erscheint nur, wenn das Wetter etwas kostet.
@@ -342,7 +353,7 @@ features/
     `buildSwapRows()` paart Laufräder über `group_name`, mitwechselnde Teile über den Platz;
     einseitige Wechsel bleiben als Zeile mit „nichts" stehen.
     **Verschleiß-Lineal** (`components/wear-meter`): Marken bei 80/100 %, Skala bis 125 %,
-    darüber eine **Bruchkante** (unterbrochene Achse) mit dem Vielfachen der Lebensdauer
+    als Reihe von Lampen (`litLamps()`, getestet), darüber eine **Bruchkante** (unterbrochene Achse) mit dem Vielfachen der Lebensdauer
     (`formatTimes()`: „3,5×“, ab 10 ganzzahlig) — vorher endete alles Überfällige in derselben
     Spitze, 3,5× und 7× sahen gleich aus; mit `[part]` schraffiert der Wetter-Aufschlag hinter dem Tacho-Stand
     (`tachoKm()`/`tachoRatio()`: nur wenn die Wetter-km die Ampel treiben; der Tacho-Stand kommt aus
@@ -352,7 +363,7 @@ features/
     `wear_km` gegen `effective_warn_km` (nach einer Freigabe stünde sonst „drüber“ neben Grün).
     `garageDue()` baut die Liste aus derselben Menge wie die Ampel, also samt Teilen ohne
     Baugruppe (`DueItem.assembly` ist dann `null`). `due-row` ist die
-    Zeile des Zettels auf Start und Werkstatt. **„Erledigt" wirkt sofort**, dafür trägt der Toast
+    Zeile der Tafel auf Start und Werkstatt. **„Erledigt" wirkt sofort**, dafür trägt der Toast
     „Rückgängig" (`NotificationService.show(..., action)`, 8 s; `DELETE intervals/<id>/log/`).
     **Showroom und Werkstatt:** ein Rad hat zwei Seiten, getrennt nach der Frage, mit der
     man kommt. Jede Ansicht beantwortet **eine** Frage, je tiefer, desto kleiner.
@@ -364,14 +375,14 @@ features/
     (`GET bikes/<id>/stats/`: km, Fahrten, nasse Fahrten, Wetteraufschlag der am stärksten
     getroffenen Kategorie je Treiber, Sätze in `showroom.ts::weatherBalance`), **„Zuletzt am
     Rad"** (die letzten drei Einträge aus `history/`) und Kudos Zustandsbericht. „Am Rad:
-    Sommer-Satz" steht im Kopf (`bike-header [onBike]`, nur im Showroom gesetzt).
-    **Bewusst keine Liste fälliger Teile** — die ist der Zettel der Werkstatt. Vorher
+    Sommer-Satz" steht im Kopf (`BikeGarage.mountedSets`, auf beiden Seiten gleich, sonst springt der Umschalter).
+    **Bewusst keine Liste fälliger Teile** — die ist die Tafel der Werkstatt. Vorher
     standen hier deren erste drei Zeilen, und das dringendste Teil erschien auf beiden
-    Seiten zusammen sechs Mal (Zeichnung, Befund, Liste, Bericht, Zettel, Kachel). Was neu
+    Seiten zusammen sechs Mal (Zeichnung, Befund, Liste, Bericht, Tafel, Kachel). Was neu
     in den Showroom kommt, sollte etwas zeigen, das die Werkstatt nicht zeigt. Ein Rad ohne
     Teile schickt von hier in die Werkstatt.
     `pages/workshop-page` (`bikes/:id/werkstatt`) beantwortet „was muss ich tun?": oben
-    der **Zettel „Zu tun"** (`.g-paper`, `components/todo-list`), **derselbe wie auf der
+    die **Tafel „Zu tun"** (`.g-panel`, `components/todo-list`), **dieselbe wie auf der
     Startseite**, dort über alle Räder. `buildTodo()` (`todo.ts`, getestet) nimmt Gelbes und Rotes
     (`needsAttention()`) plus Grünes, das die nächste Fahrt nicht hält (mit Hinweis „nach der Fahrt
     am Sa überfällig"); ab sieben Posten die fünf dringendsten, der Rest hinter „Alle N anzeigen".
@@ -383,7 +394,8 @@ features/
     die gerade offene Seite lädt über `undone$` neu. Ersetzen zurücknehmen macht der Server
     (`undo-replace/`), die beim Ausmustern gelösten Kopplungen schickt der Client mit.
     Darunter die Orte am Rad als Kacheln
-    (`.g-tile`: Laufräder + jeder Bereich, Kachel nennt das Dringendste darin), „Ohne
+    (`.g-tile` mit Foto, `bike-closeup` zeigt die Stelle am Rad: Laufräder + jeder Bereich, Kachel
+    nennt das Dringendste darin), „Ohne
     Baugruppe" nur wenn vorhanden, „Nicht am Rad" → Keller. Hier sitzt auch der
     Setup-Stepper für ein neues Rad (Radliste und Dashboard „Rad einrichten" führen hierher).
     Darunter `pages/wheels-page` (Rad | Keller) und `pages/cellar-page` (Laufradsätze, alle
@@ -393,20 +405,19 @@ features/
     „Alu → Carbon gewechselt", rät bei mehreren Wechseln am selben Tag aber nicht; nach Monat gruppiert, Filter Alle/Tausch/Prüfung/Pflege,
     Zeilen führen zur Baugruppe; Sätze und Filter in `shared/utils/history.ts`, getestet —
     der Server liefert nur Daten). Die Baugruppen-Seite führt zurück in
-    die Werkstatt. Seltenes (Rad bearbeiten/löschen) bleibt am Knopf „Bearbeiten“ neben dem Namen.
+    die Werkstatt. Seltenes (Rad bearbeiten/löschen) bleibt am Knopf „Bearbeiten“ oben rechts (`.g-top`).
     **Ein Zustand, vier Seiten:** `services/bike-garage` hält Laden, Ableitungen
     (`board`, `areas`, `due`, `openCount`, ...), offene Blätter und Aktionen. Bewusst
     **nicht** `providedIn: 'root'`, sondern `providers: [BikeGarage]` je Seite — jede lädt
-    beim Öffnen frisch, ein geteilter Stand müsste sonst nach jeder Aktion überall stimmen.
+    beim Öffnen frisch, zeigt bis dahin aber den zuletzt bekannten Stand
+    (`BikeService.known*`), damit beim Umschalten nichts springt.
     `components/garage-sheets` rendert alle Blätter daraus (einmal ans Seitenende hängen),
     `components/bike-header` ist der Kopf von Showroom und Werkstatt mit dem Umschalter
     (`.g-seg`); die Zahl daran ist `openCount` (Überfälliges in Rot, sonst bald Fälliges in Gelb, nie die Summe).
-    **Material** (Tokens in `src/styles.css`, beide Farbmodi): Graphit = das Rad
-    (`--card-bg`/`--e-card`, Karten mit Lichtkante), eingelassen = Spuren/Felder/Umschalter
-    (`--well`/`--inset`), Tasten mit Kante, die beim Drücken einsinkt (`--key-bg`/`--e-key`),
-    Hauptaktion mit schrägem Verlauf und Glanz (`--accent-bg`). Zeichenpapier = Aufgaben:
-    `.g-paper` bleibt in beiden Modi hell und setzt dafür die Tokens seines Inhalts auf
-    Papierwerte. Glow (`--glow-*`, `--text-glow-*`) nur auf Status und Hauptaktion, bewusst
+    **Material** (Tokens in `src/styles.css`, Regeln in `docs/design.md` §3): das Foto (immer
+    `g-dark g-photo`) mit Glas davor, darunter die Seite, flach zwischen Haarlinien. Wer ein Foto
+    zeigt, setzt damit die Tokens seines Inhalts auf die dunklen Werte, Sonderregeln je Farbmodus
+    braucht es nicht. Glow (`--glow-*`, `--text-glow-*`) nur auf Status und Hauptaktion, bewusst
     schwach; im hellen Modus unsichtbar. Diese Tokens nie `none` setzen — sie stehen in
     Schatten-Listen, dort macht `none` die ganze Deklaration ungültig.
     **Einbaudatum für alle Teile** gibt es an zwei Stellen: auf der Werkstatt-Seite fürs
@@ -533,10 +544,14 @@ shared/
                                        `auth-guard`, der `createUrlTree` braucht (ein
                                        Guard gibt ein Ziel zurück, er springt nicht) —
                                        den Pfad holt auch er aus dem Service.
+  components/stage                   — `app-stage`, Kopf fast jeder Seite (siehe „Bühne" oben);
+                                       Bilder in `public/workshop/` aus `tools/landing-bike`
+  components/landscape               — die Straße der Landing-Page als stehendes Bild
   components/workshop                — Werkstattbild hinter der Anmeldung. Füllt immer genau ein
                                        Fenster, weil `camera-pan` es deckungsgleich darüberlegt
   services/camera-pan                — Schwenk von der Landing-Page zur Anmeldung und zurück (Web
-                                       Animations, räumt seine Ebene danach weg)
+                                       Animations, räumt seine Ebene danach weg), nach dem
+                                       Anmelden weiter in die App (`intoApp`)
   components/main-nav                — **App-Chrome**: am Handy Kopfzeile (Wortmarke +
                                        Benutzermenü) und Leiste unten, ab 960px eine
                                        Seitenleiste (`--rail`). Vier Ziele: Start ·

@@ -1,29 +1,16 @@
-<div class="g-page">
-  <a class="g-back" [routerLink]="nav.to.activities()">
-    <app-icon name="chevron-left" [size]="16" />
-    Alle Fahrten
-  </a>
-
-  @if (loading()) {
-    <div class="loading-bar"></div>
-  }
-
-  @if (error(); as failure) {
-    <app-load-error
-      class="alert"
-      [title]="
-        failure === 'missing' ? 'Diese Fahrt gibt es nicht.' : 'Die Fahrt ließ sich nicht laden.'
-      "
-      [failure]="failure"
-      [busy]="loading()"
-      (retry)="reload()"
-    />
-  }
-
-  @if (activityService.activityData(); as data) {
-    <header class="head">
-      <div class="title-row">
-        <h1 class="g-title">{{ data.name }}</h1>
+<app-stage
+  class="stage"
+  [class.waiting]="!activityService.activityData()"
+  [scene]="scene()"
+  [wet]="wet()"
+>
+  <div class="g-page on-stage">
+    <div class="g-top">
+      <a class="g-back" [routerLink]="nav.to.activities()">
+        <app-icon name="chevron-left" [size]="16" />
+        Alle Fahrten
+      </a>
+      @if (activityService.activityData()) {
         <button
           type="button"
           class="g-btn small edit"
@@ -33,111 +20,138 @@
           <app-icon name="pencil" [size]="16" />
           Bearbeiten
         </button>
-      </div>
-      @if (data.start_date) {
-        <p class="g-sub">{{ data.start_date | date: 'EEEE, d. MMMM yyyy, HH:mm' : 'UTC' }}</p>
       }
-      <p class="origin">
-        @if (data.bike && data.bike_name) {
-          <a class="bike" [routerLink]="nav.to.bike(data.bike)">{{ data.bike_name }}</a>
-        } @else {
-          Kein Rad
-        }
-        @if (data.indoor) {
-          · auf der Rolle
-        }
-        · {{ sourceText(data.source) }}
-        @if (garminDevice(data); as device) {
-          · {{ device }}
-        }
-      </p>
-      @if (data.strava_id || showsUpload(data)) {
-        <p class="strava">
-          @if (data.strava_id) {
-            <a
-              class="g-link-btn"
-              [href]="'https://www.strava.com/activities/' + data.strava_id"
-              target="_blank"
-              rel="noopener"
-            >
-              View on Strava
-            </a>
-          } @else {
-            @switch (data.strava_upload?.status) {
-              @case ('pending') {
-                <span class="up"
-                  ><app-icon name="loader-circle" [size]="14" /> wird zu Strava hochgeladen</span
-                >
-              }
-              @case ('processing') {
-                <span class="up"
-                  ><app-icon name="loader-circle" [size]="14" /> Strava verarbeitet die Fahrt</span
-                >
-              }
-              @case ('failed') {
-                <span class="up"
-                  >Upload fehlgeschlagen{{
-                    data.strava_upload?.error ? ': ' + data.strava_upload?.error : ''
-                  }}</span
-                >
-                <button
-                  type="button"
-                  class="g-link-btn"
-                  [disabled]="uploadBusy()"
-                  (click)="retryUpload()"
-                >
-                  Erneut hochladen
-                </button>
-              }
-            }
-          }
-        </p>
-      }
-    </header>
+    </div>
 
-    <dl class="g-card g-stats stats">
-      @if (data.distance_km != null) {
-        <div class="g-stat">
-          <dt>Distanz</dt>
-          <dd>{{ data.distance_km | number: '1.0-1' }} km</dd>
-        </div>
-      }
-      @if (data.moving_time || data.elapsed_time) {
-        <div class="g-stat">
-          <dt>{{ withPauses() ? 'Fahrzeit' : 'Dauer' }}</dt>
-          <dd>{{ formatDuration(data.moving_time || data.elapsed_time) }}</dd>
-          @if (withPauses(); as total) {
-            <dd class="note">mit Pausen {{ formatDuration(total) }}</dd>
-          }
-        </div>
-      }
-      @if (speed(); as s) {
-        <div class="g-stat">
-          <dt>{{ s.withPauses ? 'Schnitt mit Pausen' : 'Schnitt' }}</dt>
-          <dd>{{ s.kmh | number: '1.1-1' }} km/h</dd>
-        </div>
-      }
-      @if (data.ascent_m != null) {
-        <div class="g-stat">
-          <dt>Höhenmeter</dt>
-          <dd>{{ data.ascent_m | number: '1.0-0' }} m</dd>
-        </div>
-      }
-      @if (data.avg_watts != null) {
-        <div class="g-stat">
-          <dt>Ø Leistung</dt>
-          <dd>{{ data.avg_watts | number: '1.0-0' }} W</dd>
-        </div>
-      }
-    </dl>
-
-    @if (weather(); as sentence) {
-      <p class="weather" [class.wet]="wet()">
-        <app-icon [name]="wet() ? 'droplets' : 'thermometer'" [size]="16" />
-        <span>{{ sentence }}</span>
-      </p>
+    @if (loading()) {
+      <div class="loading-bar"></div>
     }
 
+    @if (error(); as failure) {
+      <app-load-error
+        class="alert"
+        [title]="
+          failure === 'missing' ? 'Diese Fahrt gibt es nicht.' : 'Die Fahrt ließ sich nicht laden.'
+        "
+        [failure]="failure"
+        [busy]="loading()"
+        (retry)="reload()"
+      />
+    }
+
+    @if (activityService.activityData(); as data) {
+      <header class="head">
+        <h1 class="g-stage-title">{{ data.name }}</h1>
+        @if (data.start_date) {
+          <p class="g-sub">{{ data.start_date | date: 'EEEE, d. MMMM yyyy, HH:mm' : 'UTC' }}</p>
+        }
+        <p class="origin">
+          @if (data.bike && data.bike_name) {
+            <a class="bike" [routerLink]="nav.to.bike(data.bike)">{{ data.bike_name }}</a>
+          } @else {
+            Kein Rad
+          }
+          @if (data.indoor) {
+            · auf der Rolle
+          }
+          · {{ sourceText(data.source) }}
+          @if (garminDevice(data); as device) {
+            · {{ device }}
+          }
+        </p>
+        @if (data.strava_id || showsUpload(data)) {
+          <p class="strava">
+            @if (data.strava_id) {
+              <a
+                class="g-link-btn"
+                [href]="'https://www.strava.com/activities/' + data.strava_id"
+                target="_blank"
+                rel="noopener"
+              >
+                View on Strava
+              </a>
+            } @else {
+              @switch (data.strava_upload?.status) {
+                @case ('pending') {
+                  <span class="up"
+                    ><app-icon name="loader-circle" [size]="14" /> wird zu Strava hochgeladen</span
+                  >
+                }
+                @case ('processing') {
+                  <span class="up"
+                    ><app-icon name="loader-circle" [size]="14" /> Strava verarbeitet die
+                    Fahrt</span
+                  >
+                }
+                @case ('failed') {
+                  <span class="up"
+                    >Upload fehlgeschlagen{{
+                      data.strava_upload?.error ? ': ' + data.strava_upload?.error : ''
+                    }}</span
+                  >
+                  <button
+                    type="button"
+                    class="g-link-btn"
+                    [disabled]="uploadBusy()"
+                    (click)="retryUpload()"
+                  >
+                    Erneut hochladen
+                  </button>
+                }
+              }
+            }
+          </p>
+        }
+      </header>
+
+      <dl class="g-stats stats">
+        @if (data.distance_km != null) {
+          <div class="g-stat">
+            <dt>Distanz</dt>
+            <dd>{{ data.distance_km | number: '1.0-1' }} km</dd>
+          </div>
+        }
+        @if (data.moving_time || data.elapsed_time) {
+          <div class="g-stat">
+            <dt>{{ withPauses() ? 'Fahrzeit' : 'Dauer' }}</dt>
+            <dd>{{ formatDuration(data.moving_time || data.elapsed_time) }}</dd>
+            @if (withPauses(); as total) {
+              <dd class="note">mit Pausen {{ formatDuration(total) }}</dd>
+            }
+          </div>
+        }
+        @if (speed(); as s) {
+          <div class="g-stat">
+            <dt>{{ s.withPauses ? 'Schnitt mit Pausen' : 'Schnitt' }}</dt>
+            <dd>{{ s.kmh | number: '1.1-1' }} km/h</dd>
+          </div>
+        }
+        @if (data.ascent_m != null) {
+          <div class="g-stat">
+            <dt>Höhenmeter</dt>
+            <dd>{{ data.ascent_m | number: '1.0-0' }} m</dd>
+          </div>
+        }
+        @if (data.avg_watts != null) {
+          <div class="g-stat">
+            <dt>Ø Leistung</dt>
+            <dd>{{ data.avg_watts | number: '1.0-0' }} W</dd>
+          </div>
+        }
+      </dl>
+
+      @if (weather(); as sentence) {
+        <p class="weather" [class.wet]="wet()">
+          <app-icon [name]="wet() ? 'droplets' : 'thermometer'" [size]="16" />
+          <span>{{ sentence }}</span>
+        </p>
+      }
+    }
+  </div>
+</app-stage>
+
+<div class="g-page below-stage">
+  @if (activityService.activityData(); as data) {
     <section class="g-section" aria-labelledby="wear-title">
       <div class="g-section-head">
         <h2 class="g-section-title" id="wear-title">Verschleiß</h2>

@@ -1,25 +1,115 @@
+/* ── Bühne ────────────────────────────────────────────────────────────────────
+   Die Lampe hängt an derselben Stelle wie im Showroom, damit beim Umschalten nur das Rad gegen die
+   Werkbank wechselt. Am Handy steht der Name dort, wo sie hinge: da fällt nur ihr Licht herein. */
+
+.stage {
+  --u: 0.5px;
+  --lamp: 84%;
+  --lamp-top: 10.5rem;
+  --shade: 0.85;
+  padding-bottom: 4rem;
+}
+
+@media (min-width: 960px) {
+  .stage {
+    --column: calc(min(76rem, 100vw - var(--rail)) - 2 * var(--gutter));
+    --u: calc(var(--column) * 0.55 / 804);
+    --lamp: calc(50% + var(--rail) / 2 + 90 * var(--u));
+    --lamp-top: 11.25rem;
+    --shade: 0;
+    padding-bottom: 7rem;
+  }
+}
+
 .first {
+  display: block;
+  margin-top: 1.75rem;
+}
+
+.todo {
   display: block;
   margin-top: 1.5rem;
 }
 
-/* Die Klammer sitzt über der Oberkante, der Zettel braucht Luft nach oben. */
-.due {
-  display: block;
-  margin-top: 2.25rem;
-}
+/* ── Kacheln ──────────────────────────────────────────────────────────────── */
 
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.75rem), 1fr));
+  grid-auto-flow: dense;
+  gap: 0.6rem;
 }
 
+.wide {
+  grid-column: span 2;
+}
+
+.wide app-bike-closeup {
+  --zoom: 2.4px;
+  --x: 66%;
+  --y: 48%;
+}
+
+@media (min-width: 720px) {
+  .tiles {
+    grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+    gap: 0.75rem;
+  }
+
+  .tiles .g-tile {
+    min-height: 13rem;
+    padding: 1.1rem 1.25rem;
+  }
+}
+
+/* Noch leer: nur die Kontur, wie das Regal im Keller. */
 .add {
-  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 7rem;
+  padding: 1rem;
+  background: none;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-m);
+  color: var(--muted);
+  font: 600 1.0625rem / 1.1 var(--font-display);
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color 0.12s var(--ease-out),
+    border-color 0.12s var(--ease-out);
 }
 
-.row-icon {
-  flex: none;
-  color: var(--muted);
+.add:hover {
+  color: var(--text);
+  border-color: var(--text);
+}
+
+/* Ausschnitt aus der Werkstatt: `--at-x`/`--at-y` ist der Bildpunkt in workshop/*.webp, der in der
+   Kachel bei `--x`/`--y` liegt. */
+.room {
+  overflow: hidden;
+  --image: url('/workshop/room.webp');
+}
+
+.room::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--x) - var(--at-x) * var(--px));
+  top: calc(var(--y) - var(--at-y) * var(--px));
+  width: calc(2048 * var(--px));
+  height: calc(1152 * var(--px));
+  background: var(--image) 0 0 / 100% 100%;
+}
+
+.tools {
+  --px: 0.85px;
+  --x: 62%;
+  --y: 36%;
+  --at-x: 1545;
+  --at-y: 480;
 }

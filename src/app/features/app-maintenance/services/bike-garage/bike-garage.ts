@@ -1,6 +1,6 @@
-import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { ApplicationRef, computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { pageTitle } from '../../../../core/page-title/page-title';
 import { LoadFailure, loadFailure } from '../../../../shared/components/load-error/load-error';
@@ -42,17 +42,21 @@ export interface OpenPart {
  * Ausschnitt; die Rechnung und die Aktionen gibt es nur hier.
  *
  * Bewusst **nicht** `providedIn: 'root'`: jede Seite stellt sich eine eigene Instanz bereit
- * (`providers: [BikeGarage]`) und lädt beim Öffnen frisch. Ein geteilter Stand müsste sonst nach
- * jeder Aktion an allen Stellen gleichzeitig stimmen, und die Seiten liegen nie gleichzeitig offen.
+ * (`providers: [BikeGarage]`) und lädt beim Öffnen frisch. Bis die Antwort da ist, steht der zuletzt
+ * bekannte Stand (`BikeService.knownAssemblies`), damit beim Umschalten nichts springt.
  */
 @Injectable()
 export class BikeGarage {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly bikeService = inject(BikeService);
   private readonly notifications = inject(NotificationService);
   private readonly nav = inject(NavigationService);
   private readonly strava = inject(StravaService);
   private readonly actions = inject(CareActions);
+
+  /** Die Seite kam über den Umschalter: der Kopf bleibt stehen, nur der Schieber bewegt sich. */
+  readonly switched = this.cameFromOtherSide();
 
   bikeId = signal(0);
   garage = signal<AssembliesResponse | null>(null);
@@ -98,6 +102,13 @@ export class BikeGarage {
 
   board = computed(() =>
     buildBoard(this.garage()?.assemblies ?? [], this.garage()?.parked_assemblies ?? []),
+  );
+
+  /** Was gerade am Rad läuft: "Am Rad: Sommer-Satz". */
+  mountedSets = computed(() =>
+    this.board()
+      .rad.filter((entry) => entry.kind === 'wheelset')
+      .map((entry) => entry.name),
   );
 
   /** Bereiche am Rad (Antrieb, Bremse, Cockpit ...). Laufradsätze stehen unter "Laufräder". */
@@ -159,17 +170,31 @@ export class BikeGarage {
   constructor() {
     pageTitle(() => this.bike()?.name, this.route.snapshot?.title);
     this.route.paramMap.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe((params) => {
-      this.bikeId.set(Number(params.get('id')));
-      this.garage.set(null);
+      const bikeId = Number(params.get('id'));
+      this.bikeId.set(bikeId);
+      this.garage.set(this.bikeService.knownAssemblies(bikeId));
       this.report.set(null);
       this.failed.set(null);
       this.reload();
     });
+    // Angular füllt eine neue Seite erst im nächsten Takt. Beim Umschalten wäre der Kopf so lange leer.
+    if (this.switched) {
+      const app = inject(ApplicationRef);
+      queueMicrotask(() => app.tick());
+    }
     this.actions.undone$.pipe(takeUntilDestroyed()).subscribe(() => this.reload());
     // Ohne die Fahrten sortiert die Liste nach verbrauchtem Anteil weiter, es fehlt also nichts.
     if (this.strava.activities().length === 0) {
       this.strava.fetchActivities().subscribe({ error: () => undefined });
     }
+  }
+
+  private cameFromOtherSide(): boolean {
+    const navigation = this.router.getCurrentNavigation();
+    const from = navigation?.previousNavigation?.finalUrl?.toString();
+    const to = navigation?.finalUrl?.toString();
+    if (!from || !to) return false;
+    return from === `${to}/werkstatt` || to === `${from}/werkstatt`;
   }
 
   reload() {
@@ -188,11 +213,13 @@ export class BikeGarage {
       error: (err) => {
         if (bikeId !== this.bikeId()) return;
         this.loading.set(false);
-        // Nach einer Aktion steht der alte Stand noch da: dann nur sagen, dass er alt ist.
-        if (this.garage()) {
+        const reason = loadFailure(err);
+        // Steht ein alter Stand noch da, nur sagen, dass er alt ist. Ein gelöschtes Rad geht ganz.
+        if (this.garage() && reason !== 'missing') {
           this.notifications.show('Der neue Stand ließ sich nicht laden.', 'error');
         } else {
-          this.failed.set(loadFailure(err));
+          this.garage.set(null);
+          this.failed.set(reason);
         }
       },
     });

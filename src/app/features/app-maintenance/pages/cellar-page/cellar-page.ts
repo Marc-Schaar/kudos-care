@@ -4,8 +4,10 @@ import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
+import { Stage } from '../../../../shared/components/stage/stage';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { GarageSheets } from '../../components/garage-sheets/garage-sheets';
+import { SpareWheels } from '../../components/spare-wheels/spare-wheels';
 import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
 import { BikeGarage } from '../../services/bike-garage/bike-garage';
 
@@ -22,6 +24,8 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
     LoadError,
     RouterLink,
     Skeleton,
+    SpareWheels,
+    Stage,
     WarnClassPipe,
   ],
   providers: [BikeGarage],

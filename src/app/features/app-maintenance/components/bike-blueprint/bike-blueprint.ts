@@ -1,7 +1,6 @@
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Icon } from '../../../../shared/components/icon/icon';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { BikeAssembly, BikeBrakes, BikeType, defaultBrakes } from '../../models/maintenance.models';
 import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
@@ -17,16 +16,17 @@ import {
 /**
  * Die Werkstattzeichnung: das eigene Rad wie im Dealer-Manual, mit Hinweislinien auf die
  * Baugruppen und darunter Tacho und Wetter als zwei Maßlinien. Sie beantwortet, was eine Liste
- * nicht kann: wo am Rad das sitzt, worum man sich kümmern muss.
+ * nicht kann: wo am Rad das sitzt, worum man sich kümmern muss. Sie steht auf einer Bühne (`Stage`),
+ * das Rad auf deren Boden, die Linien laufen über die Wand.
  *
  * Ohne Befund bleiben die Linien im Tintengrau, nur die Ampel darf laut werden. Es gibt zwei
  * Fassungen, weil Beschriftung neben dem Rad unter rund 860 px nicht mehr passt: dann tragen die
- * Punkte Nummern und die Beschriftung steht als Liste darunter. Umgeschaltet wird per
+ * Punkte Nummern und die Beschriftung steht darunter (`BlueprintLegend`). Umgeschaltet wird per
  * Container-Query, die Zeichnung passt sich also ihrem Platz an, nicht dem Bildschirm.
  */
 @Component({
   selector: 'app-bike-blueprint',
-  imports: [BikeArt, DecimalPipe, Icon, NgTemplateOutlet, RouterLink, WarnClassPipe],
+  imports: [BikeArt, DecimalPipe, NgTemplateOutlet, RouterLink, WarnClassPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bike-blueprint.html',
   styleUrl: './bike-blueprint.css',
@@ -44,25 +44,12 @@ export class BikeBlueprint {
   /** Die Baugruppe, über der gerade der Zeiger oder der Tastaturfokus liegt. */
   hot = signal<number | null>(null);
 
-  /** Die Liste unter der schmalen Fassung: aufgeklappt oder nur mit dem, was ansteht. */
-  showAll = signal(false);
-
   callouts = computed(() =>
     buildCallouts(
       this.assemblies(),
       this.bikeType(),
       this.brakes() ?? defaultBrakes(this.bikeType()),
     ),
-  );
-  private attention = computed(() =>
-    this.callouts().filter((callout) => callout.status === 'warn' || callout.status === 'critical'),
-  );
-  legendRows = computed(() => {
-    if (this.showAll() || this.attention().length === 0) return this.callouts();
-    return this.attention();
-  });
-  quietCount = computed(() =>
-    this.attention().length === 0 ? 0 : this.callouts().length - this.attention().length,
   );
   placed = computed(() => this.callouts().filter((callout) => callout.leader !== null));
   gap = computed(() => largestWeatherGap(this.assemblies()));

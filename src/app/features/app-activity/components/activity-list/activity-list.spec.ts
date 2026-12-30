@@ -100,7 +100,10 @@ describe('ActivityList: Auswahl des Rads', () => {
     expect(rows()).toHaveLength(1);
     expect(rows()[0]).toContain('Fahrt 2');
     expect(rows()[0]).not.toContain('Reveal');
-    expect(el.querySelector('app-ride-tally')!.textContent).toContain('1 Fahrt,');
+    const count = [...el.querySelectorAll('app-ride-tally .g-stat')].map((stat) =>
+      stat.textContent!.replace(/\s+/g, ' ').trim(),
+    );
+    expect(count).toContain('Fahrt1');
   });
 
   it('schreibt die Auswahl in die Adresse', async () => {

@@ -6,29 +6,26 @@
 
 .step {
   display: flex;
-  gap: 0.875rem;
-  padding: 1rem;
+  gap: 1rem;
+  padding: 1.25rem 0.25rem;
 }
 
+/* Große Ziffern wie auf der Landing-Page. */
 .mark {
   display: grid;
   flex: none;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: 1px solid var(--border-strong);
-  border-radius: 50%;
-  font-size: var(--t-sm);
-  color: var(--muted);
+  place-items: start center;
+  width: 2.25rem;
+  font: 700 var(--t-3xl) / 0.9 var(--font-display);
+  color: color-mix(in srgb, var(--text) 30%, transparent);
 }
 
 .current .mark {
-  border-color: var(--text);
   color: var(--text);
 }
 
 .done .mark {
-  border-color: transparent;
+  place-items: center;
   color: var(--ok);
 }
 
@@ -38,7 +35,13 @@
   flex-direction: column;
   gap: 0.2rem;
   min-width: 0;
-  padding-top: 0.2rem;
+}
+
+.step .g-row-title {
+  font-size: var(--t-xl);
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
 }
 
 .step:not(.current) .g-row-title {

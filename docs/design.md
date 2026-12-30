@@ -48,7 +48,8 @@ Jede Farbe hat genau eine Aufgabe.
 
 | Token | Aufgabe | Nie für |
 | --- | --- | --- |
-| `--accent` (Lime) | die eine Hauptaktion einer Ansicht, „hier bist du“, Fokus | Erfolg, Zierde, einzelne Wörter |
+| `--accent` (Lime) | „hier bist du“, Fokus, Links in einem Abschnittskopf | Erfolg, Zierde, einzelne Wörter |
+| `--plate` (Limettenschild) | die eine Hauptaktion einer Ansicht, in jedem Modus dieselbe Farbe; auf Papier mit schwarzer Kontur (`--plate-edge`) | alles andere |
 | `--ok` `--warn` `--critical` | Zustand von Teilen und Pflege | Wind, Löschen als Zierde, Diagramme ohne Status |
 | `--rain` (Blau) | Wetter: Regen, Gegenwind (Rückenwind ist `--border-strong`) | Links, Hinweise |
 | `--muted` | Nebensätze, Beschriftungen | Text, den man zum Handeln braucht |
@@ -57,7 +58,8 @@ Jede Farbe hat genau eine Aufgabe.
 - Eine Ansicht hat **höchstens einen** Lime-Knopf. Ist nichts zu tun, hat sie keinen.
 - Zustand ist immer **Form und Farbe**: Kreis in Ordnung, Dreieck bald fällig, Raute überfällig,
   Ring keine Daten. `.g-dot` und `.g-pill` liefern beides über `item.status | warnClass`.
-- Text auf Lime oder Ampelflächen nimmt `--accent-ink`, nie `#fff`.
+- Text auf dem Limettenschild nimmt `--plate-ink`, auf anderem Lime und Ampelflächen `--accent-ink`,
+  nie `#fff`.
 - Keine festen Farbwerte in Komponenten. Abstufungen über `color-mix()` aus einem Token.
 - Dunkel ist die Vorgabe, hell folgt dem System. Beide immer ansehen.
 - Glow (`--glow-*`, `--text-glow-*`) gibt es nur an Status und Hauptaktion. Diese Tokens nie auf
@@ -65,34 +67,51 @@ Jede Farbe hat genau eine Aufgabe.
 
 ## 3. Material
 
-Drei Materialien, jedes mit einer Bedeutung.
+Zwei Materialien: ein Foto und die Seite darunter. Die Stimmung kommt vom Foto, die Seite bleibt
+flach.
 
-| Material | Klasse | Bedeutung |
+| Material | Wo | So sieht es aus |
 | --- | --- | --- |
-| Graphit | `.g-card`, `.g-tile`, `.g-btn` | das Rad und seine Daten; Tasten geben beim Drücken nach |
-| Zeichenpapier | `.g-paper` | **nur Aufgaben.** Der Zettel „Zu tun“, sonst nichts |
-| Eingelassen | `.g-input`, `.g-seg`, Lineal | Vertiefung: hier legt man etwas hinein oder liest etwas ab |
+| **Das Foto** | `app-stage`, `.g-tile`, `app-bike-tile`, Prognose, Wetterfrage | die Werkstatt oder die Straße der Landing-Page. In jedem Farbmodus dunkel, trägt immer `g-dark g-photo` |
+| **Glas** | Navigation, `.g-panel`, `.g-seg` auf der Bühne, `app-bottom-sheet` | steht nur vor einem Foto oder über der Seite: `--glass-filter`, `--glass-bg`, `--glass-edge` |
+| **Die Seite** | `.g-page` unter der Bühne | hell Zeichenpapier mit Raster, dunkel Graphit. Listen liegen zwischen Haarlinien, ohne Kartenschatten |
 
-`.g-paper` ist in beiden Modi hell und setzt eigene Tokens. Inhalte darin brauchen keine
-Sonderregeln, solange sie Tokens benutzen. Höchstens ein Zettel je Seite.
-
-Karten nicht ineinander schachteln. Eine Karte fasst Gleichartiges zusammen; ein einzelner Satz
-braucht keine.
+- **Bühne:** Fast jede Seite beginnt mit `app-stage`. Sie läuft über die ganze Fensterbreite, auch
+  unter der Navigation durch, und endet mit einer harten Kante. Darauf stehen Name, Befund und das
+  Wichtigste. Konto, Radliste und Blätter haben keine.
+- **Szene nach Frage:** `room` (Werkbank) = was ist zu tun, `wall` (Wand und Lampe) = ein Ding
+  ansehen, `road` = gefahren. `[wet]` macht die Straße nass, aber nur, wenn es wirklich nass war.
+- **Text vor der Lampe** ist nicht lesbar. Den Satz links halten (`max-width`), sonst `--shade`
+  setzen. Bei 320, 390 und 1024 px ansehen.
+- **Lampen** zeigen Mengen und Verschleiß: Kästchen statt glatter Balken (`app-status-lamps`,
+  `app-wear-meter`, `app-ride-tally`).
+- Tasten sind flach mit Kontur. Nichts sinkt ein, nichts wirft Schatten, außer Glas über dem Foto.
+- Karten nicht ineinander schachteln. Ein einzelner Satz braucht keine.
+- `.g-panel` und `.g-tile` nie ohne Foto dahinter oder darin.
 
 ## 4. Schrift und Zahlen
 
-- **Barlow** für Text, **Barlow Condensed** für Überschriften, **DM Mono** nur für Zahlen
-  (`.g-num`). Kein Fließtext in Mono.
+- **Barlow** für Text und Zahlen im Text (`.g-num` stellt sie nur untereinander), **Barlow
+  Condensed** für Überschriften, Knöpfe und große Zahlen (`.g-figure`), **DM Mono** nur für kleine
+  technische Beschriftung (`dt`, Achsen, Legenden). Kein Fließtext in Mono.
 - Größen nur aus der Skala `--t-xs` bis `--t-3xl`. Nichts unter 12 px. Eingabefelder 16 px, sonst
   zoomt iOS hinein.
-- Überschriften in normaler Schreibung. Keine Großbuchstaben-Etiketten, keine kleine Zeile über
-  der Überschrift, kein einzelnes farbiges Wort darin.
-- Text höchstens etwa 70 Zeichen breit (`.g-lead`, `.g-text` können das schon).
+- Überschriften, Radnamen und Knöpfe stehen in Versalien, wie auf der Landing-Page. Immer über
+  `text-transform`, der Text selbst bleibt normal geschrieben. Zeilen, Sätze und Etiketten nicht.
+- Die Punkte auf Ä, Ö und Ü stehen über der Versalhöhe: Zeilenabstand der großen Titel nicht unter
+  1,03.
+- Zeilenabstand ohne Einheit. Alles, was drei Zeilen lang werden kann, bekommt mindestens 1,4, auch
+  Kleinzeilen und Etiketten.
+- Keine Kursive: Barlow ist nur aufrecht geladen, der Browser würde die Buchstaben schräg stellen.
+- Kein einzelnes farbiges Wort in einer Überschrift.
+- Text höchstens etwa 70 Zeichen breit (`.g-lead`, `.g-text`, `.g-hint` können das schon).
 
 | Klasse | Wofür | Je Seite |
 | --- | --- | --- |
 | `.g-verdict` | der Befund, der die Seite trägt | höchstens einmal |
-| `.g-title` | Seitentitel, `h1` | einmal, wenn es keinen Befund gibt |
+| `.g-stage-title` | die große Zeile auf der Bühne, `h1`: Radname, Fahrtname oder Befund | einmal |
+| `.g-title` | Seitentitel ohne Bühne, `h1` | einmal |
+| `.g-figure` | die eine Zahl, nach der man handelt | je Kachel oder Posten eine |
 | `.g-lead` | ein Satz direkt darunter | höchstens einmal |
 | `.g-section-title` | Abschnitt, `h2` | nach Bedarf |
 | `.g-row-title` / `.g-row-sub` | Zeile / Kleinzeile | je Zeile |
@@ -133,8 +152,11 @@ Erst hier suchen, dann bauen. Kein UI-Framework.
 | Klasse | Nimm sie für | Nicht für |
 | --- | --- | --- |
 | `.g-card` + `.g-rows` + `.g-row` | Listen. Die ganze Zeile ist die Trefferfläche | einzelne Werte |
-| `.g-tile` | ein Ort, zu dem die ganze Fläche führt | Knöpfe |
-| `.g-paper` | der Zettel „Zu tun“ | Hinweise, Werbung |
+| `.g-top` | erste Zeile der Bühne: `.g-back` links, „Bearbeiten“ rechts. Der Name darunter hat die ganze Breite | mehr als einen Knopf |
+| `.g-tile` + `.g-tile-photo` | ein Ort als Foto, zu dem die ganze Fläche führt | Knöpfe, Listen |
+| `.g-panel` | die Glastafel „Zu tun“ auf der Bühne | Seiten ohne Foto dahinter |
+| `.g-floor` | der dunkle Teil direkt unter der Bühne, wenn sie dort weitergeht (Showroom) | helle Abschnitte |
+| `.g-toggle` | Schalter AN/AUS mit Lampe | Aktionen |
 | `.g-shelf` | was im Keller liegt, gestrichelt | normale Listen |
 | `.g-stats` + `.g-stat` (`dl`/`dt`/`dd`) | zwei bis fünf Kennzahlen | eine einzelne Zahl |
 | `.g-seg` | zwei Ansichten derselben Sache oder ein Filter, volle Breite | Aktionen |
@@ -142,13 +164,13 @@ Erst hier suchen, dann bauen. Kein UI-Framework.
 | `.g-pill`, `.g-dot` | Zustand | Kategorien, Schlagworte |
 | `.g-count` | wie viel hinter einem Ziel wartet | Gesamtzahlen |
 | `.g-note` | Hinweis im Seitenfluss (`.warn`, `.accent`) | Fehler nach einer Aktion, das ist ein Toast |
-| `.g-empty` | leere Liste mit dem nächsten Schritt | Ladefehler |
+| `.g-empty` | leerer Abschnitt: ein Satz ohne Kasten. Ist die ganze Seite leer, steht er groß auf der Bühne (Fahrten, Keller) | Ladefehler |
 
 ### Knöpfe
 
 | Klasse | Rolle |
 | --- | --- |
-| `.g-btn.primary` | die eine Hauptaktion |
+| `.g-btn.primary` | die eine Hauptaktion, das Limettenschild |
 | `.g-btn` | jede weitere Aktion |
 | `.g-btn.ghost` | Abbrechen, Zurück |
 | `.g-btn.danger` | führt zu einer Rückfrage; nur über `app-confirm-action` |
@@ -162,19 +184,24 @@ Aktionen sind `<button type="button">`, Wege sind `<a [routerLink]>`. Nie ein `d
 | Komponente | Eingänge | Wofür |
 | --- | --- | --- |
 | `app-bottom-sheet` | `title`, `(closed)` | alles, was über der Seite aufgeht. Einblenden mit `@if` |
+| `app-stage` | `scene` (`room`, `wall`, `road`, `null` = noch unbekannt), `wet` | der Kopf fast jeder Seite. Die Seite sagt über `--u`, `--lamp`, `--lamp-top` oder `--floor`, `--shade`, wo das Bild liegt (siehe `stage.ts`). Steht ohne `@if` ganz oben |
+| `app-landscape` | `wet` | die Straße allein, für eine Kachel |
+| `app-bike-tile` | `bike`, `link`, `status`, `label`, `statuses` | ein Rad in der Garage |
+| `app-bike-closeup` | `type`, `brakes`, `at` | Ausschnitt des Rads an einer Baugruppe |
+| `app-status-lamps` | `statuses`, `labels` | eine Lampe je Teil und Pflege; mit `labels` stehen die Zahlen darunter |
 | `app-confirm-action` | `label`, `confirmLabel`, `busy`, `(confirmed)` | Löschen und anderes ohne Zurück. Die Folgen stehen als Inhalt darin |
 | `app-skeleton` | `variant` (`block`, `row`, `bar`), `count`, `height`, `width` | Laden, in der Form dessen, was kommt |
 | `app-icon` | `name`, `size`, `stroke` | jedes Icon. Neue aus Lucide nach `icons.ts` |
 | `app-due-row` | `item`, `note`, `bikeName`, `limitLabel`, `(opened)`, `(acted)` | eine fällige Sache mit ihrem Knopf, nur über `app-todo-list` |
-| `app-wear-meter` | `part` oder `ratio` + `status`, `limitLabel` | Lineal der Lebensdauer; das Wort „Grenze“ nur beim ersten in einer Liste |
+| `app-wear-meter` | `part` oder `ratio` + `status`, `limitLabel` | Lineal der Lebensdauer aus Lampen; das Wort „Grenze“ nur beim ersten in einer Liste |
 | `app-wear-legend` | – | erklärt das Lineal, einmal je Liste |
 | `app-ride-row` | `ride`, `bikes` | eine Fahrt, überall dieselbe. Mit `bikes` steht das Rad dabei, sobald es mehrere gibt; fehlt es, steht „ohne Rad“ in Gelb |
 | `app-ride-tally` | `activities`, `months` | Strichliste mit Summe |
 | `app-bike-header` | `onBike` | Kopf von Showroom und Werkstatt |
 | `app-garage-sheets` | – | alle Blätter zu Teilen und Baugruppen eines Rads |
 | `app-load-error` | `title`, `failure`, `busy`, `(retry)` | etwas ließ sich nicht laden; bei `failure="missing"` (404) ohne Knopf |
-| `app-todo-list` | `todo` aus `buildTodo()`, `(opened)`, `(acted)` | der Zettel „Zu tun“ auf Start und in der Werkstatt |
-| `app-next-ride` | `forecast`, `due`, `bikeName`, `explain` | die Prognose als Karte aus wenigen Zeilen, ohne Liste |
+| `app-todo-list` | `todo` aus `buildTodo()`, `(opened)`, `(acted)` | die Glastafel „Zu tun“ auf Start und in der Werkstatt |
+| `app-next-ride` | `forecast`, `due`, `bikeName`, `explain` | die Prognose vor der Straße, in wenigen Zeilen, ohne Liste |
 
 Dazu `NotificationService.show(text, 'success', { label: 'Rückgängig', run })` für Toasts und
 `NavigationService.to.*` für jeden Weg in der App. Pfade nie von Hand schreiben. Jede Route hat einen
@@ -185,13 +212,19 @@ Dazu `NotificationService.show(text, 'success', { label: 'Rückgängig', run })`
 ### Seite
 
 ```html
-<div class="g-page">
-  <a class="g-back" [routerLink]="nav.to.workshop(bikeId())">
-    <app-icon name="chevron-left" [size]="16" />
-    Werkstatt
-  </a>
-  <h1 class="g-title">Verlauf</h1>
+<app-stage class="stage" scene="room">
+  <div class="g-page on-stage">
+    <div class="g-top">
+      <a class="g-back" [routerLink]="nav.to.workshop(bikeId())">
+        <app-icon name="chevron-left" [size]="16" />
+        Werkstatt
+      </a>
+    </div>
+    <h1 class="g-stage-title">Verlauf</h1>
+  </div>
+</app-stage>
 
+<div class="g-page below-stage">
   <section class="g-section" aria-labelledby="rides-title">
     <div class="g-section-head">
       <h2 class="g-section-title" id="rides-title">Gefahren</h2>
@@ -380,9 +413,10 @@ Fachwörter, die am Rad üblich sind, bleiben: Kassette, Umwerfer, Tubeless.
 ## 12. Bewegung
 
 Bewegung beantwortet eine Handlung oder zeigt, wohin etwas gegangen ist. Vorhanden sind das kurze
-Einblenden der Seite, das Nachgeben der Tasten und das Hinübergleiten beim Laufradwechsel
-(`.g-cross-*`). Mehr braucht es selten. Dauer 0,1 bis 0,25 s mit `--ease-out`, immer in
-`@media (prefers-reduced-motion: no-preference)`. Nichts blinkt oder pulsiert dauerhaft.
+Einblenden der Seite, das Wachsen des Limettenschilds beim Überfahren, das Hinübergleiten beim
+Laufradwechsel (`.g-cross-*`) und der Kameraschwenk nach dem Anmelden (`camera-pan`). Mehr braucht es selten. Dauer 0,1 bis 0,25 s mit `--ease-out`, immer in
+`@media (prefers-reduced-motion: no-preference)`. Nichts blinkt oder pulsiert dauerhaft,
+auch der Regen auf der Bühne steht wie auf einem Foto.
 
 ## 13. Zugänglichkeit
 
@@ -392,25 +426,26 @@ Einblenden der Seite, das Nachgeben der Tasten und das Hinübergleiten beim Lauf
 - Umschalter tragen `aria-pressed`, Aufklappbares `aria-expanded` oder `<details>`.
 - Alles mit der Tastatur erreichbar; den Fokusrahmen nicht entfernen.
 - Farbe ist nie der einzige Unterschied.
-- Text mindestens 4,5:1, bedeutungstragende Linien 3:1, in beiden Modi.
+- Text mindestens 4,5:1, bedeutungstragende Linien 3:1, in beiden Modi. Vor einem Foto am Bildschirm
+  messen, nicht aus den Tokens rechnen.
+- Bei `prefers-reduced-transparency` wird Glas über seine Tokens zur festen Fläche. Keine eigenen
+  `backdrop-filter`-Werte schreiben.
 
 ## 14. Abgrenzung
 
 - **Radcomputer** (`.rc`, `radcomputer.css`): Vollbild am Lenker, gelesen bei Sonne aus einem
   Meter. Eigene Klassen (`.btn`, `.hint`), große Ziffern, eigenes Farbschema. `g-*` dort nicht
   benutzen und umgekehrt. Sprache und Wortliste gelten.
-- **Landing-Page**: eigener Auftritt mit Großbuchstaben, eigene Stylesheets. Nichts daraus in die
-  App übernehmen.
+- **Landing-Page**: eigene Stylesheets. Die App teilt ihre Welt (Werkstatt, Straße, Limettenschild,
+  Versalien), aber nicht das Scrollen als Erzählung, den laufenden Regen und Text in DM Mono.
 - **E-Mails**: im Backend, tabellenbasiert, helle Tokens.
 
 ## 15. Abweichungen im Bestand
 
 Nicht als Vorbild nehmen. Wer die Datei ohnehin umbaut, räumt sie mit auf.
 
-- Großbuchstaben: `account-page.css`, `aero-card.css`, `login.css`,
-  `login-link.css`, `strava-callback.css`, `legal-page.css`.
-- Einzelnes Lime-Wort in den Überschriften der Anmeldung (`title-accent`); die Anmeldung hat
-  eigene Knöpfe und Felder statt `g-*`.
+- Kleine Etiketten in Versalien: `account-page.css`, `aero-card.css`, `legal-page.css`.
+- Die Anmeldung hat eigene Knöpfe und Felder statt `g-*`.
 
 ## 16. Neues Feature: so vorgehen
 

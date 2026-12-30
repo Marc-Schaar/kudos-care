@@ -1,102 +1,13 @@
-.auth-page {
-  min-height: 100dvh;
-  background: var(--bg);
+/* Alles Übrige kommt aus login.css: dieselbe Werkstatt, dieselbe Karte. */
+.status-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
-}
-
-.auth-card {
-  padding: 2.5rem;
-  max-width: 420px;
-  width: 100%;
-  text-align: center;
-}
-
-.header-eyebrow {
-  font-family: 'DM Mono', monospace;
-  font-size: 0.65rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 0.75rem;
-}
-
-.auth-title {
-  font-family: var(--font-display);
-  font-size: 2.2rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: -0.01em;
-  line-height: 1.05;
-  color: var(--text);
-  margin: 1rem 0 0.75rem;
-}
-
-.auth-sub {
-  font-family: 'DM Mono', monospace;
-  font-size: 0.78rem;
-  line-height: 1.6;
-  color: var(--muted);
-}
-
-/* ── Status Icon ───────────────────────────────────────────────── */
-.status-icon {
   width: 3rem;
   height: 3rem;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.4rem;
-  border: 1px solid transparent;
-}
-
-.status-icon.status-ok {
+  margin: 0 auto 1rem;
+  border: 1px solid color-mix(in srgb, var(--ok) 25%, transparent);
   color: var(--ok);
   background: color-mix(in srgb, var(--ok) 12%, transparent);
-  border-color: color-mix(in srgb, var(--ok) 25%, transparent);
-}
-
-/* ── Error Banner ──────────────────────────────────────────────── */
-.alert-banner {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  font-family: 'DM Mono', monospace;
-  font-size: 0.75rem;
-  letter-spacing: 0.03em;
-  text-align: left;
-  margin-bottom: 1.5rem;
-}
-.alert-banner.critical {
-  background: color-mix(in srgb, var(--critical) 10%, transparent);
-  border-left: 3px solid var(--critical);
-  color: var(--critical);
-}
-.alert-icon {
-  font-size: 1rem;
-  flex-shrink: 0;
-}
-
-.retry-btn {
-  font-family: 'DM Mono', monospace;
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text);
-  background: transparent;
-  border: 1px solid var(--border);
-  padding: 0.6rem 1.2rem;
-  cursor: pointer;
-  transition:
-    color 0.15s,
-    border-color 0.15s;
-}
-
-.retry-btn:hover {
-  color: var(--accent);
-  border-color: var(--accent);
+  font-size: 1.4rem;
 }

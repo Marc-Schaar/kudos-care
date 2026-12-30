@@ -18,6 +18,25 @@ import { buildTally, TallyMark } from '../../models/ride-insights';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <figure class="tally">
+      <figcaption>
+        <dl class="g-stats">
+          <div class="g-stat">
+            <dt>{{ tally().since ? 'seit ' + tally().since : 'gefahren' }}</dt>
+            <dd>{{ tally().totalKm | number: '1.0-0' }} <small>km</small></dd>
+          </div>
+          <div class="g-stat">
+            <dt>{{ tally().marks.length === 1 ? 'Fahrt' : 'Fahrten' }}</dt>
+            <dd>{{ tally().marks.length }}</dd>
+          </div>
+          @if (tally().wetCount !== null) {
+            <div class="g-stat">
+              <dt>davon nass</dt>
+              <dd class="wet-count">{{ tally().wetCount }}</dd>
+            </div>
+          }
+        </dl>
+      </figcaption>
+
       <div class="plot" aria-hidden="true" (mouseleave)="hover.set(null)">
         <div class="baseline"></div>
         @for (mark of tally().marks; track mark.id) {
@@ -51,22 +70,6 @@ import { buildTally, TallyMark } from '../../models/ride-insights';
           <span class="tick" [style.left.%]="tick.x">{{ tick.label }}</span>
         }
       </div>
-
-      <figcaption class="caption">
-        @if (tally().wetCount !== null) {
-          <span class="key"><i class="swatch"></i>trocken</span>
-          <span class="key"><i class="swatch wet"></i>nass</span>
-        }
-        <span class="summary">
-          @if (tally().since; as since) {
-            Seit {{ since }}:
-          }
-          {{ tally().marks.length }} {{ tally().marks.length === 1 ? 'Fahrt' : 'Fahrten' }},
-          {{ tally().totalKm | number: '1.0-0' }} km{{
-            tally().wetCount === null ? '' : ', davon ' + tally().wetCount + ' nass'
-          }}
-        </span>
-      </figcaption>
     </figure>
   `,
   styles: `
@@ -74,9 +77,24 @@ import { buildTally, TallyMark } from '../../models/ride-insights';
       display: block;
     }
 
+    .g-stats {
+      grid-template-columns: repeat(auto-fit, minmax(4.5rem, max-content));
+      gap: 0.75rem 2.5rem;
+    }
+
+    dd small {
+      font-size: 0.5em;
+      font-weight: 600;
+    }
+
+    .wet-count {
+      color: var(--rain);
+    }
+
     .plot {
       position: relative;
-      height: 5rem;
+      height: 5.5rem;
+      margin-top: 1.25rem;
     }
 
     .baseline {
@@ -98,10 +116,11 @@ import { buildTally, TallyMark } from '../../models/ride-insights';
       transform: translateX(-50%);
     }
 
+    /* Lampen übereinander, wie im Verschleiß-Lineal nebeneinander. */
     .bar {
-      width: 3px;
-      background: var(--border-strong);
-      border-radius: 2px 2px 0 0;
+      width: 7px;
+      background: color-mix(in srgb, var(--text) 62%, transparent);
+      mask-image: repeating-linear-gradient(to top, #000 0 4px, transparent 0 6px);
       transition: background-color 0.1s var(--ease-out);
     }
 
@@ -150,41 +169,10 @@ import { buildTally, TallyMark } from '../../models/ride-insights';
 
     .tick {
       position: absolute;
+      font-family: var(--font-data);
       font-size: var(--t-xs);
       color: var(--muted);
       transform: translateX(-50%);
-    }
-
-    .caption {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.25rem 1rem;
-      margin-top: 0.25rem;
-      font-size: var(--t-sm);
-      color: var(--muted);
-    }
-
-    .key {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-
-    .swatch {
-      display: inline-block;
-      width: 3px;
-      height: 0.875rem;
-      background: var(--border-strong);
-      border-radius: 2px;
-    }
-
-    .swatch.wet {
-      background: var(--rain);
-    }
-
-    .summary {
-      margin-left: auto;
     }
   `,
 })

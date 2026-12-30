@@ -1,28 +1,32 @@
-<div class="g-page">
-  <a class="g-back" [routerLink]="nav.to.workshop(bikeId())">
-    <app-icon name="chevron-left" [size]="16" />
-    Werkstatt
-  </a>
-  <header class="head">
-    <h1 class="g-title">Verlauf</h1>
-    <p class="g-lead">
-      Was {{ bikeName() ? 'am ' + bikeName() : 'am Rad' }} wann passiert ist: getauscht, geprüft,
-      gepflegt.
-    </p>
-  </header>
+<app-stage class="stage" scene="room">
+  <div class="g-page on-stage">
+    <a class="g-back" [routerLink]="nav.to.workshop(bikeId())">
+      <app-icon name="chevron-left" [size]="16" />
+      Werkstatt
+    </a>
+    <header class="head">
+      <h1 class="g-stage-title">Verlauf</h1>
+      <p class="g-lead">
+        Was {{ bikeName() ? 'am ' + bikeName() : 'am Rad' }} wann passiert ist: getauscht, geprüft,
+        gepflegt.
+      </p>
+    </header>
 
-  <div class="g-seg filter" role="group" aria-label="Verlauf filtern">
-    @for (option of filters; track option.value) {
-      <button
-        type="button"
-        [attr.aria-pressed]="filter() === option.value"
-        (click)="filter.set(option.value)"
-      >
-        {{ option.label }}
-      </button>
-    }
+    <div class="g-seg filter" role="group" aria-label="Verlauf filtern">
+      @for (option of filters; track option.value) {
+        <button
+          type="button"
+          [attr.aria-pressed]="filter() === option.value"
+          (click)="filter.set(option.value)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
   </div>
+</app-stage>
 
+<div class="g-page below-stage">
   @if (failed()) {
     <app-load-error class="first" title="Der Verlauf ließ sich nicht laden." (retry)="load()" />
   } @else if (events() === null) {
@@ -39,7 +43,9 @@
   } @else {
     @for (month of months(); track month.key) {
       <section class="g-section month" [attr.aria-labelledby]="'m-' + month.key">
-        <h2 class="g-section-title month-title" [id]="'m-' + month.key">{{ month.label }}</h2>
+        <div class="g-section-head">
+          <h2 class="g-section-title" [id]="'m-' + month.key">{{ month.label }}</h2>
+        </div>
         <ol class="g-card g-rows events">
           @for (event of month.events; track $index) {
             <li>

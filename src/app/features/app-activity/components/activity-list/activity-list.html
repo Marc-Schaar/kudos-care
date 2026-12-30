@@ -1,25 +1,39 @@
-<div class="g-page">
-  <header class="list-head">
-    <h1 class="g-title">Fahrten</h1>
-    <a class="g-btn primary" [routerLink]="nav.to.addRide()">
-      <app-icon name="plus" [size]="16" />
-      Fahrt hinzufügen
-    </a>
-  </header>
+<app-stage class="stage" scene="road">
+  <div class="g-page on-stage">
+    <header class="list-head">
+      <h1 class="g-stage-title">Fahrten</h1>
+      <a class="g-btn primary" [routerLink]="nav.to.addRide()">
+        <app-icon name="plus" [size]="16" />
+        Fahrt hinzufügen
+      </a>
+    </header>
+    @if (loading()) {
+      <app-skeleton class="tally" height="10.5rem" />
+    } @else if (shown().length > 0) {
+      <app-ride-tally class="tally" [activities]="shown()" />
+    } @else if (!failed() && activities().length === 0) {
+      <div class="none">
+        <p class="g-verdict">Noch keine Fahrten.</p>
+        <p class="g-lead">
+          Zeichne eine mit dem Radcomputer auf, lade eine GPX-, FIT- oder TCX-Datei hoch oder trag
+          sie von Hand ein. Ist Strava verbunden, kommen sie von dort.
+        </p>
+      </div>
+    }
+  </div>
+</app-stage>
 
+<div class="g-page below-stage">
   @if (failed()) {
     <app-load-error
-      class="tally"
+      class="first"
       title="Deine Fahrten ließen sich nicht laden."
       [busy]="loading()"
       (retry)="load()"
     />
   } @else if (loading()) {
-    <app-skeleton class="tally" height="5rem" />
-    <app-skeleton variant="row" [count]="6" height="3.25rem" />
+    <app-skeleton class="first" variant="row" [count]="6" height="3.25rem" />
   } @else if (activities().length > 0) {
-    <app-ride-tally class="tally" [activities]="shown()" />
-
     @if (canFilter()) {
       <label class="g-field filter">
         <span class="g-label">Rad</span>
@@ -44,9 +58,9 @@
 
     @for (month of months(); track month.key) {
       <section class="month">
-        <div class="month-head">
+        <div class="g-section-head month-head">
           <h2 class="g-section-title">{{ month.label }}</h2>
-          <span class="g-num month-sum">
+          <span class="month-sum">
             {{ month.rides.length }} {{ month.rides.length === 1 ? 'Fahrt' : 'Fahrten' }} ·
             {{ month.km | number: '1.0-0' }} km
           </span>
@@ -66,10 +80,5 @@
         }}
       </p>
     }
-  } @else {
-    <p class="g-empty empty">
-      Noch keine Fahrten. Zeichne eine mit dem Radcomputer auf, lade eine GPX-, FIT- oder TCX-Datei
-      hoch, trag sie von Hand ein — oder verbinde im Konto Strava.
-    </p>
   }
 </div>

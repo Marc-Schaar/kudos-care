@@ -11,17 +11,20 @@ import {
   loadFailure,
 } from '../../../../shared/components/load-error/load-error';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
+import { Stage } from '../../../../shared/components/stage/stage';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
 import { AddItemSheet } from '../../components/add-item-sheet/add-item-sheet';
 import { AssemblySettingsSheet } from '../../components/assembly-settings-sheet/assembly-settings-sheet';
 import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-sheet';
+import { BikeCloseup } from '../../components/bike-closeup/bike-closeup';
 import { BrakeRow } from '../../components/brake-row/brake-row';
 import { IntervalSheet } from '../../components/interval-sheet/interval-sheet';
 import { LinksSheet } from '../../components/links-sheet/links-sheet';
 import { PartForm } from '../../components/part-form/part-form';
 import { PartSheet } from '../../components/part-sheet/part-sheet';
 import { SlotSheet } from '../../components/slot-sheet/slot-sheet';
+import { StatusLamps } from '../../components/status-lamps/status-lamps';
 import { SwitchSheet } from '../../components/switch-sheet/switch-sheet';
 import { WearLegend, WearMeter } from '../../components/wear-meter/wear-meter';
 import {
@@ -30,10 +33,12 @@ import {
   BikeComponent,
   ComponentSlot,
   MaintenanceInterval,
+  WarnStatus,
 } from '../../models/maintenance.models';
 import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
 import { BikeService } from '../../services/bike-service/bike-service';
 import { CareActions } from '../../services/care-actions/care-actions';
+import { closeupFor } from '../../shared/utils/blueprint';
 import { intervalRemaining, partDetail, partRemaining } from '../../shared/utils/utils';
 
 /**
@@ -48,6 +53,7 @@ import { intervalRemaining, partDetail, partRemaining } from '../../shared/utils
   imports: [
     AddItemSheet,
     AssemblySettingsSheet,
+    BikeCloseup,
     BottomSheet,
     BrakeRow,
     DatePipe,
@@ -61,6 +67,8 @@ import { intervalRemaining, partDetail, partRemaining } from '../../shared/utils
     RouterLink,
     Skeleton,
     SlotSheet,
+    Stage,
+    StatusLamps,
     SwitchSheet,
     WarnClassPipe,
     WearLegend,
@@ -134,6 +142,25 @@ export class AssemblyPage {
   bike = computed(() => {
     const bike = this.bikeService.selectedBike();
     return bike?.id === this.bikeId() ? bike : null;
+  });
+
+  /** Wo die Baugruppe am Rad sitzt, für das Foto auf der Bühne. */
+  closeup = computed(() => {
+    const group = this.assembly()?.group_detail;
+    const bike = this.bike();
+    return group && bike
+      ? closeupFor(group.category, group.position, bike.bike_type, bike.brakes)
+      : null;
+  });
+
+  /** Eine Lampe je Teil und Pflege. */
+  statuses = computed<WarnStatus[]>(() => {
+    const assembly = this.assembly();
+    if (!assembly) return [];
+    return [
+      ...assembly.slots.flatMap((slot) => slot.mounted_component?.warn_status_overall ?? []),
+      ...assembly.intervals.map((interval) => interval.status),
+    ];
   });
 
   /** Vorne oder hinten, wenn das hier eine Bremse am Rad ist. */

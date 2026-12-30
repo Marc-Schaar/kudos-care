@@ -1,11 +1,55 @@
-<div class="g-page">
-  <a class="g-back" [routerLink]="nav.to.workshop(bikeId())">
-    <app-icon name="chevron-left" [size]="16" />
-    Werkstatt
-  </a>
+<app-stage class="stage" scene="wall">
+  @if (bike() && assembly()) {
+    <app-bike-closeup
+      class="shot"
+      [type]="bike()!.bike_type"
+      [brakes]="bike()!.brakes"
+      [at]="closeup()"
+    />
+  }
+  <div class="g-page on-stage">
+    <div class="g-top">
+      <a class="g-back" [routerLink]="nav.to.workshop(bikeId())">
+        <app-icon name="chevron-left" [size]="16" />
+        Werkstatt
+      </a>
+      @if (assembly()) {
+        <button
+          type="button"
+          class="g-btn small edit"
+          aria-label="Baugruppe bearbeiten"
+          (click)="settingsOpen.set(true)"
+        >
+          <app-icon name="pencil" [size]="16" />
+          Bearbeiten
+        </button>
+      }
+    </div>
+    @if (assembly(); as asm) {
+      <header class="head">
+        <h1 class="g-stage-title">{{ asm.display_name }}</h1>
+        <p class="g-sub">
+          @if (asm.display_name !== asm.group_detail.name) {
+            {{ asm.group_detail.name }} ·
+          }
+          <span class="g-num">{{ asm.assembly_km | number: '1.0-0' }} km</span> gefahren
+          @if (onBikeSince(); as since) {
+            · am Rad seit {{ since | date: 'dd.MM.yyyy' : 'UTC' }}
+          }
+        </p>
+      </header>
+      @if (statuses().length > 0) {
+        <app-status-lamps class="lamps" [statuses]="statuses()" [labels]="true" />
+      }
+    } @else if (loading()) {
+      <app-skeleton class="head-loading" height="6rem" />
+    }
+  </div>
+</app-stage>
 
+<div class="g-page below-stage">
   @if (loading() && !garage()) {
-    <app-skeleton [count]="3" height="96px" />
+    <app-skeleton class="first" [count]="3" height="96px" />
   } @else if (failed(); as reason) {
     <app-load-error
       class="first"
@@ -17,30 +61,6 @@
       (retry)="reload()"
     />
   } @else if (assembly(); as asm) {
-    <header class="head">
-      <div class="head-text">
-        <h1 class="g-title">{{ asm.display_name }}</h1>
-        <p class="g-sub">
-          @if (asm.display_name !== asm.group_detail.name) {
-            {{ asm.group_detail.name }} ·
-          }
-          <span class="g-num">{{ asm.assembly_km | number: '1.0-0' }} km</span> gefahren
-          @if (onBikeSince(); as since) {
-            · am Rad seit {{ since | date: 'dd.MM.yyyy' : 'UTC' }}
-          }
-        </p>
-      </div>
-      <button
-        type="button"
-        class="g-btn small edit"
-        aria-label="Baugruppe bearbeiten"
-        (click)="settingsOpen.set(true)"
-      >
-        <app-icon name="pencil" [size]="16" />
-        Bearbeiten
-      </button>
-    </header>
-
     <!-- Wo sie gerade ist, und was auf der anderen Seite der Linie liegt -->
     @if (!asm.is_retired && (asm.is_parked || siblings().length > 0)) {
       <section class="lage" aria-label="Wo diese Baugruppe gerade ist">
@@ -299,11 +319,7 @@
                       }
                     </span>
                     <span class="g-row-sub g-num">{{ intervalDetail(interval) }}</span>
-                    <app-wear-meter
-                      class="part-meter"
-                      [ratio]="interval.usage_ratio"
-                      [status]="interval.status"
-                    />
+                    <app-wear-meter class="part-meter" [ratio]="interval.usage_ratio" />
                   </span>
                 </button>
                 @if (justDone() === interval.id) {
@@ -324,7 +340,7 @@
       </section>
     </div>
   } @else {
-    <p class="g-empty">Diese Baugruppe gibt es nicht mehr.</p>
+    <p class="g-empty first">Diese Baugruppe gibt es nicht mehr.</p>
   }
 </div>
 

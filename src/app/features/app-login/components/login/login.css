@@ -1,27 +1,12 @@
 /* Formular vor der Werkstatt (shared/components/workshop): auf der dunklen Wand steht es frei, sonst
-   auf Glas. Das Bild ist in jedem Farbschema dunkel, darum gelten hier immer die dunklen Werte aus
-   styles.css. */
+   auf Glas. Das Bild ist in jedem Farbschema dunkel, darum trägt die Seite `g-dark g-photo`. */
 .auth-page {
-  --surface: #16181c;
-  --border: #3a3e47;
-  --border-strong: #6b7080;
-  --text: #e8e9ec;
-  --muted: #ccd0d7;
-  --accent: #c8f060;
-  --accent-ink: #0e0f11;
-  --accent-subtle: rgba(200, 240, 96, 0.07);
-  --critical: #ff6b82;
-  --bg: rgb(14 15 17 / 0.72);
-  --well: rgb(10 11 13 / 0.86);
-  --key-bg: linear-gradient(180deg, #2a2e35 0%, #1c1f24 100%);
-  color-scheme: dark;
   position: relative;
   /* Beim Wechsel schieben sich die Karten seitlich hinaus. */
   overflow-x: clip;
   /* `dvh` statt `vh`: mit eingeblendeter Adressleiste ist `100vh` höher als das Fenster. */
   min-height: 100dvh;
   background: #0e0f11;
-  color: var(--text);
   display: grid;
   align-items: center;
   justify-items: center;
@@ -45,24 +30,14 @@
   max-width: 420px;
   width: calc(100% - 2 * var(--gutter));
   text-align: center;
-  /* Glas: hier liegt das Formular über Lampe, Rad und Werkzeug. `brightness` hält den Text auch vor
-     der Lampe lesbar, ohne dass die Scheibe selbst schwarz wird. */
-  --glass: blur(13px) brightness(0.62) saturate(1.6);
-  -webkit-backdrop-filter: var(--glass);
-  backdrop-filter: var(--glass);
-  background:
-    linear-gradient(160deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.02) 45%),
-    rgb(14 15 17 / 0.34);
+  /* Hier liegt das Formular über Lampe, Rad und Werkzeug. */
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  background: var(--glass-bg);
   border-radius: var(--r-l);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 0 1px 0 var(--glass-edge),
     0 28px 60px -20px rgb(0 0 0 / 0.75);
-}
-@media (prefers-reduced-transparency: reduce) {
-  .auth-card {
-    --glass: none;
-    background: var(--surface);
-  }
 }
 
 /* Auf breiten Fenstern steht es auf der leeren Wand zwischen Tor und Rad: 22,4 % des Bildes breit,
@@ -70,7 +45,8 @@
 @media (min-width: 1280px) and (min-aspect-ratio: 4/5),
   (min-width: 900px) and (min-height: 720px) and (min-aspect-ratio: 4/5) {
   .auth-card {
-    --glass: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     background: none;
     border: 0;
     box-shadow: none;
@@ -102,7 +78,7 @@
 
 .header-eyebrow {
   font-family: 'DM Mono', monospace;
-  font-size: 0.65rem;
+  font-size: var(--t-xs);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--muted);
@@ -268,7 +244,7 @@
   inset: 0;
   border: var(--btn-edge, 1px solid var(--border));
   border-radius: inherit;
-  background: var(--btn-plate, var(--key-bg));
+  background: var(--btn-plate, rgb(255 255 255 / 0.08));
   transition:
     transform 200ms cubic-bezier(0.23, 1, 0.32, 1),
     filter 200ms;

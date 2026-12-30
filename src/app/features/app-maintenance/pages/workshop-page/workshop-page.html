@@ -1,6 +1,21 @@
-<div class="g-page">
-  <app-bike-header />
+<app-stage class="stage" scene="room">
+  <div class="g-page on-stage" [class.still]="g.switched">
+    <app-bike-header />
+    @if (g.garage() && !(g.needsSetup() && g.bike())) {
+      <!-- Dieselbe Tafel wie auf der Startseite -->
+      <app-todo-list
+        class="todo"
+        [todo]="todo()"
+        (opened)="g.openDue($event.item)"
+        (acted)="act($event)"
+      />
+    } @else if (g.loading() && !g.garage()) {
+      <app-skeleton class="todo" height="22rem" />
+    }
+  </div>
+</app-stage>
 
+<div class="g-page below-stage">
   @if (g.failed(); as reason) {
     <app-load-error
       class="first"
@@ -9,11 +24,9 @@
       [busy]="g.loading()"
       (retry)="g.reload()"
     />
-  } @else if (g.loading() && !g.garage()) {
-    <app-skeleton class="first" [count]="3" height="72px" />
   }
 
-  @if (g.garage(); as data) {
+  @if (g.garage()) {
     @if (g.needsSetup() && g.bike(); as current) {
       <app-bike-setup-stepper-component
         class="first"
@@ -22,68 +35,37 @@
         (done)="g.setupDismissed.set(true); g.reload()"
       />
     } @else {
-      <!-- Der Zettel an der Werkbank, derselbe wie auf der Startseite -->
-      <app-todo-list
-        class="due"
-        [todo]="todo()"
-        (opened)="g.openDue($event.item)"
-        (acted)="act($event)"
-      />
-
       <!-- Die Orte am Rad -->
       <section class="g-section">
         <div class="g-section-head">
           <h2 class="g-section-title">Am Rad</h2>
         </div>
         <div class="tiles">
-          @if (wheels(); as set) {
-            <a
-              class="g-tile"
-              [class.alarm]="set.status === 'critical'"
-              [routerLink]="nav.to.wheels(g.bikeId())"
-            >
-              <span class="g-tile-title">Laufräder</span>
-              <span class="g-row-sub">{{ set.label }}</span>
-              <span class="g-tile-foot">
-                <span class="g-pill" [class]="set.status | warnClass">
-                  {{ set.top ?? (set.status | warnLabel) }}
-                </span>
-                @if (set.inCellar > 0) {
-                  <span class="g-sub">{{ set.inCellar }} im Keller</span>
-                }
+          @for (tile of tiles(); track tile.id) {
+            <a class="g-tile g-dark g-photo" [class.wide]="tile.wide" [routerLink]="tile.link">
+              <app-bike-closeup
+                class="g-tile-photo"
+                [type]="g.bike()?.bike_type ?? 'other'"
+                [brakes]="g.bike()?.brakes"
+                [at]="tile.at"
+              />
+              <span class="g-tile-title">{{ tile.title }}</span>
+              @if (tile.sub) {
+                <span class="g-sub">{{ tile.sub }}</span>
+              }
+              <app-status-lamps [statuses]="tile.statuses" />
+              <span class="g-pill" [class]="tile.status | warnClass">
+                {{ tile.top ?? (tile.status | warnLabel) }}
               </span>
             </a>
           }
-          @for (assembly of g.areas(); track assembly.id) {
-            <a
-              class="g-tile"
-              [class.alarm]="assembly.worst_status === 'critical'"
-              [routerLink]="nav.to.assembly(g.bikeId(), assembly.id)"
-            >
-              <span class="g-tile-title">{{ assembly.display_name }}</span>
-              <span class="g-row-sub">
-                @if (brakeLabel(assembly); as brake) {
-                  {{ brake }} ·
-                }
-                {{ partsLabel(assembly.slots.length) }}
-                @if (assembly.intervals.length > 0) {
-                  · {{ assembly.intervals.length }} Pflege
-                }
-              </span>
-              <span class="g-tile-foot">
-                <span class="g-pill" [class]="assembly.worst_status | warnClass">
-                  {{ topByAssembly().get(assembly.id) ?? (assembly.worst_status | warnLabel) }}
-                </span>
-              </span>
-            </a>
+          @if (g.canAddAssembly()) {
+            <button type="button" class="add" (click)="g.addingAssembly.set(true)">
+              <app-icon name="plus" [size]="22" />
+              Baugruppe hinzufügen
+            </button>
           }
         </div>
-        @if (g.canAddAssembly()) {
-          <button type="button" class="g-btn wide ghost add" (click)="g.addingAssembly.set(true)">
-            <app-icon name="plus" [size]="16" />
-            Baugruppe hinzufügen
-          </button>
-        }
       </section>
 
       <!-- Alt-Plätze ohne Baugruppe -->
@@ -115,22 +97,16 @@
         <div class="g-section-head">
           <h2 class="g-section-title">Nicht am Rad</h2>
         </div>
-        <div class="g-card g-rows">
-          <a class="g-row" [routerLink]="nav.to.cellar(g.bikeId())">
-            <app-icon class="row-icon" name="archive" [size]="20" />
-            <span class="g-row-main">
-              <span class="g-row-title">Keller</span>
-              <span class="g-row-sub">{{ cellarSummary() }}</span>
-            </span>
-            <app-icon class="g-chevron" name="chevron-right" [size]="18" />
+        <div class="tiles">
+          <a class="g-tile g-dark g-photo wide" [routerLink]="nav.to.cellar(g.bikeId())">
+            <span class="g-tile-photo"><app-spare-wheels /></span>
+            <span class="g-tile-title">Keller</span>
+            <span class="g-sub">{{ cellarSummary() }}</span>
           </a>
-          <a class="g-row" [routerLink]="nav.to.history(g.bikeId())">
-            <app-icon class="row-icon" name="clock" [size]="20" />
-            <span class="g-row-main">
-              <span class="g-row-title">Verlauf</span>
-              <span class="g-row-sub">Getauscht, geprüft, gepflegt</span>
-            </span>
-            <app-icon class="g-chevron" name="chevron-right" [size]="18" />
+          <a class="g-tile g-dark g-photo wide" [routerLink]="nav.to.history(g.bikeId())">
+            <span class="g-tile-photo room tools"></span>
+            <span class="g-tile-title">Verlauf</span>
+            <span class="g-sub">Getauscht, geprüft, gepflegt</span>
           </a>
         </div>
       </section>

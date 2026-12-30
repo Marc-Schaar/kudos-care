@@ -13,18 +13,46 @@ const imageKey = (brake: BrakeType): string => (brake === 'disc_cable' ? 'disc' 
   selector: 'app-bike-art',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    @if (grounded()) {
+      <span class="shadow rear"></span>
+      <span class="shadow front"></span>
+    }
     @for (half of halves(); track $index) {
       <img alt="" loading="lazy" width="400" height="200" [src]="half" />
     }
   `,
   styles: `
     :host {
+      position: relative;
       display: grid;
       /* Nie so breit wie die Bilddatei. */
       grid-template-columns: minmax(0, 1fr);
       aspect-ratio: 2;
       filter: var(--bike-art-filter);
       user-select: none;
+    }
+
+    /* Aufstandsschatten unter den Reifen: die Naben liegen bei jeder Radart auf denselben Punkten. */
+    .shadow {
+      position: absolute;
+      z-index: -1;
+      top: 92.5%;
+      width: 40%;
+      height: 9%;
+      background: radial-gradient(
+        closest-side,
+        rgb(0 0 0 / 0.9),
+        rgb(0 0 0 / 0.5) 45%,
+        transparent
+      );
+    }
+
+    .rear {
+      left: 6.25%;
+    }
+
+    .front {
+      left: 53.75%;
     }
 
     img {
@@ -38,6 +66,8 @@ const imageKey = (brake: BrakeType): string => (brake === 'disc_cable' ? 'disc' 
 export class BikeArt {
   type = input.required<BikeType>();
   brakes = input<BikeBrakes | undefined>();
+  /** Steht auf dem Boden einer Bühne statt frei auf einer Karte. */
+  grounded = input(false);
 
   /** Hinten zuerst: die vordere Hälfte überdeckt die Naht. */
   halves = computed(() => {

@@ -1,20 +1,7 @@
-<div class="g-page">
-  <app-bike-header [onBike]="onBike()" />
-
-  @if (g.failed(); as reason) {
-    <app-load-error
-      class="drawing"
-      [title]="g.failedTitle()"
-      [failure]="reason"
-      [busy]="g.loading()"
-      (retry)="retry()"
-    />
-  } @else if (g.loading() && !g.garage()) {
-    <app-skeleton class="drawing" height="clamp(14rem, 34vw, 26rem)" />
-  }
-
-  @if (g.garage(); as data) {
-    @if (hasDrawing()) {
+<app-stage class="stage" scene="wall">
+  <div class="g-page on-stage" [class.still]="g.switched">
+    <app-bike-header />
+    @if (g.garage(); as data) {
       <app-bike-blueprint
         class="drawing"
         [bikeId]="g.bikeId()"
@@ -22,30 +9,58 @@
         [brakes]="g.bike()?.brakes"
         [assemblies]="data.assemblies"
       />
+    } @else {
+      <!-- Der Platz des Rads, damit beim Laden nichts springt. -->
+      <div class="drawing empty"></div>
     }
+  </div>
+</app-stage>
 
-    <!-- Der Befund und der Weg dorthin, wo man etwas tut. Die Liste dazu ist der Zettel in der
-         Werkstatt; hier stehen nur die Namen im Satz. -->
-    <section class="verdict" [class]="'tone-' + verdict().tone" aria-live="polite">
-      <div class="verdict-text">
-        <h2 class="g-verdict headline">{{ verdict().headline }}</h2>
-        <p class="g-lead">{{ verdict().lead }}</p>
-      </div>
-      @if (g.needsSetup()) {
-        <a class="g-btn primary verdict-action" [routerLink]="nav.to.workshop(g.bikeId())">
-          <app-icon name="wrench" [size]="16" />
-          In der Werkstatt einrichten
-        </a>
+<!-- Der Befund steht noch auf dem Boden vor dem Rad, mit dem Weg dorthin, wo man etwas tut. Die Liste
+     dazu ist die Tafel in der Werkstatt; hier stehen nur die Namen im Satz. -->
+@if (!g.failed() || g.garage()) {
+  <section class="g-floor g-dark g-photo" aria-live="polite" aria-label="Befund">
+    <div class="g-page">
+      @if (g.garage(); as data) {
+        @if (hasDrawing()) {
+          <app-blueprint-legend
+            class="legend"
+            [bikeId]="g.bikeId()"
+            [bikeType]="g.bike()?.bike_type ?? 'other'"
+            [brakes]="g.bike()?.brakes"
+            [assemblies]="data.assemblies"
+          />
+          <app-status-lamps class="lamps" [statuses]="statuses()" [labels]="true" />
+        }
+        <div class="verdict">
+          <div class="verdict-text">
+            <h2 class="g-verdict">{{ verdict().headline }}</h2>
+            <p class="g-lead">{{ verdict().lead }}</p>
+          </div>
+          <a class="g-btn primary verdict-action" [routerLink]="nav.to.workshop(g.bikeId())">
+            {{ g.needsSetup() ? 'In der Werkstatt einrichten' : 'In die Werkstatt' }}
+            <app-icon name="chevron-right" [size]="20" />
+          </a>
+        </div>
       } @else {
-        <a class="g-btn primary verdict-action" [routerLink]="nav.to.workshop(g.bikeId())">
-          In die Werkstatt
-          @if (g.openCount() > 0) {
-            <span class="g-count on-accent g-num">{{ g.openCount() }}</span>
-          }
-        </a>
+        <app-skeleton class="verdict" height="6rem" />
       }
-    </section>
+    </div>
+  </section>
+}
 
+<div class="g-page below-stage">
+  @if (g.failed(); as reason) {
+    <app-load-error
+      class="first"
+      [title]="g.failedTitle()"
+      [failure]="reason"
+      [busy]="g.loading()"
+      (retry)="retry()"
+    />
+  }
+
+  @if (g.garage()) {
     @if (!g.needsSetup()) {
       @if (hasDrawing() && forecast(); as next) {
         <section class="g-section" aria-labelledby="next-title">
@@ -64,26 +79,26 @@
               <div class="g-section-head">
                 <h2 class="g-section-title">{{ year.year }} bisher</h2>
               </div>
-              <div class="g-card year">
+              <div class="year">
                 @if (year.ride_count === 0) {
                   <p class="g-hint">
                     In diesem Jahr noch keine Fahrt mit diesem Rad. Sobald eine dazukommt, steht
                     hier die Bilanz.
                   </p>
                 } @else {
-                  <dl class="figures">
-                    <div>
+                  <dl class="g-stats">
+                    <div class="g-stat">
                       <dt>gefahren</dt>
-                      <dd class="g-num">{{ year.distance_km | number: '1.0-0' }} km</dd>
+                      <dd>{{ year.distance_km | number: '1.0-0' }} <small>km</small></dd>
                     </div>
-                    <div>
+                    <div class="g-stat">
                       <dt>Fahrten</dt>
-                      <dd class="g-num">{{ year.ride_count }}</dd>
+                      <dd>{{ year.ride_count }}</dd>
                     </div>
                     @if (year.wet_ride_count > 0 || !weatherOff()) {
-                      <div>
+                      <div class="g-stat">
                         <dt>davon nass</dt>
-                        <dd class="g-num wet">{{ year.wet_ride_count }}</dd>
+                        <dd class="wet">{{ year.wet_ride_count }}</dd>
                       </div>
                     }
                   </dl>
@@ -106,7 +121,9 @@
                                 [style.width.%]="bar.pct"
                               ></span>
                             </span>
-                            <span class="g-num bar-km">+{{ bar.km | number: '1.0-0' }} km</span>
+                            <span class="g-figure bar-km"
+                              >+{{ bar.km | number: '1.0-0' }} <small>km</small></span
+                            >
                           </li>
                         }
                       </ul>
@@ -179,13 +196,11 @@
         <div class="g-section-head">
           <h2 class="g-section-title">Zustandsbericht von Kudo</h2>
           @if (g.report(); as text) {
-            <span class="g-sub g-num">{{ text.generatedAt | date: 'dd.MM.yyyy' }}</span>
+            <span class="g-sub">{{ text.generatedAt | date: 'dd.MM.yyyy' }}</span>
           }
         </div>
         @if (g.report(); as text) {
-          <div class="g-card report">
-            <p class="g-text">{{ text.text }}</p>
-          </div>
+          <p class="g-text">{{ text.text }}</p>
           <button
             type="button"
             class="g-link-btn"

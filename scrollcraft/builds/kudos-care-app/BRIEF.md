@@ -120,3 +120,18 @@ mit der Kurve verglichen.
 
 Fingerprint-Gate gegen `kudos-care`: alle sechs Dimensionen verschieden (Grammatik, Navigation,
 Einstieg, Ablauf ohne Scroll-Akte, Abschluss als Eingabe, Signature Move).
+
+## Nachtrag, 30.12.2026: dieselbe Welt wie Landing-Page und Anmeldung
+
+Vorgabe: Stimmung und Design der Landing-Page samt Anmeldung auf die App übertragen, Bilder bis
+unter die Navigation, die Leiste als Glas wie die Anmeldekarte, und die Elemente darauf weniger
+brav. Das ersetzt Thema 6 („kein Glas“) und Thema 7 („keine durchgehende Welt“).
+
+- **Ort statt Karte:** Jede Seite beginnt in der Werkstatt oder auf der Straße. Welche Szene, sagt
+  die Frage der Seite.
+- **Der Kontrast trägt den hellen Modus:** oben Nacht, darunter Zeichenpapier, dazwischen eine harte
+  Kante wie die Trennlinie der Landing-Page.
+- **Lampen statt Balken:** Verschleiß, Mengen und Fahrten sind Reihen leuchtender Kästchen.
+- **Geblieben:** Befund zuerst, Bemaßung als Signature Move, Ampel als Form und Farbe.
+- **Nicht übernommen:** Scroll-Akte, laufender Regen, Fließtext in Mono. Das ist ein Werkzeug, das
+  jemand oft öffnet.

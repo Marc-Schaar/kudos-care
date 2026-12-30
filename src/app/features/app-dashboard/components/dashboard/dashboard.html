@@ -1,30 +1,49 @@
 <!--
   Reihenfolge nach der Frage, mit der man kommt: Muss ich mich kümmern? (Satz) → Worum genau, an
-  welchem Rad? (Zettel über alle Räder) → Räder und nächste Fahrt → Was bin ich gefahren?
+  welchem Rad? (Tafel über alle Räder) → Räder und nächste Fahrt → Was bin ich gefahren?
 -->
-<div class="g-page">
-  <header class="hero">
-    <div class="hero-text">
-      <p class="g-eyebrow">
-        @if (user()?.firstname; as name) {
-          Hallo {{ name }},
+<app-stage class="stage" scene="room">
+  <!-- Das Rad, um das es im Satz zuerst geht. Am Handy ist neben dem Satz kein Platz dafür. -->
+  @if (stageBike(); as bike) {
+    <app-bike-art class="bike" [grounded]="true" [type]="bike.bike_type" [brakes]="bike.brakes" />
+  }
+  <div class="g-page on-stage">
+    <header class="hero">
+      <div class="hero-text">
+        <p class="g-eyebrow">
+          @if (user()?.firstname; as name) {
+            Hallo {{ name }},
+          }
+          {{ today | date: 'EEEE, d. MMMM' }}
+        </p>
+        @if (loading()) {
+          <app-skeleton height="3.25rem" width="min(30rem, 100%)" />
+        } @else if (bikesFailed()) {
+          <h1 class="g-stage-title">Deine Räder ließen sich nicht laden.</h1>
+        } @else {
+          <h1 class="g-stage-title">{{ verdict().headline }}</h1>
+          <!-- Der Untertitel nennt das erste fällige Teil. Steht die Liste darunter, wäre das doppelt. -->
+          @if (!hasParts()) {
+            <p class="g-lead">{{ verdict().lead }}</p>
+          }
         }
-        {{ today | date: 'EEEE, d. MMMM' }}
-      </p>
-      @if (loading()) {
-        <app-skeleton height="3.25rem" width="min(30rem, 100%)" />
-      } @else if (bikesFailed()) {
-        <h1 class="g-verdict">Deine Räder ließen sich nicht laden.</h1>
-      } @else {
-        <h1 class="g-verdict">{{ verdict().headline }}</h1>
-        <!-- Der Untertitel nennt das erste fällige Teil. Steht die Liste darunter, wäre das doppelt. -->
-        @if (!hasParts()) {
-          <p class="g-lead">{{ verdict().lead }}</p>
-        }
-      }
-    </div>
-  </header>
+      </div>
+    </header>
 
+    @if (loading()) {
+      <app-skeleton class="todo" height="22rem" />
+    } @else if (hasParts()) {
+      <app-todo-list
+        class="todo"
+        [todo]="todo()"
+        (opened)="openEntry($event)"
+        (acted)="act($event)"
+      />
+    }
+  </div>
+</app-stage>
+
+<div class="g-page below-stage">
   @if (missingBikes().length > 0) {
     <section class="g-card g-rows missing" aria-label="Nicht geladene Räder" role="alert">
       @for (bike of missingBikes(); track bike.id) {
@@ -62,18 +81,7 @@
       [busy]="reloading()"
       (retry)="retry()"
     />
-  } @else if (loading()) {
-    <app-skeleton class="todo-skeleton" height="16rem" />
   } @else if (loadedBikes().length > 0) {
-    @if (hasParts()) {
-      <app-todo-list
-        class="todo"
-        [todo]="todo()"
-        (opened)="openEntry($event)"
-        (acted)="act($event)"
-      />
-    }
-
     <ng-container [ngTemplateOutlet]="weather" />
 
     <div class="g-split">
@@ -82,35 +90,15 @@
           <div class="g-section-head">
             <h2 class="g-section-title" id="bikes-title">Räder</h2>
           </div>
-          <div class="g-card g-rows">
+          <div class="bikes">
             @for (row of bikeRows(); track row.bike.id) {
-              <a
-                class="g-row"
-                [routerLink]="row.open ? nav.to.bike(row.bike.id) : nav.to.workshop(row.bike.id)"
-              >
-                <span class="g-row-main">
-                  <span class="g-row-title">{{ row.bike.name }}</span>
-                  <span class="g-row-sub">
-                    @if (row.open) {
-                      {{ row.bike.bike_type_display }}
-                      @if (row.bike.total_distance_km != null) {
-                        ·
-                        <span class="g-num"
-                          >{{ row.bike.total_distance_km | number: '1.0-0' }} km</span
-                        >
-                      }
-                    } @else {
-                      Noch keine Teile eingetragen
-                    }
-                  </span>
-                </span>
-                @if (row.open) {
-                  <span class="g-pill" [class]="row.status | warnClass">{{ row.open }}</span>
-                } @else {
-                  <span class="g-btn small" aria-hidden="true">Einrichten</span>
-                }
-                <app-icon class="g-chevron" name="chevron-right" [size]="18" />
-              </a>
+              <app-bike-tile
+                [bike]="row.bike"
+                [link]="row.open ? nav.to.bike(row.bike.id) : nav.to.workshop(row.bike.id)"
+                [status]="row.status"
+                [label]="row.open"
+                [statuses]="row.statuses"
+              />
             }
           </div>
         </section>

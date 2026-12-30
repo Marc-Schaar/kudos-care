@@ -35,6 +35,16 @@
     min-height: calc(100dvh - 0.75rem);
     padding-left: var(--rail);
   }
+
+  /* Der Grund hinter der gläsernen Leiste, wo keine Bühne darunter liegt: Graphit in jedem
+     Farbmodus, sonst schiene unter dem Bild das helle Papier durch. */
+  .in-app::before {
+    content: '';
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--rail);
+    background: #0e0f11;
+  }
 }
 
 /* Anmeldeseiten: die Fußzeile steht auf dem Boden der Werkstatt, über den Wänden des Schwenks

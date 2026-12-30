@@ -53,6 +53,25 @@ export class BikeService {
   public bikes = signal<BikeList[]>([]);
   public selectedBike = signal<BikeDetail | null>(null);
 
+  /**
+   * Die letzten Antworten je Adresse. Eine Seite zeigt damit beim Öffnen sofort den bekannten Stand
+   * und ersetzt ihn, sobald die neue Antwort da ist, statt Platzhalter mit anderer Höhe zu zeigen.
+   */
+  private readonly known = new Map<string, unknown>();
+
+  private remember<T>(key: string) {
+    return tap<T>((value) => this.known.set(key, value));
+  }
+
+  private recall<T>(key: string): T | null {
+    return (this.known.get(key) as T | undefined) ?? null;
+  }
+
+  knownAssemblies = (bikeId: number) => this.recall<AssembliesResponse>(`assemblies/${bikeId}`);
+  knownNextRide = (bikeId: number) => this.recall<NextRideForecast>(`next-ride/${bikeId}`);
+  knownYearStats = (bikeId: number) => this.recall<BikeYearStats>(`stats/${bikeId}`);
+  knownHistory = (bikeId: number) => this.recall<HistoryEvent[]>(`history/${bikeId}`);
+
   // ── Räder ──────────────────────────────────────────────────────────────────
 
   fetchBikes(): Observable<BikeList[]> {
@@ -108,17 +127,17 @@ export class BikeService {
   /** Prognose fürs Dashboard: wann fährt man wieder, was wird bis dahin fällig. */
   fetchNextRide(bikeId: number) {
     // Lädt von selbst (Dashboard, Showroom): ohne Pro still weg statt Fehler-Toast.
-    return this.http.get<NextRideForecast>(`${this.baseUrl}/bikes/${bikeId}/next-ride/`, {
-      context: new HttpContext().set(SKIP_ERROR_TOAST, true),
-    });
+    return this.http
+      .get<NextRideForecast>(`${this.baseUrl}/bikes/${bikeId}/next-ride/`, { context: quiet() })
+      .pipe(this.remember(`next-ride/${bikeId}`));
   }
 
   /** Jahresbilanz eines Rads: km, Fahrten, nasse Fahrten, Wetteraufschlag je Kategorie. */
   fetchYearStats(bikeId: number, year?: number) {
     const params = year ? `?year=${year}` : '';
-    return this.http.get<BikeYearStats>(`${this.baseUrl}/bikes/${bikeId}/stats/${params}`, {
-      context: new HttpContext().set(SKIP_ERROR_TOAST, true),
-    });
+    return this.http
+      .get<BikeYearStats>(`${this.baseUrl}/bikes/${bikeId}/stats/${params}`, { context: quiet() })
+      .pipe(this.remember(`stats/${bikeId}${params}`));
   }
 
   /** Der Verlauf eines Rads, neueste zuerst. */
@@ -127,7 +146,10 @@ export class BikeService {
       .get<{ events: HistoryEvent[] }>(`${this.baseUrl}/bikes/${bikeId}/history/`, {
         context: quiet(),
       })
-      .pipe(map((response) => response.events));
+      .pipe(
+        map((response) => response.events),
+        this.remember(`history/${bikeId}`),
+      );
   }
 
   fetchConditionReport(bikeId: number, refresh = false) {
@@ -302,9 +324,9 @@ export class BikeService {
   // ── Baugruppen ─────────────────────────────────────────────────────────────
 
   fetchAssemblies(bikeId: number) {
-    return this.http.get<AssembliesResponse>(`${this.baseUrl}/bikes/${bikeId}/assemblies/`, {
-      context: quiet(),
-    });
+    return this.http
+      .get<AssembliesResponse>(`${this.baseUrl}/bikes/${bikeId}/assemblies/`, { context: quiet() })
+      .pipe(this.remember(`assemblies/${bikeId}`));
   }
 
   createAssembly(bikeId: number, payload: CreateAssemblyPayload) {

@@ -72,7 +72,6 @@
   margin: 0.35rem 0;
   border-radius: var(--r-s);
   background: var(--well);
-  box-shadow: var(--inset);
 }
 .bar .mid {
   position: absolute;

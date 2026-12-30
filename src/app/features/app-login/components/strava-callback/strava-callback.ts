@@ -4,6 +4,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { map, switchMap } from 'rxjs';
 import { environment } from './../../../../../environments/environment';
 import { StravaService } from '../../../../shared/services/strava-service/strava-service';
+import { CameraPan } from '../../../../shared/services/camera-pan/camera-pan';
+import { Workshop } from '../../../../shared/components/workshop/workshop';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 
@@ -11,15 +13,16 @@ import { RADCOMPUTER_GRANT_STATE } from '../../../app-radcomputer/core/paths';
 
 @Component({
   selector: 'app-strava-callback',
-  imports: [Skeleton],
+  imports: [Skeleton, Workshop],
   templateUrl: './strava-callback.html',
-  styleUrl: './strava-callback.css',
+  styleUrls: ['../login/login.css', './strava-callback.css'],
 })
 export class StravaCallback {
   readonly nav = inject(NavigationService);
   private route = inject(ActivatedRoute);
   private http = inject(HttpClient);
   private stravaService = inject(StravaService);
+  private pan = inject(CameraPan);
   private baseUrl = environment.apiUrl;
 
   status = signal<'loading' | 'success' | 'error'>('loading');
@@ -96,7 +99,11 @@ export class StravaCallback {
           // Radcomputer-Freigabe hat Vorrang vor einem gemerkten Ziel aus einer Mail.
           setTimeout(
             () =>
-              this.backToRadcomputer ? this.nav.goTo(fallback) : this.nav.goToAfterLogin(fallback),
+              this.pan.intoApp(() =>
+                this.backToRadcomputer
+                  ? this.nav.goTo(fallback)
+                  : this.nav.goToAfterLogin(fallback),
+              ),
             2000,
           );
         },
