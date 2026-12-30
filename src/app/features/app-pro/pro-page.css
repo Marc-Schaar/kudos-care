@@ -237,10 +237,9 @@
 }
 
 .reach-bar.beyond {
-  mask-image:
-    repeating-linear-gradient(90deg, #000 0 10px, transparent 0 12px),
+  mask:
+    var(--lamp-row) intersect,
     linear-gradient(90deg, #000 75%, transparent);
-  mask-composite: intersect;
 }
 
 .reach-mark {
@@ -295,7 +294,7 @@
 .reach-bar,
 .aero-bar,
 .aero-track::before {
-  mask-image: repeating-linear-gradient(90deg, #000 0 10px, transparent 0 12px);
+  mask: var(--lamp-row);
 }
 
 .aero-track {

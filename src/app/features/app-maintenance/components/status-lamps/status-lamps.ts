@@ -79,6 +79,7 @@ export function lampGroups(statuses: readonly WarnStatus[]): LampGroup[] {
       flex: none;
       width: 0.7rem;
       height: 0.35rem;
+      border-radius: var(--r-lamp);
       background: var(--c);
       box-shadow: 0 0 8px -2px var(--c);
     }

@@ -1,57 +1,78 @@
 /* Radcomputer: Grundstile, nur innerhalb von .rc (Host von rc-shell). Kudos Care nutzt
    dieselben Variablennamen (--bg, --muted …) mit anderen Werten; hier drin gelten diese.
 
-   Nachtmodus: echtes Schwarz, weil OLED-Pixel dann aus sind (Akku).
+   Dieselbe Welt wie die App (Schrift, Grautöne, Limettenschild, Lampen, Titel mit Linie), aber
+   lauter: gelesen wird aus einem Meter, bei Sonne, getippt mit Handschuhen. Darum reines Schwarz
+   (OLED-Pixel sind dann aus, das spart Akku) bzw. reines Weiß, größere Schrift, größere Ziele.
+
    Farbe steht nur für Zustände, nie für Dekoration:
-     --go    Lime (die Kudos-Marke): Aufnahme läuft, Start/Weiter
-     --hold  Verkehrsgelb: Auto-Pause, Abweichung vom Trainingsziel
-     --warn  Verkehrsrot: Route verlassen, Fehler, Verwerfen
+     --plate Limettenschild: die Hauptaktion, wie in der App
+     --go    Lime als Linie und Schrift: Aufnahme läuft
+     --hold  Orange: Auto-Pause, Abweichung vom Trainingsziel
+     --warn  Rot: Route verlassen, Fehler, Verwerfen
      --head / --tail  Wind: rot bremst (Gegenwind), grün schiebt (Rückenwind). Grün statt
              Lime, damit Rückenwind nicht wie „Aufnahme läuft“ aussieht.
    Der Abbiegehinweis ist ein Wegweiser-Schild (rc-cue-sign): Seine Form zeigt die Richtung.
 
-   Schrift: DIN (auf dem iPhone „DIN Alternate“, ohne Netz vorhanden) für Zahlen, Titel und
-   Beschriftungen, wie auf Straßenschildern; Systemschrift nur für Fließtext. Keine
-   Webfonts: unterwegs darf nichts nachladen. Stufen 13 / 15 / 17 / 21 / 28 px. */
+   Schrift: Barlow Condensed (--digits) für Zahlen, Titel, Beschriftungen und Tasten, Barlow
+   (--text) für Sätze. Beide liegen im eigenen Bundle und sind mit der ersten Ansicht geladen,
+   unterwegs kommt nichts nach; bis dahin springen die Schilderschriften des Geräts ein. Barlow
+   Condensed läuft schmal und bekommt deshalb eigene, größere Stufen (--d-*). */
 .rc {
   --bg: #000;
   --fg: #fff;
-  --muted: #a8a8a8;
-  --line: #2e2e2e;
-  --edge: #7a7a7a;
-  --panel: #161616;
+  --muted: #a9aeb9;
+  --line: #2a2d35;
+  --edge: #7d828f;
+  --panel: #16181c;
+  --key: #101114;
+  --plate: #c8f060;
+  --plate-ink: #0e0f11;
+  --plate-edge: transparent;
   --go: #c8f060;
-  --go-ink: #000;
-  --hold: #f7b500;
-  --warn: #ff5a4e;
-  --head: #ff5a4e;
-  --tail: #3ddc84;
+  --hold: #f59e0b;
+  --warn: #ff6b82;
+  --head: #ff6b82;
+  --tail: #4ade80;
+  /* Eine Lampe, die nicht brennt. */
+  --lamp-off: #23262c;
   --digits:
-    'DIN Alternate', 'DIN 1451', Bahnschrift, 'Roboto Condensed', 'Arial Narrow', system-ui,
-    -apple-system, sans-serif;
-  --text: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    'Barlow Condensed', 'DIN Alternate', 'DIN 1451', Bahnschrift, 'Roboto Condensed',
+    'Arial Narrow', system-ui, sans-serif;
+  --text:
+    'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --t-s: 13px;
   --t-m: 15px;
   --t-l: 17px;
   --t-xl: 21px;
   --t-2xl: 28px;
+  --d-s: 15px;
+  --d-m: 17px;
+  --d-l: 20px;
+  --d-xl: 24px;
+  --d-2xl: 32px;
+  /* Die Tasten sind höher als in der App, der Radius wächst mit. */
+  --r: 6px;
   --gutter: 12px;
   color-scheme: dark;
 }
 .rc[data-theme='day'] {
   --bg: #fff;
   --fg: #000;
-  --muted: #4a4a4a;
-  --line: #bdbdbd;
-  --edge: #6e6e6e;
-  --panel: #f0f0f0;
-  /* Auf Weiß trägt Lime keinen Text (1,3:1): Flächen bleiben Lime, Schrift wird Oliv. */
-  --go: #3f6200;
-  --go-ink: #fff;
-  --hold: #8a5a00;
-  --warn: #b3261e;
-  --head: #b3261e;
-  --tail: #1b7a3a;
+  --muted: #4b505a;
+  --line: #c3c7c2;
+  --edge: #6d727a;
+  --panel: #f0f2ef;
+  --key: #fff;
+  /* Auf Weiß hält eine schwarze Kontur das Limettenschild zusammen; Lime als Schrift wäre
+     unlesbar (1,3:1) und wird Oliv. */
+  --plate-edge: #16181c;
+  --go: #3e6a00;
+  --hold: #975200;
+  --warn: #be123c;
+  --head: #be123c;
+  --tail: #15702f;
+  --lamp-off: #dcdfda;
   color-scheme: light;
 }
 
@@ -139,32 +160,38 @@ body.rc-active {
   font-weight: 700;
 }
 
-/* Große Ziele für Handschuhe. Rechteckig wie ein Schild, kaum gerundet. */
+/* Große Ziele für Handschuhe, sonst wie `.g-btn` in der App. */
 .rc .btn {
   min-height: 56px;
   padding: 0 18px;
-  border: 2px solid var(--edge);
-  border-radius: 4px;
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r);
+  background: var(--key);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   font-family: var(--digits);
-  font-size: var(--t-l);
+  font-size: var(--d-l);
   font-weight: 700;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
   text-decoration: none;
   text-align: center;
   line-height: 1.15;
 }
 /* Hauptaktion: Start, Hochladen, Training starten */
 .rc .btn.primary {
-  background: var(--go);
-  border-color: var(--go);
-  color: var(--go-ink);
+  background: var(--plate);
+  border-color: var(--plate-edge);
+  color: var(--plate-ink);
 }
 .rc .btn.danger {
   border-color: var(--warn);
   color: var(--warn);
+}
+.rc .btn:active:not(.primary, :disabled) {
+  background: var(--panel);
 }
 .rc .btn:disabled {
   opacity: 0.4;
@@ -182,15 +209,33 @@ body.rc-active {
   display: grid;
   gap: 10px;
 }
-/* Abschnitte: Titel in DIN, darunter eine durchgehende Linie wie eine Fahrbahnmarkierung. */
-.rc .section-title {
+/* Abschnitte wie in der App: Titel in Versalien, dahinter eine Linie bis zum Rand oder bis zur
+   Taste daneben. `.section-line` ist derselbe Titel in einem Kopf mit eigener Taste. */
+.rc .section-title,
+.rc .section-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   font-family: var(--digits);
-  font-size: var(--t-xl);
+  font-size: var(--d-xl);
   font-weight: 700;
-  line-height: 1.15;
-  margin: 28px 0 12px;
-  padding-bottom: 6px;
-  border-bottom: 2px solid var(--fg);
+  line-height: 1.1;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.rc .section-title::after,
+.rc .section-line::after {
+  content: '';
+  flex: 1 1 16px;
+  height: 1px;
+  background: var(--line);
+}
+.rc .section-title {
+  margin: 32px 0 12px;
+}
+.rc .section-line {
+  flex: 1;
+  min-width: 0;
 }
 .rc .section-title:first-child {
   margin-top: 0;
@@ -211,16 +256,16 @@ body.rc-active {
 }
 .rc .form-row label {
   font-family: var(--digits);
-  font-size: var(--t-m);
+  font-size: var(--d-m);
   font-weight: 700;
 }
 .rc .form-row input:not([type='checkbox']),
 .rc .form-row select {
   min-height: 52px;
   padding: 0 12px;
-  border: 2px solid var(--edge);
-  border-radius: 4px;
-  background: var(--bg);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r);
+  background: var(--key);
   font-size: var(--t-l);
   width: 100%;
 }
@@ -234,9 +279,10 @@ body.rc-active {
   font-weight: 600;
   color: var(--warn);
 }
-/* Ganze Zeile ist das Ziel; das Kästchen ist groß genug, um den Zustand von Weitem zu sehen. */
+/* Ganze Zeile ist das Ziel. Der Schalter ist der aus der App (`.g-toggle`): ein Wort und eine
+   Lampe, damit man den Zustand liest statt eine Farbe zu deuten. */
 .rc .check-row {
-  min-height: 60px;
+  min-height: 64px;
   padding: 8px 0;
   border-bottom: 1px solid var(--line);
   display: flex;
@@ -244,27 +290,49 @@ body.rc-active {
   justify-content: space-between;
   gap: 16px;
   font-size: var(--t-l);
-  font-weight: 600;
-  line-height: 1.25;
+  font-weight: 500;
+  line-height: 1.3;
 }
 .rc .check-row input {
   -webkit-appearance: none;
   appearance: none;
   margin: 0;
-  width: 32px;
-  height: 32px;
+  width: 84px;
+  height: 48px;
   flex: none;
-  border: 2px solid var(--edge);
-  border-radius: 4px;
-  background: var(--bg) center / 22px no-repeat;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r);
+  background: var(--key);
+  color: var(--muted);
+  font-family: var(--digits);
+  font-size: var(--d-l);
+  font-weight: 600;
+  letter-spacing: 0.035em;
+}
+.rc .check-row input::before {
+  content: '';
+  width: 8px;
+  height: 18px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+}
+.rc .check-row input::after {
+  content: 'AUS';
 }
 .rc .check-row input:checked {
-  border-color: var(--fg);
-  background-color: var(--fg);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E");
+  border-color: var(--edge);
+  color: var(--fg);
 }
-.rc[data-theme='day'] .check-row input:checked {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E");
+.rc .check-row input:checked::before {
+  border-color: var(--tail);
+  background: var(--tail);
+}
+.rc .check-row input:checked::after {
+  content: 'AN';
 }
 .rc .check-row input:focus-visible {
   outline: 3px solid var(--fg);

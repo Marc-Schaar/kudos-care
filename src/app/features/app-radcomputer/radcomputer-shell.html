@@ -85,12 +85,13 @@
 </header>
 
 <main>
-  <div class="outlet">
-    <router-outlet />
-  </div>
+  <!-- Links, was du selbst in der Hand hast (Haltung), rechts, was von außen kommt (Wind). -->
   @if (showAeroBar()) {
     <rc-aero-bar />
   }
+  <div class="outlet">
+    <router-outlet />
+  </div>
   @if (showWindBar()) {
     <rc-wind-bar />
   }

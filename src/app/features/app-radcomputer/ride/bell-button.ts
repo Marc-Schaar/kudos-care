@@ -49,8 +49,9 @@ import { AudioFeedback } from '../core/audio-feedback';
     }
     .key {
       min-height: 60px;
-      border: 2px solid var(--edge);
-      border-radius: 4px;
+      border: 1.5px solid var(--edge);
+      border-radius: var(--r);
+      background: var(--key);
     }
     .key svg {
       width: 30px;
@@ -79,7 +80,7 @@ import { AudioFeedback } from '../core/audio-feedback';
     }
     .label {
       font-family: var(--digits);
-      font-size: var(--t-m);
+      font-size: var(--d-m);
       font-weight: 700;
       color: var(--muted);
     }

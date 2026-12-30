@@ -1,12 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { BikeComponent } from '../../models/maintenance.models';
+import { BikeComponent, WarnStatus } from '../../models/maintenance.models';
 import { tachoRatio } from '../../shared/utils/utils';
 
 /** Das Lineal reicht bis 125 %: so bleibt rechts der Grenze Platz, um sie zu überschreiten. */
 const SCALE_MAX = 1.25;
 /** Eine Lampe je 5 % Lebensdauer: die Zonen wechseln dadurch genau zwischen zwei Lampen. */
 const LAMPS_TO_LIMIT = 20;
-const LAMP_WIDTH = 100 / (LAMPS_TO_LIMIT * SCALE_MAX);
+
+type LampState = WarnStatus | 'surcharge' | '';
+
+/** Die Zonen des Lineals, Lampe für Lampe. */
+const LAMPS: WarnStatus[] = Array.from({ length: LAMPS_TO_LIMIT * SCALE_MAX }, (_, i) =>
+  i < 16 ? 'ok' : i < LAMPS_TO_LIMIT ? 'warn' : 'critical',
+);
 
 /**
  * So viele Lampen brennen. Abgerundet: die an der Marke geht erst an, wenn auch die Ampel
@@ -41,12 +47,9 @@ export function formatTimes(ratio: number): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="rule" role="img" [attr.aria-label]="label()">
-      <div class="lamps">
-        <div class="zones" [style.clip-path]="lit()"></div>
-        @if (surcharge() > 0) {
-          <div class="surcharge" [style.left.%]="solid()" [style.width.%]="surcharge()"></div>
-        }
-      </div>
+      @for (lamp of lamps(); track $index) {
+        <i [class]="lamp"></i>
+      }
       <span class="limit"></span>
       @if (limitLabel()) {
         <span class="limit-label" aria-hidden="true">Grenze</span>
@@ -65,31 +68,32 @@ export function formatTimes(ratio: number): string {
     }
 
     .rule {
+      --gap: 2px;
       position: relative;
       flex: 1;
       min-width: 0;
       height: var(--lamp);
+      display: flex;
+      gap: var(--gap);
     }
 
-    /* Eine Maske für alles darin, damit gelöschte, leuchtende und schraffierte Lampen auf demselben
-       Raster sitzen. Feste Zahl statt fester Breite: so passt die Grenze bei jeder Breite. */
-    .lamps {
-      --gap: 2px;
-      position: absolute;
-      inset: 0;
+    i {
+      flex: 1;
+      min-width: 0;
+      border-radius: var(--r-lamp);
       background: color-mix(in srgb, var(--text) 18%, transparent);
-      mask-image: repeating-linear-gradient(90deg, #000 0 calc(4% - var(--gap)), transparent 0 4%);
     }
 
-    .zones,
-    .surcharge {
-      position: absolute;
-      inset-block: 0;
+    .ok {
+      background: var(--ok);
     }
 
-    .zones {
-      inset-inline: 0;
-      background: linear-gradient(90deg, var(--ok) 0 64%, var(--warn) 0 80%, var(--critical) 0);
+    .warn {
+      background: var(--warn);
+    }
+
+    .critical {
+      background: var(--critical);
     }
 
     .surcharge {
@@ -105,9 +109,9 @@ export function formatTimes(ratio: number): string {
     .limit {
       position: absolute;
       inset-block: -3px;
-      left: 80%;
+      /* Mitte der Lücke: 25 Lampen haben 24 Lücken, bei 80 % ist man schon 0,3 Lücken weiter. */
+      left: calc(80% + 0.3 * var(--gap) - 0.5px);
       width: 1px;
-      margin-left: -1.5px;
       background: var(--text);
     }
 
@@ -172,14 +176,12 @@ export class WearMeter {
 
   past = computed(() => this.overall() > SCALE_MAX);
 
-  /** Breite der leuchtenden Lampen in Prozent der Skala. */
-  solid = computed(() => LAMP_WIDTH * litLamps(this.kmRatio() ?? this.overall()));
-  /** Die Zonen liegen immer ganz da, sichtbar ist davon nur, was brennt. */
-  lit = computed(() => `inset(0 ${100 - this.solid()}% 0 0)`);
-
-  surcharge = computed(() => {
+  /** Je Lampe, wie sie brennt: in der Farbe ihrer Zone, schraffiert oder gar nicht. */
+  lamps = computed<LampState[]>(() => {
+    const lit = litLamps(this.overall());
     const kmRatio = this.kmRatio();
-    return kmRatio === null ? 0 : LAMP_WIDTH * (litLamps(this.overall()) - litLamps(kmRatio));
+    const tacho = kmRatio === null ? lit : litLamps(kmRatio);
+    return LAMPS.map((zone, i) => (i < tacho ? zone : i < lit ? 'surcharge' : ''));
   });
 
   times = computed(() => formatTimes(this.overall()));
@@ -231,8 +233,10 @@ export class WearMeter {
       background: linear-gradient(90deg, var(--ok) 0 33%, var(--warn) 0 66%, var(--critical) 0);
     }
 
+    /* Zwei Lampen, eine Lücke: zwei runde Ecken genügen, um sie als Lampen zu erkennen. */
     .swatch:not(.limit) {
-      mask-image: repeating-linear-gradient(90deg, #000 0 5px, transparent 0 7px);
+      width: 22px;
+      mask: var(--lamp-row);
     }
 
     .swatch.weather {

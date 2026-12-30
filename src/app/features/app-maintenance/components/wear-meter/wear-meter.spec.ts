@@ -32,6 +32,16 @@ describe('litLamps', () => {
   });
 });
 
+describe('WearMeter', () => {
+  it('färbt jede Lampe nach ihrer Zone: grün bis 80 %, orange bis zur Grenze, dann rot', () => {
+    const fixture = TestBed.createComponent(WearMeter);
+    fixture.componentRef.setInput('ratio', 8.6);
+    fixture.detectChanges();
+    const count = (zone: string) => fixture.nativeElement.querySelectorAll('i.' + zone).length;
+    expect([count('ok'), count('warn'), count('critical')]).toEqual([16, 4, 5]);
+  });
+});
+
 describe('WearMeter mit weatherRatio', () => {
   function render(ratio: number, weatherRatio: number | null) {
     TestBed.configureTestingModule({ imports: [WearMeter] });
@@ -44,7 +54,9 @@ describe('WearMeter mit weatherRatio', () => {
 
   it('schraffiert den Wetteraufschlag hinter dem Tacho-Stand', () => {
     const el = render(0.4, 0.6);
-    expect(el.querySelector('.surcharge')).not.toBeNull();
+    expect(el.querySelectorAll('i.ok').length).toBe(8);
+    expect(el.querySelectorAll('i.surcharge').length).toBe(4);
+    expect(el.querySelectorAll('i').length).toBe(25);
     expect(el.querySelector('.rule')?.getAttribute('aria-label')).toBe(
       '60 % der Lebensdauer verbraucht, davon 40 % laut Tacho',
     );

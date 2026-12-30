@@ -22,7 +22,7 @@
   align-items: center;
   gap: 6px;
   font-family: var(--digits);
-  font-size: var(--t-m);
+  font-size: var(--d-m);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -52,7 +52,7 @@
   stroke-linejoin: round;
 }
 .clock {
-  font-size: var(--t-xl);
+  font-size: var(--d-xl);
 }
 
 /* Abbiegehinweis (Schild) und Trainingsschritt, wenn ihr Bereich gerade nicht offen ist */
@@ -73,12 +73,12 @@
   border-top: 1px solid var(--line);
 }
 .wo-remaining {
-  font-size: var(--t-2xl);
+  font-size: var(--d-2xl);
   line-height: 1;
 }
 .strip-text {
   font-family: var(--digits);
-  font-size: var(--t-l);
+  font-size: var(--d-l);
   font-weight: 700;
   line-height: 1.2;
   min-width: 0;
@@ -90,9 +90,9 @@ main {
   flex: 1;
   min-height: 0;
   display: flex;
-  border-top: 6px solid var(--line);
+  border-top: 5px solid var(--line);
 }
-/* Inhalt links, Windbalken (sofern Winddaten da sind) rechts daneben statt darüber. */
+/* Aero-Balken links, Inhalt, Windbalken rechts: die Balken nur, solange es Daten gibt. */
 .outlet {
   flex: 1;
   min-width: 0;
@@ -109,7 +109,7 @@ main {
   border-top-style: dashed;
 }
 
-/* Menü · Runde · Start: drei Tasten ohne Lücke, wie eine Tastenleiste am Gerät */
+/* Menü · Runde · Start, wie die Tastenleiste am Gerät */
 .controls {
   display: grid;
   grid-template-columns: 68px 1fr 1.7fr;
@@ -123,7 +123,7 @@ main {
 }
 .controls .btn {
   min-height: 60px;
-  font-size: var(--t-xl);
+  font-size: var(--d-xl);
 }
 .controls .icon {
   padding: 0;
@@ -142,14 +142,14 @@ main {
   height: 28px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.75;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 /* Pause während der Aufnahme: keine Hauptaktion mehr, sondern Unterbrechung */
 :host([data-s='running']) .controls .btn.primary,
 :host([data-s='auto']) .controls .btn.primary {
-  background: var(--bg);
+  background: var(--key);
   border-color: var(--fg);
   color: var(--fg);
 }
@@ -206,11 +206,11 @@ main {
   padding: 8px 14px;
   display: flex;
   align-items: center;
-  border-radius: 3px;
+  border-radius: var(--r);
   background: var(--fg);
   color: var(--bg);
   font-family: var(--digits);
-  font-size: var(--t-l);
+  font-size: var(--d-l);
   font-weight: 700;
   line-height: 1.3;
   opacity: 0;

@@ -1,0 +1,25 @@
+/* Senkrechte Lampenreihe am Rand der Fahrtseite, für Wind (rechts) und Aerodynamik (links):
+   dieselben Lampen wie im Verschleiß-Lineal der App, nur hochkant. */
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 20px;
+  height: 100%;
+  padding: 6px 4px;
+  background: var(--bg);
+}
+i {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border-radius: 3px;
+  background: var(--lamp-off);
+  transition: background-color 0.3s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  i {
+    transition: none;
+  }
+}

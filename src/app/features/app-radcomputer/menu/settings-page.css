@@ -41,7 +41,7 @@ fieldset {
   aspect-ratio: 4 / 3;
   padding: 10px 12px 14px;
   border: 2px solid var(--line);
-  border-radius: 4px;
+  border-radius: 12px;
   display: flex;
   align-items: baseline;
   justify-content: flex-end;
@@ -74,10 +74,10 @@ fieldset {
   color: #000;
 }
 [data-swatch='day'] .swatch::after {
-  background: #3f6200;
+  background: #3e6a00;
 }
 .swatch-num {
-  font-size: 52px;
+  font-size: 60px;
   line-height: 0.9;
   align-self: center;
 }
@@ -87,9 +87,9 @@ fieldset {
 /* Gewählt: Rahmen zieht auf Vordergrundfarbe an und wird dicker, der Punkt füllt sich.
    Form und Gewicht ändern sich, nicht nur eine Farbe. */
 .theme.on .swatch {
-  border-width: 4px;
+  border-width: 3px;
   border-color: var(--fg);
-  padding: 8px 10px 12px;
+  padding: 9px 11px 13px;
 }
 .theme:has(input:focus-visible) .swatch {
   outline: 3px solid var(--fg);
@@ -104,7 +104,7 @@ fieldset {
   align-items: center;
   gap: 8px;
   font-family: var(--digits);
-  font-size: var(--t-l);
+  font-size: var(--d-l);
   font-weight: 700;
 }
 .theme-sub {
@@ -131,7 +131,7 @@ fieldset {
 }
 .link-row .name {
   font-family: var(--digits);
-  font-size: var(--t-l);
+  font-size: var(--d-l);
   font-weight: 700;
 }
 .link-row .sub {
@@ -147,36 +147,31 @@ fieldset {
   flex: none;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.75;
+  stroke-width: 2.25;
 }
 
-/* Abschnittskopf mit Probe: dieselbe Linie wie .section-title, rechts eine kleine Taste,
+/* Abschnittskopf mit Probe: der Titel ist `.section-line`, rechts eine kleine Taste,
    die genau diesen Abschnitt hörbar macht. */
 .head {
   margin: 28px 0 12px;
-  padding-bottom: 6px;
-  border-bottom: 2px solid var(--fg);
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
-.head h3 {
-  font-family: var(--digits);
-  font-size: var(--t-xl);
-  line-height: 1.15;
-}
 .test {
   min-height: 44px;
-  margin-bottom: 2px;
   padding: 0 14px;
-  border: 2px solid var(--edge);
-  border-radius: 4px;
+  border: 1.5px solid var(--edge);
+  background: var(--key);
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  border-radius: var(--r);
   display: inline-flex;
   align-items: center;
   gap: 8px;
   font-family: var(--digits);
-  font-size: var(--t-m);
+  font-size: var(--d-m);
   font-weight: 700;
 }
 .test::before {
@@ -191,8 +186,8 @@ fieldset {
   background: var(--panel);
 }
 
-/* Schildleiste: alle Optionen nebeneinander, die gewählte als gefüllte Platte wie die
-   gesetzten Einträge im Menü. */
+/* Umschalter wie `.g-seg` in der App: alle Optionen nebeneinander, unter der gewählten der
+   Leuchtstreifen. */
 .choice {
   display: grid;
   gap: 8px;
@@ -201,15 +196,16 @@ fieldset {
   padding: 0;
   margin-bottom: 6px;
   font-family: var(--digits);
-  font-size: var(--t-m);
+  font-size: var(--d-m);
   font-weight: 700;
 }
 .seg {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  border: 2px solid var(--edge);
-  border-radius: 4px;
+  border: 1.5px solid var(--edge);
+  background: var(--key);
+  border-radius: var(--r);
   overflow: hidden;
 }
 .seg label {
@@ -220,17 +216,25 @@ fieldset {
   place-items: center;
   text-align: center;
   font-family: var(--digits);
-  font-size: var(--t-l);
+  font-size: var(--d-l);
   font-weight: 700;
   line-height: 1.1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
   cursor: pointer;
 }
 .seg label + label {
-  border-left: 2px solid var(--edge);
+  border-left: 1px solid var(--line);
 }
 .seg label.on {
-  background: var(--fg);
-  color: var(--bg);
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--go) 22%, transparent),
+    transparent 85%
+  );
+  box-shadow: inset 0 -4px 0 var(--go);
+  color: var(--fg);
 }
 .seg label:active:not(.on) {
   background: var(--panel);
@@ -239,11 +243,8 @@ fieldset {
   outline: 3px solid var(--fg);
   outline-offset: -6px;
 }
-.seg label.on:has(input:focus-visible) {
-  outline-color: var(--bg);
-}
 
-/* Stepper: Minus und Plus als quadratische Tasten, die Zahl dazwischen in DIN wie auf
+/* Stepper: Minus und Plus als quadratische Tasten, die Zahl dazwischen groß wie auf
    der Fahrtseite. Tippen geht weiterhin. */
 .stepper {
   display: grid;
@@ -252,8 +253,9 @@ fieldset {
 }
 .step {
   min-height: 60px;
-  border: 2px solid var(--edge);
-  border-radius: 4px;
+  background: var(--key);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r);
   display: grid;
   place-items: center;
 }
@@ -269,7 +271,7 @@ fieldset {
   fill: none;
   stroke: currentColor;
   stroke-width: 3;
-  stroke-linecap: square;
+  stroke-linecap: round;
 }
 .value {
   position: relative;
@@ -281,7 +283,7 @@ fieldset {
   padding: 0 52px 0 12px;
   text-align: center;
   font-family: var(--digits);
-  font-size: var(--t-2xl);
+  font-size: var(--d-2xl);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   -moz-appearance: textfield;
@@ -297,7 +299,7 @@ fieldset {
   top: 50%;
   transform: translateY(-50%);
   font-family: var(--digits);
-  font-size: var(--t-m);
+  font-size: var(--d-m);
   font-weight: 700;
   color: var(--muted);
   pointer-events: none;

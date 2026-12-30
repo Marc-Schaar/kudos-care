@@ -47,7 +47,7 @@ import { DASH } from '../core/format';
       background: var(--bg);
       min-width: 0;
       min-height: 0;
-      padding: 8px var(--gutter) 6px;
+      padding: 8px var(--gutter) 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -57,7 +57,7 @@ import { DASH } from '../core/format';
       justify-content: space-between;
       gap: 8px;
       font-family: var(--digits);
-      font-size: var(--t-m);
+      font-size: var(--d-m);
       font-weight: 700;
       white-space: nowrap;
     }
@@ -76,15 +76,15 @@ import { DASH } from '../core/format';
       white-space: nowrap;
       /* Ohne Container-Einheiten (sehr alte Browser) die frühere Größe. */
       font-size: min(15.5vw, 9.5vh);
-      font-size: min(calc(150cqw / var(--n)), calc(100cqh - 36px));
+      font-size: min(calc(190cqw / var(--n)), calc(100cqh - 28px));
     }
     :host(.hero) .value {
       font-size: min(31vw, 17vh);
-      font-size: min(calc(150cqw / var(--n)), calc(100cqh - 36px));
+      font-size: min(calc(190cqw / var(--n)), calc(100cqh - 28px));
     }
     /* Die Leitlinie braucht unten 18 px; die Ziffern geben sie ab. */
     :host(.has-lane) .value {
-      font-size: min(calc(150cqw / var(--n)), calc(100cqh - 54px));
+      font-size: min(calc(190cqw / var(--n)), calc(100cqh - 46px));
     }
 
     /* Zonen-Leitlinie: sieben Striche Z1–Z7, die aktuelle Zone als dicker Block. Dieselbe
@@ -99,11 +99,13 @@ import { DASH } from '../core/format';
       align-items: center;
     }
     .lane i {
-      height: 3px;
+      height: 4px;
+      border-radius: 2px;
       background: var(--edge);
     }
     .lane i.on {
-      height: 11px;
+      height: 12px;
+      border-radius: 3px;
       background: var(--fg);
     }
     :host-context([data-s='idle']) .lane i.on,
@@ -115,16 +117,26 @@ import { DASH } from '../core/format';
       background: var(--hold);
     }
 
+    /* Flaches Feld: die Zahl braucht die Höhe. Die Zone steht weiter oben rechts als „Z4“. */
+    @container (max-height: 84px) {
+      .lane {
+        display: none;
+      }
+      :host(.has-lane) .value {
+        font-size: min(calc(190cqw / var(--n)), calc(100cqh - 28px));
+      }
+    }
+
     .unit {
       margin-left: 0.14em;
-      font-size: max(var(--t-m), 0.27em);
+      font-size: max(var(--d-m), 0.27em);
       letter-spacing: 0;
       color: var(--muted);
     }
 
     /* Keine Aufzeichnung: Umrissziffern. Der Strich wächst mit der Schrift mit.
        Er liegt unter einer Füllung in Hintergrundfarbe und ist deshalb doppelt so breit
-       angesetzt: Die DIN setzt „1“ und „:“ aus überlappenden Formen zusammen, deren
+       angesetzt: Manche Schrift setzt „1“ und „:“ aus überlappenden Formen zusammen, deren
        innere Nähte ein reiner Umriss sichtbar nachzeichnen würde. */
     :host-context([data-s='idle']) .num,
     :host-context([data-s='paused']) .num,
@@ -132,6 +144,8 @@ import { DASH } from '../core/format';
       color: var(--bg);
       -webkit-text-stroke: max(3px, 0.07em) var(--fg);
       paint-order: stroke fill;
+      /* Sonst überdeckt jede Ziffer den Umriss der vorigen. */
+      letter-spacing: 0.035em;
     }
     :host-context([data-s='auto']) .num {
       -webkit-text-stroke-color: var(--hold);

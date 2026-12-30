@@ -3,85 +3,70 @@ import { Component, computed, inject } from '@angular/core';
 import { AeroLive } from '../core/aero';
 import { clamp } from '../core/format';
 
-/** Ab dieser Abweichung ist der Balken voll. */
-const FULL_PCT = 20;
+/** Eine Lampe je 2 %, zehn je Richtung: ab 20 % brennt alles. */
+const LAMPS = 10;
+const PCT_PER_LAMP = 2;
+
+/** So viele Lampen brennen je Richtung. Schon die kleinste Abweichung zündet eine. */
+export function aeroLamps(pct: number | null): { worse: number; better: number } {
+  if (pct == null) return { worse: 0, better: 0 };
+  const lit = clamp(Math.round(Math.abs(pct) / PCT_PER_LAMP), 1, LAMPS);
+  return pct < 0 ? { worse: 0, better: lit } : { worse: lit, better: 0 };
+}
 
 /**
- * Aero-Balken neben dem Windbalken, sichtbar nach dem Umsitzen, sobald es in der aktuellen
- * Richtung einen Bezug zur Grundposition gibt. Die Mitte ist die Grundposition; nach unten
- * grün = aerodynamischer, nach oben rot = schlechter. Ausgegraut, solange die Fahrt nicht
- * gleichmäßig ist (gerade umgesessen, Kurve, Bremsen) — dann springt keine Zahl.
+ * Aero-Balken am linken Rand der Fahrtseiten, sichtbar nach dem Umsitzen, sobald es in der
+ * aktuellen Richtung einen Bezug zur Grundposition gibt. Der Strich in der Mitte ist die
+ * Grundposition; nach unten grün = aerodynamischer, nach oben rot = schlechter. Ausgegraut,
+ * solange die Fahrt nicht gleichmäßig ist (gerade umgesessen, Kurve, Bremsen) — dann springt
+ * keine Zahl.
  */
 @Component({
   selector: 'rc-aero-bar',
   template: `
-    <div class="track">
-      <span class="mid"></span>
-      @if (fill(); as f) {
-        <div class="fill" [class.down]="f.down" [style.height.%]="f.height"></div>
-      }
-    </div>
+    @for (n of up; track n) {
+      <i class="worse" [class.lit]="n <= lit().worse"></i>
+    }
+    <span class="mid"></span>
+    @for (n of down; track n) {
+      <i class="better" [class.lit]="n <= lit().better"></i>
+    }
   `,
   host: {
     role: 'img',
     '[attr.aria-label]': 'label()',
     '[class.waiting]': 'aero.state() === "settling"',
   },
+  styleUrl: './lamp-bar.css',
   styles: `
     :host {
-      display: block;
-      width: 16px;
-      height: 100%;
-      padding: 4px 3px;
-      border-left: 1px solid var(--line);
-      background: var(--bg);
-    }
-    .track {
-      position: relative;
-      height: 100%;
-      background: var(--panel);
-      border-radius: 2px;
+      border-right: 1px solid var(--line);
     }
     .mid {
-      position: absolute;
-      left: -2px;
-      right: -2px;
-      top: 50%;
-      height: 2px;
+      flex: none;
+      width: 100%;
+      height: 3px;
+      border-radius: 1.5px;
       background: var(--fg);
     }
-    .fill {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 50%;
-      border-radius: 2px;
+    .worse.lit {
       background: var(--head);
-      transition: height 0.6s ease-out;
     }
-    .fill.down {
-      bottom: auto;
-      top: 50%;
+    .better.lit {
       background: var(--tail);
     }
-    :host(.waiting) .fill {
+    :host(.waiting) .lit {
       background: var(--edge);
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .fill {
-        transition: none;
-      }
     }
   `,
 })
 export class AeroBar {
   protected readonly aero = inject(AeroLive);
 
-  protected readonly fill = computed(() => {
-    const pct = this.aero.pct();
-    if (pct == null) return null;
-    return { down: pct < 0, height: clamp((Math.abs(pct) / FULL_PCT) * 50, 2, 50) };
-  });
+  /** Von der Mitte weg gezählt, oben also rückwärts. */
+  protected readonly down = Array.from({ length: LAMPS }, (_, i) => i + 1);
+  protected readonly up = [...this.down].reverse();
+  protected readonly lit = computed(() => aeroLamps(this.aero.pct()));
   protected readonly label = computed(() => {
     const pct = this.aero.pct();
     const name = this.aero.current().name;

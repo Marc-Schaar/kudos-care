@@ -66,18 +66,18 @@ import { AeroPosition } from '../core/models';
     .label,
     .hint {
       font-family: var(--digits);
-      font-size: var(--t-m);
+      font-size: var(--d-m);
       font-weight: 700;
       color: var(--muted);
     }
     .hint {
-      font-size: var(--t-s, 0.8rem);
+      font-size: var(--d-s);
       font-weight: 400;
     }
     .name {
       font-family: var(--digits);
-      font-weight: 800;
-      font-size: min(18cqw, 40cqh, 3rem);
+      font-weight: 700;
+      font-size: min(21cqw, 40cqh, 3.5rem);
       line-height: 1.05;
       text-align: center;
       overflow-wrap: anywhere;
@@ -97,13 +97,13 @@ import { AeroPosition } from '../core/models';
       display: grid;
       place-content: center;
       gap: 4px;
-      border: 2px solid var(--edge);
-      border-radius: 4px;
+      border: 1.5px solid var(--edge);
+      border-radius: var(--r);
       background: var(--bg);
       color: var(--fg);
       font-family: var(--digits);
-      font-size: var(--t-xl, 2rem);
-      font-weight: 800;
+      font-size: var(--d-2xl);
+      font-weight: 700;
     }
     .chooser button[aria-pressed='true'] {
       border-color: var(--fg);
