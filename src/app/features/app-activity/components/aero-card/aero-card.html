@@ -162,7 +162,7 @@
           @if (r.mass_assumed) {
             <p class="g-hint">
               Gerechnet mit {{ de(r.mass_kg ?? 0) }} kg geschätzt.
-              <a [routerLink]="nav.to.account()">Dein Gewicht</a> und das des Rads machen den
+              <a [routerLink]="nav.to.riderSettings()">Dein Gewicht</a> und das des Rads machen den
               absoluten Wert genauer; für den Vergleich der Positionen spielt es kaum eine Rolle.
             </p>
           }

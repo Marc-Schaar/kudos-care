@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 
+import { AudioFeedback } from './core/audio-feedback';
 import { DemoDriver } from './core/demo-driver';
 import { fmtDistance, fmtTime } from './core/format';
 import { Gps } from './core/gps';
@@ -89,6 +90,7 @@ export class RadcomputerShell {
   private readonly ticker = inject(Ticker);
   private readonly router = inject(Router);
   private readonly demo = inject(DemoDriver);
+  private readonly audio = inject(AudioFeedback);
   private readonly wind = inject(Wind);
   // Im Rahmen erzeugt, damit die Live-Rechnung läuft, solange der Radcomputer offen ist.
   protected readonly aero = inject(AeroLive);
@@ -199,6 +201,9 @@ export class RadcomputerShell {
   constructor() {
     this.demo.start();
     this.strava.check();
+    // Am Laptop geändert, während die App hier offen blieb: vor der Fahrt den Stand holen.
+    void this.settings.refresh();
+    this.audio.onBike.set(true);
     void this.rideBike.load();
     this.wind.setActive(true);
     // Solange der Radcomputer offen ist, soll die Seite darunter nicht mitscrollen oder federn.

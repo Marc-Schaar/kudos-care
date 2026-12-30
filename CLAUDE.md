@@ -210,11 +210,17 @@ features/
     `pro_required` zeigt der `errorInterceptor` als Hinweis statt Fehler; was von selbst lädt
     (Prognose, Jahresbilanz, Aero), fragt still (`SKIP_ERROR_TOAST`). `CurrentUser.pro` ist
     ohne `BILLING_ENFORCED` immer true.
-  app-account/                 — Konto-Seite (`/app/konto`): Adresse und ihre Bestätigung,
-    Passwort, Strava verbinden/trennen (Rückfrage nennt die Zahl der Strava-Fahrten, die
-    gelöscht werden, und dass der Verschleiß bleibt), Auto-Upload, Einwilligungen,
-    Benachrichtigungen, Datenexport (Art. 20, `GET auth/export/` als Blob gespeichert),
-    Abmelden, Konto löschen. War ein Dropdown im Benutzermenü.
+  app-account/                 — Konto und Einstellungen, je Thema eine Seite; hin führt das
+    Benutzermenü. `account-page` (`/app/konto`): Adresse, Passwort, Benachrichtigungen, Konto
+    löschen. `rider-page` (`fahrer`): Gewicht, FTP, Sitzpositionen. `radcomputer-page`
+    (`radcomputer`): Klingel, Pausenschwelle, Routendienst. `strava-page` (`strava`):
+    verbinden/trennen (Rückfrage nennt die Zahl der Strava-Fahrten, die gelöscht werden, und
+    dass der Verschleiß bleibt), Auto-Upload. `data-page` (`daten`): Einwilligungen,
+    Kalibrierung, Datenexport (Art. 20, `GET auth/export/` als Blob gespeichert).
+    **Wohin eine Einstellung gehört:** Was man für eine Fahrt umstellt (Farben, Datenseiten,
+    Ton, Karte, Auto-Pause, Training), bleibt im Radcomputer und geht dort ohne Netz. Was man
+    einmal festlegt, liegt hier. Jeder Wert hat einen Ort, nur die FTP steht an beiden.
+    Gemeinsam: `account.css`, `AccountSettings` (`PATCH me/`), `app-setting-switch`.
   app-dashboard/                — Startseite nach Login. Oben **ein Befund-Satz**
     (`verdict.ts::buildVerdict`, getestet): zählt überfällige *Dinge*, nicht Räder (vorher
     "1 überfällig" neben "6 überfällig" auf der Rad-Seite). Darunter die **Tafel „Zu tun"
@@ -578,14 +584,12 @@ shared/
                                        die ihre Anzahl ändert, springt); die Id kommt aus
                                        `bikeService.selectedBike`. Den Abstand nach unten
                                        setzt `core/app.css` global über `--nav-height`.
-  components/user-menu               — Avatar-Link zur Konto-Seite (`app-account`), mit
-                                       Punkt, wenn dort etwas zu tun ist (keine oder
-                                       unbestätigte Adresse). Die Einstellungen selbst
-                                       (früher hier im Dropdown) liegen dort; Konto löschen
-                                       ist dort zweistufig, weil Fahrten, Bikes
-                                       und die Verschleiß-Historie unwiderruflich
-                                       verschwinden. Der Eintrag ist leiser gesetzt als
-                                       „Abmelden" — selten gewollt, nie aus Versehen.
+  components/user-menu               — Avatar-Knopf, öffnet das Benutzermenü: ein `<dialog>`
+                                       mit den Seiten aus `app-account`, Kudos Pro und
+                                       Abmelden. Unter 960 px gleitet es von rechts herein
+                                       (wegwischbar), darüber steht es als Karte über dem
+                                       Avatar. Ein Punkt am Avatar und an der Zeile, wenn
+                                       etwas zu tun ist (keine oder unbestätigte Adresse).
     Liegt einmal im App-Chrome (`main-nav`), nicht mehr in Seiten-Headern: dort fehlte
     es auf den Fahrten und jeder Rad-Seite. Öffnet am Desktop nach oben.
   components/bottom-sheet            — der eine Rahmen für alles, was über einer Seite aufgeht
@@ -684,7 +688,10 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   Mapping in `settings-store.ts::API_FIELDS`), `localStorage` hält nur die Offline-Kopie
   für den Start ohne Netz. Gespeichert wird erst nach dem ersten Abgleich (sonst
   überschreibt ein altes Gerät die Kontowerte) und entprellt; `stored: false` vom Server
-  lädt die lokalen Werte einmalig hoch.
+  lädt die lokalen Werte einmalig hoch. **Geschickt werden nur geänderte Felder**, damit
+  Laptop (Konto-Seiten) und Handy sich nicht überschreiben; `refresh()` holt beim Öffnen des
+  Radcomputers, was woanders geändert wurde. Klingel, Pausenschwelle, Routendienst und
+  Sitzpositionen stellt man unter `app-account` ein, die Einstellungen hier verlinken dorthin.
 - **Feste Ziele** liegen nur noch im Konto, serverseitig verschlüsselt
   (`/api/radcomputer/places/`), **nicht** mehr im Browser — „Zuhause“ ist die
   Wohnadresse. Der alte Schlüssel `radcomputer.places.v1` wird beim ersten erfolgreichen
@@ -729,9 +736,9 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   `RideRecorder.positions` (mitgesichert und wiederhergestellt), **nicht als Runden** (die
   gingen mit der TCX zu Strava); `ride-sync.ts` schickt sie als `aero_positions` (Sekunden ab
   dem ersten Trackpunkt, Grundposition an den Anfang, falls die erste Marke später liegt).
-  Positionsliste in `Settings.aeroPositions` (Einstellungen → Aerodynamik: vier feste
-  Vorgaben, umbenennbar, Grundposition = erste; leer = Bremsgriffe/Unterlenker), dort auch
-  „Datenseite Aero anlegen“ und der **Positionstest** (`core/aero-test.ts`): jede Position
+  Positionsliste in `Settings.aeroPositions` (Konto → Fahrer: vier feste Vorgaben aus
+  `core/positions.ts`, umbenennbar, Grundposition = erste; leer = Bremsgriffe/Unterlenker). In
+  den Einstellungen am Lenker unter Aerodynamik: „Datenseite Aero anlegen“ und der **Positionstest** (`core/aero-test.ts`): jede Position
   zweimal je Hälfte, zweite Hälfte gespiegelt (A-B-A-B | B-A-B-A), zur Halbzeit umdrehen,
   Ansage und Marke je Block, Streifen oben mit Restzeit (Tippen beendet).
 - **Fahrtrichtung** (`core/heading.ts`): in Fahrt GPS-Kurs, unter ~7 km/h der Kompass des
@@ -757,7 +764,8 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   (`BELL_SHAPES`, Anschläge × Teiltöne); dieselben Schlüssel wie
   `RadcomputerSettings.BellSound` im Backend. Die eingestellte Aufnahme wird vorab geladen;
   fehlt sie nach 500 ms, klingelt der erzeugte Klang, stumm bleibt die Klingel nie. Ein
-  zweiter Tipp stoppt nur den Eiswagen. Wählen in den Einstellungen spielt vor.
+  zweiter Tipp stoppt nur den Eiswagen. Gewählt wird unter Konto → Radcomputer, mit
+  Vorschau; das Sprachpaket lädt dabei nicht mit (`AudioFeedback.onBike`, setzt die Shell).
 - **Kartenbild** (`nav/map-canvas.ts::TILE_SOURCES`): CyclOSM (Standard), OpenTopoMap, OSM.
   Über der höchsten Stufe eines Dienstes werden dessen Kacheln vergrößert, bei Zoom mit
   Nachkommastellen (Pinch) wird die Kachelstufe gerundet.
@@ -815,7 +823,8 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   Redirect auf `''` bestehen (alte Url).
 - Die eigentliche App liegt komplett unter **`app/`** (eigene Zeile in
   `app.routes.ts`, `children:`): `''` → redirect `login`, `login`/`strava-callback` → eager,
-  `login/link` → lazy, alle drei ungeschützt, `dashboard` → eager, `authGuard`, `activities`/`activities/neu`/`activity/:id`/`konto` →
+  `login/link` → lazy, alle drei ungeschützt, `dashboard` → eager, `authGuard`, `activities`/`activities/neu`/`activity/:id`/`konto`
+  samt `konto/fahrer|radcomputer|strava|daten` →
   lazy (`loadComponent`), `authGuard`, `maintenance` → `loadChildren` →
   `MAINTENANCE_ROUTES`, `radcomputer` → `loadChildren` → `RADCOMPUTER_ROUTES`, `authGuard`
   (Unterseiten `fahrt`, `menue`, `menue/route|training|rolle|speichern|einstellungen`). Kein Template/keine Komponente baut diese Pfade selbst

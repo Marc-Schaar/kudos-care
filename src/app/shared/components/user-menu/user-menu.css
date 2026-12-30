@@ -7,7 +7,6 @@
 }
 
 .avatar-btn {
-  text-decoration: none;
   position: relative;
   display: flex;
   align-items: center;
@@ -15,7 +14,11 @@
   min-width: 2.75rem;
   min-height: 2.75rem;
   justify-content: flex-end;
+  padding: 0;
+  background: none;
+  border: 0;
   color: var(--muted);
+  font: inherit;
   cursor: pointer;
   transition: color 0.12s var(--ease-out);
 }
@@ -40,11 +43,13 @@
 }
 
 .avatar-btn:hover,
-.avatar-btn.open {
+.in-account .avatar-btn,
+.avatar-btn[aria-expanded='true'] {
   color: var(--text);
 }
 .avatar-btn:hover .avatar-circle,
-.avatar-btn.open .avatar-circle {
+.in-account .avatar-circle,
+.avatar-btn[aria-expanded='true'] .avatar-circle {
   border-color: var(--accent);
 }
 
@@ -55,15 +60,167 @@
   line-height: 1;
 }
 
-/* Roter Punkt = "hier fehlt etwas" (keine E-Mail hinterlegt). */
-.avatar-dot {
-  position: absolute;
-  top: 0.3rem;
-  right: 0;
+.avatar-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-s);
+}
+
+/* Roter Punkt = "hier fehlt etwas" (keine oder eine unbestätigte E-Mail-Adresse). */
+.dot {
+  flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--critical);
+}
+
+.avatar-dot {
+  position: absolute;
+  top: 0.3rem;
+  right: 0;
+}
+
+/* ── Menü ──────────────────────────────────────────────────────────────────────
+   Dasselbe dunkle Glas wie Navigation und Blätter. Links bleibt ein Streifen der Seite frei: dort
+   tippt man es wieder zu. */
+.menu {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(20rem, 100dvw - 3.5rem);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  background: var(--glass-bg) rgb(14 15 17 / 0.72);
+  border: 0;
+  box-shadow:
+    inset 1px 0 0 var(--glass-edge),
+    -28px 0 60px -20px rgb(0 0 0 / 0.75);
+  color: var(--text);
+  /* Senkrecht rollt der Browser, waagerecht folgt es dem Finger (`dragMove`). */
+  touch-action: pan-y;
+  translate: var(--drag, 0px) 0;
+}
+
+.menu::backdrop {
+  background: rgb(6 7 8 / 0.6);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: calc(0.5rem + env(safe-area-inset-top, 0px)) max(0.5rem, env(safe-area-inset-right, 0px))
+    calc(0.75rem + env(safe-area-inset-bottom, 0px)) 0.5rem;
+}
+
+.who {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0 0 0.75rem 0.75rem;
+}
+
+.who-text {
+  min-width: 0;
+  padding-top: 0.45rem;
+}
+
+.who-name {
+  font-family: var(--font-display);
+  font-size: var(--t-xl);
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.who-mail {
+  margin-top: 0.15rem;
+  font-size: var(--t-sm);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.75rem;
+  background: none;
+  border: 0;
+  border-radius: var(--r-s);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.12s var(--ease-out);
+}
+
+.item > app-icon {
+  color: var(--muted);
+}
+
+.item:hover {
+  background: var(--surface2);
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.item.active {
+  background: var(--accent-subtle);
+  box-shadow: inset 2px 0 0 0 var(--accent);
+}
+
+.item.active > app-icon {
+  color: var(--accent);
+}
+
+.item-text {
+  min-width: 0;
+}
+
+.item-label {
+  display: block;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.item-sub {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--t-sm);
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* Am Handy unten, für den Daumen; dazwischen Luft gegen Fehltipps. */
+.logout {
+  flex: none;
+  margin-top: auto;
+  min-height: 3rem;
 }
 
 @media (min-width: 960px) {
@@ -89,5 +246,120 @@
   .avatar-dot {
     right: auto;
     left: 2.2rem;
+  }
+
+  .avatar-btn {
+    width: 100%;
+  }
+
+  /* Karte über dem Avatar, am Fuß der Seitenleiste. */
+  .menu {
+    inset: auto auto 4.25rem 0.75rem;
+    width: 19rem;
+    height: auto;
+    max-height: calc(100dvh - 5rem);
+    border-radius: 14px;
+    box-shadow:
+      inset 0 1px 0 var(--glass-edge),
+      0 28px 60px -20px rgb(0 0 0 / 0.75);
+    translate: none;
+  }
+
+  .menu::backdrop {
+    background: transparent;
+  }
+
+  .panel {
+    height: auto;
+    max-height: inherit;
+    padding: 0.5rem;
+  }
+
+  .shut {
+    display: none;
+  }
+
+  .item {
+    min-height: 3rem;
+    padding-block: 0.35rem;
+  }
+
+  .logout {
+    margin-top: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu {
+    transition: translate 0.15s var(--ease-out);
+  }
+
+  /* Unter dem Finger ohne Verzögerung. */
+  .menu[style*='--drag'] {
+    transition: none;
+  }
+
+  .menu[open] {
+    animation: menu-in 0.26s var(--ease-out);
+  }
+
+  .menu[open]::backdrop {
+    animation: backdrop-in 0.26s ease-out;
+  }
+
+  .menu.closing {
+    animation: menu-out 0.18s ease-in forwards;
+  }
+
+  .menu.closing::backdrop {
+    animation: backdrop-out 0.18s ease-in forwards;
+  }
+}
+
+@keyframes menu-in {
+  from {
+    translate: 100% 0;
+  }
+}
+
+@keyframes menu-out {
+  to {
+    translate: 100% 0;
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
+  .menu[open] {
+    animation: card-in 0.16s var(--ease-out);
+  }
+
+  .menu.closing {
+    animation: card-out 0.12s ease-in forwards;
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+@keyframes card-out {
+  to {
+    opacity: 0;
+    translate: 0 0.5rem;
   }
 }

@@ -1,7 +1,8 @@
 @let s = settings.value();
 
-<!-- Reihenfolge nach Gebrauch unterwegs: was man vor einer Fahrt umstellt, steht oben;
-     Konto und Einwilligungen, die man einmal setzt, unten. -->
+<!-- Nur, was man für eine Fahrt umstellt. Was man einmal festlegt (Klingel, Pausenschwelle,
+     Routendienst, Sitzpositionen, Strava, Wetter), liegt im Kudos-Konto; die Wege dorthin
+     stehen am Ende. -->
 <div class="scroll">
   <rc-sub-header title="Einstellungen" />
 
@@ -62,56 +63,6 @@
     </a>
   </div>
 
-  <div class="head">
-    <h3>Klingel</h3>
-    <button type="button" class="test" (click)="testBell()">Klingeln</button>
-  </div>
-  <div class="stack">
-    <fieldset class="form-row">
-      <legend>Klingeln</legend>
-      <div class="seg wrap">
-        @for (c of bellChoices; track c.value) {
-          <label [class.on]="s.bellSound === c.value">
-            <input
-              type="radio"
-              name="rc-bell-sound"
-              [value]="c.value"
-              [checked]="s.bellSound === c.value"
-              (click)="pickBell(c.value)"
-            />
-            {{ c.label }}
-          </label>
-        }
-      </div>
-    </fieldset>
-    <fieldset class="form-row">
-      <legend>Hupen und Spaß</legend>
-      <div class="seg wrap">
-        @for (c of funBellChoices; track c.value) {
-          <label [class.on]="s.bellSound === c.value">
-            <input
-              type="radio"
-              name="rc-bell-sound"
-              [value]="c.value"
-              [checked]="s.bellSound === c.value"
-              (click)="pickBell(c.value)"
-            />
-            {{ c.label }}
-          </label>
-        }
-      </div>
-      <p class="hint">{{ hintFor(allBells, s.bellSound) }} Antippen spielt ihn vor.</p>
-    </fieldset>
-    <label class="check-row">
-      In der Bedienleiste zeigen
-      <input type="checkbox" [formField]="form.bellButton" />
-    </label>
-    <p class="hint">
-      Auch auf der Karte und als Datenfeld. Mischt sich mit Musik; im Stummmodus des iPhones bleibt
-      sie still.
-    </p>
-  </div>
-
   <h3 class="section-title">Auto-Pause</h3>
   <div class="stack">
     <label class="check-row">
@@ -119,50 +70,10 @@
       <input type="checkbox" [formField]="form.autoPause" />
     </label>
     @if (s.autoPause) {
-      <div class="form-row">
-        <label for="set-ap">Pausieren unter</label>
-        <div class="stepper">
-          <button
-            type="button"
-            class="step"
-            aria-label="0,5 km/h weniger"
-            [disabled]="atLimit('autoPauseKmh', -1)"
-            (click)="step('autoPauseKmh', -1)"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
-          </button>
-          <span class="value">
-            <input
-              id="set-ap"
-              type="number"
-              inputmode="decimal"
-              [step]="autoPauseRange.step"
-              [formField]="form.autoPauseKmh"
-              aria-describedby="set-ap-hint"
-            />
-            <span class="unit" aria-hidden="true">km/h</span>
-          </span>
-          <button
-            type="button"
-            class="step"
-            aria-label="0,5 km/h mehr"
-            [disabled]="atLimit('autoPauseKmh', 1)"
-            (click)="step('autoPauseKmh', 1)"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg>
-          </button>
-        </div>
-        @for (error of form.autoPauseKmh().errors(); track error.kind) {
-          <span class="error">{{ error.message }}</span>
-        }
-        <span class="hint" id="set-ap-hint"
-          >Die Uhr läuft weiter, sobald du etwa 1 km/h schneller bist. Braucht GPS.</span
-        >
-      </div>
-      <label class="check-row">
-        Auch im Trainingsmodus
-        <input type="checkbox" [formField]="form.autoPauseInWorkout" />
-      </label>
+      <p class="hint">
+        Unter {{ autoPauseText() }} km/h. Die Uhr läuft weiter, sobald du etwa 1 km/h schneller
+        bist. Braucht GPS.
+      </p>
     }
   </div>
 
@@ -263,27 +174,9 @@
     }
   </div>
 
-  <h3 class="section-title">Routenplanung</h3>
-  <div class="stack">
-    <fieldset class="choice">
-      <legend>Routendienst</legend>
-      <div class="seg">
-        @for (c of providerChoices; track c.value) {
-          <label [class.on]="s.routingProvider === c.value">
-            <input
-              type="radio"
-              name="rc-provider"
-              [value]="c.value"
-              [checked]="s.routingProvider === c.value"
-              (change)="pick('routingProvider', c.value)"
-            />
-            {{ c.label }}
-          </label>
-        }
-      </div>
-      <p class="hint">{{ hintFor(providerChoices, s.routingProvider) }}</p>
-    </fieldset>
-    @if (s.routingProvider === 'brouter') {
+  @if (s.routingProvider === 'brouter') {
+    <h3 class="section-title">Routenplanung</h3>
+    <div class="stack">
       <fieldset class="choice">
         <legend>Profil</legend>
         <div class="seg">
@@ -302,8 +195,8 @@
         </div>
         <p class="hint">{{ hintFor(profileChoices, s.routingProfile) }}</p>
       </fieldset>
-    }
-  </div>
+    </div>
+  }
 
   <h3 class="section-title">Training</h3>
   <div class="stack">
@@ -314,8 +207,8 @@
           type="button"
           class="step"
           aria-label="5 Watt weniger"
-          [disabled]="atLimit('ftp', -1)"
-          (click)="step('ftp', -1)"
+          [disabled]="atLimit(-1)"
+          (click)="step(-1)"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
         </button>
@@ -334,8 +227,8 @@
           type="button"
           class="step"
           aria-label="5 Watt mehr"
-          [disabled]="atLimit('ftp', 1)"
-          (click)="step('ftp', 1)"
+          [disabled]="atLimit(1)"
+          (click)="step(1)"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg>
         </button>
@@ -358,40 +251,6 @@
       sitzt. Verglichen wird mit der Grundposition in derselben Richtung: so kürzt sich der Fehler
       des Wettermodells heraus. Die Positionstaste legst du als Datenfeld auf eine Seite.
     </p>
-    <div class="aero-list" role="group" aria-label="Sitzpositionen">
-      @for (row of aeroRows(); track row.key) {
-        <div class="aero-row" [class.off]="!row.enabled">
-          <label class="aero-use">
-            <input
-              type="checkbox"
-              [checked]="row.enabled"
-              [disabled]="row.base"
-              (change)="toggleAero(row.key)"
-            />
-            <span class="sr-only">{{ row.preset }} verwenden</span>
-          </label>
-          <input
-            type="text"
-            class="aero-name"
-            maxlength="20"
-            [value]="row.name"
-            [disabled]="!row.enabled"
-            [attr.aria-label]="'Name für ' + row.preset"
-            (change)="renameAero(row.key, $event)"
-          />
-          <label class="aero-base">
-            <input
-              type="radio"
-              name="aero-base"
-              [checked]="row.base"
-              [disabled]="!row.enabled"
-              (change)="setAeroBase(row.key)"
-            />
-            Grundposition
-          </label>
-        </div>
-      }
-    </div>
     @if (!hasAeroPage()) {
       <button type="button" class="btn" (click)="addAeroPage()">Datenseite „Aero“ anlegen</button>
     }
@@ -406,66 +265,23 @@
     </button>
     <p class="hint">
       Der Test wechselt die Positionen in Blöcken und sagt jeden Wechsel an. Flache Strecke,
-      gleichmäßig treten, zur Halbzeit umdrehen. Dein Gewicht trägst du im Kudos-Konto ein; für den
-      Vergleich zweier Positionen spielt es kaum eine Rolle.
+      gleichmäßig treten, zur Halbzeit umdrehen. Welche Positionen du fährst, legst du im
+      Kudos-Konto unter „Fahrer“ fest.
     </p>
   </div>
 
-  <h3 class="section-title">Konto und Daten</h3>
+  <h3 class="section-title">Im Kudos-Konto</h3>
   <div class="stack">
-    <div class="account">
-      <p class="state">
-        <span class="sense" [attr.data-state]="strava.canUpload() ? 'on' : 'off'"></span>
-        <span>
-          <strong>Strava</strong>
-          @if (strava.canUpload()) {
-            Hochladen erlaubt{{ strava.firstname() ? ' für ' + strava.firstname() : '' }}. Fahrten
-            erscheinen über Strava auch in Kudos Care.
-            @if (!strava.privateRoutes()) {
-              Nur öffentliche Routen sind sichtbar.
-            }
-          } @else {
-            Hochladen ist nicht erlaubt. Ohne diese Erlaubnis gehen keine Fahrten zu Strava, und
-            private Routen fehlen.
-          }
+    @for (link of accountLinks(); track link.name) {
+      <a class="link-row" [routerLink]="link.to">
+        <span class="text">
+          <span class="name">{{ link.name }}</span>
+          <span class="sub">{{ link.sub }}</span>
         </span>
-      </p>
-      @if (!strava.canUpload()) {
-        <button
-          type="button"
-          class="btn primary"
-          (click)="strava.grantUpload()"
-          [disabled]="strava.busy()"
-        >
-          {{ strava.busy() ? 'Weiter zu Strava …' : 'Hochladen bei Strava erlauben' }}
-        </button>
-      }
-    </div>
-
-    <div class="account">
-      <p class="state">
-        <span class="sense" [attr.data-state]="wind.consent() ? 'on' : 'off'"></span>
-        <span>
-          <strong>Wetterdaten</strong>
-          Für den Wind geht dein Standort, auf etwa 1 km gerundet, an den Wetterdienst Open-Meteo.
-          Dieselbe Erlaubnis gilt für das Wetter deiner Fahrten in Kudos Care.
-        </span>
-      </p>
-      @if (wind.consent()) {
-        <button type="button" class="btn" (click)="setWeatherConsent(false)" [disabled]="saving()">
-          Wetterdaten nicht mehr erlauben
-        </button>
-      } @else {
-        <button
-          type="button"
-          class="btn primary"
-          (click)="setWeatherConsent(true)"
-          [disabled]="saving()"
-        >
-          Wetterdaten erlauben
-        </button>
-      }
-    </div>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+      </a>
+    }
+    <p class="hint">Braucht Internet. Eine laufende Aufnahme bleibt dabei erhalten.</p>
   </div>
 
   <h3 class="section-title">Gut zu wissen</h3>

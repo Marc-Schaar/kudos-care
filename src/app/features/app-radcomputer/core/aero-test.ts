@@ -55,7 +55,9 @@ export class AeroTest {
   /** `false`, wenn der Test nicht losgeht. */
   start(): boolean {
     if (this.aero.locked()) {
-      this.toasts.show('Der Positionstest gehört zu Kudos Pro. Mehr unter Konto → Kudos Pro.');
+      this.toasts.show(
+        'Der Positionstest gehört zu Kudos Pro. Mehr im Benutzermenü unter Kudos Pro.',
+      );
       return false;
     }
     const positions = this.aero.positions();

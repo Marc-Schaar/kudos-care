@@ -1,0 +1,134 @@
+@if (user(); as u) {
+  <div class="g-page account">
+    <h1 class="g-title">Fahrer</h1>
+
+    <section class="g-section">
+      <h2 class="group">Leistung</h2>
+      <div class="g-card g-rows">
+        @if (editingWeight()) {
+          <form class="g-form pad" (ngSubmit)="saveWeight()">
+            <div class="g-field">
+              <label class="g-label" for="acc-weight">Dein Gewicht (kg)</label>
+              <input
+                id="acc-weight"
+                class="g-input"
+                name="weight"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="z. B. 74,5"
+                [(ngModel)]="weightDraft"
+              />
+            </div>
+            <p class="g-hint">
+              Freiwillig. Fahrer und Rad zusammen sind die Masse, mit der die Aero-Auswertung
+              rechnet. Für den Vergleich zweier Sitzpositionen kürzt es sich fast heraus, für den
+              absoluten Luftwiderstand und am Berg zählt es. Bleibt in Kudos Care, geht an niemanden
+              weiter.
+            </p>
+            <div class="g-actions">
+              <button type="button" class="g-btn" (click)="editingWeight.set(false)">
+                Abbrechen
+              </button>
+              <button type="submit" class="g-btn primary" [disabled]="settings.saving()">
+                Speichern
+              </button>
+            </div>
+          </form>
+        } @else {
+          <div class="g-row">
+            <div class="g-row-main">
+              <span class="g-row-title">
+                {{
+                  u.rider_weight_kg != null
+                    ? weightText(u.rider_weight_kg) + ' kg'
+                    : 'Kein Gewicht eingetragen'
+                }}
+              </span>
+              <span class="g-row-sub">
+                @if (u.rider_weight_kg != null) {
+                  Für die Aero-Auswertung deiner Fahrten.
+                } @else {
+                  Die Aero-Auswertung rechnet dann mit 75 kg.
+                }
+              </span>
+            </div>
+            <button type="button" class="g-link-btn" (click)="startEditingWeight()">
+              {{ u.rider_weight_kg != null ? 'Ändern' : 'Eintragen' }}
+            </button>
+          </div>
+          @if (u.rider_weight_kg != null) {
+            <div class="g-row">
+              <span class="g-row-main g-row-sub">Lieber ohne Gewicht?</span>
+              <button
+                type="button"
+                class="g-link-btn"
+                [disabled]="settings.saving()"
+                (click)="clearWeight()"
+              >
+                Löschen
+              </button>
+            </div>
+          }
+        }
+        <label class="g-row">
+          <span class="g-row-main">
+            <span class="g-row-title">FTP in Watt</span>
+            <span class="g-row-sub">Damit rechnen die Trainings im Radcomputer.</span>
+          </span>
+          <input
+            class="g-input g-num"
+            type="number"
+            inputmode="numeric"
+            [min]="ftpRange.min"
+            [max]="ftpRange.max"
+            [disabled]="!radcomputer.ready()"
+            [value]="radcomputer.ftp()"
+            (change)="setFtp($event)"
+          />
+        </label>
+      </div>
+    </section>
+
+    <section class="g-section">
+      <h2 class="group">Sitzpositionen</h2>
+      <p class="g-hint">
+        Zwischen diesen wechselst du mit der Positionstaste im Radcomputer. Die Aero-Auswertung
+        vergleicht jede mit der Grundposition.
+      </p>
+      <div class="g-card g-rows">
+        @for (row of positions(); track row.key) {
+          <div class="g-row position" role="group" [attr.aria-label]="row.preset">
+            <label class="use">
+              <input
+                type="checkbox"
+                [checked]="row.enabled"
+                [disabled]="row.base || !radcomputer.ready()"
+                (change)="togglePosition(row.key)"
+              />
+              <span class="sr-only">{{ row.preset }} verwenden</span>
+            </label>
+            <input
+              class="g-input"
+              type="text"
+              maxlength="20"
+              [value]="row.name"
+              [disabled]="!row.enabled || !radcomputer.ready()"
+              [attr.aria-label]="'Name für ' + row.preset"
+              (change)="renamePosition(row.key, $event)"
+            />
+            <label class="base">
+              <input
+                type="radio"
+                name="position-base"
+                [checked]="row.base"
+                [disabled]="!row.enabled || !radcomputer.ready()"
+                (change)="setBase(row.key)"
+              />
+              Grundposition
+            </label>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+}

@@ -4,7 +4,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { SKIP_ERROR_TOAST } from '../../../core/interceptors/error-interceptor/error-interceptor';
 import { RideCreated, StravaService } from '../../../shared/services/strava-service/strava-service';
-import { effectivePositions } from './aero';
+import { effectivePositions } from './positions';
 import { PositionMark, RideRecorder } from './ride-recorder';
 import { SettingsStore } from './settings-store';
 import { RideProfileKey } from './ride-profiles';

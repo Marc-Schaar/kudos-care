@@ -15,6 +15,12 @@
   margin-top: 1.5rem;
 }
 
+/* Kurze Zahl oder Auswahl rechts in der Zeile. */
+.g-row .g-input {
+  flex: none;
+  width: auto;
+}
+
 .pad {
   padding: 1rem 0.9rem;
 }
@@ -35,8 +41,7 @@
 }
 
 .g-row .g-link-btn,
-.g-row .g-btn,
-.g-row .g-toggle {
+.g-row .g-btn {
   flex: none;
 }
 

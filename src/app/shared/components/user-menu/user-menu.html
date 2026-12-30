@@ -1,13 +1,16 @@
 @if (user(); as currentUser) {
-  <div class="user-menu">
-    <a
+  <!-- Auf jeder Seite, zu der das Menü führt, ist auch sein Knopf hervorgehoben. -->
+  <div class="user-menu" routerLinkActive="in-account">
+    <button
+      type="button"
       class="avatar-btn"
-      [routerLink]="nav.to.account()"
-      routerLinkActive="open"
-      [attr.aria-label]="attention() ? 'Konto, etwas ist zu erledigen' : 'Konto'"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="open()"
+      [attr.aria-label]="attention() ? 'Benutzermenü, etwas ist zu erledigen' : 'Benutzermenü'"
+      (click)="show()"
     >
       <span class="avatar-circle">
-        @if (currentUser.firstname?.trim()) {
+        @if (initial()) {
           <span class="avatar-initial">{{ initial() }}</span>
         } @else {
           <app-icon name="user" [size]="18" />
@@ -15,8 +18,65 @@
       </span>
       <span class="avatar-name">{{ currentUser.firstname?.trim() || 'Konto' }}</span>
       @if (attention()) {
-        <span class="avatar-dot" aria-hidden="true"></span>
+        <span class="dot avatar-dot" aria-hidden="true"></span>
       }
-    </a>
+    </button>
+
+    <dialog
+      #dialog
+      class="menu g-dark g-photo"
+      aria-label="Benutzermenü"
+      [class.closing]="closing()"
+      (cancel)="onCancel($event)"
+      (close)="onClosed()"
+      (click)="onDialogClick($event)"
+      (pointerdown)="dragStart($event)"
+      (pointermove)="dragMove($event)"
+      (pointerup)="dragEnd(true)"
+      (pointercancel)="dragEnd(false)"
+    >
+      <div class="panel">
+        <header class="who">
+          <div class="who-text">
+            <p class="who-name">{{ currentUser.firstname?.trim() || 'Dein Konto' }}</p>
+            @if (currentUser.email) {
+              <p class="who-mail">{{ currentUser.email }}</p>
+            }
+          </div>
+          <button type="button" class="g-icon-btn shut" aria-label="Schließen" (click)="close()">
+            <app-icon name="x" />
+          </button>
+        </header>
+
+        <nav class="items" aria-label="Konto und Einstellungen">
+          @for (item of items(); track item.label) {
+            <a
+              class="item"
+              [routerLink]="item.to"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="{ exact: true }"
+              (click)="close()"
+            >
+              <app-icon [name]="item.icon" [size]="20" />
+              <span class="item-text">
+                <span class="item-label">{{ item.label }}</span>
+                <span class="item-sub">
+                  @if (item.attention) {
+                    <span class="dot" aria-hidden="true"></span>
+                  }
+                  {{ item.sub }}
+                </span>
+              </span>
+            </a>
+          }
+        </nav>
+
+        <button type="button" class="item logout" (click)="logout()">
+          <app-icon name="log-out" [size]="20" />
+          <span class="item-label">Abmelden</span>
+        </button>
+      </div>
+    </dialog>
   </div>
 }

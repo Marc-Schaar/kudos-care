@@ -1,0 +1,46 @@
+.position {
+  flex-wrap: wrap;
+  cursor: default;
+}
+
+/* Der Name nimmt, was neben den beiden Marken bleibt. */
+.position .g-input {
+  flex: 1 1 8rem;
+  width: 8rem;
+  min-width: 0;
+}
+
+.position .g-input:disabled {
+  opacity: 0.5;
+}
+
+.use,
+.base {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.use {
+  justify-content: center;
+  width: 2.75rem;
+  margin-left: -0.75rem;
+}
+
+.base {
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+
+.use input,
+.base input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--accent);
+}
+
+.g-section > .g-hint {
+  margin-bottom: 0.5rem;
+}

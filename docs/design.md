@@ -190,6 +190,7 @@ Aktionen sind `<button type="button">`, Wege sind `<a [routerLink]>`. Nie ein `d
 | `app-bike-closeup` | `type`, `brakes`, `at` | Ausschnitt des Rads an einer Baugruppe |
 | `app-status-lamps` | `statuses`, `labels` | eine Lampe je Teil und Pflege; mit `labels` stehen die Zahlen darunter |
 | `app-confirm-action` | `label`, `confirmLabel`, `busy`, `(confirmed)` | Löschen und anderes ohne Zurück. Die Folgen stehen als Inhalt darin |
+| `app-setting-switch` | `label`, `on`, `disabled`, `(toggled)` | eine Einstellung zum An- und Ausschalten; die Erklärung steht als Inhalt darin |
 | `app-skeleton` | `variant` (`block`, `row`, `bar`), `count`, `height`, `width` | Laden, in der Form dessen, was kommt |
 | `app-icon` | `name`, `size`, `stroke` | jedes Icon. Neue aus Lucide nach `icons.ts` |
 | `app-due-row` | `item`, `note`, `bikeName`, `limitLabel`, `(opened)`, `(acted)` | eine fällige Sache mit ihrem Knopf, nur über `app-todo-list` |
@@ -414,7 +415,8 @@ Fachwörter, die am Rad üblich sind, bleiben: Kassette, Umwerfer, Tubeless.
 
 Bewegung beantwortet eine Handlung oder zeigt, wohin etwas gegangen ist. Vorhanden sind das kurze
 Einblenden der Seite, das Wachsen des Limettenschilds beim Überfahren, das Hinübergleiten beim
-Laufradwechsel (`.g-cross-*`) und der Kameraschwenk nach dem Anmelden (`camera-pan`). Mehr braucht es selten. Dauer 0,1 bis 0,25 s mit `--ease-out`, immer in
+Laufradwechsel (`.g-cross-*`), das Hereingleiten des Benutzermenüs und der Kameraschwenk nach dem
+Anmelden (`camera-pan`). Mehr braucht es selten. Dauer 0,1 bis 0,25 s mit `--ease-out`, immer in
 `@media (prefers-reduced-motion: no-preference)`. Nichts blinkt oder pulsiert dauerhaft,
 auch der Regen auf der Bühne steht wie auf einem Foto.
 
@@ -444,7 +446,7 @@ auch der Regen auf der Bühne steht wie auf einem Foto.
 
 Nicht als Vorbild nehmen. Wer die Datei ohnehin umbaut, räumt sie mit auf.
 
-- Kleine Etiketten in Versalien: `account-page.css`, `aero-card.css`, `legal-page.css`.
+- Kleine Etiketten in Versalien: `account.css`, `aero-card.css`, `legal-page.css`.
 - Die Anmeldung hat eigene Knöpfe und Felder statt `g-*`.
 
 ## 16. Neues Feature: so vorgehen

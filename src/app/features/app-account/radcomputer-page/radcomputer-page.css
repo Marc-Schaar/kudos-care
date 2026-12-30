@@ -1,0 +1,14 @@
+/* Am Handy steht die Auswahl mit ihrer Probe unter dem Namen. */
+@media (max-width: 479px) {
+  .bell {
+    flex-wrap: wrap;
+  }
+
+  .bell .g-row-main {
+    flex-basis: 100%;
+  }
+
+  .g-row.bell .g-input {
+    flex: 1;
+  }
+}

@@ -40,8 +40,16 @@ export class NavigationService {
     forgotPassword: (): RouteCommands => ['/app/login', 'passwort-vergessen'],
     dashboard: (): RouteCommands => ['/app/dashboard'],
 
-    /** Konto: Anmeldung, Strava-Verbindung, Einwilligungen, Benachrichtigungen. */
+    /** Konto: Anmeldung, Mails, Konto löschen. Die übrigen Einstellungen liegen darunter. */
     account: (): RouteCommands => ['/app/konto'],
+    /** Gewicht, FTP, Sitzpositionen. */
+    riderSettings: (): RouteCommands => ['/app/konto', 'fahrer'],
+    /** Was man am Radcomputer einmal festlegt: Klingel, Pausenschwelle, Routendienst. */
+    radcomputerSettings: (): RouteCommands => ['/app/konto', 'radcomputer'],
+    /** Strava verbinden, hochladen, trennen. */
+    stravaSettings: (): RouteCommands => ['/app/konto', 'strava'],
+    /** Einwilligungen und Datenexport. */
+    dataSettings: (): RouteCommands => ['/app/konto', 'daten'],
     /** Kudos Pro: was es bringt, Preis, Abo verwalten. */
     pro: (): RouteCommands => ['/app/pro'],
 

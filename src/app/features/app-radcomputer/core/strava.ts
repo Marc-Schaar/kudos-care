@@ -120,7 +120,7 @@ export class Strava {
       if (err.status === 0) return 'Keine Verbindung zu Kudos Care. Netz prüfen.';
       if (body?.code === 'scope_missing') {
         this.check();
-        return 'Upload noch nicht freigeschaltet. Unter Einstellungen bei Strava freigeben.';
+        return 'Upload noch nicht freigeschaltet. Unter Konto → Strava freigeben.';
       }
       if (err.status === 401 || err.status === 403)
         return body?.detail ?? 'Bitte bei Kudos Care neu anmelden.';
