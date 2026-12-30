@@ -2,6 +2,8 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IS_NATIVE_APP } from '../../core/native/native';
+import { Landscape } from '../../shared/components/landscape/landscape';
+import { Stage } from '../../shared/components/stage/stage';
 import { NotificationService } from '../../shared/services/notification-service/notification-service';
 import { BillingService, ProPlan } from '../../shared/services/billing-service/billing-service';
 import { StravaService } from '../../shared/services/strava-service/strava-service';
@@ -40,7 +42,7 @@ const POLL_MS = 3000;
  */
 @Component({
   selector: 'app-pro-page',
-  imports: [DatePipe, DecimalPipe, WearImpact],
+  imports: [DatePipe, DecimalPipe, Landscape, Stage, WearImpact],
   templateUrl: './pro-page.html',
   styleUrl: './pro-page.css',
 })

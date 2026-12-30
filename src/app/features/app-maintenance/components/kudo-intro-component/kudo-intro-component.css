@@ -180,40 +180,6 @@
   border-left: 2px solid var(--critical);
 }
 
-.btn-cancel,
-.btn-save {
-  font-family: var(--font-text);
-  font-size: var(--t-xs);
-  padding: 0.5rem 1.25rem;
-  cursor: pointer;
-  border: 1px solid var(--border);
-  transition:
-    color 0.12s var(--ease-out),
-    border-color 0.12s var(--ease-out);
-  white-space: nowrap;
-}
-.btn-cancel {
-  background: none;
-  color: var(--muted);
-}
-.btn-cancel:hover {
-  border-color: var(--muted);
-  color: var(--text);
-}
-.btn-save {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--bg);
-  font-weight: 600;
-}
-.btn-save:hover:not(:disabled) {
-  opacity: 0.85;
-}
-.btn-save:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
 .kudo-building {
   display: flex;
   flex-direction: column;

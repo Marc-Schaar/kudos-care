@@ -2,8 +2,17 @@
   max-width: 36rem;
 }
 
+.stage {
+  --ground: 1.5rem;
+  padding-bottom: 2.5rem;
+}
+
 .tabs {
-  margin: 1.25rem 0;
+  margin-top: 1.25rem;
+}
+
+.form {
+  margin-top: 1.75rem;
 }
 
 .drop {
@@ -64,16 +73,18 @@
   align-items: center;
   justify-content: center;
   padding: 0 0.6rem;
-  border: 1px solid var(--border);
-  border-radius: var(--r-m);
-  font-weight: 500;
+  background: var(--btn-bg);
+  border: 1px solid var(--card-edge);
+  border-radius: var(--r-s);
+  font: 600 1.0625rem / 1.1 var(--font-display);
   text-align: center;
   cursor: pointer;
 }
+/* Gewählt sieht überall gleich aus: der Leuchtstreifen wie am Umschalter. */
 .plate.on {
-  border-color: var(--accent);
-  background: var(--accent-subtle);
-  color: var(--accent);
+  border-color: var(--btn-line);
+  background: linear-gradient(to top, var(--strip-shine), transparent 85%);
+  box-shadow: inset 0 -3px 0 var(--accent);
 }
 .plate:focus-within {
   outline: 2px solid var(--accent);
@@ -85,41 +96,6 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 0.9rem;
-}
-
-/* AN/AUS wie auf der Konto-Seite: Form und Wort, nicht nur Farbe. */
-.toggle {
-  flex: none;
-  min-width: 3rem;
-  min-height: 2.75rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 0.6rem;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  font-family: var(--font-data);
-  font-size: var(--t-xs);
-  color: var(--muted);
-}
-.toggle::before {
-  content: '';
-  width: 0.55rem;
-  height: 0.55rem;
-  margin-right: 0.4rem;
-  border-radius: 50%;
-  border: 1.5px solid currentColor;
-}
-.toggle.on {
-  color: var(--accent);
-}
-.toggle.on::before {
-  background: currentColor;
-}
-.toggle:disabled {
-  opacity: 0.45;
-  cursor: default;
 }
 
 .error {

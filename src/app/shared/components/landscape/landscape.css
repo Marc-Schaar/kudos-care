@@ -1,0 +1,88 @@
+/* Dieselben Ebenen wie auf der Landing-Page (landing-scene/landscape-lines.ts): `--top` und
+   `--bottom` in Bildpunkten über der Fahrbahnkante. */
+
+:host {
+  --edge-y: var(--ground, 5rem);
+  /* Wie auf der Landing-Page. */
+  --px: var(--land, 0.46px);
+
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+}
+
+.sky {
+  position: absolute;
+  inset: 0 0 var(--edge-y);
+  background: linear-gradient(#12141a, #4a5261);
+}
+
+/* Zwischen den Ebenen steht Dunst, sonst verschwimmen die Hügel zu einer Fläche. */
+.land {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--edge-y) + var(--bottom) * var(--px));
+  height: calc((var(--top) - var(--bottom)) * var(--px));
+  background:
+    linear-gradient(to top, rgb(126 138 156 / var(--haze, 0)), transparent 85%),
+    var(--image) 0 0 / calc(2328 * var(--px)) 100% repeat-x;
+}
+
+.far {
+  --top: 900;
+  --bottom: 280;
+  --haze: 0.5;
+  --image: url('/landing/land-far.webp');
+}
+
+.wood {
+  --top: 490;
+  --bottom: 70;
+  --haze: 0.3;
+  --image: url('/landing/land-wood.webp');
+}
+
+.trees {
+  --top: 310;
+  --bottom: 0;
+  --image: url('/landing/land-trees.webp');
+}
+
+.road {
+  --top: 109;
+  --bottom: -234;
+  --image: url('/landing/land-road.webp');
+}
+
+@media (max-width: 760px) {
+  .far {
+    --image: url('/landing/land-far-m.webp');
+  }
+
+  .wood {
+    --image: url('/landing/land-wood-m.webp');
+  }
+
+  .trees {
+    --image: url('/landing/land-trees-m.webp');
+  }
+
+  .road {
+    --image: url('/landing/land-road-m.webp');
+  }
+}
+
+.rain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rain path {
+  fill: none;
+  stroke: rgb(205 216 232 / 0.34);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}

@@ -13,13 +13,25 @@
   line-height: 1.45;
 }
 
+.counts {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .parts.top {
   gap: 0;
-  margin-top: 0.5rem;
+  margin-top: 0.75rem;
 }
 
 .parts.top .part {
-  padding: 0.6rem 0;
+  align-items: center;
+  padding: 0.7rem 0;
+}
+
+.parts.top .part-name {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 600;
 }
 
 .parts.top .part + .part {
@@ -27,6 +39,7 @@
 }
 
 .parts.top .part-share {
+  font-size: 1.75rem;
   color: var(--text);
 }
 
@@ -69,7 +82,8 @@
 }
 
 .area-name {
-  font-size: var(--t-md);
+  font-family: var(--font-display);
+  font-size: var(--t-lg);
   font-weight: 600;
   line-height: 1.3;
 }
@@ -82,6 +96,12 @@
 
 .area-extra.none {
   color: var(--muted);
+}
+
+/* Aus Lampen wie das Verschleiß-Lineal. */
+.base,
+.extra {
+  mask-image: repeating-linear-gradient(90deg, #000 0 10px, transparent 0 12px);
 }
 
 .bar {
@@ -106,7 +126,6 @@
   flex: none;
   width: var(--base);
   background: color-mix(in srgb, var(--border-strong) 45%, transparent);
-  border-radius: 2px 0 0 2px;
 }
 
 /* Schraffiert statt flächig: der Aufschlag ist gerechnet, nicht gefahren. */
@@ -115,7 +134,6 @@
   flex: none;
   background: repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, transparent 1.5px 5px);
   box-shadow: inset 0 0 0 1px var(--hatch);
-  border-radius: 0 2px 2px 0;
   transform-origin: left center;
 }
 
@@ -174,7 +192,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: 1rem;
   font-size: var(--t-sm);
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .part-name {

@@ -1,13 +1,27 @@
-<div class="g-page">
-  <a class="g-back" [routerLink]="nav.to.workshop(g.bikeId())">
-    <app-icon name="chevron-left" [size]="16" />
-    Werkstatt
-  </a>
-  <header class="head">
-    <h1 class="g-title">Keller</h1>
-    <p class="g-lead">Alles, was gerade nicht am Rad ist. Hier sammelt nichts Kilometer.</p>
-  </header>
+<app-stage class="stage" scene="wall">
+  @if (g.board().keller.length > 0) {
+    <app-spare-wheels class="wheels bare" />
+  }
+  <div class="g-page on-stage">
+    <a class="g-back" [routerLink]="nav.to.workshop(g.bikeId())">
+      <app-icon name="chevron-left" [size]="16" />
+      Werkstatt
+    </a>
+    <header class="head">
+      <h1 class="g-stage-title">Keller</h1>
+      @if (g.garage() && isEmpty()) {
+        <p class="g-lead">
+          Hier liegt noch nichts. Teile, die du abnimmst, landen hier; einen zweiten Laufradsatz
+          legst du unter <a [routerLink]="nav.to.wheels(g.bikeId())">Laufräder</a> an.
+        </p>
+      } @else {
+        <p class="g-lead">Alles, was gerade nicht am Rad ist. Hier sammelt nichts Kilometer.</p>
+      }
+    </header>
+  </div>
+</app-stage>
 
+<div class="g-page below-stage">
   @if (g.failed(); as reason) {
     <app-load-error
       class="first"
@@ -21,14 +35,6 @@
   }
 
   @if (g.garage()) {
-    @if (isEmpty()) {
-      <p class="g-empty first">
-        Der Keller ist leer. Teile, die du abnimmst, landen hier, ein zweiter Laufradsatz auch,
-        sobald du ihn unter
-        <a [routerLink]="nav.to.wheels(g.bikeId())">Laufräder</a> anlegst.
-      </p>
-    }
-
     <!-- Sätze, die aufs Aufziehen warten -->
     @if (g.board().keller.length > 0) {
       <section class="g-section">

@@ -1,20 +1,24 @@
-<div class="g-page pro">
-  <header class="head">
-    <div>
-      <h1 class="g-title">Kudos Pro</h1>
-      <p class="g-lead">
-        Eine Beispielfahrt: {{ rideKm }} km, ab km {{ rainFromKm }} Regen. An vier Stellen rechnet
-        Pro für dich mit.
-      </p>
-    </div>
-    @if (showPrices()) {
-      <p class="head-price">
-        <span class="amount">{{ prices.yearly.price }}</span> im Jahr
-        <span class="g-hint">oder {{ prices.monthly.price }} im Monat</span>
-      </p>
-    }
-  </header>
+<app-stage class="stage" scene="road" [wet]="true">
+  <div class="g-page on-stage">
+    <header class="head">
+      <div>
+        <h1 class="g-stage-title">Kudos Pro</h1>
+        <p class="g-lead">
+          Eine Beispielfahrt: {{ rideKm }} km, ab km {{ rainFromKm }} Regen. An vier Stellen rechnet
+          Pro für dich mit.
+        </p>
+      </div>
+      @if (showPrices()) {
+        <p class="head-price">
+          <span class="g-figure">{{ prices.yearly.price }} <small>im Jahr</small></span>
+          <span class="g-sub">oder {{ prices.monthly.price }} im Monat</span>
+        </p>
+      }
+    </header>
+  </div>
+</app-stage>
 
+<div class="g-page below-stage pro">
   @if (waitingForPayment()) {
     <p class="g-hint notice">Danke! Die Zahlung wird bestätigt, das dauert ein paar Sekunden …</p>
   }
@@ -205,7 +209,8 @@
 
   <div class="end" [class.single]="entitlement()?.source === 'web'">
     @if (entitlement()?.source !== 'web') {
-      <section class="g-paper offer" aria-labelledby="offer-title">
+      <section class="offer g-dark g-photo" aria-labelledby="offer-title">
+        <app-landscape class="view" [wet]="true" />
         <h2 class="g-section-title" id="offer-title">
           {{ entitlement() ? 'Danach weiter mit Pro' : 'Pro holen' }}
         </h2>
@@ -214,7 +219,7 @@
             @for (plan of plans; track plan) {
               <li class="plan">
                 <span class="plan-name">{{ prices[plan].label }}</span>
-                <span class="amount">{{ prices[plan].price }}</span>
+                <span class="g-figure">{{ prices[plan].price }}</span>
                 <span class="g-hint">{{ prices[plan].hint }}</span>
                 @if (status()?.checkout?.available) {
                   <button

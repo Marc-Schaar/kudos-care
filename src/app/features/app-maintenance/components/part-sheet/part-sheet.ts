@@ -51,7 +51,7 @@ type DayStep = 'mount' | 'unmount' | 'retire';
 type View = 'main' | 'edit' | 'replace' | 'check' | 'move' | 'delete' | DayStep;
 
 /**
- * Wo das Blatt aufgeht: beim Teil, gleich beim Prüfen ("Prüfen" auf dem Zettel) oder beim Umziehen
+ * Wo das Blatt aufgeht: beim Teil, gleich beim Prüfen ("Prüfen" auf der Tafel) oder beim Umziehen
  * ("Platz wählen" im Keller).
  */
 export type PartSheetStart = 'main' | 'check' | 'move';

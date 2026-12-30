@@ -182,6 +182,21 @@ export function anchorFor(
   }
 }
 
+/**
+ * Dieselbe Stelle für eine Nahaufnahme: beim Laufrad die Nabe statt der Reifenkante, beim Rahmen
+ * dessen Mitte.
+ */
+export function closeupFor(
+  category: string,
+  position: MountPosition,
+  type: BikeType,
+  brakes?: BikeBrakes,
+): Point | null {
+  if (category === 'wheels') return position === 'front' ? FRONT_HUB : REAR_HUB;
+  if (category === 'frame') return midpoint(LANDMARKS[type].seat, LANDMARKS[type].headBottom);
+  return anchorFor(category, position, type, brakes);
+}
+
 // ── Die zwei Fassungen der Zeichnung ─────────────────────────────────────────
 
 /** Breit: das Rad in der Mitte, die Beschriftung links und rechts daneben. */

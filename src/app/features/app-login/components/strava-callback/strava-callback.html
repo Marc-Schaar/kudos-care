@@ -1,4 +1,5 @@
-<div class="auth-page">
+<div class="auth-page g-dark g-photo">
+  <app-workshop class="auth-room" />
   <div class="auth-card">
     <div class="header-eyebrow">Kudos Care</div>
 
@@ -9,14 +10,12 @@
         <p class="auth-sub">Wir verbinden dich mit Strava …</p>
       }
       @case ('error') {
-        <div class="alert-banner critical">
-          <span class="alert-icon">⚠</span>
-          <span>{{ errorMessage }}</span>
-        </div>
-        <button (click)="retry()" class="retry-btn" type="button">Zurück</button>
+        <h1 class="auth-title">Das hat nicht geklappt</h1>
+        <p class="lead" role="alert">{{ errorMessage }}</p>
+        <button (click)="retry()" class="btn" type="button">Zurück</button>
       }
       @case ('success') {
-        <div class="status-icon status-ok">✓</div>
+        <div class="status-icon" aria-hidden="true">✓</div>
         <h1 class="auth-title">Das hat geklappt</h1>
         <p class="auth-sub">
           {{

@@ -6,6 +6,7 @@ import { provideRouter, Router } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { BikeList } from '../../../features/app-maintenance/models/maintenance.models';
 import { BikeService } from '../../../features/app-maintenance/services/bike-service/bike-service';
+import { StageState } from '../stage/stage-state';
 import { MainNav } from './main-nav';
 
 @Component({ template: '' })
@@ -32,6 +33,8 @@ describe('MainNav', () => {
     return {
       labels: items.map((item) => item.textContent!.trim()),
       bikes: items.find((item) => item.textContent!.includes('Räder'))!,
+      header: (fixture.nativeElement as HTMLElement).querySelector('header')!,
+      refresh: () => fixture.detectChanges(),
       active: () =>
         items.filter((i) => i.getAttribute('aria-current')).map((i) => i.textContent!.trim()),
     };
@@ -59,5 +62,16 @@ describe('MainNav', () => {
     ]);
     TestBed.resetTestingModule();
     expect((await open('/app/activity/9', [bike(4)])).active()).toEqual(['Fahrten']);
+  });
+
+  it('legt die Kopfzeile ins Bild, solange eine Bühne steht', async () => {
+    const nav = await open('/app/dashboard', []);
+    expect(nav.header.classList).not.toContain('g-dark');
+    const leave = TestBed.inject(StageState).enter();
+    nav.refresh();
+    expect(nav.header.classList).toContain('g-dark');
+    leave();
+    nav.refresh();
+    expect(nav.header.classList).not.toContain('g-dark');
   });
 });

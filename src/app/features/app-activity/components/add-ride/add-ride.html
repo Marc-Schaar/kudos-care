@@ -1,20 +1,24 @@
-<div class="g-page add">
-  <a class="g-back" [routerLink]="nav.to.activities()">
-    <app-icon name="chevron-left" [size]="16" />
-    Alle Fahrten
-  </a>
-  <h1 class="g-title">Fahrt hinzufügen</h1>
+<app-stage class="stage" scene="road">
+  <div class="g-page on-stage add">
+    <a class="g-back" [routerLink]="nav.to.activities()">
+      <app-icon name="chevron-left" [size]="16" />
+      Alle Fahrten
+    </a>
+    <h1 class="g-stage-title">Fahrt hinzufügen</h1>
 
-  <div class="g-seg tabs" role="group" aria-label="Art der Erfassung">
-    <button type="button" [attr.aria-pressed]="tab() === 'file'" (click)="setTab('file')">
-      Datei
-    </button>
-    <button type="button" [attr.aria-pressed]="tab() === 'manual'" (click)="setTab('manual')">
-      Von Hand
-    </button>
+    <div class="g-seg tabs" role="group" aria-label="Art der Erfassung">
+      <button type="button" [attr.aria-pressed]="tab() === 'file'" (click)="setTab('file')">
+        Datei
+      </button>
+      <button type="button" [attr.aria-pressed]="tab() === 'manual'" (click)="setTab('manual')">
+        Von Hand
+      </button>
+    </div>
   </div>
+</app-stage>
 
-  <form class="g-form" (ngSubmit)="save()">
+<div class="g-page below-stage add">
+  <form class="g-form form" (ngSubmit)="save()">
     @if (tab() === 'file') {
       <label class="drop g-card" for="ride-file">
         <app-icon name="file" [size]="26" />
@@ -131,7 +135,7 @@
         </div>
         <button
           type="button"
-          class="toggle"
+          class="g-toggle"
           role="switch"
           [attr.aria-checked]="uploadToStrava()"
           [class.on]="uploadToStrava()"

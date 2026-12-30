@@ -79,7 +79,7 @@ describe('CameraPan', () => {
     expect(walls()).toBe(0);
   });
 
-  describe('zurück', () => {
+  describe('zurück und in die App', () => {
     /** Die Anmeldeseite steht im Outlet, wie in der App-Shell. */
     async function atLogin() {
       Object.assign(window, { matchMedia: () => ({ matches: false }), scrollTo: () => undefined });
@@ -132,6 +132,27 @@ describe('CameraPan', () => {
     it('stellt die Anmeldung zurück, wenn der Seitenwechsel scheitert', async () => {
       const { shell } = await atLogin();
       await pan.back([], () => Promise.resolve(false));
+      expect(shell.querySelector('.login')).not.toBeNull();
+      expect(turningAway()).toBeNull();
+      expect(pan.running()).toBe(false);
+    });
+
+    it('lässt nach der Anmeldung nichts zurück, auch ohne Bühne auf der ersten Seite', async () => {
+      const { go, stage } = await atLogin();
+      const done = pan.intoApp(() => go('/'));
+      await vi.advanceTimersByTimeAsync(100);
+      expect(turningAway()).not.toBeNull();
+      expect(pan.running()).toBe(true);
+      await vi.advanceTimersByTimeAsync(2000);
+      await done;
+      expect(stage()).not.toBeNull();
+      expect(document.querySelector('.login')).toBeNull();
+      expect(pan.running()).toBe(false);
+    });
+
+    it('stellt die Anmeldung zurück, wenn die App nicht aufgeht', async () => {
+      const { shell } = await atLogin();
+      await pan.intoApp(() => Promise.resolve(false));
       expect(shell.querySelector('.login')).not.toBeNull();
       expect(turningAway()).toBeNull();
       expect(pan.running()).toBe(false);

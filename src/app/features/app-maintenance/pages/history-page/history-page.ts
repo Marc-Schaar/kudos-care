@@ -7,6 +7,7 @@ import { Icon } from '../../../../shared/components/icon/icon';
 import { IconName } from '../../../../shared/components/icon/icons';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
+import { Stage } from '../../../../shared/components/stage/stage';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { HistoryEvent, HistoryEventKind } from '../../models/maintenance.models';
 import { BikeService } from '../../services/bike-service/bike-service';
@@ -37,7 +38,7 @@ const ICONS: Record<HistoryEventKind, IconName> = {
  */
 @Component({
   selector: 'app-history-page',
-  imports: [DatePipe, Icon, LoadError, NgTemplateOutlet, RouterLink, Skeleton],
+  imports: [DatePipe, Icon, LoadError, NgTemplateOutlet, RouterLink, Skeleton, Stage],
   templateUrl: './history-page.html',
   styleUrl: './history-page.css',
 })

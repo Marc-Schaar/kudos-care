@@ -1,10 +1,11 @@
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
 import { BikeService } from '../../../features/app-maintenance/services/bike-service/bike-service';
 import { NavigationService } from '../../../shared/services/navigation-service/navigation-service';
 import { StravaService } from '../../services/strava-service/strava-service';
 import { Icon } from '../icon/icon';
+import { StageState } from '../stage/stage-state';
 import { UserMenu } from '../user-menu/user-menu';
 
 /** Routen ohne App-Chrome: alles davor liegt vor dem Login. */
@@ -12,6 +13,9 @@ const PUBLIC_ROUTES = ['/app/login', '/app/strava-callback', '/impressum', '/dat
 
 /** Bereiche, die den ganzen Bildschirm brauchen und ihre eigene Bedienung mitbringen. */
 const FULLSCREEN_ROUTES = ['/app/radcomputer'];
+
+/** Ab hier steht die Navigation links, siehe main-nav.css. */
+const RAIL_QUERY = '(min-width: 960px)';
 
 /** Läuft hier ein Vollbild-Bereich (Radcomputer am Lenker)? Dann ohne Leiste und Fußzeile. */
 export function isFullscreenRoute(url: string): boolean {
@@ -33,6 +37,9 @@ export function isAppRoute(url: string): boolean {
  * stehen bleiben, sonst führt der Weg aus der Wartung heraus in eine Seite ohne Rückweg. Das
  * Benutzermenü liegt aus demselben Grund hier statt in einzelnen Seiten-Headern: dort fehlte
  * es auf den Fahrten und auf jeder Rad-Seite.
+ *
+ * Die Leiste ist Glas wie die Anmeldekarte: auf Seiten mit Bühne läuft deren Bild darunter durch.
+ * Sie ist in beiden Farbmodi dunkel, damit sie beim Seitenwechsel nicht umspringt.
  *
  * Vier Ziele, immer dieselben: "Räder" führt bei einem einzigen Rad direkt dorthin, sonst zur
  * Liste.
@@ -71,7 +78,14 @@ export class MainNav {
     return active.length === 1 ? this.nav.to.bike(active[0].id) : this.nav.to.bikes();
   });
 
+  private readonly rail = signal(false);
+  private readonly stage = inject(StageState);
+  /** Am Handy ist die Kopfzeile durchsichtig: dunkel ist sie nur, wenn eine Bühne darunter liegt. */
+  readonly headerOnDark = computed(() => this.rail() || this.stage.present());
+
   constructor() {
+    this.watchRail();
+
     this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe((event) => this.url.set(event.urlAfterRedirects));
@@ -87,5 +101,14 @@ export class MainNav {
         }
       });
     });
+  }
+
+  private watchRail() {
+    const query = globalThis.matchMedia?.(RAIL_QUERY);
+    if (!query) return;
+    const update = () => this.rail.set(query.matches);
+    update();
+    query.addEventListener('change', update);
+    inject(DestroyRef).onDestroy(() => query.removeEventListener('change', update));
   }
 }

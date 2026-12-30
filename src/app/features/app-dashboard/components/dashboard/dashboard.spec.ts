@@ -122,7 +122,7 @@ describe('Dashboard: wenn etwas nicht lädt', () => {
     return { ...inOrdnung, assemblies: [{ ...antrieb, id, intervals: [interval] }] };
   }
 
-  it('sammelt die Aufgaben beider Räder auf einem Zettel und zählt wie der Satz darüber', () => {
+  it('sammelt die Aufgaben beider Räder auf einer Tafel und zählt wie der Satz darüber', () => {
     const { fixture, text } = start();
     http.expectOne(`${api}/maintenance/bikes/`).flush({ bikes });
     http
@@ -133,7 +133,7 @@ describe('Dashboard: wenn etwas nicht lädt', () => {
       .flush(ueberfaellig(12, 'Kette wachsen', 400));
     expect(text()).toContain('2 Dinge sind überfällig.');
     const rows = [...(fixture.nativeElement as HTMLElement).querySelectorAll('app-due-row')];
-    expect(rows.map((row) => row.querySelector('.g-row-title')!.textContent)).toEqual([
+    expect(rows.map((row) => row.querySelector('.name')!.textContent)).toEqual([
       'Kette wachsen',
       'Kette ölen',
     ]);

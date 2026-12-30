@@ -110,14 +110,15 @@ describe('TodoList', () => {
   });
 
   it('sagt, wenn nichts zu tun ist, und was als Nächstes kommt', () => {
-    expect(render(todoOf([part(9, 'ok')], forecast([]))).text()).toContain(
-      'Nichts zu tun, auch nicht nach der nächsten Fahrt. Als Nächstes: Teil 9, noch 9 Tage.',
-    );
+    const text = render(todoOf([part(9, 'ok')], forecast([]))).text();
+    expect(text).toContain('Nichts zu tun.');
+    expect(text).toContain('Auch nicht nach der nächsten Fahrt.');
+    expect(text).toContain('Als Nächstes: Teil 9, noch 9 Tage.');
   });
 
   it('verspricht ohne Prognose nichts über die nächste Fahrt', () => {
     const text = render(todoOf([part(9, 'ok')])).text();
     expect(text).toContain('Nichts zu tun.');
-    expect(text).not.toContain('auch nicht');
+    expect(text).not.toMatch(/auch nicht/i);
   });
 });

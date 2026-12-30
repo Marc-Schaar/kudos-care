@@ -2,14 +2,14 @@
   <!-- Am Handy eine Kopfzeile, die mit der Seite wegrollt. Am Desktop wird daraus die Fläche der
        Seitenleiste: Wortmarke oben, Benutzermenü unten, die Links liegen darüber. Dasselbe
        Element, damit es das Benutzermenü nur einmal gibt. -->
-  <header class="chrome">
+  <header class="chrome" [class.g-dark]="headerOnDark()" [class.g-photo]="headerOnDark()">
     <a class="wordmark" [routerLink]="nav.to.dashboard()" aria-label="Kudos Care, zur Übersicht">
       KUDOS<span class="wordmark-rule" aria-hidden="true"></span>CARE
     </a>
     <app-user-menu />
   </header>
 
-  <nav class="nav" aria-label="Hauptnavigation">
+  <nav class="nav g-dark g-photo" aria-label="Hauptnavigation">
     <a class="nav-item" [routerLink]="nav.to.dashboard()" routerLinkActive="active">
       <app-icon name="gauge" [size]="22" />
       <span class="nav-label">Start</span>

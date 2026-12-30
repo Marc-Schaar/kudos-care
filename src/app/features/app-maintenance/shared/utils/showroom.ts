@@ -46,7 +46,7 @@ export function bikeVerdict(allDue: DueItem[], kmPerDay = 0): BikeVerdict {
     };
   }
 
-  // Dieselbe Reihenfolge wie der Zettel in der Werkstatt, sonst nennen beide ein anderes „Zuerst“.
+  // Dieselbe Reihenfolge wie die Tafel in der Werkstatt, sonst nennen beide ein anderes „Zuerst“.
   const sorted = sortByUrgency(allDue, kmPerDay);
   const critical = sorted.filter((item) => item.status === 'critical');
   const warn = sorted.filter((item) => item.status === 'warn');

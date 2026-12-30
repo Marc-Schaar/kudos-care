@@ -1,4 +1,4 @@
-import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -6,11 +6,14 @@ import { catchError, forkJoin, map, Observable, of, switchMap } from 'rxjs';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
+import { Stage } from '../../../../shared/components/stage/stage';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
 import { StravaService } from '../../../../shared/services/strava-service/strava-service';
 import { RideRow } from '../../../app-activity/components/ride-row/ride-row';
 import { RideTally } from '../../../app-activity/components/ride-tally/ride-tally';
+import { BikeArt } from '../../../app-maintenance/components/bike-art/bike-art';
+import { BikeTile } from '../../../app-maintenance/components/bike-tile/bike-tile';
 import { IntervalSheet } from '../../../app-maintenance/components/interval-sheet/interval-sheet';
 import {
   PartSheet,
@@ -24,7 +27,6 @@ import {
   NextRideForecast,
   WarnStatus,
 } from '../../../app-maintenance/models/maintenance.models';
-import { WarnClassPipe } from '../../../app-maintenance/pipes/warn-class/warn-class-pipe';
 import { BikeService } from '../../../app-maintenance/services/bike-service/bike-service';
 import { CareActions } from '../../../app-maintenance/services/care-actions/care-actions';
 import { garageDue, kmPerDay } from '../../../app-maintenance/shared/utils/utils';
@@ -40,12 +42,15 @@ interface BikeRow {
   bike: BikeList;
   open: string | null;
   status: WarnStatus;
+  /** Eine Lampe je Teil und Pflege. */
+  statuses: WarnStatus[];
 }
 
 /**
  * Die Seite nach dem Login. Beantwortet zuerst die Frage, wegen der man die App öffnet, in einem
- * Satz: muss ich mich um etwas kümmern? Darunter der Zettel "Zu tun" über alle Räder, jede Zeile
- * mit ihrem Knopf. Die Zeichnung steht im Showroom, sie beantwortet eine andere Frage.
+ * Satz: muss ich mich um etwas kümmern? Darunter die Tafel "Zu tun" über alle Räder, jede Zeile
+ * mit ihrem Knopf. Das Rad auf der Bühne ist nur Bild; die Zeichnung mit den Hinweislinien steht im
+ * Showroom, sie beantwortet eine andere Frage.
  *
  * Lädt dafür je aktivem Rad den Stand der Baugruppen. Die Bike-Liste allein kennt nur eine Ampel
  * je Rad, und daraus lässt sich kein Satz bilden. Ein Rad, dessen Stand nicht lädt, hält die
@@ -54,8 +59,9 @@ interface BikeRow {
 @Component({
   selector: 'app-dashboard',
   imports: [
+    BikeArt,
+    BikeTile,
     DatePipe,
-    DecimalPipe,
     FirstSteps,
     Icon,
     IntervalSheet,
@@ -67,8 +73,8 @@ interface BikeRow {
     RideTally,
     RouterLink,
     Skeleton,
+    Stage,
     TodoList,
-    WarnClassPipe,
     WeatherQuestion,
   ],
   templateUrl: './dashboard.html',
@@ -177,14 +183,22 @@ export class Dashboard implements OnInit {
     ),
   );
 
+  /** Unter der Lampe steht das Rad mit der dringendsten Aufgabe, sonst das erste. */
+  public stageBike = computed(() => {
+    const urgent = this.todo().entries[0]?.bike.id;
+    const bikes = this.activeBikes();
+    return bikes.find((bike) => bike.id === urgent) ?? bikes[0] ?? null;
+  });
+
   public bikeRows = computed<BikeRow[]>(() =>
     this.entries().map(({ bike, due }) => {
-      if (due.length === 0) return { bike, open: null, status: 'unknown' };
-      const critical = due.filter((item) => item.status === 'critical').length;
-      const warn = due.filter((item) => item.status === 'warn').length;
-      if (critical) return { bike, open: `${critical} überfällig`, status: 'critical' };
-      if (warn) return { bike, open: `${warn} bald fällig`, status: 'warn' };
-      return { bike, open: 'in Ordnung', status: 'ok' };
+      const statuses = due.map((item) => item.status);
+      const critical = statuses.filter((status) => status === 'critical').length;
+      const warn = statuses.filter((status) => status === 'warn').length;
+      if (due.length === 0) return { bike, open: null, status: 'unknown', statuses };
+      if (critical) return { bike, open: `${critical} überfällig`, status: 'critical', statuses };
+      if (warn) return { bike, open: `${warn} bald fällig`, status: 'warn', statuses };
+      return { bike, open: 'in Ordnung', status: 'ok', statuses };
     }),
   );
 

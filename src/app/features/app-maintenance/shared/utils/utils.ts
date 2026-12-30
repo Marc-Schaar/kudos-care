@@ -196,13 +196,16 @@ export interface DueItem {
 
 const formatCount = (value: number): string => Math.round(value).toLocaleString('de-DE');
 
-/** Abstand zur Grenze in Worten. Über der Grenze zählt die Zahl weiter, statt bei 100 % zu enden. */
+/**
+ * Abstand zur Grenze in Worten. Über der Grenze zählt die Zahl weiter, statt bei 100 % zu enden.
+ * Geschütztes Leerzeichen, damit im Satz nie die Einheit allein in die nächste Zeile rutscht.
+ */
 function distanceToLimit(used: number, limit: number, unit: 'km' | 'days'): string {
   const left = Math.round(limit - used);
   const label = (count: number): string =>
     unit === 'km'
-      ? `${formatCount(count)} km`
-      : `${formatCount(count)} ${count === 1 ? 'Tag' : 'Tage'}`;
+      ? `${formatCount(count)}\u00a0km`
+      : `${formatCount(count)}\u00a0${count === 1 ? 'Tag' : 'Tage'}`;
   if (left === 0) return 'jetzt fällig';
   return left > 0 ? `noch ${label(left)}` : `${label(-left)} drüber`;
 }
@@ -273,7 +276,7 @@ export function tachoRatio(component: BikeComponent): number | null {
 /** Die Herleitung zu `partRemaining()`: „3.312 von 5.000 km seit der Prüfung“. */
 export function partDetail(component: BikeComponent): string {
   const basis = component.wear_basis;
-  if (!basis) return `${formatCount(component.wear_km)} km`;
+  if (!basis) return `${formatCount(component.wear_km)}\u00a0km`;
   const unit = basis.unit === 'km' ? 'km' : 'Tagen';
   const text = `${formatCount(basis.used)} von ${formatCount(basis.limit)} ${unit}`;
   const weather = basis.weather ? ' mit Wetter' : '';
@@ -344,7 +347,7 @@ function addPart(items: DueItem[], slot: ComponentSlot, assembly: BikeAssembly |
   });
 }
 
-/** Überfällig oder bald fällig: das, was auf den Zettel der Werkstatt gehört. */
+/** Überfällig oder bald fällig: das, was auf die Tafel der Werkstatt gehört. */
 export function needsAttention(item: DueItem): boolean {
   return item.status === 'warn' || item.status === 'critical';
 }

@@ -17,7 +17,7 @@ interface Step {
 }
 
 /**
- * Der Zettel eines neuen Kontos: Rad, Teile, erste Fahrt. Nur der erste offene Schritt hat einen
+ * Die Liste eines neuen Kontos: Rad, Teile, erste Fahrt. Nur der erste offene Schritt hat einen
  * Knopf, der Rest sagt, was danach kommt. Verschwindet, sobald alle drei erledigt sind.
  */
 @Component({

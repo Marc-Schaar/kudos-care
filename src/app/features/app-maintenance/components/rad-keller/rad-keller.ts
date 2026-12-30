@@ -3,8 +3,11 @@ import { Component, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
+import { BikeBrakes, BikeType } from '../../models/maintenance.models';
 import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
 import { Board, BoardEntry } from '../../shared/utils/utils';
+import { BikeCloseup } from '../bike-closeup/bike-closeup';
+import { SpareWheels } from '../spare-wheels/spare-wheels';
 
 /**
  * Alles, was sich wechseln lässt, an einer Linie: links am Rad, rechts im Keller. Wer die
@@ -15,13 +18,23 @@ import { Board, BoardEntry } from '../../shared/utils/utils';
  */
 @Component({
   selector: 'app-rad-keller',
-  imports: [DecimalPipe, Icon, NgTemplateOutlet, RouterLink, WarnClassPipe],
+  imports: [
+    BikeCloseup,
+    DecimalPipe,
+    Icon,
+    NgTemplateOutlet,
+    RouterLink,
+    SpareWheels,
+    WarnClassPipe,
+  ],
   templateUrl: './rad-keller.html',
   styleUrl: './rad-keller.css',
 })
 export class RadKeller {
   board = input.required<Board>();
   bikeId = input.required<number>();
+  bikeType = input<BikeType>('other');
+  brakes = input<BikeBrakes | undefined>();
   /** Komponenten-Id → Anzeigename, für "wechselt mit". */
   partLabels = input.required<Map<number, string>>();
 

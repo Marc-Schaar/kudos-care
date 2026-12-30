@@ -212,10 +212,6 @@
   background: var(--muted);
 }
 
-.draft-row .part-name {
-  font-style: italic;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .peg-mark {
     transition: none;

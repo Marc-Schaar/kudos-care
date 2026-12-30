@@ -56,7 +56,7 @@ import { RouteGlyph } from '../route-glyph/route-glyph';
           }
         </span>
       }
-      <span class="g-num km">{{ km() | number: '1.0-1' }} km</span>
+      <span class="g-figure km">{{ km() | number: '1.0-1' }} <small>km</small></span>
     </a>
   `,
   styles: `
@@ -122,9 +122,9 @@ import { RouteGlyph } from '../route-glyph/route-glyph';
 
     .km {
       flex: none;
-      min-width: 4.5rem;
-      font-size: var(--t-sm);
-      font-weight: 500;
+      min-width: 5rem;
+      font-size: 1.625rem;
+      font-weight: 600;
       text-align: right;
     }
 

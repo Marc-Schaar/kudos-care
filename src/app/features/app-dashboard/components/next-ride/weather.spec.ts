@@ -31,29 +31,36 @@ function report(overrides: Partial<RideDayWeatherReport> = {}): RideDayWeatherRe
 const ok = (r: RideDayWeatherReport): RideDayWeather => ({ status: 'ok', report: r });
 
 describe('buildWeather', () => {
-  it('formuliert wie die Mail', () => {
-    const view = buildWeather(ok(report()));
-    expect(view).toMatchObject({
+  it('nennt Temperatur, Regenrisiko und Wind mit den Worten der Mail', () => {
+    expect(buildWeather(ok(report()))).toMatchObject({
       kind: 'ready',
       condition: 'Regen',
-      temperature: '4 bis 10 °C',
-      rain: '70 % Regenrisiko, 3,4 mm',
-      windLabel: 'Wind aus West',
-      wind: '24 km/h, Böen 46',
+      figures: [
+        { label: 'Temperatur', value: '4 bis 10', unit: '°C', note: null },
+        { label: 'Regenrisiko', value: '70', unit: '%', note: '3,4 mm' },
+        { label: 'Wind aus West', value: '24', unit: 'km/h', note: 'Böen 46' },
+      ],
+      wet: true,
       tone: 'warn',
     });
-  });
-
-  it('zeigt den Pfeil in Strömungsrichtung: Westwind weht nach Osten', () => {
-    const view = buildWeather(ok(report({ wind_direction_deg: 270 })));
-    expect(view.kind === 'ready' && view.arrow).toBe(90);
   });
 
   it('lässt Kleinstmengen Regen und gleiche Temperaturen knapp', () => {
     const view = buildWeather(
       ok(report({ precipitation_mm: 0.2, temp_min: -1.2, temp_max: -0.8 })),
     );
-    expect(view).toMatchObject({ rain: '70 % Regenrisiko', temperature: '−1 °C' });
+    expect(view).toMatchObject({
+      figures: [{ value: '−1' }, { value: '70', note: null }, { value: '24' }],
+      wet: false,
+    });
+  });
+
+  it('lässt das Regenrisiko weg, wenn die Vorhersage keins nennt', () => {
+    const view = buildWeather(ok(report({ precipitation_probability: null })));
+    expect(view.kind === 'ready' && view.figures.map((figure) => figure.label)).toEqual([
+      'Temperatur',
+      'Wind aus West',
+    ]);
   });
 
   it('färbt den Verschleiß-Satz nur mit Wetteraufschlag', () => {

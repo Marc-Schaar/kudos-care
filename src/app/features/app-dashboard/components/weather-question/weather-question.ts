@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Landscape } from '../../../../shared/components/landscape/landscape';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
 import {
@@ -14,11 +15,12 @@ import {
  */
 @Component({
   selector: 'app-weather-question',
-  imports: [RouterLink],
+  imports: [Landscape, RouterLink],
   template: `
-    <section class="g-card card" aria-labelledby="weather-title">
-      <h2 class="title" id="weather-title">Soll das Wetter mitzählen?</h2>
-      <p class="g-hint">
+    <section class="card g-dark g-photo" aria-labelledby="weather-title">
+      <app-landscape class="view" [wet]="true" />
+      <h2 class="g-verdict title" id="weather-title">Soll das Wetter mitzählen?</h2>
+      <p class="g-sub text">
         Bei Regen verschleißen Kette und Beläge schneller. Um das einzurechnen, schicken wir
         Startpunkt und Datum jeder Fahrt an Open-Meteo, auch die deiner bisherigen. Im Konto kannst
         du das jederzeit wieder ausschalten.
@@ -35,17 +37,34 @@ import {
     </section>
   `,
   styles: `
+    /* Regen auf der Straße: worum es in der Frage geht. */
     .card {
-      padding: 1rem;
-    }
-    .title {
-      margin-bottom: 0.35rem;
-      font-size: var(--t-md);
-      font-weight: 600;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: 1.5rem 1.1rem;
+      border-radius: var(--r-m);
       color: var(--text);
     }
-    .g-hint {
-      max-width: 68ch;
+    .view {
+      --ground: 2.5rem;
+      --land: 0.4px;
+      z-index: -1;
+    }
+    /* Die Landschaft tritt hinter die Schrift zurück. */
+    .view::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgb(12 13 15 / 0.82) 45%, rgb(12 13 15 / 0.2));
+    }
+    .title {
+      margin-bottom: 0.6rem;
+      font-size: var(--t-2xl);
+    }
+    .text {
+      max-width: 62ch;
+      line-height: 1.5;
     }
     .more {
       color: var(--text);
@@ -56,7 +75,7 @@ import {
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
-      margin-top: 0.875rem;
+      margin-top: 1.1rem;
     }
   `,
 })

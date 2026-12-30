@@ -1,10 +1,12 @@
 <div class="g-page">
   <header class="head">
     <h1 class="g-title">Räder</h1>
-    <button type="button" class="g-btn" (click)="creating.set(true)">
-      <app-icon name="plus" [size]="16" />
-      Rad anlegen
-    </button>
+    @if (!isEmpty()) {
+      <button type="button" class="g-btn" (click)="creating.set(true)">
+        <app-icon name="plus" [size]="16" />
+        Rad anlegen
+      </button>
+    }
   </header>
 
   @if (failed()) {
@@ -21,32 +23,33 @@
   } @else {
     <div class="garage">
       @for (bike of activeBikes(); track bike.id) {
-        <a class="g-card bike" [routerLink]="nav.to.bike(bike.id)">
-          <app-bike-art class="bike-art" [type]="bike.bike_type" [brakes]="bike.brakes" />
-          <span class="bike-text">
-            <span class="bike-name">{{ bike.name }}</span>
-            <span class="g-row-sub">
-              {{ bike.bike_type_display }}
-              @if (bike.total_distance_km != null) {
-                · <span class="g-num">{{ bike.total_distance_km | number: '1.0-0' }} km</span>
-              }
-            </span>
-          </span>
-          <span class="g-pill" [class]="bike.warn_status | warnClass">
-            {{ bike.warn_status | warnLabel }}
-          </span>
-        </a>
+        <app-bike-tile
+          [bike]="bike"
+          [link]="nav.to.bike(bike.id)"
+          [status]="bike.warn_status"
+          [label]="bike.warn_status | warnLabel"
+        />
       } @empty {
-        <p class="g-empty">
-          Noch keine Räder. Leg eins an; ist Strava verbunden, holt „Mit Strava abgleichen“ auf der
-          Startseite deine Strava-Räder dazu.
-        </p>
+        <div class="g-tile g-dark g-photo empty">
+          <span class="g-tile-photo"></span>
+          <h2 class="g-verdict">Hier steht noch kein Rad.</h2>
+          <p class="g-sub">
+            Name, Typ und Bremsen reichen für den Anfang. Ist Strava verbunden, holt „Mit Strava
+            abgleichen“ auf der Startseite deine Räder von dort.
+          </p>
+          <button type="button" class="g-btn primary" (click)="creating.set(true)">
+            <app-icon name="plus" [size]="16" />
+            Rad anlegen
+          </button>
+        </div>
       }
     </div>
 
     @if (retiredBikes().length > 0) {
       <section class="g-section">
-        <h2 class="g-section-title retired-title">Im Ruhestand</h2>
+        <div class="g-section-head">
+          <h2 class="g-section-title">Im Ruhestand</h2>
+        </div>
         <div class="g-card g-rows">
           @for (bike of retiredBikes(); track bike.id) {
             <a class="g-row" [routerLink]="nav.to.bike(bike.id)">

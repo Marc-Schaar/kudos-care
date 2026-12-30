@@ -9,7 +9,12 @@ Nötig nur, wenn etwas anders aussehen soll. Erzeugt `public/landing/`, je groß
   Leitpfosten. Dazu entsteht `landing-scene/landscape-lines.ts`, dieselben Umrisse als Linien für das
   Papier.
 
-`workshop.py` erzeugt außerdem `public/workshop/`, das Bild hinter der Anmeldung.
+Dazu `public/workshop/` für Anmeldung und App:
+
+- `workshop.py`: `workshop.webp`, `workshop-m.webp`, das Bild hinter der Anmeldung.
+- `empty_workshop.py`: `room.webp` (ohne Rad) und `wall.webp` (auch ohne Werkbank), die Bühnen der App.
+  Dort steht das Rad des Nutzers. Braucht nur `workshop.webp`.
+- `wheel.py`: `wheel.webp`, das einzelne Laufrad im Keller, aus dem Atlas der Landing-Page.
 
 1. Vorlagen besorgen (PNG), siehe unten.
 2. Außerhalb des Projekts eine Python-Umgebung anlegen:
@@ -18,6 +23,8 @@ Nötig nur, wenn etwas anders aussehen soll. Erzeugt `public/landing/`, je groß
    - `python build.py <sauber.png> <dreckig.png> <anbauteile.png> ../../public/landing`
    - `python landscape.py <landschaft.png> <strasse.png> <anbauteile.png> ../../public/landing ../../src/app/features/app-landing/components/landing-scene/landscape-lines.ts`
    - `python workshop.py <werkstatt.png> ../../public/workshop`
+   - `python empty_workshop.py ../../public/workshop/workshop.webp ../../public/workshop`
+   - `python wheel.py ../../public/landing/bike-clean.webp ../../public/workshop/wheel.webp`
 4. Dateinamen ändern, wenn sich Bilder ändern (hier, in `photo-bike.ts` und `landing-scene.css`), sonst
    zeigen Browser die alten aus dem Cache.
 
@@ -73,7 +80,8 @@ Menschen, Autos und Schilder. Das Zerlegen in Ebenen und die nahtlose Kachel mac
 
 **Werkstatt:** dunkler Raum am Abend, links ein offenes Tor zur nassen Straße, in der Mitte leere Wand für
 das Formular, rechts ein Rad unter einer Lampe, keine Menschen, keine Schrift. `login.css` richtet das
-Formular an Tor und Vorderrad aus, ein neues Bild braucht dort neue Anteile.
+Formular an Tor und Vorderrad aus, ein neues Bild braucht dort neue Anteile, ebenso die Maße oben in
+`empty_workshop.py`, in `stage.css` (Tor, Lampe, Bodenkante) und in `bike-tile.ts`.
 
 Das sparsame Prinzip: Bilder liefern nur Material, jede Bewegung rechnet der Browser. Ein Video
 hätte ein Vielfaches gekostet und ließe sich weder an die Regler noch an die Formel hängen.

@@ -3,6 +3,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  min-height: 2.75rem;
   margin-bottom: 1.25rem;
 }
 
@@ -14,53 +15,36 @@
 
 @media (min-width: 760px) {
   .garage {
-    grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
   }
 }
 
-.bike {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.75rem;
-  align-items: end;
-  padding: 1rem;
-  color: var(--text);
-  text-decoration: none;
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 24px 24px;
-  transition: border-color 0.12s var(--ease-out);
+/* Der leere Platz unter der Lampe (workshop/wall.webp, 2048 × 1152, Lampe bei x 1316). */
+.empty {
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-height: 24rem;
+  padding: 1.25rem;
 }
 
-.bike:hover {
-  border-color: var(--border-strong);
+.empty .g-tile-photo {
+  background: url('/workshop/wall.webp') 68% 45% / auto 118%;
 }
 
-.bike:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.empty .g-sub {
+  max-width: 46ch;
 }
 
-.bike-art {
-  grid-column: 1 / -1;
-  width: min(100%, 26rem);
-  margin: 0 auto;
+.empty .g-btn {
+  margin-top: 0.75rem;
 }
 
-.bike-text {
-  min-width: 0;
-}
+@media (min-width: 760px) {
+  .empty {
+    padding: 2rem;
+  }
 
-.bike-name {
-  display: block;
-  font-family: var(--font-display);
-  font-size: var(--t-xl);
-  font-weight: 600;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-
-.retired-title {
-  margin-bottom: 0.75rem;
+  .empty .g-tile-photo {
+    background-size: 100% auto;
+  }
 }

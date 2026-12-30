@@ -1,3 +1,27 @@
+/* ── Bühne ────────────────────────────────────────────────────────────────────
+   Der Name über den Hügeln, die Zahlen auf der Straße. Solange die Fahrt lädt, hält die Bühne den
+   Platz frei, damit darunter nichts springt. */
+
+.stage {
+  --ground: 6rem;
+  min-height: 24rem;
+  padding-bottom: 1.75rem;
+}
+
+.stage.waiting {
+  min-height: 31rem;
+}
+
+@media (min-width: 720px) {
+  .stage {
+    --ground: 7rem;
+  }
+
+  .stage.waiting {
+    min-height: 27rem;
+  }
+}
+
 .loading-bar {
   height: 2px;
   /* Nimmt keinen Platz ein, sonst springt die Seite beim Neuladen. */
@@ -28,34 +52,30 @@
   gap: 0.35rem;
 }
 
-.title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.title-row .g-title {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.edit {
-  flex: none;
+.head .g-stage-title {
+  max-width: 16em;
 }
 
 /* ── Kennzahlen und Wetter ─────────────────────────────────────────────────── */
 
 .stats {
-  margin-top: 1.25rem;
-  padding: 1rem;
+  margin-top: 1.75rem;
+}
+
+.stats dd:not(.note) {
+  font-size: clamp(1.9rem, 1.5rem + 1.6vw, 3rem);
+  line-height: 1.05;
+}
+
+/* Auf der Bühne: klein steht hier nur, was auch auf dem Foto lesbar bleibt. */
+.stats dt {
+  color: var(--text);
 }
 
 @media (min-width: 720px) {
   .stats {
     grid-template-columns: repeat(auto-fit, minmax(7rem, max-content));
     gap: 1rem 3rem;
-    padding: 1.1rem 1.25rem;
   }
 }
 
@@ -63,7 +83,7 @@
   font-family: inherit;
   font-size: var(--t-sm);
   font-weight: 400;
-  line-height: 1.35;
+  line-height: 1.4;
   color: var(--muted);
 }
 

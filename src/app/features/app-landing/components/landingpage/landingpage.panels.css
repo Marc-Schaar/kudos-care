@@ -374,7 +374,7 @@
   font-weight: 500;
   color: var(--ink-d);
 }
-/* Dieselben Formen wie die Ampel in der App: Kreis, Raute, Dreieck. */
+/* Dieselben Formen wie die Ampel in der App (`.g-dot`): Dreieck = bald fällig, Raute = überfällig. */
 .kc-lamp {
   margin-left: 0.45em;
   white-space: nowrap;
@@ -391,10 +391,10 @@
 .kc-lamp--warn::before {
   border-radius: 0;
   background: var(--warn);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  clip-path: polygon(50% 4%, 100% 96%, 0 96%);
 }
 .kc-lamp--critical::before {
   border-radius: 0;
   background: var(--critical);
-  clip-path: polygon(50% 4%, 100% 96%, 0 96%);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }

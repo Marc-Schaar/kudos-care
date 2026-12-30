@@ -9,6 +9,6 @@ export class KmPipe implements PipeTransform {
     if (value == null) {
       return null;
     }
-    return `${formatNumber(value, this.locale, digits)} km`;
+    return `${formatNumber(value, this.locale, digits)}\u00a0km`;
   }
 }

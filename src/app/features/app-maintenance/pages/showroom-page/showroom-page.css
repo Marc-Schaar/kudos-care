@@ -1,55 +1,87 @@
+/* ── Bühne ────────────────────────────────────────────────────────────────────
+   Das Rad steht im Maßstab des Raums unter der Lampe: aus der Breite der Zeichnung folgt die Größe
+   des Bilds, aus ihrer Höhe die Bodenkante. Die Zahlen gehören zu `NARROW` und `WIDE` in
+   shared/utils/blueprint.ts: das Rad ist dort 400/400 bzw. 550/1000 breit, seine Reifen stehen 55/400
+   bzw. 130/1000 der Breite über der Unterkante. */
+
+.stage {
+  --pad: 1rem;
+  --column: calc(min(76rem, 100vw - var(--rail)) - 2 * var(--gutter));
+  --drawing: calc(var(--column) - 1rem);
+  /* Etwas größer als das Rad: so verschwindet die Lampe hinter dem Umschalter, statt durch ihn
+     angeschnitten zu werden, und nur ihr Licht fällt auf die Wand. */
+  --u: calc(var(--drawing) / 735);
+  --floor: calc(var(--drawing) * 0.1375 + 0.5rem + var(--pad) + 6 * var(--u));
+  /* Die Lampe hängt etwas rechts der Radmitte. */
+  --lamp: calc(50% + var(--rail) / 2 + 90 * var(--u));
+}
+
 .drawing {
   display: block;
   margin-top: 1.25rem;
+  padding-bottom: var(--pad);
 }
 
-/* Befund links, der Weg in die Werkstatt rechts daneben; auf dem Handy darunter. Die Kante links
-   trägt die Ampel des Befunds, damit der Knopf nicht allein die Farbe tragen muss. */
+.drawing.empty {
+  aspect-ratio: 400 / 248;
+}
+
+/* Hier passt die breite Zeichnung (860 px Innenbreite, siehe bike-blueprint.css). */
+@media (min-width: 1140px) {
+  .stage {
+    --drawing: var(--column);
+    --u: calc(var(--drawing) * 0.55 / 804);
+    --floor: calc(var(--drawing) * 0.13 + var(--pad) + 6 * var(--u));
+  }
+
+  .drawing {
+    margin-top: -0.75rem;
+  }
+
+  .drawing.empty {
+    aspect-ratio: 1000 / 440;
+  }
+}
+
+.first {
+  display: block;
+  margin-top: 1.75rem;
+}
+
+/* ── Befund ───────────────────────────────────────────────────────────────── */
+
+.legend {
+  margin-bottom: 1.5rem;
+}
+
+.lamps {
+  padding-top: 0.5rem;
+}
+
+/* Die Zeile links, der Weg in die Werkstatt rechts daneben; auf dem Handy darunter. */
 .verdict {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 1.25rem 2.5rem;
-  margin-top: 1.75rem;
-  padding-left: 1.1rem;
-  border-left: 3px solid var(--border-strong);
-}
-
-.verdict.tone-critical {
-  border-left-color: var(--critical);
-}
-
-.verdict.tone-warn {
-  border-left-color: var(--warn);
-}
-
-.verdict.tone-ok {
-  border-left-color: var(--ok);
+  margin-top: 2rem;
 }
 
 .verdict-text {
   flex: 1 1 26rem;
   min-width: 0;
-  max-width: 46rem;
-}
-
-/* Kleiner als auf der Startseite: dort trägt der Satz die ganze Seite, hier steht die
-   Zeichnung darüber. */
-.headline {
-  font-size: var(--t-2xl);
-}
-
-.tone-critical .headline {
-  text-shadow: var(--text-glow-critical);
 }
 
 .verdict .g-lead {
-  margin-top: 0.4rem;
+  margin-top: 0.6rem;
 }
 
 .verdict-action {
   flex: 0 0 auto;
+  min-height: 3.25rem;
+  padding-inline: 1.5rem 1.1rem;
+  font-size: 1.25rem;
 }
 
 @media (max-width: 599px) {
@@ -63,50 +95,36 @@
 .year {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  padding: 1.1rem 1.2rem 1.25rem;
+  gap: 1.5rem;
+  padding-top: 0.5rem;
 }
 
-.figures {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin: 0;
+.year .g-stats {
+  grid-template-columns: repeat(auto-fit, minmax(5rem, max-content));
+  gap: 0.75rem 3rem;
 }
 
-/* Zahl oben, Bezeichnung darunter; im Markup bleibt dt vor dd. */
-.figures > div {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 0.1rem;
-  min-width: 0;
+.year .g-stat dd {
+  font-size: var(--t-3xl);
 }
 
-.figures dt {
-  font-size: var(--t-sm);
-  color: var(--muted);
+.year small {
+  font-size: max(0.45em, var(--t-xs));
+  font-weight: 600;
 }
 
-.figures dd {
-  margin: 0;
-  font-size: var(--t-xl);
-  line-height: 1.1;
-}
-
-.figures .wet {
+.wet {
   color: var(--rain);
 }
 
 .balance {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  padding-top: 1.1rem;
-  border-top: 1px solid var(--border);
+  gap: 1rem;
 }
 
 .balance-text {
-  margin: 0;
+  max-width: 60ch;
   line-height: 1.45;
   text-wrap: pretty;
 }
@@ -119,33 +137,33 @@
 .bars {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
-  margin: 0;
-  padding: 0;
+  gap: 0.5rem;
   list-style: none;
 }
 
 .bar {
   display: grid;
-  grid-template-columns: 4rem minmax(0, 1fr) 5rem;
+  grid-template-columns: 3.5rem minmax(0, 1fr) 6rem;
   align-items: center;
   gap: 0.85rem;
-  font-size: var(--t-sm);
 }
 
+.bar-label {
+  font-family: var(--font-data);
+  font-size: var(--t-xs);
+}
+
+/* Dieselben Lampen wie im Verschleiß-Lineal. */
 .bar-track {
   height: 0.6rem;
-  border-radius: 999px;
-  background: var(--well);
-  box-shadow: var(--inset);
-  overflow: hidden;
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+  mask-image: repeating-linear-gradient(90deg, #000 0 calc(2.5% - 2px), transparent 0 2.5%);
 }
 
 .bar-fill {
   display: block;
   height: 100%;
-  border-radius: inherit;
-  background: var(--muted);
+  background: color-mix(in srgb, var(--text) 75%, transparent);
 }
 
 /* Regen in der Regenfarbe der Fahrtenseite; die übrigen Treiber bleiben neutral. */
@@ -154,6 +172,7 @@
 }
 
 .bar-km {
+  font-size: 1.5rem;
   text-align: right;
 }
 
@@ -182,17 +201,8 @@
   max-width: 46rem;
 }
 
-.report {
-  padding: 1rem 1.1rem;
-}
-
 .explain {
   margin-bottom: 0.75rem;
-}
-
-.report-btn {
-  width: 100%;
-  max-width: 28rem;
 }
 
 .spark {

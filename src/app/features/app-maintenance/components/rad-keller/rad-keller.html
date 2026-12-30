@@ -1,5 +1,14 @@
 <ng-template #tag let-entry let-inKeller="inKeller">
   <article class="g-tag" [class.keller]="inKeller">
+    @if (entry.kind === 'wheelset') {
+      <div class="shot">
+        @if (inKeller) {
+          <app-spare-wheels />
+        } @else {
+          <app-bike-closeup class="whole" [type]="bikeType()" [brakes]="brakes()" />
+        }
+      </div>
+    }
     <header class="tag-head">
       <h3 class="g-tag-name">{{ entry.name }}</h3>
       @if (entry.partial) {
@@ -14,13 +23,13 @@
           <span class="g-dot" [class]="member.worst_status | warnClass"></span>
           <span class="g-row-main">
             <span class="g-row-title">{{ member.group_detail.name }}</span>
-            <span class="g-row-sub">
-              <span class="g-num">{{ member.assembly_km | number: '1.0-0' }} km</span>
-              @if (entry.partial && !member.is_active) {
-                · im Keller
-              }
-            </span>
+            @if (entry.partial && !member.is_active) {
+              <span class="g-row-sub">im Keller</span>
+            }
           </span>
+          <span class="g-figure km"
+            >{{ member.assembly_km | number: '1.0-0' }} <small>km</small></span
+          >
           <app-icon class="g-chevron" name="chevron-right" [size]="18" />
         </a>
       }

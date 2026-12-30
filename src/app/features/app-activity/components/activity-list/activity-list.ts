@@ -6,6 +6,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
+import { Stage } from '../../../../shared/components/stage/stage';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { StravaService } from '../../../../shared/services/strava-service/strava-service';
 import { BikeService } from '../../../app-maintenance/services/bike-service/bike-service';
@@ -22,7 +23,17 @@ const NO_BIKE = 'ohne';
  */
 @Component({
   selector: 'app-activity-list',
-  imports: [DecimalPipe, FormsModule, Icon, LoadError, RideRow, RideTally, RouterLink, Skeleton],
+  imports: [
+    DecimalPipe,
+    FormsModule,
+    Icon,
+    LoadError,
+    RideRow,
+    RideTally,
+    RouterLink,
+    Skeleton,
+    Stage,
+  ],
   templateUrl: './activity-list.html',
   styleUrl: './activity-list.css',
 })

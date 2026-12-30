@@ -4,12 +4,15 @@ import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
+import { Stage } from '../../../../shared/components/stage/stage';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { NextRide } from '../../../app-dashboard/components/next-ride/next-ride';
 import { BikeBlueprint } from '../../components/bike-blueprint/bike-blueprint';
+import { BlueprintLegend } from '../../components/blueprint-legend/blueprint-legend';
 import { StravaService } from '../../../../shared/services/strava-service/strava-service';
 import { BikeHeader } from '../../components/bike-header/bike-header';
 import { GarageSheets } from '../../components/garage-sheets/garage-sheets';
+import { StatusLamps } from '../../components/status-lamps/status-lamps';
 import { BikeYearStats, HistoryEvent, NextRideForecast } from '../../models/maintenance.models';
 import { BikeGarage } from '../../services/bike-garage/bike-garage';
 import { BikeService } from '../../services/bike-service/bike-service';
@@ -21,11 +24,11 @@ const RECENT_LIMIT = 3;
 
 /**
  * Der Showroom eines Rads beantwortet "wie steht es da, und was hat es hinter sich?" und
- * verändert nichts: die Zeichnung, ein Satz zum Zustand mit dem Weg in die Werkstatt, die
+ * verändert nichts: das Rad unter der Lampe, ein Satz zum Zustand mit dem Weg in die Werkstatt, die
  * nächste Fahrt mit Wetter, die Bilanz des Jahres, was zuletzt am Rad passiert ist, und der
  * Zustandsbericht von Kudo.
  *
- * Bewusst keine Liste fälliger Teile: die ist der Zettel in der Werkstatt. Vorher standen hier
+ * Bewusst keine Liste fälliger Teile: die ist die Tafel in der Werkstatt. Vorher standen hier
  * deren erste drei Zeilen, und das dringendste Teil erschien auf beiden Seiten zusammen sechs Mal.
  */
 @Component({
@@ -33,6 +36,7 @@ const RECENT_LIMIT = 3;
   imports: [
     BikeBlueprint,
     BikeHeader,
+    BlueprintLegend,
     DatePipe,
     DecimalPipe,
     NgTemplateOutlet,
@@ -42,6 +46,8 @@ const RECENT_LIMIT = 3;
     LoadError,
     RouterLink,
     Skeleton,
+    Stage,
+    StatusLamps,
   ],
   providers: [BikeGarage],
   templateUrl: './showroom-page.html',
@@ -66,6 +72,8 @@ export class ShowroomPage {
   private loadedFor = 0;
 
   verdict = computed(() => bikeVerdict(this.g.allDue(), this.g.kmPerDay()));
+  /** Eine Lampe je Teil und Pflege am Rad. */
+  statuses = computed(() => this.g.allDue().map((item) => item.status));
   balance = computed(() => {
     const stats = this.stats();
     return stats ? weatherBalance(stats) : null;
@@ -73,14 +81,6 @@ export class ShowroomPage {
 
   readonly describe = describeEvent;
   readonly detail = eventDetail;
-
-  /** Was gerade am Rad läuft, für die Zeile unten: "Am Rad: Sommer-Satz". */
-  onBike = computed(() =>
-    this.g
-      .board()
-      .rad.filter((entry) => entry.kind === 'wheelset')
-      .map((entry) => entry.name),
-  );
 
   hasDrawing = computed(() => (this.g.garage()?.assemblies.length ?? 0) > 0);
 
@@ -96,7 +96,7 @@ export class ShowroomPage {
   private loadExtras(bikeId: number) {
     if (!bikeId || bikeId === this.loadedFor) return;
     this.loadedFor = bikeId;
-    this.forecast.set(null);
+    this.forecast.set(this.bikeService.knownNextRide(bikeId));
 
     // Kam inzwischen ein anderes Rad, gehört eine Antwort nicht mehr hierher. Ohne Prognose
     // fehlt nur deren Abschnitt.
@@ -118,7 +118,7 @@ export class ShowroomPage {
 
   loadStats() {
     const bikeId = this.loadedFor;
-    this.stats.set(null);
+    this.stats.set(this.bikeService.knownYearStats(bikeId));
     this.statsFailed.set(false);
     this.statsHidden.set(false);
     this.bikeService.fetchYearStats(bikeId).subscribe({
@@ -134,7 +134,8 @@ export class ShowroomPage {
 
   loadRecent() {
     const bikeId = this.loadedFor;
-    this.recent.set(null);
+    const known = this.bikeService.knownHistory(bikeId);
+    this.recent.set(known && collapseSwitches(known).slice(0, RECENT_LIMIT));
     this.recentFailed.set(false);
     this.bikeService.fetchHistory(bikeId).subscribe({
       next: (events) =>

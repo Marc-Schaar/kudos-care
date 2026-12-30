@@ -36,42 +36,8 @@
 
 .g-row .g-link-btn,
 .g-row .g-btn,
-.g-row .toggle {
+.g-row .g-toggle {
   flex: none;
-}
-
-/* AN/AUS: Form und Wort, nicht nur Farbe. */
-.toggle {
-  min-width: 3rem;
-  min-height: 2.75rem;
-  padding: 0 0.6rem;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  font-family: var(--font-data);
-  font-size: var(--t-xs);
-  color: var(--muted);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.toggle::before {
-  content: '';
-  width: 0.55rem;
-  height: 0.55rem;
-  margin-right: 0.4rem;
-  border-radius: 50%;
-  border: 1.5px solid currentColor;
-}
-.toggle.on {
-  color: var(--accent);
-}
-.toggle.on::before {
-  background: currentColor;
-}
-.toggle:disabled {
-  opacity: 0.45;
-  cursor: default;
 }
 
 .danger-text {

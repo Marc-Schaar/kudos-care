@@ -2,6 +2,9 @@
    werden beide zu einer Seitenleiste. */
 
 .chrome {
+  /* Über der Bühne, die unter der Kopfzeile durchläuft. */
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -38,8 +41,11 @@
   display: grid;
   /* "Radcomputer" ist das längste Wort und stieße sonst an den Bildschirmrand. */
   grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(max-content, 1.25fr);
-  background: var(--surface);
-  border-top: 1px solid var(--border);
+  /* Hier läuft die Seite darunter durch, auch helles Papier: dafür ist das Glas dunkler getönt. */
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  background: var(--glass-bg) rgb(14 15 17 / 0.72);
+  box-shadow: inset 0 1px 0 var(--glass-edge);
   padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
     env(safe-area-inset-left, 0px);
 }
@@ -90,8 +96,12 @@
     align-items: stretch;
     width: var(--rail);
     padding: 1.25rem 0.75rem 1rem;
-    background: var(--surface);
-    border-right: 1px solid var(--border);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    background: var(--glass-bg);
+    box-shadow:
+      inset -1px 0 0 rgb(255 255 255 / 0.08),
+      inset 0 1px 0 var(--glass-edge);
   }
 
   .wordmark {
@@ -109,8 +119,10 @@
     gap: 0.125rem;
     width: var(--rail);
     padding: 0 0.75rem;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     background: none;
-    border: 0;
+    box-shadow: none;
   }
 
   .nav-item {

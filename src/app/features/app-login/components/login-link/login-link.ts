@@ -3,7 +3,11 @@ import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Workshop } from '../../../../shared/components/workshop/workshop';
-import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
+import { CameraPan } from '../../../../shared/services/camera-pan/camera-pan';
+import {
+  NavigationService,
+  RouteCommands,
+} from '../../../../shared/services/navigation-service/navigation-service';
 import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
 import { StravaService } from '../../../../shared/services/strava-service/strava-service';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
@@ -40,6 +44,7 @@ export class LoginLink implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly stravaService = inject(StravaService);
   private readonly notifications = inject(NotificationService);
+  private readonly pan = inject(CameraPan);
 
   stage = signal<Stage>('checking');
   errorMessage = signal('');
@@ -65,7 +70,7 @@ export class LoginLink implements OnInit {
           this.notifications.show('Adresse bestätigt.', 'success');
           this.nav.goTo(this.nav.to.account());
         } else {
-          this.nav.goToAfterLogin();
+          this.enter();
         }
       },
       error: (err) => {
@@ -92,7 +97,7 @@ export class LoginLink implements OnInit {
       next: () => {
         this.busy.set(false);
         this.notifications.show('Passwort gespeichert.', 'success');
-        if (this.stage() === 'reset') this.nav.goToAfterLogin();
+        if (this.stage() === 'reset') this.enter();
         else this.password = '';
       },
       error: (err) => {
@@ -105,7 +110,11 @@ export class LoginLink implements OnInit {
   }
 
   continue() {
-    this.nav.goToAfterLogin(this.nav.to.bikes());
+    this.enter(this.nav.to.bikes());
+  }
+
+  private enter(fallback?: RouteCommands) {
+    void this.pan.intoApp(() => this.nav.goToAfterLogin(fallback));
   }
 
   private fail(message: string) {

@@ -1,0 +1,122 @@
+/* Bildpunkte in workshop/*.webp (2048 × 1152): Torpfosten endet bei x 417, Lampe bei 1316/400,
+   Boden beginnt bei y 911. Erzeugt von tools/landing-bike/empty_workshop.py. */
+
+:host {
+  --u: 0.79px;
+  --lamp: 60%;
+  --floor: 8rem;
+
+  position: relative;
+  isolation: isolate;
+  display: block;
+  /* Unter der Navigation durch: am Handy unter der Kopfzeile, sonst unter der Leiste links. */
+  margin: calc(-1 * var(--header)) 0 0 calc(-1 * var(--rail));
+  padding: var(--header) 0 0 var(--rail);
+  background: #0e0f11;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Die Straße kommt erst, wenn die Fahrt da ist: dann wird es hell statt umzuspringen. */
+:host(.scene-road) .scene {
+  animation: lights-on 0.35s var(--ease-out);
+}
+
+@keyframes lights-on {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host(.scene-road) .scene {
+    animation: none;
+  }
+}
+
+/* Unten läuft das Bild in Graphit aus. Im dunklen Modus geht es so in die Seite über, im hellen
+   endet es dort mit einer Kante. */
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: min(7rem, 40%);
+  background: linear-gradient(transparent, #0e0f11);
+}
+
+/* ── Werkstatt ────────────────────────────────────────────────────────────── */
+
+.room {
+  position: absolute;
+  top: calc(var(--lamp-top, 100% - var(--floor) - 511 * var(--u)) - 400 * var(--u));
+  width: calc(2048 * var(--u));
+  max-width: none;
+  height: auto;
+}
+
+/* Beide laufen in die Wand aus, auch nach oben und unten: eine hohe Bühne ist höher als das Bild. */
+.light {
+  left: calc(var(--lamp) - 1316 * var(--u));
+  mask-image:
+    linear-gradient(90deg, transparent 21%, #000 42%, #000 90%, transparent),
+    linear-gradient(transparent, #000 22% 80%, transparent);
+  mask-composite: intersect;
+}
+
+.gate {
+  left: calc(var(--rail) - 500 * var(--u));
+  mask-image:
+    linear-gradient(90deg, #000 27%, transparent 40%), linear-gradient(#000 80%, transparent);
+  mask-composite: intersect;
+}
+
+/* Am Handy gibt es keine Leiste, hinter der das Tor stehen könnte. */
+@media (max-width: 959px) {
+  .gate {
+    display: none;
+  }
+}
+
+/* So schmal reicht jede Überschrift bis unter die Lampe. */
+@media (max-width: 359px) {
+  .light {
+    opacity: 0.6;
+  }
+}
+
+/* Wand und Boden dort, wo zwischen Tor und Lampe kein Bild liegt, in dessen Farben. */
+.floor {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0a0b0d, #1d2024);
+}
+
+.floor::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--lamp-top, 100% - var(--floor) - 511 * var(--u)) + 511 * var(--u)) 0 0;
+  /* Weg von der Lampe wird es dunkler, sonst liegt auf großen Schirmen eine graue Fläche. */
+  background: linear-gradient(#2c2c2e, #141517 24rem);
+}
+
+/* ── Schatten links ───────────────────────────────────────────────────────────
+   Name und Zahlen stehen links: dort tritt das Bild zurück, auf der Straße immer. In der Werkstatt
+   setzt `--shade`, wessen Text bis an den Schein der Lampe reicht. */
+.scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, rgb(12 13 15 / var(--shade, 0)), transparent 80%);
+}
+
+:host(.scene-road) .scene::before {
+  background: linear-gradient(90deg, rgb(12 13 15 / 0.85), rgb(12 13 15 / 0.15) 80%);
+}
