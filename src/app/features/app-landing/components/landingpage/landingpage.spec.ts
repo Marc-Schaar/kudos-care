@@ -39,12 +39,16 @@ describe('Landingpage', () => {
   });
 
   it('nennt ohne Eingabe den voreingestellten Regen', () => {
-    expect(page.closingLine()).toBe('Bei 4,0 mm/h Regen zählen 100 km für die Kette wie 280 km.');
+    expect(page.closingLine()).toBe(
+      'Bei 4,0\u00a0mm/h Regen zählen 100\u00a0km für die Kette wie 280\u00a0km.',
+    );
   });
 
   it('übernimmt das eingestellte Wetter in den Abschluss', () => {
     slide('precipitation', 1);
-    expect(page.closingLine()).toBe('Bei deinem Wetter zählen 100 km für die Kette wie 235 km.');
+    expect(page.closingLine()).toBe(
+      'Bei deinem Wetter zählen 100\u00a0km für die Kette wie 235\u00a0km.',
+    );
   });
 
   it('sagt bei neutralem Wetter, dass jeder Kilometer einmal zählt', () => {
@@ -61,6 +65,8 @@ describe('Landingpage', () => {
     slide('precipitation', 0);
     slide('temperature', 38);
     const wheels = page.multipliers().find((row) => row.label === 'Laufräder');
-    expect(wheels).toEqual({ label: 'Laufräder', driver: 'Hitze', factor: '×1,6' });
+    expect(wheels).toMatchObject({ label: 'Laufräder', driver: 'Hitze', factor: '×1,6' });
+    // Der Balken läuft von ×1 bis zur Kappe der Formel bei ×3.
+    expect(wheels!.fill).toBeCloseTo(0.3, 1);
   });
 });

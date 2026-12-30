@@ -36,3 +36,24 @@
     padding-left: var(--rail);
   }
 }
+
+/* Anmeldeseiten: die Fußzeile steht auf dem Boden der Werkstatt, über den Wänden des Schwenks
+   (CameraPan). Die Höhe hält sie dort, auch wenn der Schwenk die Seite aus dem Outlet nimmt. */
+:host(.at-login) {
+  position: relative;
+  min-height: 100vh;
+  padding-bottom: 0;
+}
+:host(.at-login) .shell-footer {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  padding-bottom: 0.5rem;
+  background: linear-gradient(to top, rgb(10 11 13 / 0.72) 35%, transparent);
+  color: #e2e4e7;
+  transition: opacity 240ms;
+}
+:host(.at-login) .shell-footer.is-away {
+  opacity: 0;
+  transition-duration: 120ms;
+}

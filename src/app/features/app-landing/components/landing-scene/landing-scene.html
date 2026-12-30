@@ -1,180 +1,265 @@
-<div class="far" data-far>
-  @for (tile of [0, 1]; track tile) {
-    <svg [attr.viewBox]="ridgeView" preserveAspectRatio="none" aria-hidden="true">
-      @for (d of ridges; track $index) {
-        <path [attr.d]="d" />
-      }
-    </svg>
-  }
-</div>
-
-<div class="road"><div class="road__ticks" data-road></div></div>
-
-<div class="frame" data-frame>
-  <svg class="bike" [attr.viewBox]="view" aria-hidden="true" focusable="false">
-    <!-- Hinterrad, gestrichelt die verdeckte Bremsscheibe -->
-    <g class="wheel" data-wheel [attr.data-cx]="rear.x" [attr.data-cy]="rear.y">
-      <circle class="hidden-line" [attr.cx]="rear.x" [attr.cy]="rear.y" r="80" />
-      <circle class="tread" [attr.cx]="rear.x" [attr.cy]="rear.y" r="336" />
-      <circle class="tyre" [attr.cx]="rear.x" [attr.cy]="rear.y" r="340" />
-      <circle class="soft" [attr.cx]="rear.x" [attr.cy]="rear.y" r="318" />
-      <circle class="soft" [attr.cx]="rear.x" [attr.cy]="rear.y" r="311" />
-      <circle class="soft" [attr.cx]="rear.x" [attr.cy]="rear.y" r="289" />
-      @for (s of rearSpokes; track $index) {
-        <line class="spoke" [attr.x1]="s.x1" [attr.y1]="s.y1" [attr.x2]="s.x2" [attr.y2]="s.y2" />
-      }
-      <path
-        class="rim-mark"
-        [attr.d]="
-          'M' +
-          (rear.x + 300) +
-          ' ' +
-          rear.y +
-          'A300 300 0 0 1 ' +
-          (rear.x + 212) +
-          ' ' +
-          (rear.y + 212)
-        "
-      />
-    </g>
-
-    <!-- Vorderrad -->
-    <g class="wheel" data-wheel [attr.data-cx]="front.x" [attr.data-cy]="front.y">
-      <circle class="hidden-line" [attr.cx]="front.x" [attr.cy]="front.y" r="80" />
-      <circle class="tread" [attr.cx]="front.x" [attr.cy]="front.y" r="336" />
-      <circle class="tyre" [attr.cx]="front.x" [attr.cy]="front.y" r="340" />
-      <circle class="soft" [attr.cx]="front.x" [attr.cy]="front.y" r="318" />
-      <circle class="soft" [attr.cx]="front.x" [attr.cy]="front.y" r="311" />
-      <circle class="soft" [attr.cx]="front.x" [attr.cy]="front.y" r="289" />
-      @for (s of frontSpokes; track $index) {
-        <line class="spoke" [attr.x1]="s.x1" [attr.y1]="s.y1" [attr.x2]="s.x2" [attr.y2]="s.y2" />
-      }
-      <path
-        class="rim-mark"
-        [attr.d]="
-          'M' +
-          (front.x + 300) +
-          ' ' +
-          front.y +
-          'A300 300 0 0 1 ' +
-          (front.x + 212) +
-          ' ' +
-          (front.y + 212)
-        "
-      />
-    </g>
-    <circle class="part" [attr.cx]="front.x" [attr.cy]="front.y" r="26" />
-
-    <!-- Rahmen, gefüllt in Grundfarbe, damit die Rohre die Speichen verdecken -->
-    @for (d of tubes; track $index) {
-      <path class="part" [attr.d]="d" />
+<!-- Die Zeichnung. In der dunklen Hälfte weicht sie dem Foto, sobald das geladen ist. -->
+<div class="layer" data-drawn>
+  <div class="land" data-ground [style.--land]="landUnit">
+    @for (layer of land; track layer.name) {
+      <div
+        class="land__layer land__layer--{{ layer.name }}"
+        [attr.data-land]="layer.name"
+        [style.--top]="layer.top"
+        [style.--bottom]="layer.bottom"
+      >
+        <svg [attr.viewBox]="layer.view" preserveAspectRatio="none" aria-hidden="true">
+          @for (x of layer.tiles; track x) {
+            <g [attr.transform]="'translate(' + x + ' 0)'">
+              <path class="land__body" [attr.d]="layer.body" />
+              <path class="land__ink" [attr.d]="layer.ink" />
+              <path class="land__line" [attr.d]="layer.line" />
+            </g>
+          }
+        </svg>
+      </div>
     }
-    <path class="part" [attr.d]="fork" />
-    <path class="part" [attr.d]="saddle" />
-    <path class="part" [attr.d]="stem" />
-    <path class="line line--bar" [attr.d]="bar" />
-    <path class="line line--bar" [attr.d]="hood" />
+  </div>
 
-    <!-- Der Tacho, vorn am Lenker -->
-    <g class="computer">
-      <path class="line" d="M1256 56 L1300 34" />
-      <rect
-        class="part"
-        x="1282"
-        y="10"
-        width="72"
-        height="26"
-        rx="5"
-        transform="rotate(-6 1318 23)"
-      />
-      <rect
-        class="screen"
-        x="1291"
-        y="16"
-        width="54"
-        height="14"
-        rx="2"
-        transform="rotate(-6 1318 23)"
-      />
-    </g>
-
-    <!-- Bremssattel vorn -->
-    <path class="part" d="M1296 498 L1338 482 L1352 516 L1310 532 Z" />
-
-    <!-- Antrieb -->
-    <g class="wheel" data-wheel [attr.data-cx]="rear.x" [attr.data-cy]="rear.y">
-      @for (r of cogs; track r) {
-        <circle class="cog" [attr.cx]="rear.x" [attr.cy]="rear.y" [attr.r]="r" />
-      }
-      <circle class="part" [attr.cx]="rear.x" [attr.cy]="rear.y" r="12" />
-    </g>
-
-    <path class="chain chain--plates" [attr.d]="chain" data-chain />
-    <path class="chain chain--rollers" [attr.d]="chain" data-chain />
-
-    <!-- Schaltwerk -->
-    <path class="line" [attr.d]="'M' + rear.x + ' ' + rear.y + ' L' + upper.x + ' ' + upper.y" />
-    <path class="part" d="M376 672 L402 670 L446 760 L420 772 Z" />
-    <g data-pulley [attr.data-cx]="upper.x" [attr.data-cy]="upper.y">
-      <circle class="pulley" [attr.cx]="upper.x" [attr.cy]="upper.y" [attr.r]="upper.r - 4" />
-    </g>
-    <g data-pulley [attr.data-cx]="lower.x" [attr.data-cy]="lower.y">
-      <circle class="pulley" [attr.cx]="lower.x" [attr.cy]="lower.y" [attr.r]="lower.r - 4" />
-    </g>
-
-    <!-- Kettenblatt und Kurbel -->
-    <g data-crank [attr.data-cx]="bb.x" [attr.data-cy]="bb.y">
-      <circle class="ring-teeth" [attr.cx]="bb.x" [attr.cy]="bb.y" [attr.r]="ringR - 3" />
-      <circle class="part" [attr.cx]="bb.x" [attr.cy]="bb.y" [attr.r]="ringR - 7" />
-      <circle class="soft" [attr.cx]="bb.x" [attr.cy]="bb.y" r="66" />
-      @for (a of chainringBolts; track a) {
+  <div class="frame" data-frame>
+    <svg class="bike" [attr.viewBox]="view" aria-hidden="true" focusable="false">
+      <!-- Straße: Grasnarbe, Randlinie und darunter Boden, schraffiert wie im Schnitt -->
+      <g [attr.data-roll]="road.tile">
+        @for (x of road.tiles; track x) {
+          <g
+            [attr.transform]="'translate(' + x + ' ' + road.vergeY + ') scale(' + road.scale + ')'"
+          >
+            <path class="land__body" [attr.d]="road.vergeBody" />
+            <path class="verge" [attr.d]="road.verge" />
+            <path class="verge" [attr.d]="road.grass" />
+          </g>
+        }
+      </g>
+      <path class="road" [attr.d]="'M-9000 ' + road.y + 'H9000'" />
+      <path class="road road--thin" [attr.d]="'M-9000 ' + road.markingY + 'H9000'" />
+      <g [attr.data-roll]="road.tick">
         <path
-          class="line"
-          [attr.d]="'M' + bb.x + ' ' + bb.y + ' L' + (bb.x + 66) + ' ' + bb.y"
-          [attr.transform]="'rotate(' + a + ' ' + bb.x + ' ' + bb.y + ')'"
-        />
-      }
-      <path
-        class="part part--strong"
-        [attr.d]="
-          'M' +
-          bb.x +
-          ' ' +
-          (bb.y - 22) +
-          ' L' +
-          crankEnd +
-          ' ' +
-          (bb.y - 11) +
-          ' A11 11 0 0 1 ' +
-          crankEnd +
-          ' ' +
-          (bb.y + 11) +
-          ' L' +
-          bb.x +
-          ' ' +
-          (bb.y + 22) +
-          ' Z'
-        "
-      />
-      <circle class="part" [attr.cx]="bb.x" [attr.cy]="bb.y" r="24" />
-      <g data-pedal [attr.data-cx]="crankEnd" [attr.data-cy]="bb.y">
-        <rect
-          class="part part--strong"
-          [attr.x]="crankEnd - 46"
-          [attr.y]="bb.y - 10"
-          width="92"
-          height="20"
-          rx="4"
+          class="road-hatch"
+          [attr.d]="'M-9000 ' + (road.y + 12) + 'H9000'"
+          [attr.stroke-dasharray]="road.hatch"
+          [attr.transform]="'translate(0 ' + road.y + ') skewX(-42) translate(0 ' + -road.y + ')'"
         />
       </g>
-    </g>
-  </svg>
+
+      @for (wheel of wheels; track $index) {
+        <g data-wheel [attr.data-cx]="wheel.at.x" [attr.data-cy]="wheel.at.y">
+          <!-- Bremsscheibe mit Armen und Lochkreisen -->
+          @for (r of [rotorR, rotorR - 17]; track r) {
+            <circle class="fine" [attr.cx]="wheel.at.x" [attr.cy]="wheel.at.y" [attr.r]="r" />
+          }
+          @for (r of [rotorR - 5, rotorR - 11]; track r) {
+            <circle class="holes" [attr.cx]="wheel.at.x" [attr.cy]="wheel.at.y" [attr.r]="r" />
+          }
+          <path class="fine" [attr.d]="wheel.rotorArms" />
+          <circle
+            class="tread"
+            [attr.cx]="wheel.at.x"
+            [attr.cy]="wheel.at.y"
+            [attr.r]="wheelR - 4"
+          />
+          <circle class="tyre" [attr.cx]="wheel.at.x" [attr.cy]="wheel.at.y" [attr.r]="wheelR" />
+          <circle class="rim" [attr.cx]="wheel.at.x" [attr.cy]="wheel.at.y" [attr.r]="rimOuterR" />
+          <circle class="rim" [attr.cx]="wheel.at.x" [attr.cy]="wheel.at.y" [attr.r]="rimInnerR" />
+          <circle
+            class="fine"
+            [attr.cx]="wheel.at.x"
+            [attr.cy]="wheel.at.y"
+            [attr.r]="rimOuterR - 4"
+          />
+          @for (s of wheel.spokes; track $index) {
+            <line
+              class="spoke"
+              [attr.x1]="s.x1"
+              [attr.y1]="s.y1"
+              [attr.x2]="s.x2"
+              [attr.y2]="s.y2"
+            />
+          }
+          <path class="nipples" [attr.d]="wheel.nipples" />
+          <!-- Ventil: daran sieht man die Drehung -->
+          <path
+            class="valve"
+            [attr.d]="'M' + wheel.at.x + ' ' + (wheel.at.y + rimInnerR) + 'v' + -26"
+          />
+          <circle class="part" [attr.cx]="wheel.at.x" [attr.cy]="wheel.at.y" r="24" />
+          <circle class="fine" [attr.cx]="wheel.at.x" [attr.cy]="wheel.at.y" r="18" />
+        </g>
+        <!-- Licht und Schatten stehen still, das Rad dreht sich darunter weg -->
+        <path class="shade" [attr.d]="wheel.shade" />
+        <path class="contact" [attr.d]="wheel.contact" />
+        <path class="axis" [attr.d]="wheel.axes" />
+      }
+
+      <!-- Kassette, hinter Rahmen und Kette -->
+      <g data-wheel [attr.data-cx]="rear.x" [attr.data-cy]="rear.y">
+        @for (r of cogs; track r) {
+          <circle class="cog" [attr.cx]="rear.x" [attr.cy]="rear.y" [attr.r]="r" />
+        }
+      </g>
+
+      <!-- Rahmen, gefüllt in Grundfarbe, damit die Rohre die Speichen verdecken -->
+      @for (d of calipers; track $index) {
+        <path class="part" [attr.d]="d" />
+      }
+      <path class="fine" [attr.d]="caliperDetail" />
+      @for (part of frameParts; track $index) {
+        <path class="part part--tube" [attr.d]="part.d" />
+        <path class="shade" [attr.d]="part.shade" />
+      }
+      <circle class="line" [attr.cx]="front.x" [attr.cy]="front.y" r="6" />
+      <circle class="line" [attr.cx]="rear.x" [attr.cy]="rear.y" r="6" />
+      <path class="line" [attr.d]="saddleRails" />
+      <path class="part" [attr.d]="saddle" />
+      <path class="fine" [attr.d]="saddleDetail" />
+      <path class="part" [attr.d]="seatCollar" />
+
+      <!-- Cockpit -->
+      @for (d of cables; track $index) {
+        <path class="line line--thin" [attr.d]="d" />
+      }
+      @for (part of stem; track $index) {
+        <path class="part" [attr.d]="part.d" />
+        <path class="fine" [attr.d]="part.detail" />
+      }
+      @for (part of levers; track $index) {
+        <path class="part" [attr.d]="part.d" />
+        <path class="fine" [attr.d]="part.detail" />
+      }
+      <!-- Der Radcomputer: seine Schelle verschwindet hinter dem Lenkerband -->
+      <g [attr.transform]="'translate(' + clamp.x + ' ' + clamp.y + ')'">
+        <path class="part" [attr.d]="computer" />
+        <path class="fine" [attr.d]="computerDetail" />
+        <path class="screen" [attr.d]="computerScreen" />
+      </g>
+      <path class="part" [attr.d]="bar" />
+      <path class="fine" [attr.d]="barDetail" />
+      <path class="part" [attr.d]="hood" />
+      <path class="fine" [attr.d]="hoodDetail" />
+      @for (bolt of bolts; track $index) {
+        <circle class="bolt" [attr.cx]="bolt.at.x" [attr.cy]="bolt.at.y" [attr.r]="bolt.r" />
+      }
+
+      <!-- Maß am Vorderrad -->
+      <path class="fine" [attr.d]="measure.lines" />
+      <path class="arrow" [attr.d]="measure.arrows" />
+      <text
+        class="measure"
+        [attr.transform]="'translate(' + measure.x + ' ' + measure.y + ') rotate(-90)'"
+      >
+        {{ measure.label }}
+      </text>
+
+      <!-- Antrieb -->
+      <path
+        class="chain chain--plates"
+        [attr.d]="chain"
+        [attr.stroke-dasharray]="plates"
+        data-chain
+      />
+      <path
+        class="chain chain--rollers"
+        [attr.d]="chain"
+        [attr.stroke-dasharray]="rollers"
+        data-chain
+      />
+
+      @for (d of derailleur; track $index) {
+        <path class="part" [attr.d]="d" />
+      }
+      <path class="line line--thin" [attr.d]="shiftCable" />
+      @for (pulley of pulleys; track $index) {
+        <g data-pulley [attr.data-cx]="pulley.x" [attr.data-cy]="pulley.y">
+          <circle
+            class="pulley"
+            [attr.cx]="pulley.x"
+            [attr.cy]="pulley.y"
+            [attr.r]="pulley.r - 5"
+          />
+        </g>
+      }
+
+      <!-- Kettenblatt und Kurbel -->
+      <g data-crank [attr.data-cx]="bb.x" [attr.data-cy]="bb.y">
+        <circle class="ring-teeth" [attr.cx]="bb.x" [attr.cy]="bb.y" [attr.r]="ringR - 3" />
+        <circle class="part" [attr.cx]="bb.x" [attr.cy]="bb.y" [attr.r]="ringR - 7" />
+        <circle class="soft" [attr.cx]="bb.x" [attr.cy]="bb.y" r="64" />
+        @for (a of chainringBolts; track a) {
+          <path
+            class="line"
+            [attr.d]="'M' + bb.x + ' ' + bb.y + 'h64'"
+            [attr.transform]="'rotate(' + a + ' ' + bb.x + ' ' + bb.y + ')'"
+          />
+        }
+        <path class="part part--strong" [attr.d]="crankArm" />
+        <circle class="part" [attr.cx]="bb.x" [attr.cy]="bb.y" r="22" />
+        <g data-pedal [attr.data-cx]="crankEnd" [attr.data-cy]="bb.y">
+          <g [attr.transform]="'translate(' + crankEnd + ' ' + bb.y + ')'">
+            <path class="part" fill-rule="evenodd" [attr.d]="pedal" />
+            <circle class="line line--thin" r="7.6" />
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
 </div>
 
-<div class="near" data-near>
-  @for (post of posts; track post) {
-    <i class="post"></i>
-  }
+@if (skin() === 'dark') {
+  <!-- Das Foto, deckungsgleich mit der Zeichnung: Landschaft, Straße, Rad (photo-bike.ts) -->
+  <div class="layer layer--photo" data-photo-layer>
+    <div class="land" [style.--land]="landUnit">
+      @for (layer of land; track layer.name) {
+        <div
+          class="land__layer land__photo land__photo--{{ layer.name }}"
+          [attr.data-land]="layer.name"
+          [style.--top]="layer.top"
+          [style.--bottom]="layer.bottom"
+        ></div>
+        @if (layer.name === 'wood') {
+          <div class="land__mist" data-lift><div data-wet></div></div>
+        }
+      }
+      <div
+        class="land__layer"
+        data-land="road"
+        [style.--top]="road.above"
+        [style.--bottom]="-road.below"
+      >
+        <div class="land__photo land__photo--road" data-road-sharp></div>
+        <div class="land__photo land__photo--rush" data-road-rush></div>
+      </div>
+      <div class="land__sheen" data-lift><div data-wet></div></div>
+    </div>
+  </div>
+  <canvas class="photo" data-photo></canvas>
+}
+
+<!-- Leitpfosten, die vor dem Rad durchlaufen -->
+<div class="layer" data-drawn>
+  <div class="near" data-near>
+    @for (i of posts; track i) {
+      <div class="near__gap">
+        <svg class="post" [attr.viewBox]="post.view" aria-hidden="true">
+          <path class="post__body" [attr.d]="post.line" />
+          <path class="post__band" d="M3 137L98 188V364L3 315Z" />
+          <rect class="post__reflector" x="34" y="184" width="33" height="133" />
+        </svg>
+      </div>
+    }
+  </div>
 </div>
+@if (skin() === 'dark') {
+  <div class="layer layer--photo" data-photo-layer>
+    <div class="near" data-near>
+      @for (i of posts; track i) {
+        <div class="near__gap"><i class="post post--photo"></i></div>
+      }
+    </div>
+  </div>
+}
 
 <span class="mark" data-mark aria-hidden="true"><b>KUDOS</b><b>CARE</b></span>

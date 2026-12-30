@@ -8,8 +8,13 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { LegalLinks } from '../../../../shared/components/legal-links/legal-links';
+import {
+  CameraPan,
+  isPlainClick,
+  NearPlane,
+} from '../../../../shared/services/camera-pan/camera-pan';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import {
   DRY_KM,
@@ -19,14 +24,26 @@ import {
   seasonAt,
 } from '../../models/sample-season';
 import {
+  MAX_MULTIPLIER,
+  WARN_RATIO,
   Weather,
   WeatherDriver,
   WearCategory,
   rideMultiplier,
   warnStatus,
 } from '../../models/wear-formula';
-import { CHAIN_PITCH, GEAR_RATIO, GROUND_Y, RING_R, VIEW_H } from '../landing-scene/bike-geometry';
-import { LandingScene } from '../landing-scene/landing-scene';
+import {
+  CHAIN_PITCH,
+  GEAR_RATIO,
+  GROUND_Y,
+  RING_R,
+  VIEW_H,
+  VIEW_W,
+  WHEEL_R,
+} from '../landing-scene/bike-geometry';
+import { LAND_TILE, LandingScene } from '../landing-scene/landing-scene';
+import { Meter, METER_LAMPS, runMeter } from './level-meter';
+import { BikePose, PhotoBike } from './photo-bike';
 import { RainLayer } from './rain-layer';
 
 /** Bühnenzeit in Viewport-Höhen. Die Scroll-Strecke der Bühne ist genau `END`. */
@@ -34,8 +51,11 @@ const ROLL_START = 0.25;
 const DRY_END = 1.9;
 const RAIN_START = 2.5;
 const RAIN_END = 5.5;
-/** Knapp vor dem Cue des Urteils in landingpage.html (5.1), damit der Hinweis dann weg ist. */
-const VERDICT_START = 5.0;
+/** Am Telefon braucht ab hier der Text das Papier bis unten, der Hinweis macht ihm Platz. */
+const STACKED_HINT_END = 3.4;
+/** Auf kurzen Telefonen schon ab dem ersten Satz. */
+const SHORT_HINT_END = 0.8;
+const SHORT_STAGE = 700;
 const CONTROL_START = 6.3;
 const COMPARE_START = 7.7;
 const COMPARE_END = 9.0;
@@ -43,12 +63,44 @@ const COLLAPSE_END = 10.2;
 const END = 10.5;
 /** Ab hier ist die Kette neu: erst wenn das Papier weg ist und ihr Wert kurz zu lesen war. */
 const CHAIN_NEW_AT = COLLAPSE_END - 0.15;
+/** Die Stückliste unter dem Rad zählt beim Erscheinen hoch. */
+const PARTS_START = 9.75;
+const PARTS_DONE = 10.3;
+const SHELF_GAP = 18;
+/** Lampen je Skala in der Stückliste. */
+const PART_LAMPS = 10;
+/** Kurz davor wird das Rad geputzt, damit beides zusammen kommt. */
+const WASH_START = CHAIN_NEW_AT - 0.4;
+/** Die Skalen der beiden Zähler enden hinter der Grenze, damit man sieht, wie weit die Kette drüber ist. */
+const SCALE_END = 1.2;
+/** Ab diesem Regen (mm/h) steht Wasser auf der Straße und das Rad spiegelt sich voll darin. */
+const WET_ROAD_MM_H = 2.5;
+/** Bis hier steht das Rad am Telefon auf der Trennlinie, danach ist es hinter den Reglern abgeblendet. */
+const STACKED_LIFT_OFF = 6.05;
 /** Am Telefon bleibt die letzte Zeile stehen, bis das Papier fast weg ist und der Abschluss kommt. */
 const STACKED_LAST_ROW_END = 9.85;
 
 /** Radumdrehungen je Bühnenzeit, auf Sicht abgestimmt, nicht auf die echten Kilometer. */
 const WHEEL_DEG_PER_T = 1500;
+/** Weg des Reifens auf der Straße je Grad, in Zeichnungseinheiten. */
+const ROLLED_PER_DEG = (Math.PI * WHEEL_R) / 180;
 
+/**
+ * Tiefe der Landschaft. `pace`: wie schnell die Ebene im Verhältnis zur Straße vorbeizieht, `zoom`:
+ * wie viel sie von der Kamerafahrt mitmacht. Beides wird mit der Entfernung kleiner.
+ */
+const LAND_DEPTH: Record<string, { pace: number; zoom: number }> = {
+  far: { pace: 0.014, zoom: 0.06 },
+  wood: { pace: 0.045, zoom: 0.13 },
+  trees: { pace: 0.17, zoom: 0.3 },
+};
+/** Die Leitpfosten stehen näher als das Rad und ziehen deshalb schneller vorbei als die Straße. */
+const NEAR_PACE = 1.15;
+/** Abstand der Leitpfosten in Bühnenbreiten, wie `.near__gap`: nie zwei zugleich im Bild. */
+const POST_GAP = 1.1;
+
+/** Mit den Reglern gehen die Anzeigen an und steuern von null aus hoch. */
+const METERS_ON = 6.25;
 /** Ab hier gilt in der Hälfte das eingestellte Wetter statt der laufenden Beispielfahrt. */
 const CONTROL_WEATHER_FROM = 5.9;
 
@@ -80,6 +132,11 @@ const STACKED_QUERY = '(max-width: 760px)';
  */
 const STILL_QUERY =
   '(prefers-reduced-motion: reduce), (max-height: 520px) and (orientation: landscape)';
+/**
+ * Länger wartet der Rückweg von der Anmeldung nicht auf das Foto. Dann kommt die Zeichnung herein,
+ * und das Foto wischt darüber wie beim ersten Besuch.
+ */
+const PHOTO_PATIENCE = 350;
 /** Bis hier gibt es noch etwas zu scrollen. Danach schrumpft das Papier, auf dem der Hinweis steht. */
 const HINT_END = 9.0;
 
@@ -122,12 +179,13 @@ const GROUND_V = GROUND_Y / VIEW_H;
 const SHOTS_SPLIT: readonly Shot[] = [
   { t: 0, s: 1, u: 0.51, v: GROUND_V, x: 0.5, y: 0.91 },
   { t: DRY_END, s: 1.08, u: 0.51, v: GROUND_V, x: 0.5, y: 0.91 },
-  { t: RAIN_START, s: 1.45, u: 0.37, v: 0.68, x: 0.34, y: 0.64 },
-  { t: 3.6, s: 2.05, u: 0.33, v: 0.68, x: 0.3, y: 0.68 },
-  { t: 6.05, s: 2.05, u: 0.33, v: 0.68, x: 0.3, y: 0.68 },
+  { t: RAIN_START, s: 1.45, u: 0.37, v: 0.68, x: 0.34, y: 0.66 },
+  // So nah wie möglich, aber mit Straße im Bild: die Spiegelung gehört zum Regen.
+  { t: 3.6, s: 1.8, u: 0.33, v: 0.68, x: 0.3, y: 0.67 },
+  { t: 6.05, s: 1.8, u: 0.33, v: 0.68, x: 0.3, y: 0.67 },
   { t: 6.8, s: 1.3, u: 0.45, v: 0.7, x: 0.42, y: 0.74 },
   { t: COMPARE_END, s: 1.3, u: 0.45, v: 0.7, x: 0.42, y: 0.74 },
-  { t: COLLAPSE_END, s: 1.02, u: 0.5, v: GROUND_V, x: 0.655, y: 0.91 },
+  { t: COLLAPSE_END, s: 1.02, u: 0.5, v: GROUND_V, x: 0.655, y: 0.855 },
 ];
 
 const SHOTS_STACKED: readonly Shot[] = [
@@ -151,6 +209,9 @@ const DIM_SPLIT: readonly Key[] = [
   { t: COMPARE_END, value: 0.2 },
   { t: COLLAPSE_END, value: 1 },
 ];
+
+/** So viel davon macht die Landschaft mit. */
+const BACKDROP_DIM = 0.75;
 
 const DIM_STACKED: readonly Key[] = [
   { t: 5.9, value: 1 },
@@ -212,16 +273,28 @@ function sample(keys: readonly Key[], t: number): number {
  */
 @Component({
   selector: 'app-landingpage',
-  imports: [RouterLink, LandingScene, LegalLinks],
+  imports: [LandingScene, LegalLinks],
   templateUrl: './landingpage.html',
-  styleUrls: ['./landingpage.css', './landingpage.responsive.css', './landingpage.reduced.css'],
+  styleUrls: [
+    './landingpage.css',
+    './landingpage.panels.css',
+    './landingpage.control.css',
+    './landingpage.parts.css',
+    './landingpage.responsive.css',
+    './landingpage.reduced.css',
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Landingpage implements AfterViewInit, OnDestroy {
-  readonly nav = inject(NavigationService);
+  private readonly nav = inject(NavigationService);
+  private readonly router = inject(Router);
+  private readonly pan = inject(CameraPan);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly ctaLabel = 'Kostenlos starten';
+  readonly registerUrl = this.router.serializeUrl(
+    this.router.createUrlTree(this.nav.to.register()),
+  );
   readonly rides = SAMPLE_RIDES;
   readonly endOfStage = END;
 
@@ -231,26 +304,38 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   readonly wearAtEnd = de.format(this.seasonEnd.wear.drivetrain);
   readonly kmAtEnd = de.format(SEASON_KM);
   readonly kmLeft = de.format(this.chainWarnKm - SEASON_KM);
+  readonly chainOver = de.format(this.seasonEnd.wear.drivetrain - this.chainWarnKm);
+  readonly warnKm = de.format(this.chainWarnKm * WARN_RATIO);
+  readonly limitKm = de.format(this.chainWarnKm);
+
+  /** Zählwerk des Tachos: Tausender bis Einer, jede Rolle mit einer zweiten Null zum Weiterrollen. */
+  readonly odometer = [1000, 100, 10, 1];
+  readonly digits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
 
   readonly comparisons = [
     {
-      left: 'Eigener Stand für jedes Teil, ab dem Tag des Einbaus.',
+      head: 'Eigener Stand für jedes Teil.',
+      detail: 'Ab dem Tag des Einbaus.',
       right: 'Eine Zahl fürs ganze Rad.',
     },
     {
-      left: 'Zählt auch Tage: Dichtmilch hält 120, Bremsflüssigkeit 730, gefahren oder nicht.',
+      head: 'Zählt auch Tage.',
+      detail: 'Dichtmilch hält 120, Bremsflüssigkeit 730, gefahren oder nicht.',
       right: 'Zählt keine Tage.',
     },
     {
-      left: 'Wechselst du den Laufradsatz, zählt nur der, der gerade drin ist.',
+      head: 'Kennt deine Laufradsätze.',
+      detail: 'Es zählt nur der, der gerade drin ist.',
       right: 'Kennt keinen Keller.',
     },
     {
-      left: 'Schreibt dir, bevor ein Teil fällig wird, auch vor deiner nächsten Fahrt.',
+      head: 'Schreibt dir rechtzeitig.',
+      detail: 'Bevor ein Teil fällig wird, auch vor deiner nächsten Fahrt.',
       right: 'Schweigt.',
     },
     {
-      left: 'Kennt deinen Fahrrhythmus und sagt, was bis zur nächsten Fahrt dran ist.',
+      head: 'Kennt deinen Fahrrhythmus.',
+      detail: 'Und sagt, was bis zur nächsten Fahrt dran ist.',
       right: 'Weiß nicht, wann du wieder fährst.',
     },
   ].map((row, i, all) => {
@@ -265,12 +350,18 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   });
 
   readonly parts = TRACKED_PARTS.map((part) => {
-    const ratio = this.seasonEnd.wear[part.category] / part.warnKm;
+    const wear = this.seasonEnd.wear[part.category];
+    const ratio = wear / part.warnKm;
+    // Die Kette ist am Schluss gewechselt, ihr bleibt die volle Strecke.
+    const left = part.id === 'chain' ? part.warnKm : part.warnKm - wear;
     return {
       id: part.id,
       name: part.name,
       status: warnStatus(ratio),
-      value: `${de.format(ratio * 100)} %`,
+      ratio,
+      percent: de.format(ratio * 100),
+      lamps: Math.min(PART_LAMPS, Math.round(ratio * PART_LAMPS)),
+      left: `noch ${de.format(left)}\u00a0km`,
     };
   });
 
@@ -288,6 +379,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
         label,
         driver: driver ? DRIVER_LABELS[driver] : '',
         factor: `×${de1.format(multiplier)}`,
+        fill: (multiplier - 1) / (MAX_MULTIPLIER - 1),
       };
     }),
   );
@@ -298,9 +390,9 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     const { multiplier } = rideMultiplier(weather, 'drivetrain');
     const lead = this.weatherTouched()
       ? 'Bei deinem Wetter'
-      : `Bei ${de1.format(weather.precipitation)} mm/h Regen`;
+      : `Bei ${de1.format(weather.precipitation)}\u00a0mm/h Regen`;
     if (multiplier <= 1) return `${lead} zählt jeder Kilometer einmal.`;
-    return `${lead} zählen 100 km für die Kette wie ${de.format(100 * multiplier)} km.`;
+    return `${lead} zählen 100\u00a0km für die Kette wie ${de.format(100 * multiplier)}\u00a0km.`;
   });
 
   private stage!: HTMLElement;
@@ -317,22 +409,43 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   private cranks: Element[] = [];
   private pedals: Element[] = [];
   private chains: Element[] = [];
-  private fars: HTMLElement[] = [];
-  private roads: HTMLElement[] = [];
+  private rolling: { el: SVGElement; period: number }[] = [];
+  private lands: { el: HTMLElement; layer: string }[] = [];
+  private lifts: HTMLElement[] = [];
+  private wets: HTMLElement[] = [];
+  private sceneLayers: HTMLElement[] = [];
+  private landRoots: HTMLElement[] = [];
+  private ground!: HTMLElement;
+  private roadSharp: HTMLElement | null = null;
+  private roadRush: HTMLElement | null = null;
   private nears: HTMLElement[] = [];
   private marks: HTMLElement[] = [];
   private ticks: HTMLElement[] = [];
-  private partEls: { el: HTMLElement; u: number; v: number }[] = [];
+  private partEls: {
+    el: HTMLElement;
+    scale: HTMLElement;
+    count: HTMLElement | null;
+    ratio: number;
+    u: number;
+    v: number;
+  }[] = [];
+  private partsShown = 1;
   private divider!: HTMLElement;
   private tint!: HTMLElement;
   private rainCanvas: HTMLCanvasElement | null = null;
+  private photo: PhotoBike | null = null;
+  private photoCanvas: HTMLCanvasElement | null = null;
   private out: Record<string, HTMLElement> = {};
   private barWear!: HTMLElement;
-  private barKm!: HTMLElement;
-  private chainOld: HTMLElement | null = null;
-  private chainNew: HTMLElement | null = null;
+  private barsKm: HTMLElement[] = [];
+  private digitEls: HTMLElement[] = [];
+  private meters: (Meter & { el: HTMLElement })[] = [];
+  private chainOld: HTMLElement[] = [];
+  private chainNew: HTMLElement[] = [];
   private hint: HTMLElement | null = null;
   private hintGone = false;
+  /** Ab hier läge der Hinweis auf der dunklen Hälfte. */
+  private hintLeft = Infinity;
 
   private stackedNow = false;
   private shots: ResolvedShot[] = [];
@@ -340,6 +453,10 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   private stageH = 0;
   private travel = 1;
   private groundPx = 0;
+  /** Lage der Zeichnung ohne Kamera, und wo die Kamera sie gerade hinstellt. */
+  private frameBox = { left: 0, top: 0, width: 0, height: 0 };
+  private camera = { x: 0, y: 0, scale: 1 };
+  private groundShift = 0;
   private markInset = 0;
 
   private tCurrent = 0;
@@ -354,6 +471,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   private rafId = 0;
   private lastFrame = 0;
   private visible = true;
+  private destroyed = false;
   private observer?: IntersectionObserver;
 
   private seenTick = -1;
@@ -362,6 +480,8 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   private lastDiv = -1;
   private lastRolled = -1;
   private written: Record<string, string> = {};
+  /** Auf dem Rückweg von der Anmeldung: was beim ersten fertigen Foto zu tun ist. */
+  private photoFirst: (() => void) | null = null;
 
   ngAfterViewInit(): void {
     const root = this.host.nativeElement;
@@ -379,25 +499,44 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     this.cranks = all<Element>('[data-crank]');
     this.pedals = all<Element>('[data-pedal]');
     this.chains = all<Element>('[data-chain]');
-    this.fars = all('[data-far]');
-    this.roads = all('[data-road]');
+    this.rolling = all<SVGElement>('[data-roll]').map((el) => ({
+      el,
+      period: Number(el.dataset['roll']),
+    }));
+    this.lands = all('[data-land]').map((el) => ({ el, layer: el.dataset['land']! }));
+    this.landRoots = all('.land');
+    this.lifts = all('[data-lift]');
+    this.wets = all('[data-wet]');
+    this.ground = root.querySelector<HTMLElement>('[data-ground]')!;
+    this.roadSharp = root.querySelector<HTMLElement>('[data-road-sharp]');
+    this.roadRush = root.querySelector<HTMLElement>('[data-road-rush]');
     this.nears = all('[data-near]');
     this.marks = all('[data-mark]');
     this.ticks = all('[data-tick]');
-    this.chainOld = root.querySelector<HTMLElement>('[data-chain-old]');
-    this.chainNew = root.querySelector<HTMLElement>('[data-chain-new]');
+    this.chainOld = [...root.querySelectorAll<HTMLElement>('[data-chain-old]')];
+    this.chainNew = [...root.querySelectorAll<HTMLElement>('[data-chain-new]')];
     this.barWear = root.querySelector<HTMLElement>('[data-bar="wear"]')!;
-    this.barKm = root.querySelector<HTMLElement>('[data-bar="km"]')!;
+    this.barsKm = all('[data-bar="km"]');
+    this.digitEls = all('[data-digit]');
+    this.meters = all('[data-meter]').map((el) => ({ el, level: 0, peak: 0, hold: 0 }));
     for (const el of all('[data-out]')) this.out[el.dataset['out']!] = el;
 
+    // Wo die Hinweislinie ansetzt. Alle Punkte liegen so, dass die Linien senkrecht auf die
+    // Stückliste treffen, ohne sich zu überholen.
     const anchors: Record<string, { u: number; v: number }> = {
-      chain: { u: 0.335, v: 0.595 },
-      cassette: { u: 0.214, v: 0.625 },
-      'rear-tyre': { u: 0.06, v: 0.4 },
-      pads: { u: 0.76, v: 0.53 },
-      'front-tyre': { u: 0.94, v: 0.4 },
+      'rear-tyre': { u: 0.082, v: 0.86 },
+      cassette: { u: 0.223, v: 0.69 },
+      chain: { u: 0.4, v: 0.818 },
+      pads: { u: 0.737, v: 0.594 },
+      'front-tyre': { u: 0.918, v: 0.86 },
     };
-    this.partEls = all('[data-part]').map((el) => ({ el, ...anchors[el.dataset['part']!] }));
+    this.partEls = all('[data-part]').map((el, i) => ({
+      el,
+      scale: el.querySelector<HTMLElement>('[data-part-scale]')!,
+      count: el.querySelector<HTMLElement>('[data-part-count]'),
+      ratio: this.parts[i].ratio,
+      ...anchors[el.dataset['part']!],
+    }));
 
     const canvas = root.querySelector<HTMLCanvasElement>('[data-rain]');
     if (canvas) this.rain = new RainLayer(canvas);
@@ -405,6 +544,14 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     this.rainCanvas = canvas;
 
     this.stackedQuery = window.matchMedia(STACKED_QUERY);
+    this.photoCanvas = root.querySelector<HTMLCanvasElement>('[data-photo]');
+    if (this.photoCanvas) {
+      const drawn = all('.kc-plane--dark [data-drawn]');
+      const photo = all('[data-photo-layer]');
+      this.sceneLayers = [...drawn, ...photo];
+      this.photo = new PhotoBike(this.photoCanvas, { drawn, photo });
+      void this.photo.load(this.stackedQuery.matches, this.onPhotoReady);
+    }
     this.stillQuery = window.matchMedia(STILL_QUERY);
     this.stillQuery.addEventListener('change', this.onStillChange);
 
@@ -412,9 +559,11 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     document.documentElement.classList.add('sc-ready');
 
     this.start();
+    if (this.pan.returning) this.arrive();
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
     this.stillQuery?.removeEventListener('change', this.onStillChange);
     this.stop();
     document.documentElement.classList.remove('sc-ready');
@@ -424,6 +573,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     this.still = this.stillQuery!.matches;
     if (this.still) {
       this.renderStill();
+      window.addEventListener('resize', this.onResize, { passive: true });
       return;
     }
 
@@ -469,23 +619,78 @@ export class Landingpage implements AfterViewInit, OnDestroy {
       this.stage,
       this.tint,
       this.barWear,
-      this.barKm,
+      ...this.barsKm,
+      ...this.digitEls,
       this.rainCanvas,
+      this.photoCanvas,
+      this.roadSharp,
+      this.roadRush,
       ...this.frames,
-      ...this.fars,
-      ...this.roads,
+      ...this.lifts,
+      ...this.wets,
       ...this.nears,
       ...this.marks,
       ...this.partEls.map((part) => part.el),
       ...this.host.nativeElement.querySelectorAll<HTMLElement>('[data-sc-cue]'),
     ];
     for (const el of styled) el?.removeAttribute('style');
+    // Diese tragen auch Maße aus dem Template, also nur das Eigene wegnehmen.
+    for (const { el } of this.lands) el.style.transform = '';
+    for (const el of this.landRoots) el.style.opacity = '';
+    for (const { style } of this.sceneLayers) style.visibility = style.clipPath = '';
     this.written = {};
     this.lastStatus = this.lastChainColor = '';
     this.lastDiv = this.lastRolled = -1;
     this.seenTick = -2;
     this.start();
   };
+
+  /** Kameraschwenk in die Werkstatt. Neuer Tab, ruhige Fassung: der Link bleibt ein Link. */
+  openRegister(event: MouseEvent): void {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    const navigate = () => this.nav.goTo(this.nav.to.register());
+    if (this.still) void navigate();
+    else void this.pan.to(this.stage, this.nearPlanes(), navigate);
+  }
+
+  /** Rückweg von der Anmeldung: mit fertigem Foto, sonst wischte es mitten im Schwenk herein. */
+  private arrive(): void {
+    if (this.still) {
+      this.pan.arrive(null);
+      return;
+    }
+    const arrive = (): void => this.pan.arrive(this.stage, this.nearPlanes());
+    this.photoFirst = () => {
+      this.photo?.skipReveal();
+      this.wake();
+      // Erst zeichnen lassen, dann drehen.
+      requestAnimationFrame(() => requestAnimationFrame(arrive));
+    };
+    setTimeout(() => {
+      if (!this.photoFirst) return;
+      this.photoFirst = null;
+      arrive();
+    }, PHOTO_PATIENCE);
+  }
+
+  /** Was beim Schwenk vor der Wand steht. */
+  private nearPlanes(): NearPlane[] {
+    // Steht die Trennlinie im Rad, bleibt es an der Wand: Foto und Zeichnung enden an ihr, und beim
+    // Vorziehen ginge dort ein Spalt auf.
+    const whole = this.stackedNow || this.lastDiv > 0.97;
+    const bike = whole ? [...this.frames, this.photoCanvas, ...this.stageEls('.kc-parts')] : [];
+    // Kinder statt `.kc-hero__l`: ein `translate` darauf würde am Handy zum Bezug des Knopfs, der
+    // unten an der Bühne hängt, und er spränge nach oben.
+    const text = this.stageEls('.kc-hero__title, .kc-hero__l > *, .kc-close');
+    const near = (els: (HTMLElement | null)[], shift: number): NearPlane[] =>
+      els.filter((el) => el !== null).map((el) => ({ el, shift }));
+    return [...near(bike, 7), ...near(text, 13)];
+  }
+
+  private stageEls(selector: string): HTMLElement[] {
+    return [...this.stage.querySelectorAll<HTMLElement>(selector)];
+  }
 
   setWeather(key: keyof Weather, event: Event): void {
     const value = Number((event.target as HTMLInputElement).value);
@@ -494,6 +699,8 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     if (this.still) {
       this.paintWeather(this.weather().precipitation, this.weather().windSpeed);
       this.applyTint(this.weather().temperature);
+      this.paintStillPhoto();
+      this.runMeters(Infinity, true);
       return;
     }
     this.wake();
@@ -507,6 +714,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     this.stageH = this.stage.clientHeight;
     this.travel = Math.max(this.track.offsetHeight - this.stageH, 1);
     this.rain?.resize(this.stageW, this.stageH);
+    this.photo?.resize(this.stageW, this.stageH);
 
     this.cues = Array.from(
       this.host.nativeElement.querySelectorAll<HTMLElement>('[data-sc-cue]'),
@@ -517,6 +725,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     const h = frame.offsetHeight;
     const left = frame.offsetLeft;
     const top = frame.offsetTop;
+    this.frameBox = { left, top, width: w, height: h };
     const shots = this.stackedNow ? SHOTS_STACKED : SHOTS_SPLIT;
     this.shots = shots.map((shot, i) => {
       const isLast = i === shots.length - 1;
@@ -543,12 +752,16 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     }
 
     const last = this.shots[this.shots.length - 1];
+    // Die Stückliste steht auf der Straße, unter den Reifen.
+    const shelf = top + GROUND_V * h * last.s + last.ty + SHELF_GAP;
     for (const part of this.partEls) {
       part.el.style.left = `${left + part.u * w * last.s + last.tx}px`;
-      part.el.style.top = `${top + part.v * h * last.s + last.ty}px`;
+      part.el.style.top = `${shelf}px`;
+      part.el.style.setProperty('--lead', `${shelf - (top + part.v * h * last.s + last.ty)}px`);
     }
 
-    this.groundPx = this.stageH - this.readRoadHeight();
+    this.groundPx = this.ground.offsetTop;
+    this.hintLeft = this.hint?.offsetLeft ?? Infinity;
 
     const care = this.marks[0]?.querySelector('b:last-child') as HTMLElement | null;
     this.markInset = care ? care.offsetWidth : 0;
@@ -571,12 +784,10 @@ export class Landingpage implements AfterViewInit, OnDestroy {
 
     const rear = this.partEls.find((p) => p.el.dataset['part'] === 'rear-tyre');
     const labelHalf = rear ? rear.el.offsetWidth / 2 : 0;
-    const labelHeight = rear ? rear.el.offsetHeight + 1.15 * rem : 0;
 
     const fits = (s: number): boolean => {
       const ty = shot.y * this.stageH - (top + shot.v * h * s);
-      const bikeTop = Math.min(top + ty, top + ty + (rear?.v ?? 0) * h * s - labelHeight);
-      if (bikeTop >= textBottom) return true;
+      if (top + ty >= textBottom) return true;
       const x = Math.min(shot.x, 0.985 - (w * s) / 2 / this.stageW);
       const bikeLeft = x * this.stageW - shot.u * w * s;
       const labelLeft = bikeLeft + (rear?.u ?? 0) * w * s - labelHalf;
@@ -587,11 +798,6 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     let s = shot.s;
     while (s > 0.6 && !fits(s)) s -= 0.01;
     return s;
-  }
-
-  private readRoadHeight(): number {
-    const road = this.host.nativeElement.querySelector<HTMLElement>('.kc-plane--dark [data-road]');
-    return road?.parentElement?.offsetHeight ?? 0;
   }
 
   private parseCue(el: HTMLElement): Cue {
@@ -614,6 +820,10 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   };
 
   private readonly onResize = (): void => {
+    if (this.still) {
+      if (this.rainCanvas?.clientWidth !== this.stageW) this.renderStill();
+      return;
+    }
     // Reine Höhenänderung am Telefon ist die Adressleiste, kein neues Layout.
     if (this.stackedQuery.matches && this.stage.clientWidth === this.stageW) return;
     this.layout();
@@ -639,8 +849,16 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     window.scrollTo({ top: top + (Number(at) / END) * this.travel, behavior: 'instant' });
   };
 
+  private readonly onPhotoReady = (): void => {
+    this.photoFirst?.();
+    this.photoFirst = null;
+    if (!this.still) void this.pan.prepare();
+    if (this.still) this.paintStillPhoto();
+    else this.wake();
+  };
+
   private readonly wake = (): void => {
-    if (this.rafId || document.hidden || !this.visible) return;
+    if (this.rafId || document.hidden || !this.visible || this.destroyed) return;
     this.lastFrame = performance.now();
     this.rafId = requestAnimationFrame(this.tick);
   };
@@ -664,8 +882,16 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     this.renderAt(this.tCurrent);
     this.applyTint(weather.temperature);
     this.drawRain(dt);
+    const photoMoving = this.drawPhoto(dt);
+    this.applySurface();
+    const metersMoving = this.runMeters(
+      dt,
+      this.tCurrent > METERS_ON && this.tCurrent < COMPARE_START,
+    );
 
     const moving =
+      photoMoving ||
+      metersMoving ||
       this.tCurrent !== this.tTarget ||
       Math.abs(this.pointerX - this.pointerNowX) > 0.001 ||
       Math.abs(this.pointerY - this.pointerNowY) > 0.001 ||
@@ -714,16 +940,16 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     }
 
     // Der Hinweis bleibt die ganze Fahrt über stehen und geht erst, wenn das Papier schrumpft.
-    // Am Telefon macht er dem Urteil und den Reglern Platz: beide brauchen das Papier bis unten,
-    // und er schaute halb unter dem Urteil hervor.
-    const crowded = stacked && t > VERDICT_START && t < COMPARE_START;
+    // Am Telefon macht er den Sätzen zum Regen, dem Urteil und den Reglern Platz.
+    const readable = this.stageH < SHORT_STAGE ? SHORT_HINT_END : STACKED_HINT_END;
+    const crowded = stacked ? t > readable && t < COMPARE_START : div * this.stageW > this.hintLeft;
     const hintGone = t > HINT_END || crowded;
     if (this.hint && hintGone !== this.hintGone) {
       this.hintGone = hintGone;
       this.hint.classList.toggle('is-gone', hintGone);
     }
 
-    this.applyCamera(t);
+    this.applyCamera(t, div);
     this.applyMotion(t);
     this.applyCues(t);
     this.applyReadouts(t);
@@ -734,12 +960,10 @@ export class Landingpage implements AfterViewInit, OnDestroy {
       this.rainCanvas.style.opacity = (1 - behindText * 0.55).toFixed(3);
     }
 
+    this.countParts(smooth((t - PARTS_START) / (PARTS_DONE - PARTS_START)));
+
     // Wechsel der Kette auf "neu" am Ende: Erleichterung statt Rot auf dem letzten Bild.
-    const fresh = t > CHAIN_NEW_AT;
-    if (this.chainOld && this.chainNew) {
-      this.chainOld.hidden = fresh;
-      this.chainNew.hidden = !fresh;
-    }
+    this.showNewChain(t > CHAIN_NEW_AT);
 
     this.stage.setAttribute(
       'data-sc-verify-state',
@@ -748,7 +972,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     this.stage.setAttribute('data-sc-verify-hold', String(t >= COLLAPSE_END));
   }
 
-  private applyCamera(t: number): void {
+  private applyCamera(t: number, div: number): void {
     const shots = this.shots;
     let i = shots.length - 1;
     for (let k = 1; k < shots.length; k++) {
@@ -762,7 +986,13 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     const mix = b.t > a.t ? smooth((t - a.t) / (b.t - a.t)) : 1;
     const s = a.s + (b.s - a.s) * mix;
     const tx = a.tx + (b.tx - a.tx) * mix + this.pointerNowX * -6;
-    const ty = a.ty + (b.ty - a.ty) * mix + this.pointerNowY * -3;
+    let ty = a.ty + (b.ty - a.ty) * mix + this.pointerNowY * -3;
+    if (this.stackedNow) {
+      // Am Telefon ist die Trennlinie die Fahrbahn: das Rad steht darauf, auch wenn sie wandert.
+      // Erst hinter den Reglern, wo es kaum zu sehen ist, übernimmt wieder die Kamera.
+      const standing = div * this.stageH - this.frameBox.top - GROUND_V * this.frameBox.height * s;
+      ty = standing + (ty - standing) * smooth((t - STACKED_LIFT_OFF) / 0.75);
+    }
     const dim = sample(this.stackedNow ? DIM_STACKED : DIM_SPLIT, t);
 
     const transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${s.toFixed(4)})`;
@@ -770,6 +1000,18 @@ export class Landingpage implements AfterViewInit, OnDestroy {
       frame.style.transform = transform;
       frame.style.opacity = dim.toFixed(3);
     }
+    if (this.photoCanvas) this.photoCanvas.style.opacity = dim.toFixed(3);
+    // Die Landschaft tritt mit zurück, aber nicht so weit wie das Rad: sie liegt ruhiger da.
+    const backdrop = (1 - (1 - dim) * BACKDROP_DIM).toFixed(3);
+    for (const el of this.landRoots) el.style.opacity = backdrop;
+
+    this.camera = {
+      x: this.frameBox.left + tx,
+      y: this.frameBox.top + ty,
+      scale: (this.frameBox.width * s) / VIEW_W,
+    };
+    // Die Fahrbahn bleibt unter den Reifen, auch wenn die Kamera auf die Kette geht.
+    this.groundShift = this.camera.y + GROUND_Y * this.camera.scale - this.groundPx;
   }
 
   private applyMotion(t: number): void {
@@ -778,28 +1020,85 @@ export class Landingpage implements AfterViewInit, OnDestroy {
       this.lastRolled = rolled;
       const wheelDeg = rolled * WHEEL_DEG_PER_T;
       const crankDeg = wheelDeg / GEAR_RATIO;
-      const chainTravel = (crankDeg * Math.PI * RING_R) / 180;
+      const chainTravel = this.chainTravel(crankDeg);
 
       for (const el of this.wheels) this.spin(el, wheelDeg);
-      for (const el of this.pulleys) this.spin(el, wheelDeg * 1.6);
+      for (const [i, el] of this.pulleys.entries()) this.spin(el, wheelDeg * (i % 2 ? 2.7 : -2.7));
       for (const el of this.cranks) this.spin(el, crankDeg);
       for (const el of this.pedals) this.spin(el, -crankDeg);
-      const offset = (-chainTravel % (CHAIN_PITCH * 100)).toFixed(2);
+      const offset = (-chainTravel % CHAIN_PITCH).toFixed(2);
       for (const el of this.chains) el.setAttribute('stroke-dashoffset', offset);
+      for (const { el, period } of this.rolling) {
+        el.setAttribute(
+          'transform',
+          `translate(${(-(wheelDeg * ROLLED_PER_DEG) % period).toFixed(1)} 0)`,
+        );
+      }
     }
 
-    // Pointer-Anteil in vw: fern rund 5 px, nah rund 17 px bei 1440 px Breite.
-    const far = -((rolled * 9) % 140) + this.pointerNowX * -0.7;
-    const road = -((rolled * 62) % 4);
-    const near = -((rolled * 150) % 70) + this.pointerNowX * -2.4;
-    // Die Pfosten stehen nur während der Fahrt im Bild, sonst laufen sie durch die Regler.
-    const nearOpacity = 1 - smooth((t - DRY_END) / 0.35);
-    for (const el of this.fars) el.style.transform = `translate3d(${far.toFixed(2)}vw,0,0)`;
-    for (const el of this.roads) el.style.transform = `translate3d(${road.toFixed(2)}vw,0,0)`;
+    const distance = rolled * WHEEL_DEG_PER_T * ROLLED_PER_DEG;
+    this.placeLand(distance);
+    this.placePosts(distance);
+  }
+
+  /**
+   * Leitpfosten. Wenn das Rad nach den trockenen Kilometern steht, ist der
+   * letzte durch: danach liefen sie durch Urteil und Regler.
+   */
+  private placePosts(distance: number): void {
+    const width = this.stageW * POST_GAP;
+    const perUnit = ((this.frameBox.width / VIEW_W) * NEAR_PACE) / width;
+    const passed = distance * perUnit;
+    const dryEnd = this.rolledAt(DRY_END) * WHEEL_DEG_PER_T * ROLLED_PER_DEG * perUnit;
+    const first = Math.min(Math.floor(passed), Math.floor(dryEnd) - 2);
+    const x = Math.max(first - passed, -3) + this.pointerNowX * -0.024;
     for (const el of this.nears) {
-      el.style.transform = `translate3d(${near.toFixed(2)}vw,0,0)`;
-      el.style.opacity = nearOpacity.toFixed(3);
+      el.style.transform = `translate3d(${(x * width).toFixed(1)}px,0,0)`;
     }
+  }
+
+  /**
+   * Hügel, Bäume und Straße nach `distance` Zeichnungseinheiten Fahrt. Die Straße liegt in der Ebene
+   * des Rads und macht jede Kamerafahrt voll mit, sonst rutschten die Reifen über sie hinweg.
+   */
+  private placeLand(distance: number): void {
+    const { x: cameraX, scale } = this.camera;
+    const { left, width } = this.frameBox;
+    const unit = width / VIEW_W;
+    const zoomed = scale / unit;
+    const lift = this.groundShift.toFixed(1);
+    const tile = LAND_TILE * unit;
+    // Um diesen Punkt wächst die Landschaft, wenn die Kamera näher kommt.
+    const focus = this.stageW * (this.stackedNow ? 0.5 : 0.34);
+    const pan = cameraX + (width * zoomed) / 2 - (left + width / 2);
+
+    for (const { el, layer } of this.lands) {
+      const depth = LAND_DEPTH[layer];
+      let x: number;
+      let grown: number;
+      if (depth) {
+        grown = 1 + (zoomed - 1) * depth.zoom;
+        const gone = (distance * unit - pan) * depth.pace;
+        x = focus * (1 - grown) - (((gone % tile) + tile) % tile) * grown;
+      } else {
+        grown = zoomed;
+        x = cameraX - (LAND_TILE + (distance % LAND_TILE)) * scale;
+      }
+      el.style.transform = `translate3d(${x.toFixed(1)}px,${lift}px,0) scale(${grown.toFixed(4)})`;
+    }
+    for (const el of this.lifts) el.style.transform = `translate3d(0,${lift}px,0)`;
+  }
+
+  /** Straße in Fahrt und bei Nässe, im selben Takt wie Räder und Spiegelung. */
+  private applySurface(): void {
+    const { rush, wetness } = this.photo ?? { rush: 0, wetness: 0 };
+    if (this.roadSharp) this.roadSharp.style.opacity = Math.min(1, 2 - rush * 2).toFixed(3);
+    if (this.roadRush) this.roadRush.style.opacity = Math.min(1, rush * 2).toFixed(3);
+    for (const el of this.wets) el.style.opacity = wetness.toFixed(3);
+  }
+
+  private chainTravel(crankDeg: number): number {
+    return (crankDeg * Math.PI * RING_R) / 180;
   }
 
   private spin(el: Element, deg: number): void {
@@ -843,10 +1142,10 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     const factor = rideMultiplier(ride, 'drivetrain').multiplier;
 
     this.write('wear', de.format(wear));
-    this.write('km', de.format(km));
+    this.write('extra', `+${de.format(Math.max(0, wear - km))} km`);
+    this.rollOdometer(km);
     this.write('factor', t < RAIN_START ? '×1,0' : `×${de1.format(factor)}`);
-    this.barWear.style.transform = `scaleX(${Math.min(ratio, 1.04).toFixed(4)})`;
-    this.barKm.style.transform = `scaleX(${(km / this.chainWarnKm).toFixed(4)})`;
+    this.fillBars(wear, km);
 
     if (status !== this.lastStatus) {
       this.lastStatus = status;
@@ -876,6 +1175,60 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     }
   }
 
+  private fillBars(wear: number, km: number): void {
+    const end = this.chainWarnKm * SCALE_END;
+    this.barWear.style.setProperty('--fill', (wear / end).toFixed(4));
+    for (const bar of this.barsKm) bar.style.setProperty('--fill', (km / end).toFixed(4));
+  }
+
+  /** Zieht die Lampen zum eingestellten Wetter nach. `true`, solange noch etwas läuft. */
+  private runMeters(dt: number, on: boolean): boolean {
+    const rows = this.multipliers();
+    // Am Telefon sind die Lampen doppelt so breit, also gehen sie paarweise an.
+    const step = this.stackedNow ? 2 : 1;
+    let moving = false;
+    this.meters.forEach((meter, i) => {
+      if (runMeter(meter, on ? rows[i].fill * METER_LAMPS : 0, dt)) moving = true;
+      this.lamp(meter.el, '--lit', step * Math.round(meter.level / step));
+      this.lamp(meter.el, '--peak', step * Math.round(meter.peak / step));
+    });
+    return moving;
+  }
+
+  private showNewChain(fresh: boolean): void {
+    for (const el of this.chainOld) el.hidden = fresh;
+    for (const el of this.chainNew) el.hidden = !fresh;
+  }
+
+  /** Zählt die Stückliste hoch, `shown` von 0 bis 1. Die Kette steht schon auf ihrem Wert. */
+  private countParts(shown: number): void {
+    if (shown === this.partsShown) return;
+    this.partsShown = shown;
+    for (const { el, scale, count, ratio } of this.partEls) {
+      const isChain = el.dataset['part'] === 'chain';
+      const now = isChain ? ratio * (this.tCurrent > CHAIN_NEW_AT ? 0 : 1) : ratio * shown;
+      if (count) count.textContent = de.format(now * 100);
+      this.lamp(scale, '--lit', Math.min(PART_LAMPS, Math.round(now * PART_LAMPS)));
+    }
+  }
+
+  private lamp(el: HTMLElement, name: string, count: number): void {
+    const value = String(count);
+    if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
+  }
+
+  /** Wie im echten Zählwerk rollt eine Stelle erst weiter, wenn die rechts davon über die 9 geht. */
+  private rollOdometer(km: number): void {
+    let carry = smooth((km % 1) / 0.3 - 7 / 3);
+    for (let i = this.digitEls.length - 1; i >= 0; i--) {
+      const digit = Math.floor(km / this.odometer[i]) % 10;
+      const el = this.digitEls[i];
+      el.style.transform = `translateY(${(-(digit + carry)).toFixed(3)}em)`;
+      el.classList.toggle('is-lead', km < this.odometer[i] && i < this.digitEls.length - 1);
+      carry = digit === 9 ? carry : 0;
+    }
+  }
+
   /** `textContent` löst auch beim gleichen Wert ein Layout aus, deshalb der Vergleich. */
   private write(key: string, value: string): void {
     if (this.written[key] === value) return;
@@ -902,8 +1255,36 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     const div = Number(this.stage.style.getPropertyValue('--div'));
     const edgeX = this.stackedNow ? this.stageW : div * this.stageW;
     const edgeY = this.stackedNow ? div * this.stageH : this.stageH;
-    const ground = this.stackedNow ? div * this.stageH : this.groundPx;
-    this.rain?.draw(dt, this.rainNow, this.windNow, edgeX, edgeY, ground);
+    this.rain?.draw(dt, {
+      rain: this.rainNow,
+      wind: this.windNow,
+      edgeX,
+      edgeY,
+      groundY: this.groundPx + this.groundShift,
+      camera: this.camera,
+    });
+  }
+
+  /** Das fotografierte Rad zum selben Zeitpunkt wie die Zeichnung. */
+  private drawPhoto(dt: number): boolean {
+    if (!this.photo) return false;
+    const t = this.tCurrent;
+    const wheelDeg = this.rolledAt(t) * WHEEL_DEG_PER_T;
+    const crankDeg = wheelDeg / GEAR_RATIO;
+    // Ab den Reglern bleibt die Straße nass wie eingestellt, auch wenn der Regen zum Schluss aufhört.
+    const rain = t >= CONTROL_WEATHER_FROM ? this.weather().precipitation : this.rainNow;
+    const wetShare = (this.kmAt(t) - DRY_KM) / (SEASON_KM - DRY_KM);
+    const pose: BikePose = {
+      ...this.camera,
+      edgeX: this.stackedNow ? this.stageW : this.lastDiv * this.stageW,
+      wheelDeg,
+      crankDeg,
+      chainTravel: this.chainTravel(crankDeg),
+      dirt: smooth(wetShare) * (1 - smooth((t - WASH_START) / 0.6)),
+      chainColor: this.lastChainColor,
+      wet: clamp01(rain / WET_ROAD_MM_H),
+    };
+    return this.photo.draw(dt, pose);
   }
 
   // ── Ohne Bühne: alles liegt im normalen Fluss, Endstände sofort ──
@@ -917,17 +1298,18 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     this.stage.style.setProperty('--chain-live', STATUS_COLORS.critical);
     this.stage.dataset['chain'] = 'critical';
     this.out['wear'].textContent = this.wearAtEnd;
-    this.out['km'].textContent = this.kmAtEnd;
+    this.out['extra'].textContent = `+${de.format(this.seasonEnd.wear.drivetrain - SEASON_KM)} km`;
+    this.rollOdometer(SEASON_KM);
     this.out['status'].textContent = STATUS_LABELS.critical;
     const lastRide = SAMPLE_RIDES[SAMPLE_RIDES.length - 1];
     this.out['factor'].textContent =
       `×${de1.format(rideMultiplier(lastRide, 'drivetrain').multiplier)}`;
     this.out['ride'].textContent = `${SAMPLE_RIDES.length} Beispielfahrten`;
-    this.barWear.style.transform = 'scaleX(1.02)';
-    this.barKm.style.transform = `scaleX(${SEASON_KM / this.chainWarnKm})`;
+    this.fillBars(this.seasonEnd.wear.drivetrain, SEASON_KM);
+    this.stackedNow = this.stackedQuery.matches;
+    this.runMeters(Infinity, true);
     this.ticks.forEach((tick) => tick.classList.add('is-seen'));
-    if (this.chainOld) this.chainOld.hidden = false;
-    if (this.chainNew) this.chainNew.hidden = true;
+    this.showNewChain(false);
     for (const el of this.chains) el.setAttribute('stroke-dashoffset', '0');
 
     const canvas = root.querySelector<HTMLCanvasElement>('[data-rain]');
@@ -935,19 +1317,51 @@ export class Landingpage implements AfterViewInit, OnDestroy {
       this.stageW = canvas.clientWidth;
       this.stageH = canvas.clientHeight;
       this.rain.resize(this.stageW, this.stageH);
+      this.photo?.resize(this.stageW, this.stageH);
+      this.paintStillPhoto();
       this.paintWeather(this.weather().precipitation, this.weather().windSpeed);
     }
   }
 
-  private paintWeather(precipitation: number, wind: number): void {
+  /** Das Rad am Ende der Saison, so wie die Zahlen darunter es beschreiben. */
+  private paintStillPhoto(): void {
     const stacked = this.stackedQuery.matches;
-    this.rain?.draw(
-      0,
-      precipitation,
+    const frame = this.frames[0];
+    this.frameBox = {
+      left: frame.offsetLeft,
+      top: frame.offsetTop,
+      width: frame.offsetWidth,
+      height: frame.offsetHeight,
+    };
+    this.camera = {
+      x: frame.offsetLeft,
+      y: frame.offsetTop,
+      scale: frame.offsetWidth / VIEW_W,
+    };
+    this.groundShift = 0;
+    this.stackedNow = stacked;
+    this.placeLand(0);
+    this.photo?.draw(Infinity, {
+      ...this.camera,
+      edgeX: this.stageW * (stacked ? 1 : 0.5),
+      wheelDeg: 0,
+      crankDeg: 0,
+      chainTravel: 0,
+      dirt: 1,
+      chainColor: STATUS_COLORS.critical,
+      wet: stacked ? 0 : clamp01(this.weather().precipitation / WET_ROAD_MM_H),
+    });
+    this.applySurface();
+  }
+
+  private paintWeather(precipitation: number, wind: number): void {
+    this.rain?.draw(0, {
+      rain: precipitation,
       wind,
-      stacked ? this.stageW : this.stageW * 0.5,
-      this.stageH,
-      this.stageH * (stacked ? 1 : GROUND_Y / VIEW_H),
-    );
+      edgeX: this.stackedQuery.matches ? this.stageW : this.stageW * 0.5,
+      edgeY: this.stageH,
+      groundY: this.camera.y + GROUND_Y * this.camera.scale,
+      camera: this.camera,
+    });
   }
 }

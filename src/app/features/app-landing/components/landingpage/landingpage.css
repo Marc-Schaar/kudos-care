@@ -8,7 +8,7 @@
 .kc {
   --ground-d: #0e0f11;
   --ink-d: #e8e9ec;
-  --soft-d: #a3a8b3;
+  --soft-d: #bcc0ca;
   --ground-p: #e4e6e3;
   --ink-p: #16181c;
   --soft-p: #4b505a;
@@ -21,7 +21,11 @@
   --gutter: max(clamp(1.25rem, 4vw, 4rem), var(--safe-inline));
   --spine: clamp(0.9rem, 1.6vw, 1.5rem);
   --road-y: 9svh;
+  /* Höhe der Fahrbahnkante über dem unteren Rand der Bühne, daran hängt die Landschaft. */
+  --ground-y: var(--road-y);
   --frame-w: min(74vw, 90svh);
+  /* Wächst mit der großen Zahl mit: bei fester Breite brach ab etwa 1700 px das "km" um. */
+  --panel-w: min(clamp(29rem, 30vw, 33rem), calc(50vw - var(--gutter)));
   --hero-size: clamp(2.6rem, min(7.4vw, 13svh), 7.5rem);
   --hero-top: clamp(3.4rem, 9svh, 6rem);
   --frame-left: calc(50% - var(--frame-w) * 0.51);
@@ -75,6 +79,23 @@
 .kc-plane--paper {
   background: var(--ground-p);
   clip-path: inset(0 0 0 calc(var(--div) * 100%));
+}
+/* Millimeterpapier. Liegt über allem auf dem Papier, auch über den Gründen der Texte: die Zeichnung
+   läuft unter ihnen aus, das Papier selbst nicht. Wandert als Blatt mit der Trennlinie, statt an ihr
+   beschnitten zu werden: so muss es beim Scrollen nie neu gezeichnet werden. */
+.kc-stage::after {
+  --rule: rgb(38 74 92 / 0.055);
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translate3d(calc(var(--div) * 100%), 0, 0);
+  will-change: transform;
+  background:
+    linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 100% 5rem,
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 5rem 100%,
+    linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 100% 1rem,
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 1rem 100%;
 }
 .kc-rain {
   width: 100%;
@@ -197,17 +218,27 @@
   margin: 0 0 1rem;
   text-wrap: pretty;
 }
+.kc-hero__l b {
+  font-weight: 500;
+  color: var(--ink-d);
+}
 .kc-hero__r {
   left: calc(50% + var(--spine));
   color: var(--soft-p);
 }
 
+/* Im Hover läuft eine Trennlinie über den Knopf, wie über die ganze Seite: links davon Lime auf
+   Schwarz, rechts noch wie vorher. Die zweite Fassung liegt als `::after` darüber und wird nur
+   aufgedeckt, deshalb kippt die Schrift genau an der Kante. */
 .kc-cta {
+  --cta-ground: var(--lime);
+  --cta-ink: var(--ground-d);
+  position: relative;
+  isolation: isolate;
   display: inline-block;
   padding: 0.82rem 1.3rem;
   border-radius: 6px;
-  background: var(--lime);
-  color: var(--ground-d);
+  color: var(--cta-ink);
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 1.05rem;
@@ -219,302 +250,36 @@
   box-shadow:
     0 1px 2px rgb(0 0 0 / 0.4),
     0 8px 18px -6px rgb(0 0 0 / 0.5);
+}
+/* Nur die Fläche wächst: skalierte Schrift wird während des Übergangs unscharf. */
+.kc-cta::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--cta-ground);
   transition:
-    transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
-    background-color 140ms cubic-bezier(0.23, 1, 0.32, 1);
+    transform 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    filter 200ms;
 }
 .kc-cta--lg {
   padding: 1.02rem 1.7rem;
   font-size: 1.28rem;
 }
-.kc-cta:active {
-  transform: translateY(1px);
-}
 @media (hover: hover) and (pointer: fine) {
-  .kc-cta:hover {
-    background: #d7f886;
-    transform: translateY(-1px);
+  .kc-cta:hover::before {
+    transform: scale(1.025);
+    filter: brightness(1.06);
   }
+}
+.kc-cta:active::before {
+  transform: scale(0.985);
 }
 .kc a:focus-visible,
 .kc input:focus-visible {
   outline: 2px solid var(--lime);
   outline-offset: 3px;
-}
-
-/* ── Die Zähler ───────────────────────────────────────────────────────────── */
-/* Schriftfeld wie auf einer technischen Zeichnung: deckt die Linien ab, statt sie durch die
-   Zahlen laufen zu lassen, und liegt bündig an der Trennlinie. */
-.kc-read {
-  top: clamp(3.4rem, 8svh, 5rem);
-  width: min(29rem, calc(50vw - var(--gutter)));
-  max-width: none;
-  padding: 0.7rem var(--spine) 0.75rem;
-  background: var(--ground-d);
-  border-block: 1px solid rgb(232 233 236 / 0.3);
-}
-.kc-read.kc-l {
-  right: 50%;
-}
-.kc-read.kc-r {
-  left: 50%;
-  background: var(--ground-p);
-  border-color: rgb(22 24 28 / 0.4);
-}
-.kc-read__label {
-  font-size: 0.78rem;
-  letter-spacing: 0.05em;
-  color: var(--soft-d);
-}
-.kc-read.on-paper .kc-read__label,
-.kc-read.on-paper .kc-read__ride {
-  color: var(--soft-p);
-}
-.kc-read__num {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(3.6rem, min(10vw, 19svh), 10.5rem);
-  line-height: 0.98;
-  letter-spacing: -0.01em;
-  font-variant-numeric: tabular-nums;
-}
-.kc-read__num small {
-  font-size: 0.32em;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-.kc-bar {
-  height: 4px;
-  margin: 0.45rem 0 0.55rem;
-  background: rgb(232 233 236 / 0.18);
-}
-.kc-bar i {
-  display: block;
-  height: 100%;
-  transform: scaleX(0);
-  transform-origin: 100% 50%;
-  background: var(--lime);
-  transition: background-color 420ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-.kc-read.on-paper .kc-bar {
-  background: rgb(22 24 28 / 0.16);
-}
-.kc-read.on-paper .kc-bar i {
-  transform-origin: 0 50%;
-  background: var(--ink-p);
-}
-.kc-stage[data-chain='warn'] .kc-l .kc-bar i {
-  background: var(--warn);
-}
-.kc-stage[data-chain='critical'] .kc-l .kc-bar i {
-  background: var(--critical);
-}
-.kc-read__meta {
-  display: flex;
-  gap: 0.75rem;
-  font-size: 0.98rem;
-  font-weight: 500;
-}
-.kc-l .kc-read__meta {
-  justify-content: flex-end;
-}
-.kc-read__meta b {
-  font-weight: 500;
-  color: var(--lime);
-  transition: color 420ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-.kc-read.on-paper .kc-read__meta b {
-  color: var(--lime-p);
-}
-.kc-stage[data-chain='warn'] .kc-l .kc-read__meta b {
-  color: var(--warn);
-}
-.kc-stage[data-chain='critical'] .kc-l .kc-read__meta b {
-  color: #ff6b82;
-}
-.kc-read .kc-read__ride {
-  margin-top: 0.25rem;
-  min-height: 1.4em;
-  font-size: 0.76rem;
-  color: var(--soft-d);
-}
-
-/* ── Sätze ────────────────────────────────────────────────────────────────── */
-.kc-say {
-  top: var(--read-bottom-l);
-  width: min(29rem, calc(50vw - var(--gutter)));
-  max-width: none;
-  padding: 0.7rem var(--spine) 0.8rem;
-  background: var(--ground-d);
-  font-size: clamp(0.98rem, 0.86rem + 0.4vw, 1.25rem);
-  line-height: 1.45;
-  text-wrap: pretty;
-}
-.kc-say.kc-l {
-  right: 50%;
-}
-.kc-say.kc-r {
-  left: 50%;
-  background: var(--ground-p);
-}
-
-.kc-verdict {
-  top: var(--read-bottom-l);
-  width: min(29rem, calc(50vw - var(--gutter)));
-  max-width: none;
-  padding: 0.7rem var(--spine);
-  background: var(--ground-d);
-}
-.kc-verdict.kc-l {
-  right: 50%;
-}
-.kc-verdict.kc-r {
-  left: 50%;
-  background: var(--ground-p);
-}
-.kc-verdict p {
-  margin: 0.5rem 0 0;
-  font-size: clamp(0.84rem, 0.76rem + 0.26vw, 1rem);
-  line-height: 1.55;
-}
-.kc-verdict .kc-verdict__big {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(2.4rem, min(5.4vw, 10svh), 5.4rem);
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.kc-verdict.kc-l .kc-verdict__big {
-  color: #ff6b82;
-}
-
-/* ── Regler ───────────────────────────────────────────────────────────────── */
-.kc-h2 {
-  margin: 0 0 clamp(0.8rem, 2.4svh, 1.5rem);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(2.1rem, min(4.6vw, 8.6svh), 4.6rem);
-  line-height: 0.96;
-  text-transform: uppercase;
-}
-.kc-control {
-  top: clamp(3.4rem, 9svh, 6rem);
-  width: min(33rem, calc(58vw - var(--gutter) - var(--spine)));
-  max-width: none;
-  text-align: left;
-}
-.kc-sliders {
-  display: grid;
-  gap: clamp(0.5rem, 1.6svh, 1rem);
-}
-.kc-sliders label {
-  display: grid;
-  gap: 0.25rem;
-  font-size: 0.86rem;
-}
-.kc-sliders span {
-  display: flex;
-  justify-content: space-between;
-  color: var(--soft-d);
-}
-.kc-sliders output {
-  color: var(--ink-d);
-  font-variant-numeric: tabular-nums;
-}
-.kc-sliders input {
-  width: 100%;
-  height: 1.75rem;
-  margin: 0;
-  background: transparent;
-  accent-color: var(--lime);
-  cursor: pointer;
-  touch-action: pan-y;
-}
-.kc-mult {
-  width: 100%;
-  margin-top: clamp(0.6rem, 2svh, 1.25rem);
-  border-collapse: collapse;
-  font-size: 0.92rem;
-  font-variant-numeric: tabular-nums;
-}
-.kc-mult tr {
-  border-top: 1px solid rgb(232 233 236 / 0.16);
-}
-.kc-mult th,
-.kc-mult td {
-  padding: clamp(0.14rem, 0.65svh, 0.38rem) 0;
-  font-weight: 400;
-  text-align: left;
-}
-.kc-mult .kc-mult__why {
-  width: 5rem;
-  font-size: 0.78rem;
-  color: var(--soft-d);
-}
-.kc-mult .kc-mult__val {
-  width: 3.4rem;
-  text-align: right;
-  font-weight: 500;
-  color: var(--lime);
-}
-.kc-control-note {
-  top: clamp(3.4rem, 9svh, 6rem);
-  width: min(21rem, calc(42vw - var(--gutter) - var(--spine)));
-}
-.kc-control-note p {
-  margin: 0.4rem 0 0;
-  font-size: 0.95rem;
-  line-height: 1.5;
-}
-.kc-control-note p.kc-control-note__big {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(3rem, min(7vw, 13svh), 7rem);
-  line-height: 1;
-}
-.kc-control-note p.kc-fine {
-  margin-top: 1.4rem;
-  font-size: 0.78rem;
-  line-height: 1.55;
-  color: var(--soft-p);
-}
-
-/* ── Vergleich: jede Zeile drückt das Papier weiter weg ───────────────────── */
-/* Liegt als unsichtbare Fläche über der Bühne, darf also keine Klicks abfangen. Die Zeilen
-   holen sich pointer-events zurück, sobald sie sichtbar sind. */
-.kc-rows {
-  pointer-events: none;
-  position: absolute;
-  inset: clamp(4rem, 11svh, 7rem) 0 auto 0;
-  display: grid;
-  gap: clamp(0.9rem, 3.4svh, 2.25rem);
-}
-.kc-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: calc(var(--spine) * 2);
-  align-items: baseline;
-}
-.kc-row p {
-  translate: calc((var(--div) - var(--div0)) * 100vw) 0;
-}
-.kc-row__l {
-  justify-self: end;
-  width: min(29rem, calc(50vw - var(--gutter) - var(--spine)));
-  text-align: right;
-  font-size: clamp(1.05rem, 0.86rem + 0.66vw, 1.6rem);
-  line-height: 1.32;
-  text-wrap: pretty;
-}
-.kc-row__r {
-  font-family: var(--font-display);
-  font-weight: 600;
-  width: max(7.5rem, 16.5vw);
-  font-size: clamp(1.25rem, 0.95rem + 1vw, 2rem);
-  line-height: 1.15;
 }
 
 /* ── Auflösung ────────────────────────────────────────────────────────────── */
@@ -542,63 +307,17 @@
 .kc-close .kc-cta {
   margin-top: 0.7rem;
 }
+/* Die Rechnung mit dem eigenen Wetter ist die Aussage, der Rest erklärt sie. */
+.kc-close p.kc-close__weather {
+  margin-bottom: 1rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.3rem, min(2.1vw, 3.4svh), 2.05rem);
+  line-height: 1.16;
+  color: var(--ink-d);
+  text-wrap: balance;
+}
 .kc-close p.kc-foot {
   margin: 1.5rem 0 0;
   font-size: 0.72rem;
-}
-
-.kc-parts {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-/* Der Eintrag trägt die deckende Fläche selbst, Hinweislinie und Punkt hängen darunter. */
-.kc-part {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  translate: -50% calc(-100% - 1.15rem);
-  padding: 0 0.3rem;
-  background: var(--ground-d);
-  font-size: 0.76rem;
-  line-height: 1.25;
-  white-space: nowrap;
-}
-.kc-part::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  height: 0.85rem;
-  width: 1px;
-  background: var(--soft-d);
-}
-.kc-part::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: calc(100% + 0.7rem);
-  width: 0.46rem;
-  height: 0.46rem;
-  border-radius: 50%;
-  translate: -50% 0;
-  background: var(--ok);
-}
-.kc-part[data-status='warn']::after {
-  background: var(--warn);
-}
-.kc-part__val {
-  color: var(--ok);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-.kc-part[data-part='chain']:has([data-chain-old]:not([hidden]))::after {
-  background: var(--critical);
-}
-.kc-part[data-part='chain'] [data-chain-old] {
-  color: #ff6b82;
-}
-.kc-part__val--new {
-  color: var(--lime);
 }

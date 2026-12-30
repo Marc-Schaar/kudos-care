@@ -46,7 +46,7 @@ const COLD_FACTOR_CAP = 2;
 const WIND_THRESHOLD_KMH = 20;
 const WIND_REF_DELTA_KMH = 20;
 const WIND_FACTOR_CAP = 1;
-const MAX_MULTIPLIER = 3;
+export const MAX_MULTIPLIER = 3;
 
 const SENSITIVITY: Record<WearCategory, Sensitivity> = {
   drivetrain: { rain: 0.9, heat: 0.05, cold: 0.05, wind: 0.1 },
@@ -105,9 +105,12 @@ export function rideMultiplier(weather: Weather, category: WearCategory): WearRe
   };
 }
 
+/** Ab diesem Anteil der Lebensdauer steht die Ampel auf Gelb, ab 1 auf Rot. */
+export const WARN_RATIO = 0.8;
+
 /** Wie `warn_status_from_ratio()` im Backend: ab 80 % warn, ab 100 % kritisch. */
 export function warnStatus(ratio: number): WarnStatus {
   if (ratio >= 1) return 'critical';
-  if (ratio >= 0.8) return 'warn';
+  if (ratio >= WARN_RATIO) return 'warn';
   return 'ok';
 }

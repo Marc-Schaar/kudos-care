@@ -2,12 +2,14 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Workshop } from '../../../../shared/components/workshop/workshop';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
 import { StravaService } from '../../../../shared/services/strava-service/strava-service';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { PasswordReveal } from '../../../../shared/components/password-reveal/password-reveal';
+import { SmoothHeight } from '../../directives/smooth-height/smooth-height';
 
 type Stage = 'checking' | 'welcome' | 'reset' | 'error';
 
@@ -20,7 +22,16 @@ type Stage = 'checking' | 'welcome' | 'reset' | 'error';
  */
 @Component({
   selector: 'app-login-link',
-  imports: [FormsModule, NgTemplateOutlet, RouterLink, Skeleton, Icon, PasswordReveal],
+  imports: [
+    FormsModule,
+    NgTemplateOutlet,
+    RouterLink,
+    Skeleton,
+    Icon,
+    PasswordReveal,
+    Workshop,
+    SmoothHeight,
+  ],
   templateUrl: './login-link.html',
   styleUrls: ['../login/login.css', './login-link.css'],
 })

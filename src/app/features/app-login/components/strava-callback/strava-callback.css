@@ -8,9 +8,6 @@
 }
 
 .auth-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-top: 2px solid var(--accent);
   padding: 2.5rem;
   max-width: 420px;
   width: 100%;

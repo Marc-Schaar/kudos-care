@@ -77,9 +77,34 @@ features/
     rechts der Tacho, weil das Rad nach rechts fährt und die Kette damit hinten liegt, der
     Tacho vorn. Dasselbe Rad wird in `landing-scene` zweimal gestempelt (`dark`/`paper`),
     die obere Kopie per `clip-path` an der Linie abgeschnitten; darum endet auch der Regen
-    (`rain-layer.ts`, Canvas) von selbst hart an der Linie. Alles hängt an einer Zahl, der
+    (`rain-layer.ts`, Canvas) von selbst hart an der Linie. **Auf dem Papier bleibt es eine
+    Zeichnung, auf der dunklen Seite ist es ein Foto** (`photo-bike.ts`, Canvas): Einzelteile
+    aus zwei Atlanten in `public/landing/`, sauber und dreckig, die mit den nassen Kilometern
+    ineinander blenden. Beide Fassungen lesen dieselben Maße aus
+    `landing-scene/bike-geometry.ts`, sonst passen die Linien an der Trennlinie nicht
+    aufeinander. **Hügel, Straße und Leitpfosten ebenso:** Fotoebenen im Markup, ihre Umrisse
+    als Linien in `landing-scene/landscape-lines.ts` (erzeugt, nicht von Hand ändern).
+    Schraffur und Kleinteile der Zeichnung stehen in `bike-details.ts` und `landscape-ink.ts`.
+    **Drehende Teile tragen kein Licht**, ihr Schatten ist eine eigene, stehende Ebene
+    (`*_SHADE`), sonst wirken sie unrund. Fehlt eines der Bilder, bleibt überall die
+    Zeichnung stehen. Neue Bilder: `tools/landing-bike/README.md`. Alles hängt an einer Zahl, der
     Bühnenzeit `t`, und läuft über direkte DOM-Zugriffe in einem rAF-Loop, der nur läuft,
-    solange sich etwas bewegt. Signals nur für die Regler.
+    solange sich etwas bewegt. Signals nur für die Regler. Was im Loop nachläuft, muss melden,
+    ob es noch läuft (`moving`), sonst schläft er mitten in der Bewegung ein: so machen es die
+    Aussteuerungsanzeigen der Baugruppen (`level-meter.ts`).
+    **Die Stile sind auf sechs Dateien verteilt** (`landingpage.css`, `.panels`, `.control`,
+    `.parts`, `.responsive`, `.reduced`, in dieser Reihenfolge), weil das Budget je Stylesheet gilt.
+    Auf dem Foto steht Text ohne Kasten, lesbar durch einen weich auslaufenden Schatten
+    (`--scrim` in `landingpage.panels.css`).
+    **„Kostenlos starten“ schwenkt zur Anmeldung** (`shared/services/camera-pan`): Landing-Page und
+    Werkstattbild sind zwei Wände eines Raums, die Route wechselt unterwegs. Bei reduzierter
+    Bewegung, mit Strg-Klick oder wenn das Bild nicht rechtzeitig lädt, ist es ein normaler Link.
+    Was sich beim Schwenk vor der Wand bewegt, bekommt ein `translate`: nie auf ein Element, an dem
+    absolut positionierte Kinder hängen, die sich an der Bühne ausrichten.
+    **„Was ist Kudos Care?“ schwenkt zurück** (`CameraPan.back()`): hier wechselt die Route zuerst.
+    Solange nimmt der Dienst die echte Anmeldeseite aus dem Router-Outlet und legt sie davor, statt
+    sie zu kopieren, denn beim Zerstören entfernt Angular ihre Stile. Gedreht wird erst, wenn sich
+    die Landing-Page mit `pan.arrive()` meldet (Foto fertig oder 350 ms um).
     **`models/wear-formula.ts` ist eine Kopie** von `WeatherWearCalculator` plus den
     Koeffizienten aus den Migrationen `0006` und `0028` (Bremsen) im Backend, weil die Seite ohne Anmeldung rechnet
     und es keinen öffentlichen Endpoint gibt: ändert sich die Formel dort, hier nachziehen.
@@ -135,6 +160,21 @@ features/
     „Strava verbinden" im Konto und „Upload freischalten" im Radcomputer gleichermaßen
     (`StravaService.stravaAuthorizeUrl(state)`, `state` = Rückweg). login.html verlinkt auf
     `/` (Landing-Page).
+    **Hinter allen `/app/login…`-Seiten steht die Werkstatt** (`shared/components/workshop`), in
+    jedem Farbschema dunkel; `.auth-page` setzt darum die dunklen Tokens fest. Das Formular steht
+    ohne Karte auf der leeren Wand zwischen Tor und Rad. Wo es über Rad und Lampe läge (Handy,
+    Tablet, flache Fenster), steht es auf Glas. Lage und Breite hängen an Anteilen des Bildes
+    (`login.css`): neues Bild, neue Werte. Die Fußzeile der Shell liegt dort im Bild
+    (`.at-login` in `core/app.css`).
+    **Die Karte wechselt ihre Größe weich** (`directives/smooth-height`), auch zwischen den Routen:
+    jede hat ihre eigene Karte, die neue übernimmt die letzte Höhe der alten.
+    Passwort vergessen, Anmelden und Konto anlegen liegen in dieser Reihenfolge nebeneinander und
+    verdrängen sich seitlich.
+  core/seo/                     — Beschreibung, Canonical und `robots` je Seite (von `PageTitle`
+    aufgerufen). Nur `/`, `/impressum`, `/datenschutz` sind öffentlich; eine neue öffentliche Seite
+    gehört dort und in `public/sitemap.xml` hinein. Link-Vorschau (Open Graph) und JSON-LD stehen
+    fest in `index.html`, Icons und `og-image.png` in `public/`. **Bis zum Launch** sperren
+    `noindex` in `index.html` und `public/robots.txt` die ganze Seite.
   core/page-title/              — Titel im Browser-Tab. Jede Route nennt nur ihren Ort (`title`),
     `PageTitle` hängt „– Kudos Care“ an; Rad und Fahrt setzen ihren Namen nach dem Laden mit
     `pageTitle(() => name, ort)`.
@@ -493,6 +533,10 @@ shared/
                                        `auth-guard`, der `createUrlTree` braucht (ein
                                        Guard gibt ein Ziel zurück, er springt nicht) —
                                        den Pfad holt auch er aus dem Service.
+  components/workshop                — Werkstattbild hinter der Anmeldung. Füllt immer genau ein
+                                       Fenster, weil `camera-pan` es deckungsgleich darüberlegt
+  services/camera-pan                — Schwenk von der Landing-Page zur Anmeldung und zurück (Web
+                                       Animations, räumt seine Ebene danach weg)
   components/main-nav                — **App-Chrome**: am Handy Kopfzeile (Wortmarke +
                                        Benutzermenü) und Leiste unten, ab 960px eine
                                        Seitenleiste (`--rail`). Vier Ziele: Start ·

@@ -1,8 +1,10 @@
 import { Component, inject, OnDestroy, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { Workshop } from '../../../../shared/components/workshop/workshop';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { StravaService } from '../../../../shared/services/strava-service/strava-service';
+import { SmoothHeight } from '../../directives/smooth-height/smooth-height';
 
 /** Wie auf der Login-Seite: nicht schneller nachschicken, als das Limit im Backend erlaubt. */
 const RESEND_COOLDOWN_S = 60;
@@ -17,7 +19,7 @@ const RESEND_COOLDOWN_S = 60;
  */
 @Component({
   selector: 'app-forgot-password',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, Workshop, SmoothHeight],
   templateUrl: './forgot-password.html',
   styleUrl: '../login/login.css',
 })

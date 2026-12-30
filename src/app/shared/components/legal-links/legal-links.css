@@ -20,6 +20,13 @@ nav {
     border-radius: var(--r-s);
   }
 }
+/* Dasselbe vor einem dunklen Bild, egal welches Farbschema gilt. */
+:host(.on-dark) .strava {
+  box-sizing: content-box;
+  padding: 0.25rem 0.5rem;
+  background: #e4e6e3;
+  border-radius: var(--r-s);
+}
 
 a {
   display: inline-flex;

@@ -6,8 +6,8 @@
     <div class="kc-stage" data-stage data-sc-stage data-sc-verify-state="">
       <div class="kc-planes" aria-hidden="true">
         <div class="kc-plane kc-plane--dark">
-          <div class="kc-tint" data-tint></div>
           <app-landing-scene skin="dark" />
+          <div class="kc-tint" data-tint></div>
           <canvas class="kc-rain" data-rain></canvas>
         </div>
         <div class="kc-plane kc-plane--paper">
@@ -38,12 +38,13 @@
         </h1>
         <div class="kc-hero__l">
           <p data-sc-cue="0 0.46 0 0.55">
-            Kudos Care zählt zu jeder Fahrt das Wetter mit und sagt dir, wann welches Teil fällig
-            ist.
+            Kudos Care zählt zu jeder Fahrt <b>das Wetter</b> mit und sagt dir,
+            <b>wann welches Teil fällig ist.</b>
           </p>
           <a
             class="kc-cta"
-            [routerLink]="nav.to.register()"
+            [href]="registerUrl"
+            (click)="openRegister($event)"
             data-focus-at="0"
             data-sc-cue="0 0.46 0 0.55"
             >{{ ctaLabel }}</a
@@ -62,54 +63,108 @@
       <!-- Die beiden Zähler. Die Zahlen stehen ausgeschrieben im Urteil weiter unten. -->
       <div class="kc-beat" aria-hidden="true">
         <div class="kc-read kc-l" data-sc-cue="0.44 6.2 0.04 0.03">
-          <p class="kc-read__label">Kette, Verschleiß</p>
+          <p class="kc-read__label"><span>Kette, Verschleiß</span></p>
           <p class="kc-read__num"><span data-out="wear">0</span><small> km</small></p>
-          <div class="kc-bar"><i data-bar="wear"></i></div>
-          <p class="kc-read__meta">
-            <b data-out="status">In Ordnung</b>
-            <span data-out="factor">×1,0</span>
-          </p>
+          <!-- Hell, was der Tacho auch zählt, in Ampelfarbe, was das Wetter dazutut -->
+          <div class="kc-scale">
+            <div class="kc-bar">
+              <i data-bar="wear"></i><i class="kc-bar__base" data-bar="km"></i>
+            </div>
+            <span class="kc-scale__warn">{{ warnKm }}</span>
+            <span class="kc-scale__limit">{{ limitKm }} fällig</span>
+          </div>
+          <dl class="kc-fields">
+            <div>
+              <dt>Stand</dt>
+              <dd class="kc-state" data-out="status">In Ordnung</dd>
+            </div>
+            <div>
+              <dt>Diese Fahrt</dt>
+              <dd data-out="factor">×1,0</dd>
+            </div>
+            <div>
+              <dt>Vom Wetter</dt>
+              <dd data-out="extra">+0 km</dd>
+            </div>
+          </dl>
           <p class="kc-read__ride" data-out="ride"></p>
         </div>
         <div class="kc-read kc-r on-paper" data-sc-cue="0.44 6.2 0.04 0.03">
-          <p class="kc-read__label">Tacho, Strecke</p>
-          <p class="kc-read__num"><span data-out="km">0</span><small> km</small></p>
-          <div class="kc-bar"><i data-bar="km"></i></div>
-          <p class="kc-read__meta">
-            <b>In Ordnung</b>
-            <span>×1,0</span>
+          <p class="kc-read__label"><span>Tacho, Strecke</span></p>
+          <p class="kc-read__num">
+            <span class="kc-odo">
+              @for (place of odometer; track place) {
+                <span class="kc-odo__cell">
+                  <span data-digit>
+                    @for (digit of digits; track $index) {
+                      <i>{{ digit }}</i>
+                    }
+                  </span>
+                </span>
+              }
+            </span>
+            <small>km</small>
           </p>
+          <div class="kc-scale">
+            <div class="kc-bar"><i data-bar="km"></i></div>
+            <span class="kc-scale__warn">{{ warnKm }}</span>
+            <span class="kc-scale__limit">{{ limitKm }} fällig</span>
+          </div>
+          <dl class="kc-fields">
+            <div>
+              <dt>Stand</dt>
+              <dd class="kc-state">In Ordnung</dd>
+            </div>
+            <div>
+              <dt>Diese Fahrt</dt>
+              <dd>×1,0</dd>
+            </div>
+            <div>
+              <dt>Vom Wetter</dt>
+              <dd>+0 km</dd>
+            </div>
+          </dl>
           <p class="kc-read__ride">Beispielfahrten, echte Formel</p>
         </div>
       </div>
 
       <!-- Trockene Fahrten -->
       <section class="kc-beat">
-        <p class="kc-say kc-l" data-sc-cue="0.85 1.9 0.2 0.2">
-          Trocken und mild: Ein Kilometer ist ein Kilometer.
-        </p>
-        <p class="kc-say kc-r on-paper" data-sc-cue="0.85 1.9 0.2 0.2">Da sind sich beide einig.</p>
+        <div class="kc-say kc-l" data-sc-cue="0.85 1.9 0.2 0.2">
+          <p class="kc-say__lead">Trocken und mild.</p>
+          <p>Ein Kilometer ist ein Kilometer.</p>
+        </div>
+        <div class="kc-say kc-r on-paper" data-sc-cue="0.85 1.9 0.2 0.2">
+          <p class="kc-say__lead">Da sind sich beide einig.</p>
+          <p>Bis hierher zählt der Tacho richtig.</p>
+        </div>
       </section>
 
       <!-- t 1,9 bis 2,5 ist absichtlich leer: die Stille vor dem Regen (siehe BRIEF.md) -->
 
       <section class="kc-beat">
-        <p class="kc-say kc-l" data-sc-cue="3.5 5.05 0.14 0.12">
-          Nasser Dreck schleift. Im Regen verschleißt die Kette deutlich schneller. Je länger du
-          fährst, desto mehr.
-        </p>
-        <p class="kc-say kc-r on-paper" data-sc-cue="3.5 5.05 0.14 0.12">
-          Der Tacho merkt davon nichts.
-        </p>
+        <div class="kc-say kc-l" data-sc-cue="3.5 5.05 0.14 0.12">
+          <p class="kc-say__lead">Nasser Dreck schleift.</p>
+          <p>Im Regen verschleißt die Kette deutlich schneller. Je länger du fährst, desto mehr.</p>
+        </div>
+        <div class="kc-say kc-r on-paper" data-sc-cue="3.5 5.05 0.14 0.12">
+          <p class="kc-say__lead">Der Tacho merkt nichts.</p>
+          <p>Ein nasser Kilometer zählt wie ein trockener.</p>
+        </div>
       </section>
 
       <!-- Das Urteil -->
       <section class="kc-beat">
         <div class="kc-verdict kc-l" data-sc-cue="5.1 6.2 0.22 0.1">
           <h2 class="kc-verdict__big">Überfällig.</h2>
-          <p>{{ kmAtEnd }}&nbsp;km gefahren, verschlissen wie nach {{ wearAtEnd }}&nbsp;km.</p>
+          <p>
+            <b>{{ kmAtEnd }}&nbsp;km</b> gefahren, verschlissen wie nach
+            <b>{{ wearAtEnd }}&nbsp;km</b>.
+          </p>
           <p class="kc-verdict__note">
-            Kudos Care zeigt das als Ampel: grün, gelb ab 80&nbsp;%, rot ab 100&nbsp;%.
+            Kudos Care zeigt das als Ampel: <span class="kc-lamp kc-lamp--ok">grün,</span>
+            <span class="kc-lamp kc-lamp--warn">gelb ab 80&nbsp;%,</span>
+            <span class="kc-lamp kc-lamp--critical">rot ab 100&nbsp;%.</span>
           </p>
         </div>
         <div class="kc-verdict kc-r on-paper" data-sc-cue="5.1 6.2 0.22 0.1">
@@ -137,6 +192,7 @@
                 step="0.1"
                 data-focus-at="7"
                 [value]="weather().precipitation"
+                [style.--fill]="weather().precipitation / 10"
                 (input)="setWeather('precipitation', $event)"
               />
             </label>
@@ -151,6 +207,7 @@
                 step="1"
                 data-focus-at="7"
                 [value]="weather().temperature"
+                [style.--fill]="(weather().temperature + 10) / 50"
                 (input)="setWeather('temperature', $event)"
               />
             </label>
@@ -165,6 +222,7 @@
                 step="1"
                 data-focus-at="7"
                 [value]="weather().windSpeed"
+                [style.--fill]="weather().windSpeed / 60"
                 (input)="setWeather('windSpeed', $event)"
               />
             </label>
@@ -177,6 +235,7 @@
               @for (row of multipliers(); track row.label) {
                 <tr>
                   <th scope="row">{{ row.label }}</th>
+                  <td class="kc-mult__bar" aria-hidden="true"><i data-meter></i></td>
                   <td class="kc-mult__why">{{ row.driver }}</td>
                   <td class="kc-mult__val">{{ row.factor }}</td>
                 </tr>
@@ -186,7 +245,8 @@
         </div>
         <div class="kc-control-note kc-r on-paper" data-sc-cue="6.15 7.7 0.14 0.1">
           <p class="kc-control-note__big">×1,0</p>
-          <p>Bei jedem Wetter. Für alle Teile.</p>
+          <p class="kc-say__lead">Bei jedem Wetter.</p>
+          <p>Für alle Teile.</p>
           <p class="kc-fine">
             Die Faktoren sind Richtwerte, keine Messung. In der App zählt nur der nasse Teil einer
             Fahrt.
@@ -205,7 +265,7 @@
                 [attr.data-sc-cue]="row.cue"
                 [attr.data-cue-stacked]="row.cueStacked"
               >
-                {{ row.left }}
+                <b>{{ row.head }}</b> {{ row.detail }}
               </p>
               <p
                 class="kc-row__r on-paper"
@@ -229,7 +289,8 @@
         </p>
         <a
           class="kc-cta kc-cta--lg"
-          [routerLink]="nav.to.register()"
+          [href]="registerUrl"
+          (click)="openRegister($event)"
           [attr.data-focus-at]="endOfStage"
           >{{ ctaLabel }}</a
         >
@@ -238,7 +299,8 @@
         </p>
       </section>
 
-      <ul class="kc-parts" aria-label="Zustand der Teile am Ende der Beispielsaison">
+      <!-- Stückliste unter dem Rad: je Teil eine Hinweislinie, Skala, Zahl und was noch geht -->
+      <ul class="kc-parts" aria-label="Verschleiß der Teile am Ende der Beispielsaison">
         @for (part of parts; track part.id) {
           <li
             class="kc-part"
@@ -246,12 +308,22 @@
             [attr.data-part]="part.id"
             [attr.data-status]="part.status"
           >
-            <span class="kc-part__name">{{ part.name }}</span>
+            <i class="kc-part__scale" [style.--lit]="part.lamps" data-part-scale></i>
             @if (part.id === 'chain') {
-              <span class="kc-part__val" data-chain-old>{{ part.value }}</span>
+              <span class="kc-part__val" data-chain-old>{{ part.percent }}<small>%</small></span>
               <span class="kc-part__val kc-part__val--new" data-chain-new>neu</span>
             } @else {
-              <span class="kc-part__val">{{ part.value }}</span>
+              <span class="kc-part__val"
+                ><span data-part-count>{{ part.percent }}</span
+                ><small>%</small></span
+              >
+            }
+            <span class="kc-part__name">{{ part.name }}</span>
+            @if (part.id === 'chain') {
+              <span class="kc-part__left" data-chain-old>{{ chainOver }}&nbsp;km drüber</span>
+              <span class="kc-part__left" data-chain-new>{{ part.left }}</span>
+            } @else {
+              <span class="kc-part__left">{{ part.left }}</span>
             }
           </li>
         }

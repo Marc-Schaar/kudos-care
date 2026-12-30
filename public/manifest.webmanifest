@@ -1,0 +1,16 @@
+{
+  "name": "Kudos Care",
+  "short_name": "Kudos Care",
+  "description": "Verschleiß am Fahrrad tracken, mit dem Wetter jeder Fahrt.",
+  "lang": "de",
+  "start_url": "/app/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0e0f11",
+  "theme_color": "#0e0f11",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

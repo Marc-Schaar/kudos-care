@@ -1,11 +1,14 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
 import { StravaService } from '../../../../shared/services/strava-service/strava-service';
+import { Workshop } from '../../../../shared/components/workshop/workshop';
+import { CameraPan, isPlainClick } from '../../../../shared/services/camera-pan/camera-pan';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { PasswordReveal } from '../../../../shared/components/password-reveal/password-reveal';
+import { SmoothHeight } from '../../directives/smooth-height/smooth-height';
 
 /** So lange wartet „Erneut schicken“, damit niemand das Postfach (und das Limit) zuschüttet. */
 const RESEND_COOLDOWN_S = 60;
@@ -23,17 +26,27 @@ type Mode = 'link' | 'password' | 'sent';
  */
 @Component({
   selector: 'app-login',
-  imports: [RouterLink, FormsModule, Icon, PasswordReveal],
+  imports: [RouterLink, FormsModule, Icon, PasswordReveal, Workshop, SmoothHeight],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
 export class Login implements OnInit {
   readonly nav = inject(NavigationService);
   private readonly stravaService = inject(StravaService);
+  private readonly router = inject(Router);
+  private readonly pan = inject(CameraPan);
 
   readonly registering = inject(ActivatedRoute).snapshot.data['register'] === true;
 
-  checking = signal(true);
+  /** Kommt die Seite im Schwenk von der Landing-Page herein? */
+  readonly arriving = this.pan.running();
+  readonly landingUrl = this.router.serializeUrl(this.router.createUrlTree(this.nav.to.landing()));
+
+  /**
+   * Im Schwenk und beim Wechsel zwischen den Anmeldeseiten steht gleich das Formular da, sonst
+   * schrumpfte die Karte für einen Moment auf „Wird geprüft“. Geprüft wird trotzdem.
+   */
+  checking = signal(!this.arriving && !this.fromLoginPage());
   mode = signal<Mode>(this.registering ? 'link' : 'password');
   busy = signal(false);
   error = signal<string | null>(null);
@@ -51,6 +64,18 @@ export class Login implements OnInit {
       next: () => this.nav.goToAfterLogin(),
       error: () => this.checking.set(false),
     });
+  }
+
+  /** Wer direkt hier einsteigt, hat die Landing-Page noch nicht: laden, solange er zielt. */
+  preloadLanding() {
+    void import('../../../app-landing/components/landingpage/landingpage').catch(() => undefined);
+  }
+
+  /** „Was ist Kudos Care?“: die Kamera schwenkt zurück zur Landing-Page. */
+  openLanding(event: MouseEvent, card: HTMLElement) {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    void this.pan.back([{ el: card, shift: 13 }], () => this.nav.goTo(this.nav.to.landing()));
   }
 
   setMode(mode: Mode) {
@@ -128,6 +153,11 @@ export class Login implements OnInit {
       next: () => this.nav.goToAfterLogin(),
       error: (err) => console.error('Dev-Login fehlgeschlagen', err),
     });
+  }
+
+  private fromLoginPage(): boolean {
+    const before = this.router.currentNavigation()?.previousNavigation?.finalUrl;
+    return before?.toString().startsWith('/app/login') ?? false;
   }
 
   private startCooldown() {
