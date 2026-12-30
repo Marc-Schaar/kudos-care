@@ -14,6 +14,11 @@
   <!-- Impressum und Datenschutz müssen von jeder Seite aus erreichbar sein, das Strava-Logo gehört
        dorthin, wo Strava-Daten zu sehen sind. Die Landing-Page bringt ihre Links selbst mit. -->
   @if (showFooter()) {
-    <app-legal-links class="shell-footer" [attribution]="true" />
+    <app-legal-links
+      class="shell-footer"
+      [class.on-dark]="atLogin()"
+      [class.is-away]="panning()"
+      [attribution]="true"
+    />
   }
 </div>

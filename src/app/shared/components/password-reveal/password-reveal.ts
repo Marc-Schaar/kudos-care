@@ -20,16 +20,21 @@ import { Icon } from '../icon/icon';
  *   <input type="password" ... />
  * </app-password-reveal>
  * ```
+ *
+ * Die Lage steht als `style` am Element statt im Stylesheet: beim Wechsel der Anmeldeseiten gleitet
+ * eine Kopie der Karte hinaus (`SmoothHeight`), wenn Angular diese Stile schon entfernt hat.
  */
 @Component({
   selector: 'app-password-reveal',
   imports: [Icon],
+  host: { style: 'position: relative; display: block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-content />
     <button
       type="button"
       class="reveal"
+      style="position: absolute; top: 50%; right: 2px; transform: translateY(-50%); width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--muted)"
       [attr.aria-label]="visible() ? 'Passwort verbergen' : 'Passwort anzeigen'"
       [attr.aria-pressed]="visible()"
       (click)="toggle()"
@@ -38,32 +43,16 @@ import { Icon } from '../icon/icon';
     </button>
   `,
   styles: `
-    :host {
-      position: relative;
-      display: block;
-    }
     :host ::ng-deep input {
       width: 100%;
       padding-right: 3rem;
     }
     .reveal {
-      position: absolute;
-      top: 50%;
-      right: 2px;
-      transform: translateY(-50%);
-      width: 44px;
-      height: 44px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: none;
-      border: 0;
       border-radius: var(--r-m, 6px);
-      color: var(--muted);
       cursor: pointer;
     }
     .reveal:hover {
-      color: var(--text);
+      color: var(--text) !important;
     }
     .reveal:focus-visible {
       outline: 2px solid var(--accent);

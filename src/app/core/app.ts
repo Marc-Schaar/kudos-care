@@ -8,6 +8,7 @@ import { EmailPromptDialog } from '../shared/components/email-prompt-dialog/emai
 import { LegalLinks } from '../shared/components/legal-links/legal-links';
 import { isAppRoute, isFullscreenRoute, MainNav } from '../shared/components/main-nav/main-nav';
 import { NotificationComponent } from '../shared/components/notification-component/notification-component';
+import { CameraPan } from '../shared/services/camera-pan/camera-pan';
 
 @Component({
   selector: 'app-root',
@@ -21,6 +22,7 @@ import { NotificationComponent } from '../shared/components/notification-compone
   ],
   templateUrl: './app.html',
   styleUrl: './app.css',
+  host: { '[class.at-login]': 'atLogin()' },
 })
 export class App {
   private readonly router = inject(Router);
@@ -30,6 +32,10 @@ export class App {
   protected readonly showFooter = computed(
     () => this.path().split(/[?#]/)[0] !== '/' && !isFullscreenRoute(this.path()),
   );
+  /** Vor der Werkstatt (`app-workshop`) steht die Fußzeile im Bild. */
+  protected readonly atLogin = computed(() => this.path().startsWith('/app/login'));
+  /** Die Kamera schwenkt: die Fußzeile kommt erst, wenn das Bild steht, und geht vorher. */
+  protected readonly panning = inject(CameraPan).running;
   protected readonly inApp = computed(() => isAppRoute(this.path()));
 
   constructor() {

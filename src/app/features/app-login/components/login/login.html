@@ -1,5 +1,11 @@
 <div class="auth-page">
-  <div class="auth-card">
+  <app-workshop class="auth-room" />
+  <div
+    class="auth-card"
+    #card
+    [appSmoothHeight]="registering ? 1 : 0"
+    [class.is-arriving]="arriving"
+  >
     <div class="header-eyebrow">Kudos Care</div>
 
     @if (checking()) {
@@ -156,7 +162,13 @@
       } @else {
         <span>Neu hier? <a [routerLink]="nav.to.register()">Konto anlegen</a></span>
       }
-      <a [routerLink]="nav.to.landing()">Was ist Kudos Care?</a>
+      <a
+        [href]="landingUrl"
+        (pointerenter)="preloadLanding()"
+        (focus)="preloadLanding()"
+        (click)="openLanding($event, card)"
+        >Was ist Kudos Care?</a
+      >
     </p>
   </div>
 </div>

@@ -44,6 +44,15 @@ describe('Login', () => {
     expect(links).toContain('/app/login/neu');
   });
 
+  it('führt mit einem echten Link zurück zur Landing-Page', () => {
+    const { page } = open();
+    const link = [...page.querySelectorAll('a')].find((a) => a.textContent!.includes('Was ist'))!;
+    expect(link.getAttribute('href')).toBe('/');
+    const click = new MouseEvent('click', { cancelable: true, ctrlKey: true });
+    link.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(false);
+  });
+
   it('fragt beim Konto anlegen nur nach der Adresse', () => {
     const { page, text } = open({ register: true });
     expect(page.querySelector('h1')!.textContent).toContain('Konto anlegen');
