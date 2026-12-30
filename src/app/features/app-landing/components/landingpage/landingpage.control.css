@@ -191,11 +191,12 @@
   font-size: clamp(3rem, min(7vw, 13svh), 7rem);
   line-height: 1;
 }
-.kc-control-note p.kc-fine {
-  margin-top: 1.4rem;
+.kc-control .kc-fine {
+  margin: 1rem 0 0;
+  max-width: 52ch;
   font-size: 0.78rem;
-  line-height: 1.55;
-  color: var(--soft-p);
+  line-height: 1.5;
+  color: var(--soft-d);
   text-wrap: pretty;
 }
 

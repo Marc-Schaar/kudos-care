@@ -3,7 +3,7 @@
    `styleUrls` zählt: diese Datei überschreibt die Basis. */
 
 /* Impressum und Datenschutz, bei jeder Scroll-Position sichtbar: links unten liegt immer die
-   dunkle Fläche, am Telefon rechts oben. */
+   dunkle Fläche. */
 .kc-legal {
   position: absolute;
   left: var(--gutter);
@@ -13,309 +13,183 @@
 }
 @media (max-width: 760px) {
   .kc-legal {
-    left: auto;
-    right: var(--gutter);
-    bottom: auto;
-    top: 0.45rem;
+    bottom: 0;
     font-size: 0.66rem;
   }
 }
 
-/* ── Telefon: Stapel statt Spalten, die Linie ist die Fahrbahn ────────────── */
+/* ── Telefon: dieselben zwei Spalten, nur schmal ──────────────────────────── */
+/* Die Trennlinie bleibt senkrecht. Vorher lag sie waagrecht und wanderte in der Scrollrichtung, das
+   las sich nicht als Vergleich, sondern als Verrutschen. */
 @media (max-width: 760px) {
   .kc {
-    --road-y: 0px;
-    --ground-y: 40svh;
-    /* Auf kurzen Telefonen kleiner, sonst stößt der Sattel an den Text darüber. */
-    --frame-w: min(100vw, 46.8svh);
-    --frame-left: calc(50% - var(--frame-w) / 2);
-    --frame-bottom: calc(40svh - var(--frame-w) * 0.0115);
-    --spine: 0px;
-    --hero-size: clamp(1.8rem, min(9.4vw, 7.6svh), 4.2rem);
-  }
-  .kc-stage {
-    --div: 0.6;
-    --div0: 0.6;
-  }
-  .kc-plane--paper {
-    clip-path: inset(calc(var(--div) * 100%) 0 0 0);
-  }
-  .kc-divider {
-    top: 0;
-    bottom: auto;
-    left: 0;
-    right: 0;
-    width: auto;
-    height: 1px;
-    translate: 0 calc(var(--div) * 100svh);
-    background: var(--ink-p);
-  }
-  .kc-ticks {
-    top: 1px;
-    bottom: auto;
-    left: var(--gutter);
-    right: var(--gutter);
-    flex-direction: row;
-    width: auto;
-    height: 0;
+    --gutter: max(1rem, var(--safe-inline));
+    --spine: 0.7rem;
+    --road-y: calc(20svh + var(--extra));
+    --frame-w: min(100vw, 62svh);
+    --hero-size: clamp(1.45rem, min(7.5vw, 6svh), 3.6rem);
+    --hero-top: 3.2rem;
   }
   .kc-ticks li::before {
-    right: auto;
-    left: 0;
-    width: 1px;
-    height: 0.4rem;
-    background: var(--soft-p);
-  }
-  .kc-ticks li.is-seen::before {
-    background: var(--ink-p);
+    width: 0.25rem;
   }
   .kc-ticks li.is-wet::before {
-    width: 1px;
-    height: 0.65rem;
-  }
-  .kc-ticks li.is-wet.is-seen::before {
-    width: 2px;
-    height: 0.65rem;
-    background: #0a6fa8;
+    width: 0.45rem;
   }
 
-  .kc-l,
-  .kc-r {
-    left: var(--gutter);
-    right: var(--gutter);
-    width: auto;
-    max-width: none;
-    text-align: left;
-  }
-  .kc-l {
-    translate: none;
-  }
-  .kc-r {
-    translate: 0 calc((var(--div) - var(--div0)) * 100svh);
-  }
-
-  /* Titel und Absatz im Fluss statt beide absolut: der Absatz stand vorher bei
-     `3rem + --hero-size * 2.04`, also fest hinter genau zwei Titelzeilen. Bricht der Titel
-     anders um (WebKit misst die Schrift anders als Chromes Emulation), lag er über dem Text. */
+  /* Im Fluss statt absolut: WebKit misst die Schrift anders, und bricht ein Satz einmal mehr um,
+     schiebt er den nächsten, statt darauf zu liegen. */
   .kc-hero {
-    display: flex;
-    flex-direction: column;
-    padding-top: 3rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    padding-top: var(--hero-top);
   }
   .kc-hero__title {
-    position: relative;
-    top: auto;
-    display: block;
-    padding-inline: var(--gutter);
-    font-size: var(--hero-size);
+    position: static;
+    grid-column: 1 / -1;
   }
-  /* Der Satz bleibt zusammen auf der dunklen Fläche. Am Telefon lag seine zweite Hälfte unter
-     dem Rad, mit Absatz und Zeichnung dazwischen, und las sich nicht mehr als ein Satz. */
-  .kc-hero__title span:first-child,
   .kc-hero__title span:last-child {
-    display: inline;
-    padding: 0;
-    color: var(--ink-d);
-  }
-  .kc-hero__br {
-    display: inline;
+    padding-right: var(--gutter);
   }
   .kc-hero__l,
   .kc-hero__r {
-    left: var(--gutter);
-    right: var(--gutter);
+    position: static;
     width: auto;
-    text-align: left;
+    padding-top: 0.8rem;
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+  .kc-hero__l {
+    padding-inline: var(--gutter) var(--spine);
+    text-align: right;
+  }
+  .kc-hero__r {
+    padding-inline: var(--spine) var(--gutter);
   }
   .kc-hero__l p {
     margin: 0;
-    max-width: 36ch;
   }
-  .kc-hero__l {
-    position: static;
-    padding-inline: var(--gutter);
-  }
-  .kc-hero__l p {
-    margin-top: 0.55rem;
-  }
-  /* Liegt auf dem Papier, deshalb hier dunkel statt Lime. */
+  /* Sitzt mitten auf der Trennlinie, in Reichweite des Daumens. */
   .kc-hero__l .kc-cta {
     position: absolute;
-    left: var(--gutter);
-    bottom: max(1.5rem, 3.4svh);
-    --cta-ground: var(--ink-p);
-    --cta-ink: #f1f3ef;
-    box-shadow: none;
-  }
-  .kc-hero__r {
-    top: calc(60svh + 1.4rem);
-    max-width: 11em;
-    color: var(--ink-p);
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: clamp(1.5rem, min(7.4vw, 4.6svh), 2.4rem);
-    line-height: 1.1;
+    inset-inline: 0;
+    bottom: 3.1rem;
+    width: fit-content;
+    margin-inline: auto;
   }
 
-  .kc-read.kc-l,
-  .kc-read.kc-r,
-  .kc-say.kc-l,
-  .kc-say.kc-r,
-  .kc-verdict.kc-l,
-  .kc-verdict.kc-r {
-    left: 0;
-    right: 0;
-    width: auto;
-    padding-inline: var(--gutter);
+  .kc-read,
+  .kc-say,
+  .kc-verdict {
+    --fade: 1.6rem;
+    --fade-top: 0.4rem;
+    width: 50vw;
+    padding-inline: var(--gutter) var(--spine);
   }
-  /* Der Grund geht über die volle Breite und läuft nur nach unten aus. Auf dem Papier steht am
-     Telefon keine Zeichnung, dort braucht es ihn nicht. */
+  /* Der Untergrund deckt nur bis zur nächsten Zeile: hier steht alles dichter beieinander. */
   .kc-read::before,
   .kc-say::before,
-  .kc-verdict::before {
-    --fade: 2.2rem;
-    inset: 0 0 calc(-1 * var(--fade));
-    mask: linear-gradient(#000 calc(100% - var(--fade)), transparent);
+  .kc-verdict::before,
+  .kc-control-note::before {
+    top: 0;
   }
-  .kc-stage .on-paper::before {
-    display: none;
+  /* Bis zum Urteil steht die Linie bei 54 %. */
+  .kc-read.on-paper,
+  .kc-say.on-paper,
+  .kc-verdict.on-paper {
+    width: 46vw;
+    padding-inline: var(--spine) var(--gutter);
   }
-  .kc-stage::after {
-    transform: translate3d(0, calc(var(--div) * 100%), 0);
-  }
-  .kc-read.kc-l,
-  .kc-read.kc-r {
-    padding-block: 0.2rem;
-  }
-  .kc-read.kc-l {
+  .kc-read {
+    --tiny: 0.64rem;
     top: 2.7rem;
+    padding-block: 0.4rem 0.2rem;
   }
-  .kc-read.kc-r {
-    top: calc(60svh + 0.7rem);
+  .kc-read__label {
+    font-size: 0.66rem;
+    letter-spacing: 0;
+    white-space: nowrap;
   }
   .kc-read__num {
-    font-size: clamp(3rem, min(17vw, 10svh), 5.4rem);
-  }
-  .kc-l .kc-read__label {
-    flex-direction: row;
-  }
-  .kc-l .kc-read__label::after {
-    background: linear-gradient(to right, currentColor, transparent);
-  }
-  .kc-read__label,
-  .kc-read .kc-read__ride {
-    font-size: 0.7rem;
-  }
-  .kc-read .kc-read__ride {
-    margin-top: 0.25rem;
+    margin-top: 0.15rem;
+    font-size: clamp(2.2rem, min(12.4vw, 9svh), 5.4rem);
   }
   .kc-scale {
-    margin: 0.3rem 0 0.35rem;
-    padding-bottom: 1.2rem;
-    font-size: 0.64rem;
+    margin: 0.4rem 0 0.5rem;
+    padding-bottom: 1.25rem;
   }
-  /* Beide Seiten stehen untereinander, also laufen auch beide Skalen von links. */
-  .kc-l .kc-bar i {
-    clip-path: inset(0 calc((1 - var(--fill)) * 100%) 0 0);
+  .kc-scale .kc-scale__warn {
+    display: none;
   }
-  .kc-l .kc-scale::before {
-    right: auto;
-    left: calc(80% / 1.2);
+  /* Zwei Felder statt drei: was die einzelne Fahrt zählt, steht hier in der Zeile darunter. */
+  .kc-fields {
+    grid-template-columns: 1fr 1fr;
   }
-  .kc-l .kc-scale::after {
-    right: auto;
-    left: calc(100% / 1.2);
+  .kc-fields > div:nth-child(2) {
+    display: none;
   }
-  .kc-l .kc-scale .kc-scale__warn {
-    left: auto;
-    right: calc(100% - 80% / 1.2 + 0.35em);
-  }
-  .kc-l .kc-scale .kc-scale__limit {
-    left: auto;
-    right: 0;
-  }
-  .kc-l .kc-fields {
-    direction: ltr;
-  }
-  .kc-fields > div,
-  .kc-l .kc-fields > div:first-child,
-  .kc-r .kc-fields > div:first-child {
-    padding-inline: 0.6rem;
-    border-left: 1px solid rgb(232 233 236 / 0.22);
-  }
-  .kc-l .kc-fields > div:first-child,
-  .kc-r .kc-fields > div:first-child {
-    padding-left: 0;
-    border-left: 0;
-  }
-  .kc-l .kc-fields > div:last-child {
-    border-left: 1px solid rgb(232 233 236 / 0.22);
-  }
-  .kc-fields dt {
-    font-size: 0.64rem;
+  .kc-fields > div {
+    padding-inline: 0.4rem;
   }
   .kc-fields dd {
-    font-size: 1.1rem;
+    font-size: clamp(0.98rem, 4.3vw, 1.4rem);
+  }
+  .kc-read .kc-read__ride {
+    min-height: 2.8em;
+    margin-top: 0.4rem;
+    font-size: 0.66rem;
+    line-height: 1.4;
+    text-wrap: balance;
   }
 
-  .kc-say {
-    padding-block: 0.45rem 0.3rem;
+  .kc-say,
+  .kc-verdict {
+    padding-block: 0.5rem 0.4rem;
   }
   .kc-stage p.kc-say__lead {
-    font-size: clamp(1.35rem, min(7vw, 4.2svh), 2rem);
+    font-size: clamp(1.15rem, min(5.7vw, 4.2svh), 2rem);
+    line-height: 1.05;
   }
-  .kc-say p {
-    margin-top: 0.2rem;
-    font-size: 0.8rem;
-    line-height: 1.42;
-  }
-  .kc-say.kc-l {
-    top: var(--read-bottom-l);
-  }
-  .kc-say.kc-r {
-    top: var(--read-bottom-r);
-  }
-
-  .kc-verdict {
-    padding-block: 0.45rem;
-  }
-  .kc-verdict.kc-l {
-    top: var(--read-bottom-l);
-  }
-  .kc-verdict.kc-r {
-    top: var(--read-bottom-r);
-  }
-  .kc-verdict .kc-verdict__big {
-    font-size: clamp(2rem, min(10vw, 6svh), 3.2rem);
-  }
+  .kc-say p,
   .kc-verdict p {
-    margin-top: 0.2rem;
-    font-size: 0.78rem;
-    line-height: 1.42;
+    margin-top: 0.3rem;
+    font-size: 0.76rem;
+    line-height: 1.45;
+  }
+  .kc-verdict p.kc-verdict__big,
+  .kc-verdict .kc-verdict__big {
+    font-size: clamp(1.4rem, min(7.3vw, 5.4svh), 3.2rem);
   }
 
   .kc-h2 {
-    font-size: clamp(1.7rem, min(9vw, 5.4svh), 2.8rem);
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.5rem;
+    font-size: clamp(1.5rem, min(7.4vw, 5.4svh), 2.8rem);
   }
   .kc-control {
-    top: 2.9rem;
-    width: auto;
+    top: 3rem;
+    width: calc(64vw - var(--gutter) - var(--spine));
   }
   .kc-sliders {
-    gap: 0.1rem;
+    gap: 0.15rem;
   }
   .kc-sliders label {
     gap: 0;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
+  }
+  .kc-sliders output {
+    font-size: 1.2rem;
   }
   .kc-mult {
-    margin-top: 0.3rem;
-    font-size: 0.8rem;
+    margin-top: 0.4rem;
+    font-size: 0.78rem;
   }
-  .kc-mult .kc-mult__why {
-    width: 4rem;
-    font-size: 0.7rem;
+  .kc-mult th {
+    width: 4.5rem;
+  }
+  .kc-mult .kc-mult__val {
+    width: 2.7rem;
+    font-size: 1.2rem;
   }
   .kc-mult__bar i {
     --step: 2;
@@ -323,58 +197,45 @@
     --amber: 3;
     --red: 2;
   }
+  .kc-control .kc-fine {
+    margin-top: 0.7rem;
+    font-size: 0.68rem;
+    line-height: 1.45;
+  }
   .kc-control-note {
-    top: calc(76svh + 0.7rem);
-    translate: none;
+    top: 3rem;
+    width: calc(36vw - var(--gutter) - var(--spine));
   }
   .kc-control-note p {
-    margin-top: 0;
-    font-size: 0.8rem;
-    line-height: 1.38;
-  }
-  .kc-control-note p.kc-say__lead {
-    font-size: 1.15rem;
+    margin-top: 0.3rem;
+    font-size: 0.76rem;
+    line-height: 1.45;
   }
   .kc-control-note p.kc-control-note__big {
-    font-size: clamp(1.7rem, min(9vw, 5.4svh), 2.8rem);
-  }
-  .kc-control-note p.kc-fine {
-    margin-top: 0.3rem;
-    font-size: 0.68rem;
-    line-height: 1.38;
+    font-size: clamp(1.8rem, min(10vw, 7svh), 3.6rem);
   }
 
   .kc-rows {
-    display: block;
-    inset: 0;
+    inset: 3.3rem 0 auto;
+    gap: clamp(0.5rem, 1.7svh, 1.1rem);
   }
   .kc-row {
-    position: absolute;
-    inset: 0;
-    display: block;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .kc-row p {
-    position: absolute;
-    left: var(--gutter);
-    right: var(--gutter);
-    width: auto;
-    text-align: left;
-    justify-self: auto;
+    padding-top: 0.5rem;
   }
-  .kc-row p.kc-row__l {
-    top: 3.6rem;
-    translate: none;
-    font-size: 0.95rem;
+  .kc-row__l {
+    width: calc(64vw - var(--gutter) - var(--spine));
+    font-size: 0.75rem;
+    line-height: 1.42;
   }
   .kc-row__l b {
-    font-size: clamp(1.8rem, min(9vw, 5.4svh), 2.7rem);
-    margin-bottom: 0.4rem;
+    font-size: clamp(1.1rem, min(5.2vw, 3.6svh), 1.8rem);
   }
-  .kc-row p.kc-row__r {
-    top: calc(68svh + 1.6rem);
-    translate: 0 calc((var(--div) - 0.68) * 100svh);
-    white-space: normal;
-    font-size: clamp(1.6rem, 8vw, 2.4rem);
+  .kc-row__r {
+    width: calc(36vw - var(--gutter) - var(--spine));
+    font-size: clamp(0.95rem, min(4.4vw, 3.2svh), 1.5rem);
   }
 
   .kc-close {
@@ -384,56 +245,57 @@
   .kc-close__title {
     margin-bottom: 0.5rem;
     font-size: clamp(2.2rem, min(11vw, 6.6svh), 3.8rem);
+    text-wrap: balance;
   }
-  .kc-close p {
-    margin-bottom: 0.3rem;
-    max-width: 38ch;
+  .kc-steps {
+    gap: 0.35rem;
+    margin-top: 0.6rem;
+    max-width: 44ch;
     font-size: 0.78rem;
-    line-height: 1.45;
+    line-height: 1.42;
   }
   .kc-close .kc-cta {
     position: absolute;
     left: 0;
-    bottom: 2.9rem;
+    bottom: 5.1rem;
     margin-top: 0;
+    padding-block: 0.8rem;
+    font-size: 1.15rem;
   }
   .kc-close p.kc-foot {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0.8rem;
+    inset: auto 0 2.5rem;
     margin: 0;
-    max-width: none;
     font-size: 0.68rem;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+}
+/* Schmale Spalten: welches Wetter ein Teil trifft, sieht man dort am Regler. */
+@media (max-width: 520px) {
+  .kc-mult .kc-mult__why {
+    display: none;
   }
 }
 
-/* Kurzes Telefon: im Papier zählt jede Zeile, das Urteil muss noch hineinpassen. */
-@media (max-width: 760px) and (max-height: 700px) {
-  .kc-read.kc-r .kc-read__ride {
+/* Kurzes Telefon: die Aussage bleibt, die Erklärung geht. Mit Reserve, weil die Höhe hier ohne
+   Adressleiste zählen kann, die Bühne aber immer mit ihr rechnet. */
+@media (max-width: 760px) and (max-height: 760px) {
+  .kc-verdict p.kc-verdict__note,
+  .kc-steps span {
     display: none;
-  }
-  .kc-read__num {
-    font-size: 2.9rem;
-  }
-  .kc-read.kc-r {
-    top: calc(60svh + 0.5rem);
-  }
-  .kc-verdict p {
-    font-size: 0.72rem;
   }
 }
-
-/* iPhone SE 1 (320×568): „… alles in Ordnung.“ bricht um und lief unten aus dem Bild. */
-@media (max-width: 359px) and (max-height: 600px) {
-  .kc-read.kc-r .kc-fields {
+@media (max-width: 760px) and (max-height: 645px) {
+  .kc-control p.kc-control__lead,
+  .kc-read .kc-read__ride,
+  .kc-steps {
     display: none;
   }
-  .kc-read__num {
-    font-size: 2.4rem;
-  }
-  .kc-read.kc-r {
-    top: calc(60svh + 0.2rem);
+}
+@media (max-width: 345px) {
+  .kc-read {
+    --tiny: 0.56rem;
   }
 }
 
@@ -522,46 +384,21 @@
 
 @media (max-width: 760px) {
   .kc-hint {
-    bottom: calc(max(1.5rem, 3.4svh) + 0.5rem);
-    font-size: 0.64rem;
-    text-align: right;
+    bottom: 0.95rem;
+    padding: 0;
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
   }
-  /* Zweizeilig neben dem Knopf; die Breite am Text, sonst steht der Strich abseits. */
-  .kc-hint > span:last-child {
-    width: 10.6em;
+  .kc-hint .kc-hint__run {
+    height: 0.9rem;
   }
   .kc-control p.kc-control__lead {
-    margin: -0.2rem 0 0.35rem;
+    margin: -0.1rem 0 0.6rem;
     font-size: 0.74rem;
+    text-wrap: pretty;
   }
   .kc-verdict p.kc-verdict__note {
     font-size: 0.72rem;
-  }
-}
-@media (max-width: 760px) and (max-height: 700px) {
-  .kc-verdict p.kc-verdict__note,
-  .kc-control p.kc-control__lead {
-    display: none;
-  }
-}
-/* Sehr schmal (iPhone SE 1, 320 px): neben dem Knopf ist kein Platz, also einzeilig darunter. */
-@media (max-width: 359px) {
-  .kc-hint {
-    left: var(--gutter);
-    right: auto;
-    bottom: 0.3rem;
-    gap: 0.4rem;
-    font-size: 0.6rem;
-    text-align: left;
-  }
-  .kc-hint > span:last-child {
-    width: auto;
-  }
-  .kc-hint .kc-hint__run {
-    height: 0.8rem;
-  }
-  /* Platz für die Hinweiszeile darunter. */
-  .kc-hero__l .kc-cta {
-    bottom: 2.1rem;
   }
 }

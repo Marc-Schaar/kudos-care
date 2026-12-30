@@ -29,6 +29,7 @@ import {
   Weather,
   WeatherDriver,
   WearCategory,
+  rainTier,
   rideMultiplier,
   warnStatus,
 } from '../../models/wear-formula';
@@ -51,11 +52,6 @@ const ROLL_START = 0.25;
 const DRY_END = 1.9;
 const RAIN_START = 2.5;
 const RAIN_END = 5.5;
-/** Am Telefon braucht ab hier der Text das Papier bis unten, der Hinweis macht ihm Platz. */
-const STACKED_HINT_END = 3.4;
-/** Auf kurzen Telefonen schon ab dem ersten Satz. */
-const SHORT_HINT_END = 0.8;
-const SHORT_STAGE = 700;
 const CONTROL_START = 6.3;
 const COMPARE_START = 7.7;
 const COMPARE_END = 9.0;
@@ -67,6 +63,8 @@ const CHAIN_NEW_AT = COLLAPSE_END - 0.15;
 const PARTS_START = 9.75;
 const PARTS_DONE = 10.3;
 const SHELF_GAP = 18;
+/** Höhe des Rads bis zum Lenker, in Bildbreiten. */
+const BIKE_TALL = 0.53;
 /** Lampen je Skala in der Stückliste. */
 const PART_LAMPS = 10;
 /** Kurz davor wird das Rad geputzt, damit beides zusammen kommt. */
@@ -75,10 +73,6 @@ const WASH_START = CHAIN_NEW_AT - 0.4;
 const SCALE_END = 1.2;
 /** Ab diesem Regen (mm/h) steht Wasser auf der Straße und das Rad spiegelt sich voll darin. */
 const WET_ROAD_MM_H = 2.5;
-/** Bis hier steht das Rad am Telefon auf der Trennlinie, danach ist es hinter den Reglern abgeblendet. */
-const STACKED_LIFT_OFF = 6.05;
-/** Am Telefon bleibt die letzte Zeile stehen, bis das Papier fast weg ist und der Abschluss kommt. */
-const STACKED_LAST_ROW_END = 9.85;
 
 /** Radumdrehungen je Bühnenzeit, auf Sicht abgestimmt, nicht auf die echten Kilometer. */
 const WHEEL_DEG_PER_T = 1500;
@@ -105,11 +99,11 @@ const METERS_ON = 6.25;
 const CONTROL_WEATHER_FROM = 5.9;
 
 const CATEGORY_LABELS: readonly { label: string; category: WearCategory }[] = [
-  { label: 'Antrieb', category: 'drivetrain' },
+  { label: 'Kette', category: 'drivetrain' },
   { label: 'Federung', category: 'suspension' },
   { label: 'Bremsen', category: 'brakes' },
-  { label: 'Laufräder', category: 'wheels' },
-  { label: 'Cockpit', category: 'cockpit' },
+  { label: 'Reifen', category: 'wheels' },
+  { label: 'Griffe', category: 'cockpit' },
 ];
 
 const DRIVER_LABELS: Record<WeatherDriver, string> = {
@@ -119,12 +113,19 @@ const DRIVER_LABELS: Record<WeatherDriver, string> = {
   wind: 'Wind',
 };
 
+/** Die Regenstufen der Formel in Worten: mm/h sagt kaum jemandem etwas. */
+const rainWord = (precipitation: number): 'leicht' | 'mäßig' | 'stark' | null => {
+  const tier = rainTier(precipitation);
+  if (tier === 0) return null;
+  return tier === 1 ? 'leicht' : tier === 1.5 ? 'mäßig' : 'stark';
+};
+
 /** Dieselben Wörter wie `WarnLabelPipe` in der App. */
 const STATUS_LABELS = { ok: 'In Ordnung', warn: 'Bald fällig', critical: 'Überfällig' } as const;
 const STATUS_COLORS = { ok: '#c8f060', warn: '#f59e0b', critical: '#f43f5e' } as const;
 
-/** Wechselt in `landingpage.css` an derselben Breite die Aufteilung von Spalten auf Stapel. */
-const STACKED_QUERY = '(max-width: 760px)';
+/** Dieselbe Breite wie in `landingpage.responsive.css`: dieselben zwei Spalten, nur schmal. */
+const PHONE_QUERY = '(max-width: 760px)';
 /**
  * Hier gibt es keine gepinnte Bühne, sondern normalen Seitenfluss, wie in `landingpage.reduced.css`.
  * In flachen Fenstern passt der Text nicht auf eine Bühne, und was unten übersteht, ist nicht zu
@@ -150,6 +151,8 @@ interface Cue {
   rampIn: number;
   rampOut: number;
   last: number;
+  /** 1 links, -1 rechts der Trennlinie: von dort gleitet der Text herein. 0 hebt sich nur an. */
+  side: number;
 }
 
 interface Key {
@@ -188,15 +191,16 @@ const SHOTS_SPLIT: readonly Shot[] = [
   { t: COLLAPSE_END, s: 1.02, u: 0.5, v: GROUND_V, x: 0.655, y: 0.855 },
 ];
 
-const SHOTS_STACKED: readonly Shot[] = [
-  { t: 0, s: 1, u: 0.5, v: GROUND_V, x: 0.5, y: 0.6 },
-  { t: DRY_END, s: 1, u: 0.5, v: GROUND_V, x: 0.5, y: 0.6 },
-  { t: RAIN_START, s: 1.25, u: 0.42, v: 0.7, x: 0.46, y: 0.47 },
-  { t: 3.6, s: 1.75, u: 0.34, v: 0.7, x: 0.52, y: 0.5 },
-  { t: 6.05, s: 1.75, u: 0.34, v: 0.7, x: 0.52, y: 0.5 },
-  { t: 6.8, s: 1.3, u: 0.45, v: 0.7, x: 0.5, y: 0.6 },
-  { t: COMPARE_END, s: 1.3, u: 0.45, v: 0.7, x: 0.5, y: 0.6 },
-  { t: COLLAPSE_END, s: 1, u: 0.5, v: GROUND_V, x: 0.5, y: 0.7 },
+/** Am Telefon bleibt das Hinterrad mit der ganzen Kette in der schmalen dunklen Hälfte. */
+const SHOTS_PHONE: readonly Shot[] = [
+  { t: 0, s: 1, u: 0.51, v: GROUND_V, x: 0.5, y: 0.8 },
+  { t: DRY_END, s: 1.04, u: 0.51, v: GROUND_V, x: 0.5, y: 0.82 },
+  { t: RAIN_START, s: 1.2, u: 0.46, v: GROUND_V, x: 0.5, y: 0.87 },
+  { t: 3.6, s: 1.3, u: 0.45, v: GROUND_V, x: 0.53, y: 0.89 },
+  { t: 6.05, s: 1.3, u: 0.45, v: GROUND_V, x: 0.53, y: 0.89 },
+  { t: 6.8, s: 1.1, u: 0.45, v: GROUND_V, x: 0.5, y: 0.87 },
+  { t: COMPARE_END, s: 1.1, u: 0.45, v: GROUND_V, x: 0.5, y: 0.87 },
+  { t: COLLAPSE_END, s: 1, u: 0.5, v: GROUND_V, x: 0.5, y: 0.69 },
 ];
 
 /**
@@ -213,7 +217,7 @@ const DIM_SPLIT: readonly Key[] = [
 /** So viel davon macht die Landschaft mit. */
 const BACKDROP_DIM = 0.75;
 
-const DIM_STACKED: readonly Key[] = [
+const DIM_PHONE: readonly Key[] = [
   { t: 5.9, value: 1 },
   { t: 6.25, value: 0.1 },
   { t: COMPARE_END, value: 0.1 },
@@ -228,14 +232,13 @@ const DIVIDER_SPLIT: readonly Key[] = [
   { t: COLLAPSE_END - 0.2, value: 1.002 },
 ];
 
-const DIVIDER_STACKED: readonly Key[] = [
-  { t: RAIN_START, value: 0.6 },
-  { t: RAIN_END, value: 0.66 },
-  { t: CONTROL_START - 0.2, value: 0.66 },
-  { t: CONTROL_START + 0.2, value: 0.76 },
-  { t: COMPARE_START, value: 0.76 },
-  { t: COMPARE_START + 0.15, value: 0.68 },
-  { t: COMPARE_END, value: 0.8 },
+/** Wie am großen Bildschirm, nur weiter: die Regler brauchen am Telefon zwei Drittel der Breite. */
+const DIVIDER_PHONE: readonly Key[] = [
+  { t: RAIN_START, value: 0.5 },
+  { t: RAIN_END, value: 0.54 },
+  { t: CONTROL_START - 0.2, value: 0.54 },
+  { t: CONTROL_START + 0.2, value: 0.64 },
+  { t: COMPARE_END, value: 0.64 },
   { t: COLLAPSE_END - 0.2, value: 1.002 },
 ];
 
@@ -314,38 +317,36 @@ export class Landingpage implements AfterViewInit, OnDestroy {
 
   readonly comparisons = [
     {
-      head: 'Eigener Stand für jedes Teil.',
-      detail: 'Ab dem Tag des Einbaus.',
+      head: 'Kennt jedes Teil einzeln.',
+      detail: 'Jedes zählt ab dem Tag, an dem du es einbaust.',
       right: 'Eine Zahl fürs ganze Rad.',
     },
     {
-      head: 'Zählt auch Tage.',
-      detail: 'Dichtmilch hält 120, Bremsflüssigkeit 730, gefahren oder nicht.',
-      right: 'Zählt keine Tage.',
+      head: 'Zählt auch die Zeit.',
+      detail:
+        'Dichtmilch im Reifen trocknet in etwa vier Monaten ein, auch wenn das Rad nur steht.',
+      right: 'Steht das Rad, steht der Tacho.',
     },
     {
-      head: 'Kennt deine Laufradsätze.',
-      detail: 'Es zählt nur der, der gerade drin ist.',
-      right: 'Kennt keinen Keller.',
+      head: 'Kennt deine Laufräder.',
+      detail: 'Zwei Laufradsätze? Nur der am Rad sammelt Kilometer.',
+      right: 'Weiß nicht, welche dran sind.',
     },
     {
       head: 'Schreibt dir rechtzeitig.',
-      detail: 'Bevor ein Teil fällig wird, auch vor deiner nächsten Fahrt.',
+      detail: 'Per E-Mail, bevor ein Teil fällig wird.',
       right: 'Schweigt.',
     },
     {
-      head: 'Kennt deinen Fahrrhythmus.',
-      detail: 'Und sagt, was bis zur nächsten Fahrt dran ist.',
+      head: 'Denkt an deine nächste Fahrt.',
+      detail: 'Und sagt dir, was du vorher prüfen solltest.',
       right: 'Weiß nicht, wann du wieder fährst.',
     },
   ].map((row, i, all) => {
     const start = COMPARE_START + 0.08 + (i * (COMPARE_END - COMPARE_START - 0.2)) / all.length;
-    const next =
-      COMPARE_START + 0.08 + ((i + 1) * (COMPARE_END - COMPARE_START - 0.2)) / all.length;
     return {
       ...row,
       cue: `${start.toFixed(2)} ${(COMPARE_END + 0.25).toFixed(2)} 0.1 0.08`,
-      cueStacked: `${start.toFixed(2)} ${(i === all.length - 1 ? STACKED_LAST_ROW_END : next + 0.05).toFixed(2)} 0.14 0.14`,
     };
   });
 
@@ -368,7 +369,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   readonly weather = signal<Weather>({ precipitation: 4, temperature: 9, windSpeed: 18 });
   private readonly weatherTouched = signal(false);
 
-  readonly rainLabel = computed(() => `${de1.format(this.weather().precipitation)} mm/h`);
+  readonly rainLabel = computed(() => rainWord(this.weather().precipitation) ?? 'keiner');
   readonly tempLabel = computed(() => `${this.weather().temperature} °C`);
   readonly windLabel = computed(() => `${this.weather().windSpeed} km/h`);
 
@@ -390,15 +391,15 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     const { multiplier } = rideMultiplier(weather, 'drivetrain');
     const lead = this.weatherTouched()
       ? 'Bei deinem Wetter'
-      : `Bei ${de1.format(weather.precipitation)}\u00a0mm/h Regen`;
-    if (multiplier <= 1) return `${lead} zählt jeder Kilometer einmal.`;
+      : `Bei ${rainWord(weather.precipitation)}em Regen`;
+    if (multiplier <= 1) return `${lead} zählt jeder Kilometer nur einmal.`;
     return `${lead} zählen 100\u00a0km für die Kette wie ${de.format(100 * multiplier)}\u00a0km.`;
   });
 
   private stage!: HTMLElement;
   private track!: HTMLElement;
   private rain: RainLayer | null = null;
-  private stackedQuery!: MediaQueryList;
+  private phoneQuery!: MediaQueryList;
   private stillQuery?: MediaQueryList;
   private still = false;
 
@@ -447,10 +448,12 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   /** Ab hier läge der Hinweis auf der dunklen Hälfte. */
   private hintLeft = Infinity;
 
-  private stackedNow = false;
+  private phoneNow = false;
   private shots: ResolvedShot[] = [];
   private stageW = 0;
   private stageH = 0;
+  /** Höhe des Bilds. Reicht auf dem Telefon unter die Bühne, dorthin, wo die Adressleiste einklappt. */
+  private sceneH = 0;
   private travel = 1;
   private groundPx = 0;
   /** Lage der Zeichnung ohne Kamera, und wo die Kamera sie gerade hinstellt. */
@@ -543,14 +546,14 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     this.hint = root.querySelector<HTMLElement>('[data-hint]');
     this.rainCanvas = canvas;
 
-    this.stackedQuery = window.matchMedia(STACKED_QUERY);
+    this.phoneQuery = window.matchMedia(PHONE_QUERY);
     this.photoCanvas = root.querySelector<HTMLCanvasElement>('[data-photo]');
     if (this.photoCanvas) {
       const drawn = all('.kc-plane--dark [data-drawn]');
       const photo = all('[data-photo-layer]');
       this.sceneLayers = [...drawn, ...photo];
       this.photo = new PhotoBike(this.photoCanvas, { drawn, photo });
-      void this.photo.load(this.stackedQuery.matches, this.onPhotoReady);
+      void this.photo.load(this.phoneQuery.matches, this.onPhotoReady);
     }
     this.stillQuery = window.matchMedia(STILL_QUERY);
     this.stillQuery.addEventListener('change', this.onStillChange);
@@ -678,7 +681,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   private nearPlanes(): NearPlane[] {
     // Steht die Trennlinie im Rad, bleibt es an der Wand: Foto und Zeichnung enden an ihr, und beim
     // Vorziehen ginge dort ein Spalt auf.
-    const whole = this.stackedNow || this.lastDiv > 0.97;
+    const whole = this.lastDiv > 0.97;
     const bike = whole ? [...this.frames, this.photoCanvas, ...this.stageEls('.kc-parts')] : [];
     // Kinder statt `.kc-hero__l`: ein `translate` darauf würde am Handy zum Bezug des Knopfs, der
     // unten an der Bühne hängt, und er spränge nach oben.
@@ -709,12 +712,13 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   // ── Maße ──────────────────────────────────────────────────────────────────
 
   private layout(): void {
-    this.stackedNow = this.stackedQuery.matches;
+    this.phoneNow = this.phoneQuery.matches;
     this.stageW = this.stage.clientWidth;
     this.stageH = this.stage.clientHeight;
     this.travel = Math.max(this.track.offsetHeight - this.stageH, 1);
-    this.rain?.resize(this.stageW, this.stageH);
-    this.photo?.resize(this.stageW, this.stageH);
+    this.sceneH = this.stage.querySelector<HTMLElement>('.kc-planes')!.clientHeight;
+    this.rain?.resize(this.stageW, this.sceneH);
+    this.photo?.resize(this.stageW, this.sceneH);
 
     this.cues = Array.from(
       this.host.nativeElement.querySelectorAll<HTMLElement>('[data-sc-cue]'),
@@ -726,10 +730,11 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     const left = frame.offsetLeft;
     const top = frame.offsetTop;
     this.frameBox = { left, top, width: w, height: h };
-    const shots = this.stackedNow ? SHOTS_STACKED : SHOTS_SPLIT;
-    this.shots = shots.map((shot, i) => {
+    const shots = this.phoneNow ? SHOTS_PHONE : SHOTS_SPLIT;
+    this.shots = shots.map((base, i) => {
       const isLast = i === shots.length - 1;
-      const s = isLast ? this.closingScale(shot, w, h, left, top) : shot.s;
+      const shot = isLast && this.phoneNow ? this.closingPhone(base, w) : base;
+      const s = isLast && !this.phoneNow ? this.closingScale(shot, w, h, left, top) : shot.s;
       // Das Schlussbild zeigt das ganze Rad: auf schmalen Bühnen nach innen schieben.
       const halfWidth = (w * s) / 2 / this.stageW;
       const x = isLast ? Math.min(shot.x, 0.985 - halfWidth) : shot.x;
@@ -767,6 +772,29 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     this.markInset = care ? care.offsetWidth : 0;
   }
 
+  /** Am Telefon steht das Rad zwischen Text und Knopf: so tief und so groß, wie dort Platz ist. */
+  private closingPhone(shot: Shot, w: number): Shot {
+    const close = this.host.nativeElement.querySelector<HTMLElement>('.kc-close');
+    const cta = close?.querySelector<HTMLElement>('.kc-cta');
+    if (!close || !cta) return shot;
+    const text = close.querySelectorAll<HTMLElement>('.kc-close__weather, .kc-steps');
+    const textBottom = Math.max(...Array.from(text, (el) => el.offsetTop + el.offsetHeight));
+    const labels = Math.max(0, ...this.partEls.map((part) => part.el.offsetHeight));
+    const ctaTop = close.offsetTop + cta.offsetTop;
+    const ground = Math.min(shot.y * this.stageH, ctaTop - labels - SHELF_GAP - 8);
+    const room = ground - (close.offsetTop + textBottom) - 8;
+    // Das Etikett am Hinterreifen steht am weitesten außen und muss noch ins Bild passen.
+    const rear = this.partEls.find((part) => part.el.dataset['part'] === 'rear-tyre');
+    const reach = rear
+      ? (shot.x * this.stageW - rear.el.offsetWidth / 2 - 6) / ((shot.u - rear.u) * w)
+      : shot.s;
+    return {
+      ...shot,
+      s: Math.max(0.5, Math.min(shot.s, reach, room / (BIKE_TALL * w))),
+      y: ground / this.stageH,
+    };
+  }
+
   /**
    * Maßstab fürs Schlussbild: das Rad steht rechtsbündig neben dem Abschlusstext. Auf Bühnen
    * zwischen Tablet und Laptop (900×700, 1024×768) lief es bei festem Maßstab unter Text und CTA,
@@ -774,7 +802,6 @@ export class Landingpage implements AfterViewInit, OnDestroy {
    * darunterzurutschen. Steht es ohnehin unter dem Text (Hochformat), bleibt der Maßstab.
    */
   private closingScale(shot: Shot, w: number, h: number, left: number, top: number): number {
-    if (this.stackedNow) return shot.s;
     const close = this.host.nativeElement.querySelector<HTMLElement>('.kc-close');
     if (!close) return shot.s;
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
@@ -801,10 +828,20 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   }
 
   private parseCue(el: HTMLElement): Cue {
-    const spec =
-      (this.stackedNow && el.dataset['cueStacked']) || el.getAttribute('data-sc-cue') || '';
+    const spec = (this.phoneNow && el.dataset['cuePhone']) || el.getAttribute('data-sc-cue') || '';
     const [from = 0, to, rampIn, rampOut] = spec.trim().split(/\s+/).map(Number);
-    return { el, from, to: to ?? null, rampIn: rampIn ?? 0.3, rampOut: rampOut ?? 0.3, last: -1 };
+    // Am Telefon kommt der Text von der Trennlinie her, quer zum Scrollen: senkrecht las sich die
+    // kleine Bewegung dort wie ein Ruckeln.
+    const side = el.matches('.on-paper') ? -1 : el.matches('.kc-l, .kc-row__l, .on-dark') ? 1 : 0;
+    return {
+      el,
+      from,
+      to: to ?? null,
+      rampIn: rampIn ?? 0.3,
+      rampOut: rampOut ?? 0.3,
+      last: -1,
+      side: this.phoneNow ? side : 0,
+    };
   }
 
   private scrollToT(): number {
@@ -825,7 +862,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
       return;
     }
     // Reine Höhenänderung am Telefon ist die Adressleiste, kein neues Layout.
-    if (this.stackedQuery.matches && this.stage.clientWidth === this.stageW) return;
+    if (this.phoneQuery.matches && this.stage.clientWidth === this.stageW) return;
     this.layout();
     this.tTarget = this.scrollToT();
     this.wake();
@@ -931,25 +968,21 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   }
 
   private renderAt(t: number): void {
-    const stacked = this.stackedNow;
-    const div = sample(stacked ? DIVIDER_STACKED : DIVIDER_SPLIT, t);
+    const div = sample(this.phoneNow ? DIVIDER_PHONE : DIVIDER_SPLIT, t);
     if (div !== this.lastDiv) {
       // Vererbt sich auf die ganze Bühne, also nur schreiben, wenn sie sich wirklich bewegt.
       this.lastDiv = div;
       this.stage.style.setProperty('--div', div.toFixed(4));
     }
 
-    // Der Hinweis bleibt die ganze Fahrt über stehen und geht erst, wenn das Papier schrumpft.
-    // Am Telefon macht er den Sätzen zum Regen, dem Urteil und den Reglern Platz.
-    const readable = this.stageH < SHORT_STAGE ? SHORT_HINT_END : STACKED_HINT_END;
-    const crowded = stacked ? t > readable && t < COMPARE_START : div * this.stageW > this.hintLeft;
-    const hintGone = t > HINT_END || crowded;
+    // Der Hinweis bleibt stehen, bis das Papier schrumpft oder die Trennlinie bei ihm ankommt.
+    const hintGone = t > HINT_END || div * this.stageW > this.hintLeft;
     if (this.hint && hintGone !== this.hintGone) {
       this.hintGone = hintGone;
       this.hint.classList.toggle('is-gone', hintGone);
     }
 
-    this.applyCamera(t, div);
+    this.applyCamera(t);
     this.applyMotion(t);
     this.applyCues(t);
     this.applyReadouts(t);
@@ -972,7 +1005,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     this.stage.setAttribute('data-sc-verify-hold', String(t >= COLLAPSE_END));
   }
 
-  private applyCamera(t: number, div: number): void {
+  private applyCamera(t: number): void {
     const shots = this.shots;
     let i = shots.length - 1;
     for (let k = 1; k < shots.length; k++) {
@@ -986,14 +1019,8 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     const mix = b.t > a.t ? smooth((t - a.t) / (b.t - a.t)) : 1;
     const s = a.s + (b.s - a.s) * mix;
     const tx = a.tx + (b.tx - a.tx) * mix + this.pointerNowX * -6;
-    let ty = a.ty + (b.ty - a.ty) * mix + this.pointerNowY * -3;
-    if (this.stackedNow) {
-      // Am Telefon ist die Trennlinie die Fahrbahn: das Rad steht darauf, auch wenn sie wandert.
-      // Erst hinter den Reglern, wo es kaum zu sehen ist, übernimmt wieder die Kamera.
-      const standing = div * this.stageH - this.frameBox.top - GROUND_V * this.frameBox.height * s;
-      ty = standing + (ty - standing) * smooth((t - STACKED_LIFT_OFF) / 0.75);
-    }
-    const dim = sample(this.stackedNow ? DIM_STACKED : DIM_SPLIT, t);
+    const ty = a.ty + (b.ty - a.ty) * mix + this.pointerNowY * -3;
+    const dim = sample(this.phoneNow ? DIM_PHONE : DIM_SPLIT, t);
 
     const transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${s.toFixed(4)})`;
     for (const frame of this.frames) {
@@ -1069,7 +1096,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     const lift = this.groundShift.toFixed(1);
     const tile = LAND_TILE * unit;
     // Um diesen Punkt wächst die Landschaft, wenn die Kamera näher kommt.
-    const focus = this.stageW * (this.stackedNow ? 0.5 : 0.34);
+    const focus = this.stageW * (this.phoneNow ? 0.5 : 0.34);
     const pan = cameraX + (width * zoomed) / 2 - (left + width / 2);
 
     for (const { el, layer } of this.lands) {
@@ -1127,8 +1154,13 @@ export class Landingpage implements AfterViewInit, OnDestroy {
       cue.el.style.opacity = vis.toFixed(3);
       cue.el.style.pointerEvents = vis > 0.5 ? 'auto' : 'none';
       // Bei voller Deckkraft räumen, sonst überschreibt der Inline-Wert den Hover-Lift des CTA.
+      const away = 1 - vis;
       cue.el.style.transform =
-        vis === 1 ? '' : `translate3d(0,${((1 - vis) * 1.2).toFixed(2)}svh,0)`;
+        vis === 1
+          ? ''
+          : cue.side
+            ? `translate3d(${(cue.side * away * 1.4).toFixed(2)}rem,0,0)`
+            : `translate3d(0,${(away * 1.2).toFixed(2)}svh,0)`;
     }
   }
 
@@ -1164,7 +1196,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
       t < ROLL_START
         ? ''
         : ride.precipitation > 0
-          ? `Fahrt ${point.ride + 1}: ${de.format(ride.km)} km bei ${de1.format(ride.precipitation)} mm/h`
+          ? `Fahrt ${point.ride + 1}: ${de.format(ride.km)} km, ${rainWord(ride.precipitation)}er Regen`
           : `Fahrt ${point.ride + 1}: ${de.format(ride.km)} km, trocken`;
     this.write('ride', label);
 
@@ -1185,7 +1217,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   private runMeters(dt: number, on: boolean): boolean {
     const rows = this.multipliers();
     // Am Telefon sind die Lampen doppelt so breit, also gehen sie paarweise an.
-    const step = this.stackedNow ? 2 : 1;
+    const step = this.phoneNow ? 2 : 1;
     let moving = false;
     this.meters.forEach((meter, i) => {
       if (runMeter(meter, on ? rows[i].fill * METER_LAMPS : 0, dt)) moving = true;
@@ -1237,7 +1269,6 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   }
 
   private applyMark(div: number): void {
-    if (this.stackedNow) return;
     const x = Math.min(div * this.stageW, this.stageW - this.markInset - 16);
     for (const mark of this.marks) mark.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
   }
@@ -1253,13 +1284,11 @@ export class Landingpage implements AfterViewInit, OnDestroy {
 
   private drawRain(dt: number): void {
     const div = Number(this.stage.style.getPropertyValue('--div'));
-    const edgeX = this.stackedNow ? this.stageW : div * this.stageW;
-    const edgeY = this.stackedNow ? div * this.stageH : this.stageH;
     this.rain?.draw(dt, {
       rain: this.rainNow,
       wind: this.windNow,
-      edgeX,
-      edgeY,
+      edgeX: div * this.stageW,
+      edgeY: this.sceneH,
       groundY: this.groundPx + this.groundShift,
       camera: this.camera,
     });
@@ -1276,7 +1305,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     const wetShare = (this.kmAt(t) - DRY_KM) / (SEASON_KM - DRY_KM);
     const pose: BikePose = {
       ...this.camera,
-      edgeX: this.stackedNow ? this.stageW : this.lastDiv * this.stageW,
+      edgeX: this.lastDiv * this.stageW,
       wheelDeg,
       crankDeg,
       chainTravel: this.chainTravel(crankDeg),
@@ -1294,7 +1323,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     root.querySelectorAll<HTMLElement>('[data-sc-cue]').forEach((el) => {
       el.style.opacity = '1';
     });
-    this.stage.style.setProperty('--div', this.stackedQuery.matches ? '1' : '0.5');
+    this.stage.style.setProperty('--div', this.phoneQuery.matches ? '1' : '0.5');
     this.stage.style.setProperty('--chain-live', STATUS_COLORS.critical);
     this.stage.dataset['chain'] = 'critical';
     this.out['wear'].textContent = this.wearAtEnd;
@@ -1306,10 +1335,13 @@ export class Landingpage implements AfterViewInit, OnDestroy {
       `×${de1.format(rideMultiplier(lastRide, 'drivetrain').multiplier)}`;
     this.out['ride'].textContent = `${SAMPLE_RIDES.length} Beispielfahrten`;
     this.fillBars(this.seasonEnd.wear.drivetrain, SEASON_KM);
-    this.stackedNow = this.stackedQuery.matches;
+    this.phoneNow = this.phoneQuery.matches;
     this.runMeters(Infinity, true);
     this.ticks.forEach((tick) => tick.classList.add('is-seen'));
     this.showNewChain(false);
+    this.tCurrent = 0;
+    this.partsShown = -1;
+    this.countParts(1);
     for (const el of this.chains) el.setAttribute('stroke-dashoffset', '0');
 
     const canvas = root.querySelector<HTMLCanvasElement>('[data-rain]');
@@ -1325,7 +1357,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
 
   /** Das Rad am Ende der Saison, so wie die Zahlen darunter es beschreiben. */
   private paintStillPhoto(): void {
-    const stacked = this.stackedQuery.matches;
+    const stacked = this.phoneQuery.matches;
     const frame = this.frames[0];
     this.frameBox = {
       left: frame.offsetLeft,
@@ -1339,7 +1371,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
       scale: frame.offsetWidth / VIEW_W,
     };
     this.groundShift = 0;
-    this.stackedNow = stacked;
+    this.phoneNow = stacked;
     this.placeLand(0);
     this.photo?.draw(Infinity, {
       ...this.camera,
@@ -1358,7 +1390,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     this.rain?.draw(0, {
       rain: precipitation,
       wind,
-      edgeX: this.stackedQuery.matches ? this.stageW : this.stageW * 0.5,
+      edgeX: this.phoneQuery.matches ? this.stageW : this.stageW * 0.5,
       edgeY: this.stageH,
       groundY: this.camera.y + GROUND_Y * this.camera.scale,
       camera: this.camera,

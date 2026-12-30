@@ -41,7 +41,7 @@
    (CameraPan). Die Höhe hält sie dort, auch wenn der Schwenk die Seite aus dem Outlet nimmt. */
 :host(.at-login) {
   position: relative;
-  min-height: 100vh;
+  min-height: 100dvh;
   padding-bottom: 0;
 }
 :host(.at-login) .shell-footer {

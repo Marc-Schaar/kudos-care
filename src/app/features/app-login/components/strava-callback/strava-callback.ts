@@ -41,13 +41,15 @@ export class StravaCallback {
 
       if (error) {
         this.status.set('error');
-        this.errorMessage = 'Der Zugriff wurde von dir abgelehnt.';
+        this.errorMessage =
+          'Du hast den Zugriff auf Strava abgelehnt. Du kannst es jederzeit noch einmal versuchen.';
         return;
       }
 
       if (!code) {
         this.status.set('error');
-        this.errorMessage = 'Kein Autorisierungs-Code in der URL gefunden.';
+        this.errorMessage =
+          'Strava hat uns keine Bestätigung geschickt. Bitte versuch es noch einmal.';
         return;
       }
 
@@ -113,9 +115,10 @@ export class StravaCallback {
         'Dieses Strava-Konto gehört schon zu einem anderen Kudos-Care-Konto. Melde dich dort an, oder melde dich bei Strava ab und verbinde ein anderes.';
     } else if (code === 'strava_already_connected') {
       this.errorMessage =
-        'Dein Konto ist schon mit einem anderen Strava-Konto verbunden. Trenne es zuerst im Konto.';
+        'Du bist schon mit einem anderen Strava-Konto verbunden. Trenne es zuerst unter „Konto“.';
     } else {
-      this.errorMessage = 'Dein Server konnte den Code nicht bei Strava verifizieren.';
+      this.errorMessage =
+        'Die Verbindung mit Strava hat nicht geklappt. Bitte versuch es noch einmal.';
     }
     console.error(err);
   }

@@ -17,7 +17,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
     :host {
       display: block;
       width: 100%;
-      height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       background: #0e0f11;
       pointer-events: none;

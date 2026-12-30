@@ -31,15 +31,13 @@
       <!-- Erster Screen: ein Satz über die Linie -->
       <header class="kc-hero">
         <h1 class="kc-hero__title">
-          <span class="on-dark" data-sc-cue="0 0.46 0 0.55"
-            >Deine Kette zählt <br class="kc-hero__br" />anders</span
-          >&ngsp;
-          <span class="on-paper" data-sc-cue="0 0.46 0 0.55">als dein Tacho.</span>
+          <span class="on-dark" data-sc-cue="0 0.46 0 0.55">Regen setzt der Kette zu.</span>&ngsp;
+          <span class="on-paper" data-sc-cue="0 0.46 0 0.55">Dein Tacho merkt nichts.</span>
         </h1>
         <div class="kc-hero__l">
           <p data-sc-cue="0 0.46 0 0.55">
-            Kudos Care zählt zu jeder Fahrt <b>das Wetter</b> mit und sagt dir,
-            <b>wann welches Teil fällig ist.</b>
+            Die App rechnet <b>das Wetter</b> mit und sagt dir,
+            <b>wann Kette, Reifen oder Bremsen dran sind.</b>
           </p>
           <a
             class="kc-cta"
@@ -57,13 +55,13 @@
 
       <!-- Sagt, dass Scrollen hier Fahren heißt. Steht bis zum Vergleich, dann schrumpft das Papier. -->
       <p class="kc-hint" data-hint aria-hidden="true">
-        <span class="kc-hint__run"></span><span>Scrollen: eine Saison fahren</span>
+        <span class="kc-hint__run"></span><span>Scroll los und fahr mit</span>
       </p>
 
       <!-- Die beiden Zähler. Die Zahlen stehen ausgeschrieben im Urteil weiter unten. -->
       <div class="kc-beat" aria-hidden="true">
         <div class="kc-read kc-l" data-sc-cue="0.44 6.2 0.04 0.03">
-          <p class="kc-read__label"><span>Kette, Verschleiß</span></p>
+          <p class="kc-read__label"><span>Kette, mit Wetter</span></p>
           <p class="kc-read__num"><span data-out="wear">0</span><small> km</small></p>
           <!-- Hell, was der Tacho auch zählt, in Ampelfarbe, was das Wetter dazutut -->
           <div class="kc-scale">
@@ -79,7 +77,7 @@
               <dd class="kc-state" data-out="status">In Ordnung</dd>
             </div>
             <div>
-              <dt>Diese Fahrt</dt>
+              <dt>Fahrt zählt</dt>
               <dd data-out="factor">×1,0</dd>
             </div>
             <div>
@@ -90,7 +88,7 @@
           <p class="kc-read__ride" data-out="ride"></p>
         </div>
         <div class="kc-read kc-r on-paper" data-sc-cue="0.44 6.2 0.04 0.03">
-          <p class="kc-read__label"><span>Tacho, Strecke</span></p>
+          <p class="kc-read__label"><span>Tacho, ohne Wetter</span></p>
           <p class="kc-read__num">
             <span class="kc-odo">
               @for (place of odometer; track place) {
@@ -116,7 +114,7 @@
               <dd class="kc-state">In Ordnung</dd>
             </div>
             <div>
-              <dt>Diese Fahrt</dt>
+              <dt>Fahrt zählt</dt>
               <dd>×1,0</dd>
             </div>
             <div>
@@ -124,7 +122,7 @@
               <dd>+0 km</dd>
             </div>
           </dl>
-          <p class="kc-read__ride">Beispielfahrten, echte Formel</p>
+          <p class="kc-read__ride">Beispiel, gerechnet wie in der App</p>
         </div>
       </div>
 
@@ -145,10 +143,12 @@
       <section class="kc-beat">
         <div class="kc-say kc-l" data-sc-cue="3.5 5.05 0.14 0.12">
           <p class="kc-say__lead">Nasser Dreck schleift.</p>
-          <p>Im Regen verschleißt die Kette deutlich schneller. Je länger du fährst, desto mehr.</p>
+          <p>
+            Regen wäscht das Öl ab, Sand reibt in der Kette. Sie verschleißt deutlich schneller.
+          </p>
         </div>
         <div class="kc-say kc-r on-paper" data-sc-cue="3.5 5.05 0.14 0.12">
-          <p class="kc-say__lead">Der Tacho merkt nichts.</p>
+          <p class="kc-say__lead">Dem Tacho ist das egal.</p>
           <p>Ein nasser Kilometer zählt wie ein trockener.</p>
         </div>
       </section>
@@ -158,18 +158,19 @@
         <div class="kc-verdict kc-l" data-sc-cue="5.1 6.2 0.22 0.1">
           <h2 class="kc-verdict__big">Überfällig.</h2>
           <p>
-            <b>{{ kmAtEnd }}&nbsp;km</b> gefahren, verschlissen wie nach
+            <b>{{ kmAtEnd }}&nbsp;km</b> gefahren, abgenutzt wie nach
             <b>{{ wearAtEnd }}&nbsp;km</b>.
           </p>
           <p class="kc-verdict__note">
-            Kudos Care zeigt das als Ampel: <span class="kc-lamp kc-lamp--ok">grün,</span>
-            <span class="kc-lamp kc-lamp--warn">gelb ab 80&nbsp;%,</span>
-            <span class="kc-lamp kc-lamp--critical">rot ab 100&nbsp;%.</span>
+            In der App siehst du das als Ampel:
+            <span class="kc-lamp kc-lamp--ok">in Ordnung,</span>
+            <span class="kc-lamp kc-lamp--warn">bald fällig,</span>
+            <span class="kc-lamp kc-lamp--critical">überfällig.</span>
           </p>
         </div>
         <div class="kc-verdict kc-r on-paper" data-sc-cue="5.1 6.2 0.22 0.1">
           <p class="kc-verdict__big">Noch {{ kmLeft }} km.</p>
-          <p>Nach Kilometerstand ist alles in Ordnung.</p>
+          <p>Wer nur Kilometer zählt, hat noch Zeit.</p>
         </div>
       </section>
 
@@ -178,7 +179,7 @@
         <div class="kc-control kc-l" data-sc-cue="6.15 7.7 0.14 0.1">
           <h2 class="kc-h2">Dreh am Wetter.</h2>
           <p class="kc-control__lead">
-            Regen, Hitze, Kälte und Wind treffen nicht jedes Teil gleich.
+            Nicht jedes Teil leidet gleich. ×2&nbsp;heißt: Es nutzt sich doppelt so schnell ab.
           </p>
           <div class="kc-sliders">
             <label>
@@ -192,6 +193,7 @@
                 step="0.1"
                 data-focus-at="7"
                 [value]="weather().precipitation"
+                [attr.aria-valuetext]="rainLabel()"
                 [style.--fill]="weather().precipitation / 10"
                 (input)="setWeather('precipitation', $event)"
               />
@@ -207,6 +209,7 @@
                 step="1"
                 data-focus-at="7"
                 [value]="weather().temperature"
+                [attr.aria-valuetext]="tempLabel()"
                 [style.--fill]="(weather().temperature + 10) / 50"
                 (input)="setWeather('temperature', $event)"
               />
@@ -222,6 +225,7 @@
                 step="1"
                 data-focus-at="7"
                 [value]="weather().windSpeed"
+                [attr.aria-valuetext]="windLabel()"
                 [style.--fill]="weather().windSpeed / 60"
                 (input)="setWeather('windSpeed', $event)"
               />
@@ -229,7 +233,7 @@
           </div>
           <table class="kc-mult">
             <caption class="kc-sr">
-              Verschleiß-Faktor je Baugruppe bei diesem Wetter
+              So viel schneller nutzt sich jedes Teil bei diesem Wetter ab
             </caption>
             <tbody>
               @for (row of multipliers(); track row.label) {
@@ -242,15 +246,14 @@
               }
             </tbody>
           </table>
+          <p class="kc-fine">
+            Das sind Richtwerte, keine Messung. In der App zählt nur der nasse Teil deiner Fahrt.
+          </p>
         </div>
         <div class="kc-control-note kc-r on-paper" data-sc-cue="6.15 7.7 0.14 0.1">
           <p class="kc-control-note__big">×1,0</p>
           <p class="kc-say__lead">Bei jedem Wetter.</p>
-          <p>Für alle Teile.</p>
-          <p class="kc-fine">
-            Die Faktoren sind Richtwerte, keine Messung. In der App zählt nur der nasse Teil einer
-            Fahrt.
-          </p>
+          <p>Regen zählt wie Sonne.</p>
         </div>
       </section>
 
@@ -260,18 +263,10 @@
         <ul class="kc-rows">
           @for (row of comparisons; track row.right) {
             <li class="kc-row">
-              <p
-                class="kc-row__l"
-                [attr.data-sc-cue]="row.cue"
-                [attr.data-cue-stacked]="row.cueStacked"
-              >
+              <p class="kc-row__l" [attr.data-sc-cue]="row.cue">
                 <b>{{ row.head }}</b> {{ row.detail }}
               </p>
-              <p
-                class="kc-row__r on-paper"
-                [attr.data-sc-cue]="row.cue"
-                [attr.data-cue-stacked]="row.cueStacked"
-              >
+              <p class="kc-row__r on-paper" [attr.data-sc-cue]="row.cue">
                 {{ row.right }}
               </p>
             </li>
@@ -280,13 +275,23 @@
       </section>
 
       <!-- Auflösung: die Linie ist am Rand, das ganze Rad steht im Klartext da -->
-      <section class="kc-close" data-sc-cue="9.25 11 0.12 0" data-cue-stacked="9.75 11 0.2 0">
+      <section class="kc-close" data-sc-cue="9.25 11 0.12 0" data-cue-phone="9.75 11 0.2 0">
         <h2 class="kc-close__title">Wissen, wann es dran ist.</h2>
         <p class="kc-close__weather">{{ closingLine() }}</p>
-        <p>
-          Rad anlegen, Kudo schlägt die Teile zu deinem Modell vor. Losfahren: Die Fahrten kommen
-          aus dem Radcomputer der App, als Datei oder von Strava.
-        </p>
+        <ol class="kc-steps">
+          <li>
+            <b>Rad anlegen.</b>&ngsp;
+            <span>Marke und Modell reichen, die Teile schlagen wir vor.</span>
+          </li>
+          <li>
+            <b>Losfahren.</b>&ngsp;
+            <span>Mit dem Handy aufzeichnen, Datei hochladen oder Strava verbinden.</span>
+          </li>
+          <li>
+            <b>Bescheid bekommen.</b>&ngsp;
+            <span>Per E-Mail, bevor etwas fällig wird.</span>
+          </li>
+        </ol>
         <a
           class="kc-cta kc-cta--lg"
           [href]="registerUrl"
@@ -295,7 +300,7 @@
           >{{ ctaLabel }}</a
         >
         <p class="kc-foot">
-          Wetterdaten nur mit deiner Einwilligung · Konto jederzeit löschbar
+          Standortbezogene Wetterdaten nur mit deiner Zustimmung&nbsp;· Konto jederzeit löschbar
         </p>
       </section>
 

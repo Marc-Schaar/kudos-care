@@ -6,7 +6,7 @@
       @case ('loading') {
         <app-skeleton variant="bar" />
         <h1 class="auth-title">Wird verbunden</h1>
-        <p class="auth-sub">Verbindung mit Strava wird hergestellt …</p>
+        <p class="auth-sub">Wir verbinden dich mit Strava …</p>
       }
       @case ('error') {
         <div class="alert-banner critical">
@@ -17,12 +17,12 @@
       }
       @case ('success') {
         <div class="status-icon status-ok">✓</div>
-        <h1 class="auth-title">Erfolgreich verbunden</h1>
+        <h1 class="auth-title">Das hat geklappt</h1>
         <p class="auth-sub">
           {{
             connected()
               ? 'Strava ist mit deinem Konto verbunden. Gleich geht es weiter …'
-              : 'Du wirst weitergeleitet …'
+              : 'Du bist angemeldet. Gleich geht es weiter …'
           }}
         </p>
       }

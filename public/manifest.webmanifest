@@ -1,7 +1,7 @@
 {
   "name": "Kudos Care",
   "short_name": "Kudos Care",
-  "description": "Verschleiß am Fahrrad tracken, mit dem Wetter jeder Fahrt.",
+  "description": "Sagt dir, wann dein Fahrrad Wartung braucht. Das Wetter ist mitgerechnet.",
   "lang": "de",
   "start_url": "/app/dashboard",
   "scope": "/",
