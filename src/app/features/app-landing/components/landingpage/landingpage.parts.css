@@ -1,0 +1,178 @@
+/* Stückliste unter dem Rad: von jedem Teil führt eine Hinweislinie senkrecht auf seine Skala.
+   Der Eintrag sitzt mit der Oberkante auf der Leiste, `--lead` ist der Weg hinauf zum Teil. */
+.kc-parts {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.kc-part {
+  --state: var(--ok);
+  --col: 5.6rem;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--col);
+  margin-left: calc(var(--col) / -2);
+  text-align: center;
+  white-space: nowrap;
+}
+.kc-part[data-status='warn'] {
+  --state: var(--warn);
+}
+.kc-part[data-part='chain'] {
+  --state: var(--lime);
+}
+.kc-part[data-part='chain']:has([data-chain-old]:not([hidden])) {
+  --state: var(--critical);
+}
+.kc-part::before,
+.kc-part::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+}
+.kc-part::before {
+  bottom: 100%;
+  width: 1px;
+  height: calc(var(--lead) - 0.3rem);
+  background: linear-gradient(to top, rgb(232 233 236 / 0.75), rgb(232 233 236 / 0.4));
+}
+/* Punkt am Teil, wie das Ende einer Hinweislinie in der Zeichnung. */
+.kc-part::after {
+  bottom: calc(100% + var(--lead) - 0.3rem);
+  box-sizing: border-box;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-left: calc(-0.3rem + 0.5px);
+  border: 2px solid var(--ground-d);
+  border-radius: 50%;
+  background: var(--state);
+}
+.kc-part__scale {
+  --lamp: rgb(232 233 236 / 0.2);
+  position: relative;
+  width: 100%;
+  height: 0.3rem;
+  clip-path: inset(0 2px 0 0 round 3px);
+}
+.kc-part__scale,
+.kc-part__scale::before {
+  background: repeating-linear-gradient(to right, var(--lamp) 0 calc(10% - 2px), transparent 0 10%);
+}
+.kc-part__scale::before {
+  --lamp: var(--state);
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--lit) * 10% + 1px) 0 0);
+}
+.kc-part__val {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2.1rem;
+  line-height: 0.86;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-d);
+}
+.kc-part__val[hidden] {
+  display: none;
+}
+.kc-part__val small {
+  margin-left: 0.12em;
+  font-size: 0.55em;
+  font-weight: 600;
+  color: #c3c7cf;
+}
+.kc-part__val[data-chain-old],
+.kc-part__left[data-chain-old] {
+  color: #ff6b82;
+}
+.kc-part__val--new {
+  color: var(--lime);
+  text-transform: uppercase;
+}
+.kc-part__name {
+  margin-top: 0.4rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.98rem;
+  line-height: 1;
+  color: var(--ink-d);
+}
+.kc-part__left {
+  margin-top: 0.3rem;
+  font-size: 0.66rem;
+  line-height: 1;
+  color: var(--soft-d);
+}
+
+/* Flache Fenster: unter den Reifen ist nicht mehr Platz. */
+@media (max-height: 760px) {
+  .kc-part__val {
+    margin-top: 0.35rem;
+    font-size: 1.6rem;
+  }
+  .kc-part__left {
+    display: none;
+  }
+}
+@media (max-width: 1180px) {
+  .kc-part {
+    --col: 4.6rem;
+  }
+}
+/* Neben dem Text ist das Rad schmal, Reifen und Kassette stehen dort dicht beieinander. */
+@media (max-width: 1180px) and (min-aspect-ratio: 1 / 1) {
+  .kc-part {
+    --col: 4.1rem;
+  }
+  .kc-part__left {
+    display: none;
+  }
+}
+@media (min-width: 1700px) and (min-height: 900px) {
+  .kc-part {
+    --col: 7rem;
+  }
+  .kc-part__scale {
+    height: 0.375rem;
+  }
+  .kc-part__val {
+    font-size: 2.7rem;
+  }
+  .kc-part__name {
+    font-size: 1.2rem;
+  }
+  .kc-part__left {
+    font-size: 0.78rem;
+  }
+}
+@media (max-width: 760px) {
+  .kc-part {
+    --col: 2.9rem;
+  }
+  .kc-part__val {
+    font-size: 1.55rem;
+  }
+  .kc-part__name {
+    font-size: 0.8rem;
+    white-space: normal;
+  }
+  .kc-part__left {
+    display: none;
+  }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .kc-part__val {
+    margin-top: 0.25rem;
+  }
+  .kc-part__name {
+    margin-top: 0.2rem;
+    font-size: 0.76rem;
+  }
+}

@@ -38,6 +38,8 @@
     grid-template-columns: 1fr 1fr;
     padding: 1rem 0 0;
     background: linear-gradient(90deg, var(--ground-d) 50%, var(--ground-p) 50%);
+    /* Auf der Bühne schaltet der Loop den Knopf frei, hier läuft keiner. */
+    pointer-events: auto;
   }
   .kc-planes {
     order: 0;
@@ -118,11 +120,49 @@
     grid-column: 1 / -1;
     padding: 0;
   }
-  .kc-l .kc-read__meta {
-    justify-content: flex-start;
+  .kc-stage::after,
+  .kc-read::before,
+  .kc-say::before,
+  .kc-verdict::before,
+  .kc-control-note::before,
+  .kc-stage .on-paper::before,
+  .kc-row p::before {
+    display: none;
   }
-  .kc-bar i {
-    transform-origin: 0 50%;
+  .kc-l .kc-read__label {
+    flex-direction: row;
+  }
+  .kc-l .kc-read__label::after {
+    background: linear-gradient(to right, currentColor, transparent);
+  }
+  .kc-l .kc-bar i {
+    clip-path: inset(0 calc((1 - var(--fill)) * 100%) 0 0);
+  }
+  .kc-l .kc-scale::before {
+    right: auto;
+    left: calc(80% / 1.2);
+  }
+  .kc-l .kc-scale::after {
+    right: auto;
+    left: calc(100% / 1.2);
+  }
+  .kc-l .kc-scale .kc-scale__warn {
+    left: auto;
+    right: calc(100% - 80% / 1.2 + 0.35em);
+  }
+  .kc-l .kc-scale .kc-scale__limit {
+    left: auto;
+    right: 0;
+  }
+  .kc-l .kc-fields {
+    direction: ltr;
+  }
+  .kc-l .kc-fields > div:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .kc-l .kc-fields > div:last-child {
+    border-left: 1px solid rgb(232 233 236 / 0.22);
   }
   .kc-rows {
     display: block;
@@ -153,18 +193,20 @@
   .kc-parts {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.2rem;
-    padding: 1.5rem var(--gutter) 0;
+    gap: 1.6rem 2rem;
+    padding: 1.8rem var(--gutter) 0;
   }
   .kc-part {
+    --col: 5.6rem;
     align-items: flex-start;
-    padding: 0;
+    margin: 0;
+    text-align: left;
   }
   .kc-part::before,
   .kc-part::after {
     display: none;
   }
-  .kc-cta {
+  .kc-cta::before {
     transition: none;
   }
 }
@@ -174,6 +216,7 @@
   .kc {
     --frame-w: 100vw;
     --frame-bottom: 1rem;
+    --ground-y: calc(1rem + var(--frame-w) * 0.0115);
   }
   .kc-planes {
     height: calc(var(--frame-w) * 0.555 + 2rem);
@@ -202,8 +245,8 @@
     margin-bottom: 1rem;
   }
   .kc-hero__l .kc-cta {
-    background: var(--lime);
-    color: var(--ground-d);
+    --cta-ground: var(--lime);
+    --cta-ink: var(--ground-d);
   }
   .kc-hero__r {
     padding-bottom: 0.5rem;

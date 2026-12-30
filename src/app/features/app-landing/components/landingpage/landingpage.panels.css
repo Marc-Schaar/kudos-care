@@ -1,0 +1,400 @@
+/* Die beiden Zähler, ihre Sätze und das Urteil: Text, der an der Trennlinie steht. */
+
+/* ── Untergrund ───────────────────────────────────────────────────────────── */
+/* Kein Kasten: der Grund deckt nur unter dem Text und läuft nach außen, oben und unten ins Bild
+   aus. `--out` ist die Richtung von der Trennlinie weg. */
+.kc-read,
+.kc-say,
+.kc-verdict,
+.kc-control-note {
+  --scrim: var(--ground-d);
+  --out: to left;
+  --fade: 4.5rem;
+  --fade-top: 3.5rem;
+  isolation: isolate;
+}
+.kc-read,
+.kc-say,
+.kc-verdict {
+  width: var(--panel-w);
+  max-width: none;
+  padding-inline: var(--spine);
+}
+/* Die Trennlinie wandert bis 58,5 %: rechts muss der Text auch dann noch hineinpassen. */
+.kc-read.on-paper,
+.kc-say.on-paper,
+.kc-verdict.on-paper {
+  width: min(var(--panel-w), calc(41.5vw - var(--gutter) / 2));
+}
+.kc-read {
+  --fade-top: 1.1rem;
+  --tiny: clamp(0.7rem, 0.55rem + 0.18vw, 0.86rem);
+}
+.kc-read::before,
+.kc-say::before,
+.kc-verdict::before,
+.kc-control-note::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -1.6rem 0 calc(-1 * var(--fade)) -48%;
+  background: var(--scrim);
+  mask:
+    linear-gradient(var(--out), #000 60%, transparent),
+    linear-gradient(transparent, #000 var(--fade-top) calc(100% - var(--fade)), transparent);
+  mask-composite: intersect;
+}
+.kc-stage .on-paper {
+  --scrim: var(--ground-p);
+  --out: to right;
+}
+.kc-stage .on-paper::before {
+  inset-inline: 0 -48%;
+}
+.kc-control-note::before {
+  inset-inline-start: calc(-1 * var(--spine));
+}
+.kc-read.kc-l,
+.kc-say.kc-l,
+.kc-verdict.kc-l {
+  right: 50%;
+}
+.kc-read.kc-r,
+.kc-say.kc-r,
+.kc-verdict.kc-r {
+  left: 50%;
+}
+
+/* ── Die Zähler ───────────────────────────────────────────────────────────── */
+.kc-read {
+  top: clamp(3.4rem, 8svh, 5rem);
+  padding-block: 0.6rem 0.4rem;
+}
+.kc-read__label {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  color: var(--soft-d);
+}
+.kc-l .kc-read__label {
+  flex-direction: row-reverse;
+}
+.kc-read__label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, currentColor, transparent);
+  opacity: 0.55;
+}
+.kc-l .kc-read__label::after {
+  background: linear-gradient(to left, currentColor, transparent);
+}
+.on-paper .kc-read__label,
+.on-paper .kc-read__ride {
+  color: var(--soft-p);
+}
+.kc-read__num {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3.6rem, min(10vw, 19svh), 10.5rem);
+  line-height: 0.98;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.kc-read__num small {
+  font-size: 0.32em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Das Zählwerk des Tachos, gezeichnet: vier Rollen in ihren Fenstern. */
+.kc-odo {
+  display: inline-flex;
+  gap: 0.045em;
+  height: 0.9em;
+  margin: 0.04em 0.1em 0.04em 0;
+  vertical-align: baseline;
+}
+.kc-odo__cell {
+  position: relative;
+  width: 0.54em;
+  overflow: hidden;
+  border: 1.5px solid var(--ink-p);
+  border-radius: 3px;
+  text-align: center;
+}
+/* Wölbung der Rolle: oben und unten dreht sie sich vom Betrachter weg. */
+.kc-odo__cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgb(22 24 28 / 0.22), transparent 20% 80%, rgb(22 24 28 / 0.22)),
+    repeating-linear-gradient(rgb(22 24 28 / 0.35) 0 1px, transparent 1px 4px) 0 0 / 100% 9%
+      no-repeat,
+    repeating-linear-gradient(rgb(22 24 28 / 0.35) 0 1px, transparent 1px 4px) 0 100% / 100% 9%
+      no-repeat;
+}
+.kc-odo__cell > span {
+  display: block;
+  margin-top: -0.06em;
+  transition: opacity 0.2s ease;
+}
+.kc-odo__cell > .is-lead {
+  opacity: 0.22;
+}
+.kc-odo__cell i {
+  display: block;
+  height: 1em;
+  font-style: normal;
+  line-height: 1;
+}
+
+/* ── Skalen: dieselbe Teilung auf beiden Seiten, die Grenze steht an derselben Stelle ── */
+.kc-scale {
+  --from: right;
+  position: relative;
+  margin: 0.55rem 0 0.7rem;
+  padding-bottom: 1.5rem;
+  font-size: var(--tiny);
+  line-height: 1;
+}
+.kc-bar {
+  position: relative;
+  height: 0.72rem;
+  background: rgb(232 233 236 / 0.16);
+  /* Ein Segment je 50 km, wie auf einem Display. */
+  mask: repeating-linear-gradient(
+    to left,
+    #000 0 calc(100% / 48 - 2px),
+    transparent 0 calc(100% / 48)
+  );
+}
+.kc-bar i {
+  --fill: 0;
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 calc((1 - var(--fill)) * 100%));
+  background: var(--lime);
+  transition: background-color 420ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.kc-bar i.kc-bar__base {
+  background: var(--ink-d);
+}
+.kc-stage[data-chain='warn'] .kc-l .kc-bar i:first-child {
+  background: var(--warn);
+}
+.kc-stage[data-chain='critical'] .kc-l .kc-bar i:first-child {
+  background: var(--critical);
+}
+/* Auf dem Papier schraffiert, wie man eine Fläche in einer Zeichnung füllt. */
+.on-paper .kc-bar {
+  border: 1.2px solid rgb(22 24 28 / 0.55);
+  background: none;
+  mask: none;
+}
+.on-paper .kc-bar i {
+  clip-path: inset(0 calc((1 - var(--fill)) * 100%) 0 0);
+  background: repeating-linear-gradient(-55deg, var(--ink-p) 0 1.6px, transparent 1.6px 4.6px);
+}
+/* Striche bei 80 % und 100 % der Lebensdauer; die Skala endet bei 120 % (SCALE_END). */
+.kc-scale::before,
+.kc-scale::after {
+  content: '';
+  position: absolute;
+  bottom: calc(1em + 0.22rem);
+  width: 1px;
+  height: 1.3rem;
+  background: var(--soft-d);
+}
+.kc-scale::before {
+  right: calc(80% / 1.2);
+}
+.kc-scale::after {
+  right: calc(100% / 1.2);
+  background: var(--ink-d);
+}
+.on-paper .kc-scale::before {
+  right: auto;
+  left: calc(80% / 1.2);
+  background: var(--soft-p);
+}
+.on-paper .kc-scale::after {
+  right: auto;
+  left: calc(100% / 1.2);
+  background: var(--ink-p);
+}
+/* Die Warnung steht vor ihrem Strich, die Grenze am Ende der Skala: so stoßen sie auch auf
+   schmalen Bühnen nicht zusammen. */
+.kc-scale > span {
+  position: absolute;
+  bottom: 0;
+  color: var(--soft-d);
+  white-space: nowrap;
+}
+.kc-scale__warn {
+  left: calc(100% - 80% / 1.2 + 0.35em);
+}
+.kc-scale .kc-scale__limit {
+  left: 0;
+  color: var(--ink-d);
+}
+.on-paper .kc-scale .kc-scale__warn {
+  left: auto;
+  right: calc(100% - 80% / 1.2 + 0.35em);
+  color: var(--soft-p);
+}
+.on-paper .kc-scale .kc-scale__limit {
+  left: auto;
+  right: 0;
+  color: var(--ink-p);
+}
+
+/* Datenfelder wie auf dem Radcomputer */
+.kc-fields {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1.1fr;
+  margin: 0;
+}
+.kc-l .kc-fields {
+  direction: rtl;
+}
+.kc-fields > div {
+  direction: ltr;
+  padding-inline: clamp(0.45rem, 1vw, 0.9rem);
+  border-left: 1px solid rgb(232 233 236 / 0.22);
+}
+.on-paper .kc-fields > div {
+  border-color: rgb(22 24 28 / 0.28);
+}
+.kc-l .kc-fields > div:first-child {
+  padding-right: 0;
+}
+.kc-l .kc-fields > div:last-child,
+.kc-r .kc-fields > div:first-child {
+  border-left: 0;
+}
+.kc-r .kc-fields > div:first-child {
+  padding-left: 0;
+}
+.kc-fields dt {
+  font-size: var(--tiny);
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--soft-d);
+}
+.on-paper .kc-fields dt {
+  color: var(--soft-p);
+}
+.kc-fields dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.15rem, 0.95rem + 0.55vw, 1.6rem);
+  line-height: 1.15;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.kc-fields .kc-state {
+  color: var(--lime);
+  transition: color 420ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.on-paper .kc-fields .kc-state {
+  color: var(--lime-p);
+}
+.kc-stage[data-chain='warn'] .kc-l .kc-state {
+  color: var(--warn);
+}
+.kc-stage[data-chain='critical'] .kc-l .kc-state {
+  color: #ff6b82;
+}
+.kc-read .kc-read__ride {
+  margin-top: 0.55rem;
+  min-height: 1.4em;
+  font-size: 0.76rem;
+  color: var(--soft-d);
+}
+.kc-read.on-paper .kc-read__ride {
+  color: var(--soft-p);
+}
+
+/* ── Sätze: erst die Aussage, dann die Erklärung ──────────────────────────── */
+.kc-say,
+.kc-verdict {
+  top: var(--read-bottom-l);
+  padding-block: 0.8rem 0.6rem;
+}
+.kc-say.kc-r,
+.kc-verdict.kc-r {
+  top: var(--read-bottom-r);
+}
+.kc-say p,
+.kc-verdict p {
+  margin: 0.35rem 0 0;
+  font-size: clamp(0.84rem, 0.76rem + 0.26vw, 1rem);
+  line-height: 1.5;
+  color: var(--soft-d);
+  text-wrap: pretty;
+}
+.kc-say.on-paper p,
+.kc-verdict.on-paper p {
+  color: var(--soft-p);
+}
+.kc-stage p.kc-say__lead {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.7rem, min(2.9vw, 5.4svh), 2.9rem);
+  line-height: 1.02;
+  color: var(--ink-d);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.kc-stage .on-paper p.kc-say__lead {
+  color: var(--ink-p);
+}
+.kc-verdict p.kc-verdict__big,
+.kc-verdict .kc-verdict__big {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.4rem, min(5.4vw, 10svh), 5.4rem);
+  line-height: 1;
+  color: var(--ink-p);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.kc-verdict.kc-l .kc-verdict__big {
+  color: #ff6b82;
+}
+.kc-verdict b {
+  font-weight: 500;
+  color: var(--ink-d);
+}
+/* Dieselben Formen wie die Ampel in der App: Kreis, Raute, Dreieck. */
+.kc-lamp {
+  margin-left: 0.45em;
+  white-space: nowrap;
+}
+.kc-lamp::before {
+  content: '';
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-right: 0.4em;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.kc-lamp--warn::before {
+  border-radius: 0;
+  background: var(--warn);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.kc-lamp--critical::before {
+  border-radius: 0;
+  background: var(--critical);
+  clip-path: polygon(50% 4%, 100% 96%, 0 96%);
+}

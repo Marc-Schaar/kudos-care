@@ -1,0 +1,261 @@
+/* Die Regler und der Vergleich in der zweiten Hälfte der Bühne. */
+
+/* ── Regler ───────────────────────────────────────────────────────────────── */
+.kc-h2 {
+  margin: 0 0 clamp(0.8rem, 2.4svh, 1.5rem);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.1rem, min(4.6vw, 8.6svh), 4.6rem);
+  line-height: 0.96;
+  text-transform: uppercase;
+}
+.kc-control {
+  top: clamp(3.4rem, 9svh, 6rem);
+  width: min(33rem, calc(58vw - var(--gutter) - var(--spine)));
+  max-width: none;
+  text-align: left;
+}
+.kc-sliders {
+  display: grid;
+  gap: clamp(0.4rem, 1.4svh, 0.9rem);
+}
+.kc-sliders label {
+  display: grid;
+  gap: 0.1rem;
+  font-size: 0.86rem;
+}
+.kc-sliders span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--soft-d);
+}
+.kc-sliders output {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.45rem;
+  line-height: 1;
+  color: var(--ink-d);
+  font-variant-numeric: tabular-nums;
+}
+/* Skala mit Teilstrichen, darauf die gefüllte Strecke bis zum Griff (`--fill`, 0 bis 1). */
+.kc-sliders input {
+  --track:
+    linear-gradient(var(--lime), var(--lime)) 0 50% / calc(var(--fill) * 100%) 3px no-repeat,
+    linear-gradient(rgb(232 233 236 / 0.34), rgb(232 233 236 / 0.34)) 0 50% / 100% 1px no-repeat,
+    repeating-linear-gradient(
+        to right,
+        rgb(232 233 236 / 0.4) 0 1px,
+        transparent 1px calc((100% - 1px) / 20)
+      )
+      0 50% / 100% 9px no-repeat;
+  appearance: none;
+  width: 100%;
+  height: 1.75rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.kc-sliders input::-webkit-slider-runnable-track {
+  height: 1.75rem;
+  background: var(--track);
+}
+.kc-sliders input::-moz-range-track {
+  height: 1.75rem;
+  background: var(--track);
+}
+.kc-sliders input::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.85rem;
+  height: 1.5rem;
+  margin-top: 0.125rem;
+  border: 0;
+  border-radius: 3px;
+  background: linear-gradient(
+      to right,
+      transparent 46%,
+      rgb(14 15 17 / 0.5) 46% 54%,
+      transparent 54%
+    )
+    var(--lime);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+}
+.kc-sliders input::-moz-range-thumb {
+  width: 0.85rem;
+  height: 1.5rem;
+  border: 0;
+  border-radius: 3px;
+  background: var(--lime);
+}
+.kc-mult {
+  width: 100%;
+  margin-top: clamp(0.5rem, 1.8svh, 1.1rem);
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+.kc-mult tr {
+  border-top: 1px solid rgb(232 233 236 / 0.16);
+}
+.kc-mult th,
+.kc-mult td {
+  padding: clamp(0.1rem, 0.5svh, 0.3rem) 0;
+  font-weight: 400;
+  text-align: left;
+}
+.kc-mult th {
+  width: 6.4rem;
+}
+/* Aussteuerung wie am alten Verstärker, von ×1 bis zur Kappe der Formel bei ×3: 20 Lampen, die
+   träge nachlaufen, dazu die Spitze, die kurz stehen bleibt. `--lit` und `--peak` zählen Lampen und
+   kommen aus level-meter.ts. */
+.kc-mult__bar i {
+  --lit: 0;
+  --peak: 0;
+  /* Lampen je Farbe, zusammen 20. Die Lücken stecken im Verlauf, eine Maske wäre teurer. */
+  --green: 10;
+  --amber: 6;
+  --red: 4;
+  position: relative;
+  display: block;
+  height: 0.62rem;
+  /* Rundet nur die beiden äußeren Lampen. Rechts endet die letzte 2 px vor dem Rand. */
+  clip-path: inset(0 2px 0 0 round 4px);
+  background: repeating-linear-gradient(
+    to right,
+    rgb(232 233 236 / 0.13) 0 calc(50% / var(--green) - 2px),
+    transparent 0 calc(50% / var(--green))
+  );
+}
+.kc-mult__bar i::before,
+.kc-mult__bar i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+        to right,
+        var(--lime) 0 calc(100% / var(--green) - 2px),
+        transparent 0 calc(100% / var(--green))
+      )
+      0 0 / 50% 100% no-repeat,
+    repeating-linear-gradient(
+        to right,
+        var(--warn) 0 calc(100% / var(--amber) - 2px),
+        transparent 0 calc(100% / var(--amber))
+      )
+      71.43% 0 / 30% 100% no-repeat,
+    repeating-linear-gradient(
+        to right,
+        var(--critical) 0 calc(100% / var(--red) - 2px),
+        transparent 0 calc(100% / var(--red))
+      )
+      100% 0 / 20% 100% no-repeat;
+  /* Der eine Pixel endet in der Lücke, sonst blitzt der Rand der nächsten Lampe auf. */
+  clip-path: inset(0 calc(100% - var(--lit) * 5% + 1px) 0 0);
+}
+.kc-mult__bar i::after {
+  clip-path: inset(
+    0 calc(100% - var(--peak) * 5% + 1px) 0 calc((var(--peak) - var(--step, 1)) * 5%)
+  );
+}
+.kc-mult .kc-mult__why {
+  width: 5rem;
+  padding-left: 0.9rem;
+  font-size: 0.78rem;
+  color: var(--soft-d);
+}
+.kc-mult .kc-mult__val {
+  width: 3.2rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.4rem;
+  line-height: 1.1;
+  text-align: right;
+  color: var(--lime);
+}
+.kc-control-note {
+  top: clamp(3.4rem, 9svh, 6rem);
+  width: min(21rem, calc(42vw - var(--gutter) - var(--spine)));
+}
+.kc-control-note p {
+  margin: 0.4rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.kc-control-note p.kc-control-note__big {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3rem, min(7vw, 13svh), 7rem);
+  line-height: 1;
+}
+.kc-control-note p.kc-fine {
+  margin-top: 1.4rem;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--soft-p);
+  text-wrap: pretty;
+}
+
+/* ── Vergleich: jede Zeile drückt das Papier weiter weg ───────────────────── */
+/* Liegt als unsichtbare Fläche über der Bühne, darf also keine Klicks abfangen. Die Zeilen
+   holen sich pointer-events zurück, sobald sie sichtbar sind. */
+.kc-rows {
+  pointer-events: none;
+  position: absolute;
+  inset: clamp(4rem, 10.5svh, 7rem) 0 auto 0;
+  display: grid;
+  gap: clamp(0.8rem, 2.5svh, 1.7rem);
+}
+.kc-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: calc(var(--spine) * 2);
+}
+.kc-row p {
+  position: relative;
+  padding-top: 0.7rem;
+  translate: calc((var(--div) - var(--div0)) * 100vw) 0;
+}
+/* Eine Linie je Zeile, quer über die Trennlinie: links und rechts gehören zusammen. */
+.kc-row p::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  height: 1px;
+  inset-inline: 0 calc(-1 * var(--spine));
+  background: linear-gradient(to left, var(--ink-d), transparent);
+  opacity: 0.45;
+}
+.kc-row p.on-paper::before {
+  inset-inline: calc(-1 * var(--spine)) 0;
+  background: linear-gradient(to right, var(--ink-p), transparent);
+}
+.kc-row__l {
+  justify-self: end;
+  width: min(30rem, calc(50vw - var(--gutter) - var(--spine)));
+  text-align: right;
+  font-size: clamp(0.84rem, 0.76rem + 0.26vw, 1.02rem);
+  line-height: 1.45;
+  color: var(--soft-d);
+  text-wrap: pretty;
+}
+.kc-row__l b,
+.kc-row__r {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.35rem, min(0.95rem + 1.25vw, 4.4svh), 2.3rem);
+  line-height: 1.1;
+}
+.kc-row__l b {
+  display: block;
+  margin-bottom: 0.15rem;
+  color: var(--ink-d);
+}
+.kc-row__r {
+  width: max(7.5rem, 16.5vw);
+  font-weight: 600;
+  color: var(--soft-p);
+}

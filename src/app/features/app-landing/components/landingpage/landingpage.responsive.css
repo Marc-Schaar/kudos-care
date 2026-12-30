@@ -8,9 +8,8 @@
   position: absolute;
   left: var(--gutter);
   bottom: 0.35rem;
-  padding-inline: 0.35rem;
-  background: var(--ground-d);
-  color: var(--soft-d);
+  /* heller als der übrige Kleintext: im Regen glänzt die Straße darunter */
+  color: #d6d9df;
 }
 @media (max-width: 760px) {
   .kc-legal {
@@ -26,6 +25,7 @@
 @media (max-width: 760px) {
   .kc {
     --road-y: 0px;
+    --ground-y: 40svh;
     /* Auf kurzen Telefonen kleiner, sonst stößt der Sattel an den Text darüber. */
     --frame-w: min(100vw, 46.8svh);
     --frame-left: calc(50% - var(--frame-w) / 2);
@@ -143,8 +143,8 @@
     position: absolute;
     left: var(--gutter);
     bottom: max(1.5rem, 3.4svh);
-    background: var(--ink-p);
-    color: #f1f3ef;
+    --cta-ground: var(--ink-p);
+    --cta-ink: #f1f3ef;
     box-shadow: none;
   }
   .kc-hero__r {
@@ -168,10 +168,24 @@
     width: auto;
     padding-inline: var(--gutter);
   }
+  /* Der Grund geht über die volle Breite und läuft nur nach unten aus. Auf dem Papier steht am
+     Telefon keine Zeichnung, dort braucht es ihn nicht. */
+  .kc-read::before,
+  .kc-say::before,
+  .kc-verdict::before {
+    --fade: 2.2rem;
+    inset: 0 0 calc(-1 * var(--fade));
+    mask: linear-gradient(#000 calc(100% - var(--fade)), transparent);
+  }
+  .kc-stage .on-paper::before {
+    display: none;
+  }
+  .kc-stage::after {
+    transform: translate3d(0, calc(var(--div) * 100%), 0);
+  }
   .kc-read.kc-l,
   .kc-read.kc-r {
-    padding-block: 0.5rem;
-    border-top: 0;
+    padding-block: 0.2rem;
   }
   .kc-read.kc-l {
     top: 2.7rem;
@@ -182,28 +196,78 @@
   .kc-read__num {
     font-size: clamp(3rem, min(17vw, 10svh), 5.4rem);
   }
-  .kc-bar {
-    margin: 0.3rem 0 0.35rem;
-    max-width: 62vw;
+  .kc-l .kc-read__label {
+    flex-direction: row;
   }
-  .kc-bar i,
-  .kc-read.on-paper .kc-bar i {
-    transform-origin: 0 50%;
-  }
-  .kc-l .kc-read__meta {
-    justify-content: flex-start;
-  }
-  .kc-read__meta {
-    font-size: 0.86rem;
+  .kc-l .kc-read__label::after {
+    background: linear-gradient(to right, currentColor, transparent);
   }
   .kc-read__label,
   .kc-read .kc-read__ride {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
+  }
+  .kc-read .kc-read__ride {
+    margin-top: 0.25rem;
+  }
+  .kc-scale {
+    margin: 0.3rem 0 0.35rem;
+    padding-bottom: 1.2rem;
+    font-size: 0.64rem;
+  }
+  /* Beide Seiten stehen untereinander, also laufen auch beide Skalen von links. */
+  .kc-l .kc-bar i {
+    clip-path: inset(0 calc((1 - var(--fill)) * 100%) 0 0);
+  }
+  .kc-l .kc-scale::before {
+    right: auto;
+    left: calc(80% / 1.2);
+  }
+  .kc-l .kc-scale::after {
+    right: auto;
+    left: calc(100% / 1.2);
+  }
+  .kc-l .kc-scale .kc-scale__warn {
+    left: auto;
+    right: calc(100% - 80% / 1.2 + 0.35em);
+  }
+  .kc-l .kc-scale .kc-scale__limit {
+    left: auto;
+    right: 0;
+  }
+  .kc-l .kc-fields {
+    direction: ltr;
+  }
+  .kc-fields > div,
+  .kc-l .kc-fields > div:first-child,
+  .kc-r .kc-fields > div:first-child {
+    padding-inline: 0.6rem;
+    border-left: 1px solid rgb(232 233 236 / 0.22);
+  }
+  .kc-l .kc-fields > div:first-child,
+  .kc-r .kc-fields > div:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .kc-l .kc-fields > div:last-child {
+    border-left: 1px solid rgb(232 233 236 / 0.22);
+  }
+  .kc-fields dt {
+    font-size: 0.64rem;
+  }
+  .kc-fields dd {
+    font-size: 1.1rem;
   }
 
   .kc-say {
-    padding-block: 0.5rem;
-    font-size: 0.94rem;
+    padding-block: 0.45rem 0.3rem;
+  }
+  .kc-stage p.kc-say__lead {
+    font-size: clamp(1.35rem, min(7vw, 4.2svh), 2rem);
+  }
+  .kc-say p {
+    margin-top: 0.2rem;
+    font-size: 0.8rem;
+    line-height: 1.42;
   }
   .kc-say.kc-l {
     top: var(--read-bottom-l);
@@ -250,7 +314,14 @@
     font-size: 0.8rem;
   }
   .kc-mult .kc-mult__why {
+    width: 4rem;
     font-size: 0.7rem;
+  }
+  .kc-mult__bar i {
+    --step: 2;
+    --green: 5;
+    --amber: 3;
+    --red: 2;
   }
   .kc-control-note {
     top: calc(76svh + 0.7rem);
@@ -260,6 +331,9 @@
     margin-top: 0;
     font-size: 0.8rem;
     line-height: 1.38;
+  }
+  .kc-control-note p.kc-say__lead {
+    font-size: 1.15rem;
   }
   .kc-control-note p.kc-control-note__big {
     font-size: clamp(1.7rem, min(9vw, 5.4svh), 2.8rem);
@@ -290,7 +364,11 @@
   .kc-row p.kc-row__l {
     top: 3.6rem;
     translate: none;
-    font-size: clamp(1.2rem, min(6vw, 3.6svh), 1.7rem);
+    font-size: 0.95rem;
+  }
+  .kc-row__l b {
+    font-size: clamp(1.8rem, min(9vw, 5.4svh), 2.7rem);
+    margin-bottom: 0.4rem;
   }
   .kc-row p.kc-row__r {
     top: calc(68svh + 1.6rem);
@@ -328,27 +406,6 @@
     max-width: none;
     font-size: 0.68rem;
   }
-  .kc-part[data-part='rear-tyre'] {
-    translate: -18% calc(-100% - 0.85rem);
-  }
-  .kc-part[data-part='rear-tyre']::before,
-  .kc-part[data-part='rear-tyre']::after {
-    left: 18%;
-  }
-  .kc-part {
-    translate: -50% calc(-100% - 0.85rem);
-    font-size: 0.66rem;
-  }
-  .kc-part::before {
-    height: 0.6rem;
-  }
-  .kc-part::after {
-    top: calc(100% + 0.45rem);
-  }
-  .kc-part[data-part='cassette'],
-  .kc-part[data-part='front-tyre'] {
-    display: none;
-  }
 }
 
 /* Kurzes Telefon: im Papier zählt jede Zeile, das Urteil muss noch hineinpassen. */
@@ -369,6 +426,9 @@
 
 /* iPhone SE 1 (320×568): „… alles in Ordnung.“ bricht um und lief unten aus dem Bild. */
 @media (max-width: 359px) and (max-height: 600px) {
+  .kc-read.kc-r .kc-fields {
+    display: none;
+  }
   .kc-read__num {
     font-size: 2.4rem;
   }
@@ -396,7 +456,7 @@
 .kc-hint {
   position: absolute;
   right: var(--gutter);
-  bottom: 1.4rem;
+  bottom: min(1.4rem, 2svh);
   display: flex;
   align-items: center;
   gap: 0.55rem;
@@ -448,7 +508,7 @@
 
 /* Die Ampel im Urteil und der Satz unter den Reglern sind Erklärung, nicht Aussage. */
 .kc-verdict p.kc-verdict__note {
-  font-size: 0.85em;
+  font-size: 0.8rem;
   color: var(--soft-d);
 }
 .kc-control p.kc-control__lead {
@@ -457,6 +517,7 @@
   font-weight: 400;
   line-height: 1.45;
   color: var(--soft-d);
+  text-wrap: balance;
 }
 
 @media (max-width: 760px) {
@@ -472,6 +533,9 @@
   .kc-control p.kc-control__lead {
     margin: -0.2rem 0 0.35rem;
     font-size: 0.74rem;
+  }
+  .kc-verdict p.kc-verdict__note {
+    font-size: 0.72rem;
   }
 }
 @media (max-width: 760px) and (max-height: 700px) {
