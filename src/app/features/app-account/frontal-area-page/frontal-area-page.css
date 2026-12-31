@@ -1,0 +1,94 @@
+.g-lead {
+  margin: 0.5rem 0 0;
+}
+
+.result > * + * {
+  margin-top: 1rem;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.pair .g-input {
+  width: 100%;
+}
+
+.g-figure {
+  margin: 0;
+}
+.g-figure.better {
+  color: var(--ok);
+}
+.g-figure.worse {
+  color: var(--critical);
+}
+
+.pick {
+  position: relative;
+  cursor: pointer;
+}
+.pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.pick:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pick + .g-hint {
+  margin-top: 0.5rem;
+}
+
+.group-row {
+  align-items: flex-start;
+  cursor: default;
+}
+.total {
+  flex: none;
+  font-weight: 600;
+}
+.bar {
+  display: block;
+  height: 0.5rem;
+  margin: 0.4rem 0 0;
+  border-radius: var(--r-s);
+  background: var(--well);
+}
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--border-strong);
+}
+.group-row ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.group-row li button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.how {
+  margin: 0;
+  padding-left: 1.25rem;
+  list-style: decimal;
+  max-width: 38rem;
+  line-height: 1.5;
+}
+.how li + li {
+  margin-top: 0.5rem;
+}

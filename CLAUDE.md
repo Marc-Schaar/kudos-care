@@ -220,6 +220,12 @@ features/
     **Wohin eine Einstellung gehört:** Was man für eine Fahrt umstellt (Farben, Datenseiten,
     Ton, Karte, Auto-Pause, Training), bleibt im Radcomputer und geht dort ohne Netz. Was man
     einmal festlegt, liegt hier. Jeder Wert hat einen Ort, nur die FTP steht an beiden.
+    **Stirnfläche** (`frontal-area-page`, `fahrer/stirnflaeche`): vergleicht Sitzpositionen aus
+    Fotos von vorn, ergänzt den Positionstest (dort zählt der Luftwiderstand, hier nur die Fläche).
+    Rechnung in `frontal-area.ts` (getestet, ohne Canvas), Ausmessen in `photo-measure`. Läuft ganz
+    im Browser; nur Umriss und Fläche liegen im `localStorage` (`kudos.frontal-area.v1`), bewusst
+    nicht im Backend: es sind Körperumrisse. Aussage ist der Vergleich, nie der absolute Wert, und
+    unter zwei Standardfehlern heißt es „zu knapp“.
     Gemeinsam: `account.css`, `AccountSettings` (`PATCH me/`), `app-setting-switch`.
   app-dashboard/                — Startseite nach Login. Oben **ein Befund-Satz**
     (`verdict.ts::buildVerdict`, getestet): zählt überfällige *Dinge*, nicht Räder (vorher
@@ -828,7 +834,7 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
 - Die eigentliche App liegt komplett unter **`app/`** (eigene Zeile in
   `app.routes.ts`, `children:`): `''` → redirect `login`, `login`/`strava-callback` → eager,
   `login/link` → lazy, alle drei ungeschützt, `dashboard` → eager, `authGuard`, `activities`/`activities/neu`/`activity/:id`/`konto`
-  samt `konto/fahrer|radcomputer|strava|daten` →
+  samt `konto/fahrer|fahrer/stirnflaeche|radcomputer|strava|daten` →
   lazy (`loadComponent`), `authGuard`, `maintenance` → `loadChildren` →
   `MAINTENANCE_ROUTES`, `radcomputer` → `loadChildren` → `RADCOMPUTER_ROUTES`, `authGuard`
   (Unterseiten `fahrt`, `menue`, `menue/route|training|rolle|speichern|einstellungen`). Kein Template/keine Komponente baut diese Pfade selbst

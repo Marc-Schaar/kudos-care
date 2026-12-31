@@ -1,0 +1,95 @@
+@if (state() === 'failed') {
+  <p class="g-note warn" role="alert">
+    Das Bild ließ sich nicht öffnen. Sichere es als PNG oder JPEG und wähl es noch einmal.
+  </p>
+  <button type="button" class="g-btn" (click)="cancelled.emit()">Schließen</button>
+} @else {
+  <p class="g-text" role="status">{{ state() === 'loading' ? 'Foto lädt …' : found() }}</p>
+}
+
+<div class="measure" [hidden]="state() !== 'ready'">
+  <canvas
+    #view
+    tabindex="0"
+    role="application"
+    aria-label="Foto ausmessen. Beim Maßstab verschieben die Pfeiltasten die aktive Marke, die Eingabetaste wechselt zur anderen."
+    (pointerdown)="down($event)"
+    (pointermove)="move($event)"
+    (pointerup)="up($event)"
+    (pointercancel)="up($event)"
+    (keydown)="key($event)"
+  ></canvas>
+
+  <form class="g-form" (submit)="$event.preventDefault(); save()">
+    <div class="g-switch" role="group" aria-label="Werkzeug">
+      @for (t of tools; track t.key) {
+        <button type="button" [attr.aria-pressed]="tool() === t.key" (click)="choose(t.key)">
+          {{ t.name }}
+        </button>
+      }
+    </div>
+    <p class="g-hint">{{ help() }}</p>
+
+    @if (tool() === 'add' || tool() === 'erase') {
+      <label class="g-field">
+        <span class="g-label">Pinselgröße</span>
+        <input
+          type="range"
+          min="4"
+          max="80"
+          [value]="brush()"
+          (input)="brush.set(+valueOf($event))"
+        />
+      </label>
+    }
+
+    <div class="g-actions">
+      <button type="button" class="g-btn small" [disabled]="undoSteps() === 0" (click)="undo()">
+        Rückgängig
+      </button>
+      <button type="button" class="g-btn small" (click)="clearMask()">Fläche leeren</button>
+    </div>
+
+    <label class="g-field">
+      <span class="g-label">Durchmesser des Vorderrads (mm)</span>
+      <input
+        class="g-input"
+        inputmode="numeric"
+        autocomplete="off"
+        [value]="defaultWheel"
+        (input)="wheelText.set(valueOf($event))"
+      />
+      <span class="g-hint">Mit Reifen. 28 Zoll mit 25 mm sind 672, mit 28 mm sind es 678.</span>
+    </label>
+
+    <label class="g-field">
+      <span class="g-label">Position</span>
+      <input
+        class="g-input"
+        list="frontal-area-names"
+        maxlength="40"
+        autocomplete="off"
+        [value]="position()"
+        (input)="position.set(valueOf($event))"
+      />
+      <span class="g-hint">Zum Beispiel „Aufleger“ oder „Pads 2 cm enger“.</span>
+    </label>
+    <datalist id="frontal-area-names">
+      @for (name of names(); track name) {
+        <option [value]="name"></option>
+      }
+    </datalist>
+
+    <p class="g-figure" aria-live="polite">{{ areaText() }}&nbsp;<small>m²</small></p>
+    @if (!plausible()) {
+      <p class="g-hint">Das passt zu keinem Menschen auf einem Rad. Prüf Maßstab und Fläche.</p>
+    }
+
+    <div class="g-actions">
+      <button type="button" class="g-btn ghost" (click)="cancelled.emit()">Verwerfen</button>
+      <button type="submit" class="g-btn primary" [disabled]="!plausible() || !position().trim()">
+        Speichern
+      </button>
+    </div>
+  </form>
+</div>

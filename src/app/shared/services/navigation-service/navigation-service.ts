@@ -44,6 +44,8 @@ export class NavigationService {
     account: (): RouteCommands => ['/app/konto'],
     /** Gewicht, FTP, Sitzpositionen. */
     riderSettings: (): RouteCommands => ['/app/konto', 'fahrer'],
+    /** Sitzpositionen aus Fotos von vorn vergleichen. */
+    frontalArea: (): RouteCommands => ['/app/konto', 'fahrer', 'stirnflaeche'],
     /** Was man am Radcomputer einmal festlegt: Klingel, Pausenschwelle, Routendienst. */
     radcomputerSettings: (): RouteCommands => ['/app/konto', 'radcomputer'],
     /** Strava verbinden, hochladen, trennen. */

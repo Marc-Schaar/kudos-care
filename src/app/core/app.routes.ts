@@ -88,6 +88,15 @@ export const routes: Routes = [
           import('../features/app-account/rider-page/rider-page').then((m) => m.RiderPage),
       },
       {
+        path: 'konto/fahrer/stirnflaeche',
+        title: 'Stirnfläche vergleichen',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('../features/app-account/frontal-area-page/frontal-area-page').then(
+            (m) => m.FrontalAreaPage,
+          ),
+      },
+      {
         path: 'konto/radcomputer',
         title: 'Radcomputer einrichten',
         canActivate: [authGuard],

@@ -1,5 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { Icon } from '../../../shared/components/icon/icon';
+import { NavigationService } from '../../../shared/services/navigation-service/navigation-service';
 import { NotificationService } from '../../../shared/services/notification-service/notification-service';
 import { StravaService } from '../../../shared/services/strava-service/strava-service';
 import { parseWeight } from '../../../shared/utils/parse-weight';
@@ -21,13 +24,14 @@ import { AccountSettings } from '../account-settings';
  */
 @Component({
   selector: 'app-rider-page',
-  imports: [FormsModule],
+  imports: [FormsModule, Icon, RouterLink],
   templateUrl: './rider-page.html',
   styleUrls: ['../account.css', './rider-page.css'],
 })
 export class RiderPage {
   private readonly kudos = inject(StravaService);
   private readonly notifications = inject(NotificationService);
+  readonly nav = inject(NavigationService);
   readonly settings = inject(AccountSettings);
   readonly radcomputer = inject(SettingsStore);
 
