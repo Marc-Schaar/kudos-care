@@ -20,6 +20,10 @@ Konto, Radgewicht je Rad; Live-Balken ohne Bezug in der aktuellen Richtung ausge
 - `Crr` ist noch nicht überschreibbar (Vorgabe je Radtyp); für den Positionsvergleich kürzt
   es sich heraus, für den absoluten Wert nicht.
 
+**Ergänzt um Fotos:** Konto → Fahrer → „Stirnfläche vergleichen“
+(`app-account/frontal-area-page`) misst auf der Rolle die Fläche von vorn und zeigt, welche
+Positionen einen Positionstest wert sind. Nur im Browser, ohne Backend.
+
 Wo was steht: `kudos_care_backend/app_dashboard/api/aero.py` (Auswertung),
 `app-radcomputer/core/aero.ts` (Live-Kopie), `core/aero-test.ts` (Positionstest),
 `app-activity/components/aero-card` (Fahrt-Seite). Altfahrten: `manage.py

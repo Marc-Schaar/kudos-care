@@ -55,6 +55,9 @@
 	<string>Damit die Aufzeichnung weiterläuft, wenn der Bildschirm aus ist oder du eine andere App öffnest.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Für Leistungsmesser, Pulsgurt und Rollentrainer während der Fahrt.</string>
+	<!-- Ohne diesen Satz beendet iOS die App, sobald jemand in der Fotoauswahl „Foto aufnehmen“ tippt. -->
+	<key>NSCameraUsageDescription</key>
+	<string>Für Fotos von vorn, mit denen du die Stirnfläche deiner Sitzpositionen vergleichst.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>

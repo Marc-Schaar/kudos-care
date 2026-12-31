@@ -1,0 +1,43 @@
+:host {
+  display: block;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.measure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 65svh;
+  margin: 0 auto;
+  border-radius: var(--r-m);
+  background: var(--well);
+  /* Der Finger zeichnet, statt die Seite zu schieben. */
+  touch-action: none;
+  cursor: crosshair;
+}
+
+input[type='range'] {
+  width: 100%;
+  min-height: 2.75rem;
+  accent-color: var(--accent);
+}
+
+.g-figure,
+.g-hint {
+  margin: 0;
+}
+
+@media (min-width: 720px) {
+  .measure {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+  }
+}

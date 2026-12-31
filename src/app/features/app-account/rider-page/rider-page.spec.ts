@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CurrentUser, StravaService } from '../../../shared/services/strava-service/strava-service';
 import { SettingsStore } from '../../app-radcomputer/core/settings-store';
@@ -12,7 +13,7 @@ describe('RiderPage', () => {
 
   async function open() {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
     TestBed.inject(StravaService).user.set({ rider_weight_kg: 74.5 } as CurrentUser);
     const fixture = TestBed.createComponent(RiderPage);

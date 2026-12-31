@@ -1,0 +1,158 @@
+<div class="g-page account">
+  <a class="g-back" [routerLink]="nav.to.riderSettings()">
+    <app-icon name="chevron-left" [size]="16" />
+    Fahrer
+  </a>
+  <h1 class="g-title">Stirnfläche vergleichen</h1>
+  <p class="g-lead">
+    Fotos von vorn zeigen, in welcher Sitzposition du dem Wind weniger Fläche bietest.
+  </p>
+
+  @if (comparison(); as c) {
+    <section class="g-section result" aria-labelledby="result-title">
+      <h2 class="group" id="result-title">Vergleich</h2>
+      <app-silhouette-overlay
+        [base]="c.baseOutline"
+        [other]="c.otherOutline"
+        [label]="'Silhouetten übereinander. ' + c.verdict"
+      />
+      <div class="pair">
+        <label class="g-field">
+          <span class="g-label">Bisher</span>
+          <select class="g-input" (change)="chooseBase(valueOf($event))">
+            @for (g of groups(); track g.name) {
+              <option [value]="g.name" [selected]="g.name === baseName()">{{ g.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="g-field">
+          <span class="g-label">Neu</span>
+          <select class="g-input" (change)="chooseOther(valueOf($event))">
+            @for (g of groups(); track g.name) {
+              <option [value]="g.name" [selected]="g.name === otherName()">{{ g.name }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <div aria-live="polite">
+        <p
+          class="g-figure"
+          [class.better]="c.clear && c.smaller"
+          [class.worse]="c.clear && !c.smaller"
+        >
+          {{ c.percent }}&nbsp;<small>%</small>
+        </p>
+        <p class="g-text">{{ c.verdict }}</p>
+        @if (c.watts) {
+          <p class="g-text">{{ c.watts }}</p>
+        }
+      </div>
+      <div class="pair">
+        <label class="g-field">
+          <span class="g-label">Tempo (km/h)</span>
+          <input
+            class="g-input"
+            inputmode="decimal"
+            autocomplete="off"
+            [value]="speedText()"
+            (input)="speedText.set(valueOf($event))"
+          />
+        </label>
+        <label class="g-field">
+          <span class="g-label">CdA bisher (m²)</span>
+          <input
+            class="g-input"
+            inputmode="decimal"
+            autocomplete="off"
+            [value]="cdaText()"
+            (input)="cdaText.set(valueOf($event))"
+          />
+        </label>
+      </div>
+      <p class="g-hint">
+        Die Watt sind geschätzt: 0,30 m² ist eine Annahme, deinen CdA zeigt die Aerodynamik einer
+        Fahrt mit Leistungsmesser. Ob die kleinere Fläche wirklich schneller ist, misst erst der
+        Positionstest im Radcomputer.
+        @if (c.fewShots) {
+          Ab drei Fotos je Position wird der Vergleich genauer.
+        }
+      </p>
+    </section>
+  }
+
+  <section class="g-section" aria-labelledby="photo-title">
+    <h2 class="group" id="photo-title">Foto</h2>
+    @if (file(); as f) {
+      <app-photo-measure
+        [file]="f"
+        [names]="names()"
+        (measured)="save($event)"
+        (cancelled)="file.set(null)"
+      />
+    } @else {
+      <label class="g-btn primary pick">
+        <input type="file" accept="image/*" (change)="pick($event)" />
+        Foto wählen
+      </label>
+      <p class="g-hint">
+        Das Foto bleibt auf diesem Gerät. Gemerkt werden nur Umriss und Fläche, auch die nur hier.
+      </p>
+    }
+  </section>
+
+  <section class="g-section" aria-labelledby="positions-title">
+    <h2 class="group" id="positions-title">Gemessen</h2>
+    @if (groups().length) {
+      <div class="g-card g-rows">
+        @for (g of groups(); track g.name) {
+          <div class="g-row group-row">
+            <div class="g-row-main">
+              <span class="g-row-title">{{ g.name }}</span>
+              <span class="bar" aria-hidden="true"><i [style.width.%]="share(g)"></i></span>
+              <ul>
+                @for (shot of g.shots; track shot.id) {
+                  <li>
+                    <button
+                      type="button"
+                      class="g-link-btn"
+                      [attr.aria-label]="'Messung ' + area(shot.areaM2) + ' m² löschen'"
+                      (click)="remove(shot)"
+                    >
+                      {{ area(shot.areaM2) }}
+                      <app-icon name="trash-2" [size]="14" />
+                    </button>
+                  </li>
+                }
+              </ul>
+            </div>
+            <span class="g-num total">{{ area(g.areaM2) }}&nbsp;m²</span>
+          </div>
+        }
+      </div>
+      @if (groups().length === 1) {
+        <p class="g-hint">Miss eine zweite Position, dann steht hier der Vergleich.</p>
+      }
+    } @else {
+      <p class="g-empty">Noch nichts gemessen. Fang mit der Position an, die du heute fährst.</p>
+    }
+  </section>
+
+  <section class="g-section" aria-labelledby="how-title">
+    <h2 class="group" id="how-title">So gelingen die Fotos</h2>
+    <ol class="how">
+      <li>Rad auf die Rolle, Vorderrad gerade, Kleidung wie im Rennen.</li>
+      <li>
+        Handy fest aufstellen, genau vor dem Rad, 6 m entfernt, auf Höhe des Lenkers. Zoom auf 1×.
+        Danach nichts mehr umstellen, sonst passen die Fotos nicht zusammen.
+      </li>
+      <li>
+        Mindestens drei Fotos je Position, Kurbeln waagerecht. Setz dich dazwischen neu hin und
+        ändere immer nur eine Sache.
+      </li>
+      <li>
+        Auf dem iPhone das Foto öffnen, den Finger auf dir halten, bis der Rand leuchtet, dann über
+        „Teilen“ sichern. Klappt das nicht, nimm das normale Foto und umfahre dich hier.
+      </li>
+    </ol>
+  </section>
+</div>
