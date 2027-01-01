@@ -7,6 +7,8 @@ import { Router, RouterLink } from '@angular/router';
 
 import { SKIP_ERROR_TOAST } from '../../../core/interceptors/error-interceptor/error-interceptor';
 
+import { PictureCanvas } from '../../app-picture/components/picture-canvas/picture-canvas';
+import { PictureRide, buildPicture, motifsOf } from '../../app-picture/models/ride-picture';
 import { NavigationService } from '../../../shared/services/navigation-service/navigation-service';
 import { RideOutbox } from '../../../shared/services/ride-outbox/ride-outbox';
 import { StravaService } from '../../../shared/services/strava-service/strava-service';
@@ -14,6 +16,7 @@ import { fmtTime, num, shown } from '../core/format';
 import { LiveShare } from '../core/live-share';
 import { RC } from '../core/paths';
 import { RideBike } from '../core/ride-bike';
+import { pictureOfRecording } from '../core/ride-picture';
 import { RideRecorder } from '../core/ride-recorder';
 import { RouteShape, SHAPE_H, SHAPE_W, defaultRideName, routeShape } from '../core/ride-summary';
 import { RideSync, UploadDraft, emptyDraft } from '../core/ride-sync';
@@ -29,6 +32,7 @@ import { store } from '../core/storage';
 import { KudosBike, RideSportType, Strava } from '../core/strava';
 import { Toasts } from '../core/toasts';
 import { KeptRides } from './kept-rides';
+import { RidePictureView } from './ride-picture';
 import { RideResult } from './ride-result';
 import { SaveAccount } from './save-account';
 import { SubHeader } from './sub-header';
@@ -91,7 +95,8 @@ interface DoneSummary {
   kept: { id: string; why: 'guest' | 'offline' } | null;
   name: string;
   when: string;
-  route: RouteShape | null;
+  /** Daraus wird das Bild zum Teilen. */
+  picture: PictureRide;
   facts: Facts;
   tags: string[];
   /** Die Fahrt in Kudos Care, `null` nach „nur als Datei gesichert“ */
@@ -114,7 +119,17 @@ interface DoneSummary {
  */
 @Component({
   selector: 'rc-save-page',
-  imports: [SubHeader, RouterLink, NgTemplateOutlet, KeptRides, RideResult, SaveAccount, UnitPipe],
+  imports: [
+    SubHeader,
+    RouterLink,
+    NgTemplateOutlet,
+    KeptRides,
+    RideResult,
+    SaveAccount,
+    UnitPipe,
+    PictureCanvas,
+    RidePictureView,
+  ],
   templateUrl: './save-page.html',
   styleUrl: './save-page.css',
 })
@@ -154,6 +169,12 @@ export class SavePage {
   protected readonly uploadError = signal<string | null>(null);
   protected readonly discardArmed = signal(false);
   protected readonly done = signal<DoneSummary | null>(null);
+  /** Das Bild zum Teilen ist offen. */
+  protected readonly picturing = signal(false);
+  protected readonly shot = computed(() => {
+    const ride = this.done()?.picture;
+    return ride ? { picture: buildPicture(ride), motif: motifsOf(ride)[0] } : null;
+  });
   protected readonly upload = signal<{
     view: UploadView;
     stravaId: number | null;
@@ -363,6 +384,8 @@ export class SavePage {
     const result = await this.sync.share();
     if (result === 'empty') this.toasts.show($localize`Noch nichts aufgezeichnet.`);
     if (result === 'downloaded') this.toasts.show($localize`Fahrt als TCX-Datei gespeichert.`);
+    if (result === 'failed')
+      this.toasts.show($localize`Das hat nicht geklappt. Versuch es noch einmal.`);
     // Nach einem Export nicht sofort beenden: Wer will, lädt dieselbe Fahrt noch zu Strava.
     if (result === 'downloaded' || result === 'shared') this.exported.set(true);
   }
@@ -483,7 +506,12 @@ export class SavePage {
             minute: '2-digit',
           })
         : '',
-      route: this.route(),
+      picture: pictureOfRecording(
+        { ...this.ride.snapshot(), indoor: this.ride.indoor() },
+        result.name,
+        this.bikes().find((b) => b.id === d.bikeId) ?? null,
+        d.sportType,
+      ),
       facts: this.facts(),
       tags: uploaded ? this.tagLabels(d) : [],
     });

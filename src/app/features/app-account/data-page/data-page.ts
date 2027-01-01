@@ -1,5 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
+import { isNativeApp } from '../../../core/native/native';
 import { StravaService } from '../../../shared/services/strava-service/strava-service';
+import { downloadFile, shareFile } from '../../../shared/utils/share-file';
 import { AccountSettings } from '../account-settings';
 import { SettingSwitch } from '../components/setting-switch/setting-switch';
 
@@ -26,12 +28,10 @@ export class DataPage {
     this.kudos.exportData().subscribe({
       next: (blob) => {
         this.exporting.set(false);
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `kudos-care-export-${new Date().toISOString().slice(0, 10)}.json`;
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        const day = new Date().toISOString().slice(0, 10);
+        const file = new File([blob], `kudos-care-export-${day}.json`, { type: blob.type });
+        if (isNativeApp()) void shareFile(file);
+        else downloadFile(file);
       },
       error: () => this.exporting.set(false),
     });

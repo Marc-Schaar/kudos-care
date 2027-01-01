@@ -1,0 +1,44 @@
+.desk {
+  display: grid;
+  gap: 0.875rem;
+}
+
+/* So hoch, dass auf einem Telefon darunter noch alles Platz hat, was man wählen kann. */
+.preview {
+  justify-self: center;
+  height: clamp(15rem, 46dvh, 30rem);
+  border-radius: var(--r-m);
+  box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.9);
+}
+
+.waiting {
+  aspect-ratio: 4 / 5;
+  background: #0b0d10;
+}
+
+/* Die Taste „Dein Foto“ öffnet die Auswahl, das Feld selbst braucht niemand zu sehen. */
+.file {
+  display: none;
+}
+
+.range {
+  width: 100%;
+  min-height: 2.75rem;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.75rem;
+}
+
+.send {
+  flex: 1 1 11rem;
+}
+
+.outcome:empty {
+  display: none;
+}

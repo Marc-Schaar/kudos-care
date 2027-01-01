@@ -10,17 +10,32 @@
         <app-icon name="chevron-left" [size]="16" />
         <ng-container i18n>Alle Fahrten</ng-container>
       </a>
-      @if (activityService.activityData()) {
-        <button
-          type="button"
-          class="g-btn small edit"
-          aria-label="Fahrt bearbeiten"
-          i18n-aria-label
-          (click)="editing.set(true)"
-        >
-          <app-icon name="pencil" [size]="16" />
-          <ng-container i18n>Bearbeiten</ng-container>
-        </button>
+      @if (activityService.activityData(); as data) {
+        <div class="tools">
+          <!-- Aus Strava darf nichts an andere gehen, auch nicht als Bild (API Policy §5.10). -->
+          @if (data.source !== 'strava') {
+            <button
+              type="button"
+              class="g-btn small"
+              aria-label="Bild der Fahrt teilen"
+              i18n-aria-label
+              (click)="picturing.set(true)"
+            >
+              <app-icon name="share" [size]="16" />
+              <ng-container i18n>Teilen</ng-container>
+            </button>
+          }
+          <button
+            type="button"
+            class="g-btn small"
+            aria-label="Fahrt bearbeiten"
+            i18n-aria-label
+            (click)="editing.set(true)"
+          >
+            <app-icon name="pencil" [size]="16" />
+            <ng-container i18n>Bearbeiten</ng-container>
+          </button>
+        </div>
       }
     </div>
 
@@ -363,6 +378,10 @@
           <canvas #climateChart></canvas>
         </div>
       </section>
+    }
+
+    @if (picturing() && rideId(); as id) {
+      <app-picture-sheet [rideId]="id" (closed)="picturing.set(false)" />
     }
 
     @if (editing() && rideId(); as id) {

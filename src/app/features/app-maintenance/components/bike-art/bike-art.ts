@@ -1,8 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { BikeBrakes, BikeType, BrakeType, defaultBrakes } from '../../models/maintenance.models';
-
-/** Mit Zug oder hydraulisch sieht man von der Seite nicht, beide zeigen dasselbe Bild. */
-const imageKey = (brake: BrakeType): string => (brake === 'disc_cable' ? 'disc' : brake);
+import { BikeBrakes, BikeType } from '../../models/maintenance.models';
+import { bikeHalves } from './bike-halves';
 
 /**
  * Das Rad als Bild, passend zu Art und Bremsen. Es besteht aus zwei Hälften, die im selben Rahmen
@@ -69,13 +67,5 @@ export class BikeArt {
   /** Steht auf dem Boden einer Bühne statt frei auf einer Karte. */
   grounded = input(false);
 
-  /** Hinten zuerst: die vordere Hälfte überdeckt die Naht. */
-  halves = computed(() => {
-    const brakes = this.brakes() ?? defaultBrakes(this.type());
-    const base = `bike-illustrations/${this.type()}`;
-    return [
-      `${base}-rear-${imageKey(brakes.rear)}.webp`,
-      `${base}-front-${imageKey(brakes.front)}.webp`,
-    ];
-  });
+  halves = computed(() => bikeHalves(this.type(), this.brakes()));
 }

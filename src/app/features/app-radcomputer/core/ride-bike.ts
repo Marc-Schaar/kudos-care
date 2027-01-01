@@ -56,13 +56,14 @@ export class RideBike {
       // Nur, was gebraucht wird: die Antwort enthält je Rad deutlich mehr.
       store.set(
         BIKES_KEY,
-        bikes.map(({ id, strava_bike_id, name, bike_type, retired, weight_kg }) => ({
+        bikes.map(({ id, strava_bike_id, name, bike_type, retired, weight_kg, brakes }) => ({
           id,
           strava_bike_id,
           name,
           bike_type,
           retired,
           weight_kg,
+          brakes,
         })),
       );
     } catch {

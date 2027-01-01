@@ -5,6 +5,7 @@ import { Observable, firstValueFrom } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { SKIP_ERROR_TOAST } from '../../../core/interceptors/error-interceptor/error-interceptor';
 import { StravaService } from '../../../shared/services/strava-service/strava-service';
+import { BikeBrakes } from '../../app-maintenance/models/maintenance.models';
 
 /** Fehler zeigt der Radcomputer in seiner eigenen Leiste, nicht als Kudos-Toast. */
 const context = (): HttpContext => new HttpContext().set(SKIP_ERROR_TOAST, true);
@@ -30,6 +31,8 @@ export interface KudosBike {
   retired: boolean;
   /** Für die Aero-Anzeige; leer = Vorgabe je Radtyp. */
   weight_kg?: number | null;
+  /** Für das Bild der Fahrt. */
+  brakes?: BikeBrakes;
 }
 
 /** Rad-Sportarten bei Strava, wie `activities/import/` sie für den Upload annimmt. */

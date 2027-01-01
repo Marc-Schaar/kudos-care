@@ -3,6 +3,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { RideOutbox, UploadError } from '../../../shared/services/ride-outbox/ride-outbox';
 import { KeptRide } from '../../../shared/services/ride-outbox/ride-store';
 import { RideCreated, StravaService } from '../../../shared/services/strava-service/strava-service';
+import { FileShareResult, shareFile } from '../../../shared/utils/share-file';
 import { effectivePositions } from './positions';
 import { PositionMark, RideRecorder } from './ride-recorder';
 import { SettingsStore } from './settings-store';
@@ -11,7 +12,7 @@ import { store } from './storage';
 import { RideSportType } from './strava';
 import { buildTcx, tcxFileName } from './tcx';
 
-export type ShareResult = 'shared' | 'downloaded' | 'cancelled' | 'empty';
+export type ShareResult = FileShareResult | 'empty';
 
 /**
  * Was aus dem Speichern wurde: im Konto, oder fürs Erste nur auf diesem Gerät (`kept`), weil
@@ -205,25 +206,4 @@ export class RideSync {
     if (marks.length) fields.push(['aero_positions', JSON.stringify(marks)]);
     return fields;
   }
-}
-
-/** Öffnet das Teilen-Menü (iOS: „In Dateien sichern“), sonst lädt der Browser die Datei herunter. */
-export async function shareFile(file: File): Promise<Exclude<ShareResult, 'empty'>> {
-  try {
-    if (navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file], title: file.name });
-      return 'shared';
-    }
-  } catch (err) {
-    if (err instanceof Error && err.name === 'AbortError') return 'cancelled';
-  }
-  const url = URL.createObjectURL(file);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = file.name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
-  return 'downloaded';
 }

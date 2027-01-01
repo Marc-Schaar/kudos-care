@@ -205,3 +205,8 @@
   min-height: 2.75rem;
   text-decoration: none;
 }
+
+.tools {
+  display: flex;
+  gap: 0.5rem;
+}

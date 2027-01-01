@@ -7,6 +7,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { returnFocus } from '../../utils/return-focus';
 import { lockScroll, unlockScroll } from './scroll-lock';
 import { Icon } from '../icon/icon';
 
@@ -29,6 +30,10 @@ export class BottomSheet implements AfterViewInit, OnDestroy {
   closed = output<void>();
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+
+  constructor() {
+    returnFocus();
+  }
 
   ngAfterViewInit() {
     this.dialog().nativeElement.showModal();

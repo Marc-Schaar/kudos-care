@@ -142,6 +142,24 @@ describe('Fahrt speichern', () => {
     expect(page.save).not.toHaveBeenCalled();
   });
 
+  it('hält nach dem Speichern das Bild der Fahrt bereit, auch wenn die Aufnahme schon leer ist', async () => {
+    HTMLDialogElement.prototype.showModal = vi.fn();
+    const page = await open([bike(7, 'Grizl', 'gravel')], {
+      kind: 'kept',
+      why: 'offline',
+    } as never);
+    await vi.advanceTimersByTimeAsync(1000);
+    await page.submit();
+    expect(TestBed.inject(RideRecorder).hasData()).toBe(false);
+    expect(page.el.querySelector('.done-head app-picture-canvas')).not.toBeNull();
+
+    page.el.querySelector<HTMLButtonElement>('.done-head .btn')!.click();
+    page.fixture.detectChanges();
+
+    expect(page.el.querySelector('rc-ride-picture dialog')).not.toBeNull();
+    expect(page.text()).toContain('Bild der Fahrt');
+  });
+
   it('beendet mit dem Speichern auch das Teilen des Standorts', async () => {
     const page = await open([bike(7, 'Grizl')]);
     const status: string[] = [];

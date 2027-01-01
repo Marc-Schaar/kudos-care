@@ -1290,6 +1290,16 @@
   "it": "Tutte le uscite"
  },
  {
+  "de": "Bild der Fahrt teilen",
+  "en": "Share a picture of this ride",
+  "it": "Condividi un’immagine dell’uscita"
+ },
+ {
+  "de": "Teilen",
+  "en": "Share",
+  "it": "Condividi"
+ },
+ {
   "de": "Fahrt bearbeiten",
   "en": "Edit ride",
   "it": "Modifica uscita"
@@ -3553,6 +3563,16 @@
   "de": "Siehst du jemandem zu, brauchst du kein Konto, und wir setzen keine Cookies. Wir merken uns nur, wann der Link zuletzt geöffnet war, und zeigen das dem, der ihn geteilt hat, aber nicht, von wem. Die Karte lädt dein Browser von OpenFreeMap.",
   "en": "If you’re watching someone, you don’t need an account and we set no cookies. We only note when the link was last open and show that to the person who shared it, but not who opened it. Your browser loads the map from OpenFreeMap.",
   "it": "Se segui qualcuno, non ti serve un account e non impostiamo cookie. Registriamo solo quando il link è stato aperto l’ultima volta e lo mostriamo a chi l’ha condiviso, ma non chi l’ha aperto. Il tuo browser carica la mappa da OpenFreeMap."
+ },
+ {
+  "de": "Bild der Fahrt",
+  "en": "Picture of the ride",
+  "it": "Immagine dell’uscita"
+ },
+ {
+  "de": "Das Bild zum Teilen entsteht auf deinem Gerät. Nimmst du ein eigenes Foto dafür, wird es weder gespeichert noch an uns übertragen. Anfang und Ende deiner Strecke zeigt das Bild nicht. An wen du es weitergibst, entscheidest du.",
+  "en": "The picture for sharing is made on your device. If you use a photo of your own, it is neither stored nor sent to us. The picture does not show the start and end of your route. Who you pass it on to is up to you.",
+  "it": "L’immagine da condividere nasce sul tuo dispositivo. Se usi una tua foto, non viene né salvata né inviata a noi. L’immagine non mostra l’inizio e la fine del tuo percorso. A chi inoltrarla lo decidi tu."
  },
  {
   "de": "E-Mail",
@@ -7140,6 +7160,101 @@
   "it": "Kudos Care non ha visto la bici, i dati vengono da chi vende. Guardala e provala prima di comprarla."
  },
  {
+  "de": "Das Bild ließ sich nicht laden.",
+  "en": "The picture could not be loaded.",
+  "it": "Non è stato possibile caricare l’immagine."
+ },
+ {
+  "de": "Motiv",
+  "en": "Scene",
+  "it": "Soggetto"
+ },
+ {
+  "de": "Dieses Foto lässt sich hier nicht öffnen. Ein JPG oder PNG geht.",
+  "en": "This photo can’t be opened here. A JPG or PNG works.",
+  "it": "Questa foto non si apre qui. Vanno bene JPG o PNG."
+ },
+ {
+  "de": "Ausschnitt",
+  "en": "Crop",
+  "it": "Inquadratura"
+ },
+ {
+  "de": "Das Foto bleibt auf diesem Gerät, bis du das Bild teilst.",
+  "en": "The photo stays on this device until you share the picture.",
+  "it": "La foto resta su questo dispositivo finché non condividi l’immagine."
+ },
+ {
+  "de": "Anderes Foto",
+  "en": "Different photo",
+  "it": "Altra foto"
+ },
+ {
+  "de": "Anfang und Ende der Strecke fehlen im Bild, damit niemand sieht, wo du wohnst.",
+  "en": "The start and end of the route are left out of the picture, so nobody can see where you live.",
+  "it": "L’inizio e la fine del percorso non compaiono nell’immagine, così nessuno vede dove abiti."
+ },
+ {
+  "de": "Überschrift",
+  "en": "Title",
+  "it": "Titolo"
+ },
+ {
+  "de": "Format",
+  "en": "Format",
+  "it": "Formato"
+ },
+ {
+  "de": "Beitrag",
+  "en": "Post",
+  "it": "Post"
+ },
+ {
+  "de": "Story",
+  "en": "Story",
+  "it": "Storia"
+ },
+ {
+  "de": "Bild teilen",
+  "en": "Share picture",
+  "it": "Condividi immagine"
+ },
+ {
+  "de": "Bild speichern",
+  "en": "Save picture",
+  "it": "Salva immagine"
+ },
+ {
+  "de": "Das Bild liegt bei deinen Downloads.",
+  "en": "The picture is in your downloads.",
+  "it": "L’immagine è nei tuoi download."
+ },
+ {
+  "de": "Das hat nicht geklappt. Versuch es noch einmal.",
+  "en": "That didn’t work. Please try again.",
+  "it": "Non ha funzionato. Riprova."
+ },
+ {
+  "de": "Lädt die Fahrt …",
+  "en": "Loading the ride …",
+  "it": "Carico l’uscita …"
+ },
+ {
+  "de": "Wetter: Open-Meteo.com",
+  "en": "Weather: Open-Meteo.com",
+  "it": "Meteo: Open-Meteo.com"
+ },
+ {
+  "de": "Berge",
+  "en": "Hills",
+  "it": "Montagne"
+ },
+ {
+  "de": "Straße",
+  "en": "Road",
+  "it": "Strada"
+ },
+ {
   "de": "Antrieb",
   "en": "Drivetrain",
   "it": "Trasmissione"
@@ -8865,11 +8980,6 @@
   "it": "Nessuna connessione. L’uscita resta sul telefono."
  },
  {
-  "de": "Gefahrene Strecke, Ring ist der Start, Punkt das Ziel",
-  "en": "Ridden route, ring is the start, dot the finish",
-  "it": "Percorso fatto, l’anello è la partenza, il punto l’arrivo"
- },
- {
   "de": "Distanz <span>{0}</span>",
   "en": "Distance <span>{0}</span>",
   "it": "Distanza <span>{0}</span>"
@@ -8953,6 +9063,11 @@
   "de": "Zur Fahrtseite",
   "en": "To the ride screen",
   "it": "Alla pagina dell’uscita"
+ },
+ {
+  "de": "Gefahrene Strecke, Ring ist der Start, Punkt das Ziel",
+  "en": "Ridden route, ring is the start, dot the finish",
+  "it": "Percorso fatto, l’anello è la partenza, il punto l’arrivo"
  },
  {
   "de": "Ohne GPS-Strecke aufgezeichnet, deshalb gibt es keine Karte.",
@@ -10958,11 +11073,6 @@
   "de": "Nur bei dir",
   "en": "Only with you",
   "it": "Solo per te"
- },
- {
-  "de": "Teilen",
-  "en": "Share",
-  "it": "Condividi"
  },
  {
   "de": "Gerade kein Netz, Stand vom {day}.",
