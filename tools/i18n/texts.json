@@ -4425,14 +4425,29 @@
   "it": "Apple Health e Health Connect"
  },
  {
-  "de": "Erlaubst du es in der App auf deinem Telefon, liest sie aus Apple Health oder Health Connect deine Radfahrten: Beginn, Ende, Fahrzeit, Distanz, Titel, Strecke und womit sie aufgezeichnet wurden. Andere Trainings und Gesundheitswerte wie Puls oder Gewicht übernimmt sie nicht, und geschrieben wird dort nichts. Die Fahrten liegen danach wie alle anderen in deinem Konto, bis du sie oder das Konto löschst.",
-  "en": "If you allow it in the app on your phone, it reads your bike rides from Apple Health or Health Connect: start, end, moving time, distance, title, route and what they were recorded with. It doesn’t take over other workouts or health values such as heart rate or weight, and it writes nothing there. The rides are then stored in your account like all others, until you delete them or the account.",
-  "it": "Se lo consenti nell’app sul telefono, l’app legge da Apple Health o Health Connect le tue uscite in bici: inizio, fine, tempo in movimento, distanza, titolo, percorso e con che cosa sono state registrate. Non importa altri allenamenti né valori di salute come frequenza cardiaca o peso, e lì non scrive nulla. Le uscite restano poi nel tuo account come tutte le altre, finché non elimini loro o l’account."
+  "de": "Erlaubst du es in der App auf deinem Telefon, liest sie aus Apple Health oder Health Connect deine Radfahrten: Beginn, Ende, Fahrzeit, Distanz, Titel, Strecke und womit sie aufgezeichnet wurden. Andere Trainings und Gesundheitswerte wie Puls oder Gewicht übernimmt sie nicht, und das Telefon schreibt dort nichts hinein. Die Fahrten liegen danach wie alle anderen in deinem Konto, bis du sie oder das Konto löschst.",
+  "en": "If you allow it in the app on your phone, it reads your bike rides from Apple Health or Health Connect: start, end, moving time, distance, title, route and what they were recorded with. It doesn’t take over other workouts or health values such as heart rate or weight, and the phone writes nothing there. The rides are then stored in your account like all others, until you delete them or the account.",
+  "it": "Se lo consenti nell’app sul telefono, l’app legge da Apple Health o Health Connect le tue uscite in bici: inizio, fine, tempo in movimento, distanza, titolo, percorso e con che cosa sono state registrate. Non importa altri allenamenti né valori di salute come frequenza cardiaca o peso, e il telefono lì non scrive nulla. Le uscite restano poi nel tuo account come tutte le altre, finché non elimini loro o l’account."
  },
  {
   "de": "Neue Fahrten kommen nur von selbst, wenn du es einschaltest. Die Erlaubnis kannst du jederzeit in den Einstellungen des Telefons zurücknehmen. Wir nutzen diese Daten nicht für Werbung. Weiter gehen sie nur, wenn du dem Wetter oder den KI-Texten zugestimmt hast oder eine Fahrt selbst teilst (Art. 6 Abs. 1 lit. a, Art. 9 Abs. 2 lit. a DSGVO).",
   "en": "New rides only arrive automatically if you switch this on. You can withdraw the permission in your phone’s settings at any time. We don’t use this data for advertising. It is only passed on if you have agreed to the weather or the AI texts, or if you share a ride yourself (Art. 6(1)(a) and Art. 9(2)(a) GDPR).",
   "it": "Le nuove uscite arrivano da sole solo se attivi questa funzione. Puoi revocare il permesso in qualsiasi momento nelle impostazioni del telefono. Non usiamo questi dati per la pubblicità. Vengono trasmessi solo se hai acconsentito al meteo o ai testi IA, o se sei tu a condividere un’uscita (art. 6, par. 1, lett. a e art. 9, par. 2, lett. a GDPR)."
+ },
+ {
+  "de": "Apple Watch",
+  "en": "Apple Watch",
+  "it": "Apple Watch"
+ },
+ {
+  "de": "Erlaubst du es auf deiner Apple Watch, misst Kudos Care dort während der Fahrt deinen Puls und schickt ihn an dein iPhone. Er wird Teil der Aufzeichnung, wie der Wert eines Pulsgurts, und liegt mit der Fahrt in deinem Konto, sobald du sie speicherst. Zu Strava geht er nur mit, wenn du die Fahrt dort hochlädst (Art. 6 Abs. 1 lit. a, Art. 9 Abs. 2 lit. a DSGVO).",
+  "en": "If you allow it on your Apple Watch, Kudos Care measures your heart rate there during the ride and sends it to your iPhone. It becomes part of the recording, like the reading of a heart rate strap, and is stored in your account with the ride once you save it. It only goes to Strava if you upload the ride there (Art. 6(1)(a), Art. 9(2)(a) GDPR).",
+  "it": "Se lo consenti sul tuo Apple Watch, Kudos Care misura lì la frequenza cardiaca durante l’uscita e la invia al tuo iPhone. Entra nella registrazione, come il valore di una fascia cardio, e si trova nel tuo account con l’uscita non appena la salvi. Arriva a Strava solo se carichi lì l’uscita (art. 6, par. 1, lett. a, art. 9, par. 2, lett. a GDPR)."
+ },
+ {
+  "de": "Außerdem legt die Uhr die Fahrt als Training in Apple Health ab, mit Puls, Distanz und aktiver Energie. Wir bekommen davon nichts, und du kannst es im Radcomputer unter „Apple Watch“ ausschalten. Die Erlaubnis nimmst du in der App Health zurück.",
+  "en": "The watch also saves the ride as a workout in Apple Health, with heart rate, distance and active energy. We receive none of that, and you can turn it off in the bike computer under “Apple Watch”. You can withdraw the permission in the Health app.",
+  "it": "Inoltre l’orologio salva l’uscita come allenamento in Apple Health, con battito, distanza ed energia attiva. Noi non riceviamo nulla di tutto ciò, e puoi disattivarlo nel ciclocomputer alla voce “Apple Watch”. Il consenso lo revochi nell’app Salute."
  },
  {
   "de": "Wahoo",
@@ -9110,6 +9125,16 @@
   "it": "Connessione al rullo persa, nuovo tentativo…"
  },
  {
+  "de": "Route verlassen",
+  "en": "Off route",
+  "it": "Fuori percorso"
+ },
+ {
+  "de": "Ziel erreicht",
+  "en": "Destination reached",
+  "it": "Destinazione raggiunta"
+ },
+ {
   "de": "still",
   "en": "calm",
   "it": "calmo"
@@ -9605,6 +9630,11 @@
   "it": "In registrazione"
  },
  {
+  "de": "von der Apple Watch",
+  "en": "from the Apple Watch",
+  "it": "dall’Apple Watch"
+ },
+ {
   "de": "Demo",
   "en": "Demo",
   "it": "Demo"
@@ -9633,6 +9663,16 @@
   "de": "Ab dem Start, für alle mit dem Link",
   "en": "From the start, for everyone with the link",
   "it": "Dalla partenza, per chi ha il link"
+ },
+ {
+  "de": "Noch nicht auf deiner Uhr",
+  "en": "Not on your watch yet",
+  "it": "Non ancora sul tuo orologio"
+ },
+ {
+  "de": "Puls, Abbiegen und Tasten am Handgelenk",
+  "en": "Heart rate, turns and buttons on your wrist",
+  "it": "Battito, svolte e tasti al polso"
  },
  {
   "de": "Trainingsdatei laden",
@@ -10500,6 +10540,156 @@
   "it": "Gli annunci suonano così."
  },
  {
+  "de": "Auf der Uhr öffnen",
+  "en": "Open on the watch",
+  "it": "Apri sull’orologio"
+ },
+ {
+  "de": "So spürst du das Abbiegen",
+  "en": "How a turn feels",
+  "it": "Come senti le svolte"
+ },
+ {
+  "de": "Spüren",
+  "en": "Try",
+  "it": "Prova"
+ },
+ {
+  "de": "Ein einzelner Tipp kommt schon vorher: Gleich wird abgebogen. Welche Straße, steht auf der Uhr.",
+  "en": "A single tap comes earlier: a turn is coming up. The watch shows which road.",
+  "it": "Un singolo tocco arriva già prima: tra poco si svolta. Sull’orologio leggi in quale strada."
+ },
+ {
+  "de": "Beim Fahren",
+  "en": "While riding",
+  "it": "Durante l’uscita"
+ },
+ {
+  "de": "Uhr beim Losfahren öffnen",
+  "en": "Open the watch when you start",
+  "it": "Apri l’orologio alla partenza"
+ },
+ {
+  "de": "Eine Apple Watch zeichnet immer nur ein Training auf. Nimmst du die Fahrt auch mit ihrer Trainings-App auf, lass das hier aus.",
+  "en": "An Apple Watch records only one workout at a time. If you also record the ride with its Workout app, leave this off.",
+  "it": "Un Apple Watch registra un solo allenamento alla volta. Se registri l’uscita anche con la sua app Allenamento, lascia questa opzione disattivata."
+ },
+ {
+  "de": "Fahrt auch in Apple Health sichern",
+  "en": "Also save the ride to Apple Health",
+  "it": "Salva l’uscita anche in Apple Health"
+ },
+ {
+  "de": "Dann zählt sie in deinen Ringen. Holt sich Strava deine Trainings aus Apple Health, stünde sie dort doppelt: Dann schalte es aus.",
+  "en": "It then counts towards your rings. If Strava imports your workouts from Apple Health, the ride would appear there twice: in that case, turn this off.",
+  "it": "Così conta per i tuoi anelli. Se Strava importa i tuoi allenamenti da Apple Health, l’uscita comparirebbe due volte: in quel caso disattivalo."
+ },
+ {
+  "de": "Was die Uhr übernimmt",
+  "en": "What the watch does",
+  "it": "Cosa fa l’orologio"
+ },
+ {
+  "de": "Den Puls",
+  "en": "Heart rate",
+  "it": "Il battito"
+ },
+ {
+  "de": "Er steht im Radcomputer und in deiner Fahrt, ohne Brustgurt. Trägst du einen Gurt, gilt der.",
+  "en": "It shows on the bike computer and in your ride, no chest strap needed. If you wear a strap, the strap counts.",
+  "it": "Compare sul ciclocomputer e nella tua uscita, senza fascia cardio. Se porti una fascia, vale quella."
+ },
+ {
+  "de": "Die Tasten",
+  "en": "The buttons",
+  "it": "I tasti"
+ },
+ {
+  "de": "Start, Pause und Runde gehen auch am Handgelenk.",
+  "en": "Start, pause and lap also work from your wrist.",
+  "it": "Avvio, pausa e giro funzionano anche dal polso."
+ },
+ {
+  "de": "Nicht die Aufzeichnung",
+  "en": "Not the recording",
+  "it": "Non la registrazione"
+ },
+ {
+  "de": "Die macht dein iPhone. Es kann in der Trikottasche stecken, muss aber mitfahren.",
+  "en": "Your iPhone does that. It can stay in your jersey pocket, but it has to come along.",
+  "it": "Quella la fa il tuo iPhone. Può stare nella tasca della maglia, ma deve venire con te."
+ },
+ {
+  "de": "Links",
+  "en": "Left",
+  "it": "Sinistra"
+ },
+ {
+  "de": "dreimal kurz doppelt",
+  "en": "three quick double taps",
+  "it": "tre doppi tocchi rapidi"
+ },
+ {
+  "de": "Rechts",
+  "en": "Right",
+  "it": "Destra"
+ },
+ {
+  "de": "sechsmal im gleichen Takt",
+  "en": "six taps, evenly spaced",
+  "it": "sei tocchi a ritmo costante"
+ },
+ {
+  "de": "Keine Uhr gefunden",
+  "en": "No watch found",
+  "it": "Nessun orologio trovato"
+ },
+ {
+  "de": "Deine Uhr hört zu",
+  "en": "Your watch is listening",
+  "it": "Il tuo orologio è in ascolto"
+ },
+ {
+  "de": "Deine Uhr ist bereit",
+  "en": "Your watch is ready",
+  "it": "Il tuo orologio è pronto"
+ },
+ {
+  "de": "Das geht in der iPhone-App, sobald eine Apple Watch mit dem iPhone gekoppelt ist.",
+  "en": "This works in the iPhone app once an Apple Watch is paired with the iPhone.",
+  "it": "Funziona nell’app per iPhone, quando un Apple Watch è abbinato all’iPhone."
+ },
+ {
+  "de": "Öffne auf dem iPhone die App „Watch“ und installiere dort Kudos Care. Du findest es ganz unten unter den verfügbaren Apps.",
+  "en": "Open the “Watch” app on the iPhone and install Kudos Care there. You’ll find it at the very bottom, under the available apps.",
+  "it": "Apri l’app “Watch” sull’iPhone e installa lì Kudos Care. La trovi in fondo, tra le app disponibili."
+ },
+ {
+  "de": "Öffne Kudos Care auf der Uhr. Beim ersten Mal fragt sie, ob sie deinen Puls messen darf.",
+  "en": "Open Kudos Care on the watch. The first time, it asks whether it may measure your heart rate.",
+  "it": "Apri Kudos Care sull’orologio. La prima volta chiede se può misurare il battito."
+ },
+ {
+  "de": "Dein Puls gerade: {pulse}",
+  "en": "Your heart rate right now: {pulse}",
+  "it": "Il tuo battito adesso: {pulse}"
+ },
+ {
+  "de": "Den Puls misst sie, sobald du losfährst.",
+  "en": "It measures your heart rate as soon as you start riding.",
+  "it": "Misura il battito appena parti."
+ },
+ {
+  "de": "Die Uhr antwortet nicht. Ist sie am Arm und entsperrt? Sonst öffne Kudos Care dort selbst.",
+  "en": "The watch isn’t answering. Is it on your wrist and unlocked? If so, open Kudos Care there yourself.",
+  "it": "L’orologio non risponde. È al polso e sbloccato? Se sì, apri tu Kudos Care sull’orologio."
+ },
+ {
+  "de": "{name} am Handgelenk spüren",
+  "en": "Try {name} on your wrist",
+  "it": "Prova {name} al polso"
+ },
+ {
   "de": "Karte liegt auf dem Handy",
   "en": "Map is on your phone",
   "it": "La mappa è sul telefono"
@@ -10670,11 +10860,6 @@
   "it": "Arrivo"
  },
  {
-  "de": "Ziel erreicht",
-  "en": "Destination reached",
-  "it": "Destinazione raggiunta"
- },
- {
   "de": "Karte ohne Route",
   "en": "Map without a route",
   "it": "Mappa senza percorso"
@@ -10778,11 +10963,6 @@
   "de": "Route geladen",
   "en": "Route loaded",
   "it": "Percorso caricato"
- },
- {
-  "de": "Route verlassen",
-  "en": "Off route",
-  "it": "Fuori percorso"
  },
  {
   "de": "Wieder auf der Route",
@@ -11190,6 +11370,11 @@
   "it": "Errore"
  },
  {
+  "de": "Uhr",
+  "en": "Watch",
+  "it": "Orologio"
+ },
+ {
   "de": "Pause",
   "en": "Pause",
   "it": "Pausa"
@@ -11258,6 +11443,11 @@
   "de": "Standort teilen – Radcomputer",
   "en": "Share location – Bike computer",
   "it": "Condividi la posizione – Ciclocomputer"
+ },
+ {
+  "de": "Apple Watch – Radcomputer",
+  "en": "Apple Watch – Bike computer",
+  "it": "Apple Watch – Ciclocomputer"
  },
  {
   "de": "Einstellungen – Radcomputer",

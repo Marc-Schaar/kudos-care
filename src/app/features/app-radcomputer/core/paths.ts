@@ -9,6 +9,7 @@ export const RC = {
   trainer: `${BASE}/menue/rolle`,
   save: `${BASE}/menue/speichern`,
   live: `${BASE}/menue/teilen`,
+  watch: `${BASE}/menue/uhr`,
   settings: `${BASE}/menue/einstellungen`,
   dataPages: `${BASE}/menue/einstellungen/datenseiten`,
 } as const;

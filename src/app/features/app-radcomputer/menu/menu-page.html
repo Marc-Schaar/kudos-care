@@ -60,7 +60,7 @@
       <span class="sensor-head" i18n
         ><span class="sense" [attr.data-state]="hrState()"></span>Puls</span
       >
-      <span class="sensor-sub">{{ sensorText[hrState()] }}</span>
+      <span class="sensor-sub">{{ hrText() }}</span>
     </button>
   </div>
 
@@ -109,6 +109,21 @@
         <span class="sub">{{ trainerText() }}</span>
       </span>
     </a>
+    @if (watch.paired()) {
+      <a class="item" [class.set]="watch.connected()" [routerLink]="rc.watch">
+        <span class="plate" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M8 6V3h8v3M8 18v3h8v-3M8 6h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM12 9.5V12l1.8 1.4"
+            />
+          </svg>
+        </span>
+        <span class="text">
+          <span class="name">Apple Watch</span>
+          <span class="sub">{{ watchText() }}</span>
+        </span>
+      </a>
+    }
     <a class="item" [class.set]="ride.hasData() || outbox.count()" [routerLink]="rc.save">
       <span class="plate" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M4 14v6h16v-6" /></svg>

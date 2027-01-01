@@ -1,0 +1,92 @@
+.lead {
+  font-size: var(--t-l);
+  line-height: 1.4;
+  max-width: 60ch;
+}
+.now {
+  display: grid;
+  gap: 6px;
+}
+.headline {
+  font-family: var(--digits);
+  font-size: 31px;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.open {
+  margin-top: 18px;
+}
+
+.rhythms {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.rhythms li {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.rhythms li:first-child {
+  border-top: 0;
+}
+.rhythms rc-cue-arrow {
+  width: 40px;
+  height: 40px;
+}
+.words {
+  display: grid;
+  gap: 6px;
+}
+.name {
+  font-family: var(--digits);
+  font-size: var(--d-xl);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.sub {
+  font-size: var(--t-m);
+  line-height: 1.35;
+  color: var(--muted);
+}
+/* Der Takt als Bild: je Impuls ein Punkt, die Lücke ist die Pause. */
+.taps {
+  display: flex;
+  gap: 12px;
+  margin: 2px 0;
+}
+.group {
+  display: flex;
+  gap: 4px;
+}
+.group i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--fg);
+}
+.try {
+  min-width: 96px;
+}
+
+.facts {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+  max-width: 60ch;
+}
+.facts dt {
+  font-family: var(--digits);
+  font-size: var(--d-l);
+  font-weight: 700;
+}
+.facts dd {
+  margin: 0 0 12px;
+  font-size: var(--t-m);
+  line-height: 1.45;
+  color: var(--muted);
+}

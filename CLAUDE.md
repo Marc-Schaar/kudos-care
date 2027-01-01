@@ -936,6 +936,17 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   werden nach dem ersten Mal gemerkt (`radcomputer.sensors.v1`, `radcomputer.trainer.v1`) und beim
   Öffnen gesucht. Vollständig geht das in der Store-App und in Browsern mit `getDevices()` und
   `watchAdvertisements()`, sonst braucht es je Öffnen einen Tipp.
+- **Apple Watch** (`core/watch-link.ts`, Seite `menu/watch-page`, `menue/uhr`; Uhr-App in Swift unter
+  `native/ios/App/KudosWatch`). Aufgezeichnet wird **nur am iPhone**: die Uhr misst den Puls, zeigt, was
+  der Radcomputer schickt, tippt vor dem Abbiegen an und hat Start, Pause und Runde. Zwischen beiden läuft
+  JSON, das Format steht **zweimal**: `core/watch-face.ts` und `Face.swift`. Die Takte ebenso
+  (`watch-page.ts` und `Haptics.swift`): links dreimal doppelt, rechts sechsmal gleichmäßig. Zahlen und
+  Sätze schickt das iPhone fertig, die Uhr rechnet nichts um. Ein Gurt hat Vorrang vor dem Puls der Uhr
+  (`Sensors.hr`). Den Puls misst sie nur in einem Training, und davon kann auf einer Uhr nur eines laufen:
+  von selbst öffnet sie sich deshalb erst, wenn jemand die Uhr-App schon einmal benutzt hat. Das Training
+  landet in Apple Health, `HealthPlugin.swift` überspringt es beim Abholen (`isOurs`), sonst stünde die Fahrt
+  doppelt da. `WATCH` ist außerhalb der iPhone-App `null`. Ohne Mac und Uhr ansehen: der Workflow „iOS App“
+  fotografiert die Zustände aus `Demo.swift` im Simulator (Artefakt `watch-pictures`).
 - **Nach dem Speichern** (`menu/ride-result.ts`, Sätze in `core/after-ride.ts`, getestet): was die
   Fahrt das am stärksten getroffene Teil gekostet hat und was jetzt ansteht, aus
   `GET activities/<id>/after-ride/`. Das ist frei, die Aufschlüsselung je Teil auf der Fahrt-Seite
@@ -1022,7 +1033,7 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   samt `konto/fahrer|fahrer/stirnflaeche|radcomputer|verbindungen|strava|wahoo|daten` →
   lazy (`loadComponent`), `authGuard`, `maintenance` → `loadChildren` →
   `MAINTENANCE_ROUTES`, `radcomputer` → `loadChildren` → `RADCOMPUTER_ROUTES`, `sessionGuard`
-  (Unterseiten `fahrt`, `menue`, `menue/route|training|rolle|teilen|speichern|einstellungen`). Kein Template/keine Komponente baut diese Pfade selbst
+  (Unterseiten `fahrt`, `menue`, `menue/route|training|rolle|teilen|uhr|speichern|einstellungen`). Kein Template/keine Komponente baut diese Pfade selbst
   zusammen — `shared/services/navigation-service` liefert sie bereits mit dem
   `app/`-Präfix, das ist die einzige Stelle, die eine Änderung hier kennen muss
   (Ausnahme: `login.ts` baut die Strava-`redirect_uri` clientseitig aus

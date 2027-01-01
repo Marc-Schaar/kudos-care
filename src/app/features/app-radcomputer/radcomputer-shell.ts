@@ -25,12 +25,13 @@ import { Ticker } from './core/ticker';
 import { Toasts } from './core/toasts';
 import { TouchLock } from './core/touch-lock';
 import { Trainer } from './core/trainer';
+import { WatchLink } from './core/watch-link';
 import { Wind } from './core/wind';
 import { MapPacks } from './nav/bike-map/map-packs';
 import { ClimbGuide } from './nav/climb-guide';
 import { CueSign } from './nav/cue-sign';
 import { CueKind } from './nav/nav-models';
-import { RouteGuide } from './nav/route-guide';
+import { RouteGuide, TURN_SOON_M } from './nav/route-guide';
 import { BellButton } from './ride/bell-button';
 import { LockOverlay } from './ride/lock-overlay';
 import { WindBar } from './wind/wind-bar';
@@ -47,9 +48,6 @@ const SENSOR_TEXT: Record<SensorState, string> = {
   on: 'ok',
   err: $localize`Fehler`,
 };
-
-/** Näher verdrängt ein Abbiegehinweis den Anstieg im Streifen (bei 30 km/h gut eine halbe Minute). */
-const TURN_SOON_M = 300;
 
 interface NavStrip {
   kind: CueKind;
@@ -114,6 +112,8 @@ export class RadcomputerShell {
   protected readonly live = inject(LiveShare);
   // Im Rahmen erzeugt, damit ein Kartendownload weiterläuft, den ein Funkloch unterbrochen hat.
   private readonly mapPacks = inject(MapPacks);
+  // Im Rahmen erzeugt, damit die Uhr den Stand kennt und ihre Tasten wirken.
+  private readonly watch = inject(WatchLink);
   private readonly audio = inject(AudioFeedback);
   private readonly wind = inject(Wind);
   // Im Rahmen erzeugt, damit die Live-Rechnung läuft, solange der Radcomputer offen ist.
@@ -134,7 +134,9 @@ export class RadcomputerShell {
   protected readonly pwrState = this.sensors.state('pwr');
   protected readonly hrState = this.sensors.state('hr');
   protected readonly pwrText = computed(() => SENSOR_TEXT[this.pwrState()]);
-  protected readonly hrText = computed(() => SENSOR_TEXT[this.hrState()]);
+  protected readonly hrText = computed(() =>
+    this.sensors.hrFromWatch() ? $localize`:Gerät|:Uhr` : SENSOR_TEXT[this.hrState()],
+  );
   protected readonly trainerText = computed(() => SENSOR_TEXT[this.trainer.state()]);
   protected readonly gpsText = computed(() => {
     const acc = this.gps.accuracy();
@@ -292,6 +294,7 @@ export class RadcomputerShell {
     this.audio.onBike.set(true);
     void this.rideBike.load();
     this.wind.setActive(true);
+    this.watch.attend(true);
     // Solange der Radcomputer offen ist, soll die Seite darunter nicht mitscrollen oder federn.
     const body = inject(DOCUMENT).body;
     body.classList.add('rc-active');
@@ -300,6 +303,7 @@ export class RadcomputerShell {
       window.removeEventListener('online', online);
       this.sensors.rest();
       this.wind.setActive(false);
+      this.watch.attend(false);
     });
   }
 

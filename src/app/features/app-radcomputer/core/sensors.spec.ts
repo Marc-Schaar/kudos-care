@@ -213,4 +213,39 @@ describe('Sensoren', () => {
       JSON.parse(localStorage.getItem(KNOWN) ?? '').pwr.map((s: SensorDevice) => s.id),
     ).toEqual(['s', 'v']);
   });
+
+  describe('Puls von der Uhr', () => {
+    const strap = (bpm: number) => new DataView(new Uint8Array([0, bpm]).buffer);
+
+    it('zählt, solange kein Gurt misst', async () => {
+      const sensors = TestBed.inject(Sensors);
+      const state = sensors.state('hr');
+      expect(state()).toBe('off');
+      sensors.feedWatch(138, Date.now());
+      expect([sensors.hr(), sensors.hrFromWatch(), state()]).toEqual([138, true, 'on']);
+
+      sensors.handleHeartRate(strap(141));
+      expect([sensors.hr(), sensors.hrFromWatch()]).toEqual([141, false]);
+      // Der Gurt fällt aus, die Uhr übernimmt.
+      await wait(5000);
+      expect([sensors.hr(), sensors.hrFromWatch()]).toEqual([138, true]);
+    });
+
+    it('überbrückt ihre Abstände, zeigt aber nichts Altes', async () => {
+      const sensors = TestBed.inject(Sensors);
+      sensors.feedWatch(138, Date.now());
+      await wait(10_000);
+      expect(sensors.hr()).toBe(138);
+      await wait(6000);
+      expect(sensors.hr()).toBeNull();
+      expect(sensors.state('hr')()).toBe('off');
+    });
+
+    it('gilt auch, wenn die Uhr vorgeht, nicht länger als sonst', async () => {
+      const sensors = TestBed.inject(Sensors);
+      sensors.feedWatch(138, Date.now() + 10 * MINUTE);
+      await wait(16_000);
+      expect(sensors.hr()).toBeNull();
+    });
+  });
 });
