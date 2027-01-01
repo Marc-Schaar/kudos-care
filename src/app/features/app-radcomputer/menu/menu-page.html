@@ -76,6 +76,19 @@
         </span>
       </a>
     }
+    @if (!ride.indoor()) {
+      <a class="item" [class.set]="live.share()" [routerLink]="rc.live">
+        <span class="plate" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 21s-6.5-5.3-6.5-11a6.5 6.5 0 0 1 13 0c0 5.7-6.5 11-6.5 11zM12 10h.01" />
+          </svg>
+        </span>
+        <span class="text">
+          <span class="name" i18n>Standort teilen</span>
+          <span class="sub">{{ liveText() }}</span>
+        </span>
+      </a>
+    }
     <a class="item" [class.set]="player.workout()" [routerLink]="rc.training">
       <span class="plate" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M3 20h18M5 20v-5h4v5M10 20V7h4v13M15 20v-9h4v9" /></svg>

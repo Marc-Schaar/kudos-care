@@ -1,0 +1,84 @@
+<app-stage class="stage" [scene]="scene()">
+  <div class="bar">
+    <a class="wordmark" [routerLink]="nav.to.landing()">Kudos <span>Care</span></a>
+    @if (onRoad()) {
+      <span class="state" [class.fresh]="fresh()">
+        <span class="lamp" aria-hidden="true"></span>
+        @if (fresh()) {
+          <ng-container i18n>Live</ng-container>
+        } @else {
+          <ng-container i18n>Stand {{ asOf() }}</ng-container>
+        }
+      </span>
+    }
+  </div>
+
+  <div class="says">
+    @if (watch.missing()) {
+      <h1 class="g-stage-title" i18n>Hier fährt niemand mehr</h1>
+      <p class="g-lead" i18n>
+        Die Fahrt ist vorbei, oder der Link wurde zurückgezogen. Frag nach einem neuen.
+      </p>
+    } @else if (ride(); as r) {
+      <div aria-live="polite">
+        <h1 class="g-stage-title">{{ headline() }}</h1>
+        <p class="g-lead">{{ lead() }}</p>
+      </div>
+      @if (watch.failed()) {
+        <p class="offline" i18n>Du bist gerade offline. Die Karte zeigt den letzten Stand.</p>
+      }
+      @if (mood() === 'finished') {
+        <p class="gone">
+          @if (r.every_ride) {
+            <ng-container i18n
+              >Der Standort ist gelöscht. Bei der nächsten Fahrt geht es hier weiter.</ng-container
+            >
+          } @else {
+            <ng-container i18n>Der Standort ist gelöscht, der Link hat ausgedient.</ng-container>
+          }
+        </p>
+      }
+    } @else if (watch.failed()) {
+      <app-load-error title="Die Fahrt ließ sich nicht laden." i18n-title (retry)="watch.ask()" />
+    } @else {
+      <p class="g-lead" role="status" i18n>Die Fahrt wird gesucht …</p>
+    }
+  </div>
+
+  @if (onRoad() && figures(); as f) {
+    <app-road-line
+      class="road"
+      [bike]="ride()?.bike ?? null"
+      [done]="f.done"
+      [left]="f.left"
+      [at]="f.at"
+    />
+  } @else if (scene() === 'room') {
+    <div class="parked">
+      @if (!watch.missing()) {
+        <app-bike-art
+          class="bike"
+          [type]="ride()?.bike?.type ?? 'road'"
+          [brakes]="ride()?.bike?.brakes"
+          [grounded]="true"
+        />
+      }
+    </div>
+  }
+</app-stage>
+
+@if (onRoad() && ride(); as r) {
+  <app-live-map class="map" [ride]="r" [label]="headline()" />
+}
+
+@if (watch.missing() || mood() === 'finished') {
+  <section class="invite" aria-labelledby="live-invite">
+    <h2 class="invite-title" id="live-invite" i18n>
+      Auf deiner nächsten Fahrt sieht dich, wen du willst
+    </h2>
+    <p i18n>
+      Kudos Care macht aus deinem Handy einen Radcomputer, mit Karte, Anstiegen und diesem Link.
+    </p>
+    <a class="g-btn primary" [routerLink]="nav.to.register()" i18n>Kostenlos starten</a>
+  </section>
+}

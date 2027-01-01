@@ -15,6 +15,7 @@ import { SettingsStore } from '../core/settings-store';
 import { sunTimes } from '../core/sun';
 import { Ticker } from '../core/ticker';
 import { Wind } from '../core/wind';
+import { arrivalAt } from '../nav/arrival';
 import { RouteGuide } from '../nav/route-guide';
 import { WorkoutPlayer, describeTarget } from '../workout/workout-player';
 
@@ -131,7 +132,12 @@ export const FIELDS: readonly FieldDef[] = [
   },
 
   { key: 'altitude', label: $localize`Höhe`, quantity: 'height', group: 'altitude' },
-  { key: 'ascent', label: $localize`:Höhenmeter|Höhenmeter:Anstieg`, quantity: 'height', group: 'altitude' },
+  {
+    key: 'ascent',
+    label: $localize`:Höhenmeter|Höhenmeter:Anstieg`,
+    quantity: 'height',
+    group: 'altitude',
+  },
   { key: 'descent', label: $localize`Abstieg`, quantity: 'height', group: 'altitude' },
   {
     key: 'grade',
@@ -428,12 +434,8 @@ export class RideFields {
     const intensity = totals.np != null ? totals.np / ftp : null;
 
     const progress = this.guide.progress();
-    const avg =
-      stats.movingMs > 60_000 ? stats.distanceM / (stats.movingMs / 1000) : this.ride.speed();
-    const eta =
-      progress && avg != null && avg >= 1.5
-        ? clockTime(now + (progress.remainingM / avg) * 1000)
-        : DASH;
+    const arrival = arrivalAt(now, progress?.remainingM, stats, this.ride.speed());
+    const eta = arrival == null ? DASH : clockTime(arrival);
 
     const sun = this.sun();
     const sunsetMs = sun?.sunset.valueOf() ?? null;

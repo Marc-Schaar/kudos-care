@@ -19,6 +19,8 @@ import { RideOutbox } from '../shared/services/ride-outbox/ride-outbox';
 import { DeviceNotices } from '../shared/services/device-notices/device-notices';
 import { CameraPan } from '../shared/services/camera-pan/camera-pan';
 
+const isVisit = (path: string): boolean => /^\/(pass|live)\//.test(path);
+
 @Component({
   selector: 'app-root',
   imports: [
@@ -43,7 +45,8 @@ export class App {
   protected readonly showFooter = computed(
     () => !isLandingRoute(this.path()) && !isFullscreenRoute(this.path()),
   );
-  protected readonly onPass = computed(() => this.path().startsWith('/pass/'));
+  /** Rad-Pass und geteilte Fahrt: hier liest jemand etwas Fremdes, oft ohne Konto. */
+  protected readonly visiting = computed(() => isVisit(this.path()));
   /** Vor der Werkstatt (`app-workshop`) steht die Fußzeile im Bild. */
   protected readonly atLogin = computed(() => /^\/app\/(login|strava-callback)/.test(this.path()));
   /** Die Kamera schwenkt: die Fußzeile kommt erst, wenn das Bild steht, und geht vorher. */
@@ -52,10 +55,11 @@ export class App {
 
   /**
    * Nach der E-Mail fragen? Nie über dem Radcomputer: dort steht jemand mit dem Rad vor der Tür und
-   * will los. Auch nicht über einem Rad-Pass: dort liest jemand etwas Fremdes. Hängt am Ziel, nicht an der fertigen Seite, sonst blitzt der Dialog beim Laden auf.
+   * will los. Auch nicht, wo jemand nur zu Besuch ist. Hängt am Ziel, nicht an der fertigen Seite,
+   * sonst blitzt der Dialog beim Laden auf.
    */
   protected readonly mayAskForEmail = computed(
-    () => !isFullscreenRoute(this.target()) && !this.target().startsWith('/pass/'),
+    () => !isFullscreenRoute(this.target()) && !isVisit(this.target()),
   );
 
   constructor() {

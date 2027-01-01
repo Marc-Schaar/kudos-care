@@ -14,13 +14,15 @@
   <router-outlet></router-outlet>
 
   <!-- Impressum und Datenschutz müssen von jeder Seite aus erreichbar sein, das Strava-Logo gehört
-       dorthin, wo Strava-Daten zu sehen sind: nicht unter den Rad-Pass, in dem keine stehen. Die Landing-Page bringt ihre Links selbst mit. -->
+       dorthin, wo Strava-Daten zu sehen sind: nicht unter Rad-Pass und geteilte
+       Fahrt, in denen keine stehen. Die Landing-Page bringt ihre Links selbst mit. -->
   @if (showFooter()) {
     <app-legal-links
       class="shell-footer"
+      role="contentinfo"
       [class.on-dark]="atLogin()"
       [class.is-away]="panning()"
-      [attribution]="!onPass()"
+      [attribution]="!visiting()"
     />
   }
 </div>

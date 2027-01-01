@@ -12,6 +12,7 @@ import { DemoDriver } from './core/demo-driver';
 import { fmtDistance, fmtTime } from './core/format';
 import { Gps } from './core/gps';
 import { Heading } from './core/heading';
+import { LiveShare } from './core/live-share';
 import { RC } from './core/paths';
 import { SensorState } from './core/models';
 import { RideRecorder } from './core/ride-recorder';
@@ -109,6 +110,8 @@ export class RadcomputerShell {
   private readonly ticker = inject(Ticker);
   private readonly router = inject(Router);
   private readonly demo = inject(DemoDriver);
+  // Im Rahmen erzeugt, damit die Zuschauer auch dann etwas sehen, wenn gerade die Karte offen ist.
+  protected readonly live = inject(LiveShare);
   // Im Rahmen erzeugt, damit ein Kartendownload weiterläuft, den ein Funkloch unterbrochen hat.
   private readonly mapPacks = inject(MapPacks);
   private readonly audio = inject(AudioFeedback);

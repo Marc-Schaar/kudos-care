@@ -1,0 +1,77 @@
+.lead {
+  font-size: var(--t-l);
+  line-height: 1.4;
+  max-width: 60ch;
+}
+
+.now {
+  display: grid;
+  gap: 6px;
+}
+.headline {
+  font-family: var(--digits);
+  font-size: 31px;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.send {
+  margin-top: 18px;
+}
+.link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+/* Der Link gehört ganz gezeigt: wo Kopieren nicht geht, hält man ihn gedrückt. */
+.url {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--t-m);
+  line-height: 1.35;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.ask {
+  margin-top: 20px;
+  display: grid;
+  gap: 12px;
+}
+.ask .btn {
+  margin-top: 8px;
+}
+.duration {
+  margin-top: 8px;
+}
+
+.rename {
+  margin-top: 20px;
+  display: grid;
+  gap: 10px;
+}
+.end {
+  margin-top: 24px;
+}
+
+.facts {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+  max-width: 60ch;
+}
+.facts dt {
+  font-family: var(--digits);
+  font-size: var(--d-l);
+  font-weight: 700;
+}
+.facts dd {
+  margin: 0 0 12px;
+  font-size: var(--t-m);
+  line-height: 1.45;
+  color: var(--muted);
+}

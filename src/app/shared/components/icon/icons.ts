@@ -21,6 +21,7 @@ export const ICONS = {
   'chevron-right': 'm9 18 6-6-6-6',
   'chevron-left': 'm15 18-6-6 6-6',
   plus: 'M5 12h14 M12 5v14',
+  minus: 'M5 12h14',
   'refresh-cw':
     'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16 M8 16H3v5',
   'trash-2':

@@ -48,6 +48,22 @@
         <span class="sense" [attr.data-state]="hrState()"></span>
         HF <small>{{ hrText() }}</small>
       </button>
+      <!-- Solange andere einen sehen, steht das immer hier, nicht nur im Menü. -->
+      @if (live.active()) {
+        <a
+          class="chip live"
+          [routerLink]="rc.live"
+          [class.offline]="live.offline()"
+          aria-label="Dein Standort wird geteilt"
+          i18n-aria-label
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 21s-6.5-5.3-6.5-11a6.5 6.5 0 0 1 13 0c0 5.7-6.5 11-6.5 11zm0-8.2a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z"
+            />
+          </svg>
+        </a>
+      }
       <button
         type="button"
         class="chip lock"

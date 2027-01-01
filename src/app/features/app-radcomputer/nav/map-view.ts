@@ -24,6 +24,7 @@ import {
   zoomForSpeed,
 } from './map-camera';
 import { BellButton } from '../ride/bell-button';
+import { arrivalAt } from './arrival';
 import { RouteGuide } from './route-guide';
 import { RC } from '../core/paths';
 import { WindBadge } from '../wind/wind-badge';
@@ -389,12 +390,9 @@ export class MapView {
   });
   /** Ankunftszeit aus dem bisherigen Schnitt, ersatzweise aus dem aktuellen Tempo. */
   protected readonly eta = computed(() => {
-    const p = this.guide.progress();
-    const stats = this.ride.stats();
-    const avg =
-      stats.movingMs > 60000 ? stats.distanceM / (stats.movingMs / 1000) : this.gps.speed();
-    if (!p || avg == null || avg < 1.5) return DASH;
-    return clockTime(this.ticker.now() + (p.remainingM / avg) * 1000);
+    const remaining = this.guide.progress()?.remainingM;
+    const at = arrivalAt(this.ticker.now(), remaining, this.ride.stats(), this.gps.speed());
+    return at == null ? DASH : clockTime(at);
   });
   protected readonly offDistance = computed(() => fmtDistance(this.guide.progress()?.offM ?? 0));
   protected readonly cueDistance = computed(() => {

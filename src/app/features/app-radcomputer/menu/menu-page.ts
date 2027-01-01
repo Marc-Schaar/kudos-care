@@ -6,6 +6,7 @@ import { Router, RouterLink } from '@angular/router';
 import { fmtDistance, fmtTime, num, shown } from '../core/format';
 import { RideOutbox } from '../../../shared/services/ride-outbox/ride-outbox';
 import { Gps } from '../core/gps';
+import { LiveShare } from '../core/live-share';
 import { AudioMode, RideDisplayState, Settings, SensorState } from '../core/models';
 import { RideRecorder } from '../core/ride-recorder';
 import { Sensors } from '../core/sensors';
@@ -63,6 +64,7 @@ export class MenuPage {
   private readonly router = inject(Router);
   protected readonly lock = inject(TouchLock);
   protected readonly outbox = inject(RideOutbox);
+  protected readonly live = inject(LiveShare);
 
   protected readonly pwrState = this.sensors.state('pwr');
   protected readonly hrState = this.sensors.state('hr');
@@ -87,6 +89,12 @@ export class MenuPage {
     return route
       ? `${route.name}, ${fmtDistance(route.lengthM)}`
       : $localize`GPX laden, Ziel suchen, Strava-Routen`;
+  });
+  protected readonly liveText = computed(() => {
+    if (!this.live.share()) return $localize`Ein Link für die, die auf dich warten`;
+    return this.live.active()
+      ? $localize`Wer den Link hat, sieht dich gerade`
+      : $localize`Ab dem Start, für alle mit dem Link`;
   });
   protected readonly workoutText = computed(() => {
     const workout = this.player.workout();

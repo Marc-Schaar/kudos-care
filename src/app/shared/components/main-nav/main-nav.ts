@@ -15,6 +15,7 @@ const PUBLIC_ROUTES = [
   '/impressum',
   '/datenschutz',
   '/pass/',
+  '/live/',
 ];
 
 /** Bereiche, die den ganzen Bildschirm brauchen und ihre eigene Bedienung mitbringen. */

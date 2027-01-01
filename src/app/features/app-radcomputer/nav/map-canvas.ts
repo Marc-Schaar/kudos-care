@@ -137,6 +137,11 @@ const TILE_SOURCES: Record<Exclude<MapStyle, 'kudos'>, TileSource> = {
 })
 export class MapCanvas {
   readonly route = input<NavRoute | null>(null);
+  /**
+   * Die gefahrene Spur, für alle, die zusehen: sie ist dann die kräftige Linie, und die geplante
+   * Strecke läuft gestrichelt voraus.
+   */
+  readonly trail = input<readonly (readonly [lat: number, lon: number])[] | null>(null);
   /** Bis zu diesem Routenpunkt ist die Strecke schon gefahren. */
   readonly passedIndex = input(0);
   readonly position = input<GpsFix | null>(null);
@@ -151,6 +156,10 @@ export class MapCanvas {
   readonly tileStyle = input<MapStyle>('cyclosm');
   readonly theme = input<Theme>('night');
   readonly label = input($localize`Karte`);
+  /** Rand um die Übersicht (px). */
+  readonly padding = input(32);
+  /** So viel verdecken Knöpfe am unteren Rand: die Übersicht rückt darüber (px). */
+  readonly foot = input(0);
 
   private readonly bikeTiles = inject(BikeTiles);
   /** Der Bilddienst antwortet nicht, die eigene Karte springt ein. */
@@ -192,6 +201,17 @@ export class MapCanvas {
     return out;
   });
 
+  private readonly projectedTrail = computed(() => {
+    const trail = this.trail();
+    if (!trail) return null;
+    const out = new Float64Array(trail.length * 2);
+    trail.forEach(([lat, lon], i) => {
+      out[2 * i] = mercX(lon);
+      out[2 * i + 1] = mercY(lat);
+    });
+    return out;
+  });
+
   private readonly windRuns = computed(() => {
     const route = this.route();
     const wind = this.wind();
@@ -199,16 +219,25 @@ export class MapCanvas {
   });
 
   private readonly bounds = computed<MercBounds | null>(() => {
-    const m = this.projected();
-    if (!m) return null;
     const b = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
-    for (let i = 0; i < m.length; i += 2) {
-      b.minX = Math.min(b.minX, m[i]);
-      b.maxX = Math.max(b.maxX, m[i]);
-      b.minY = Math.min(b.minY, m[i + 1]);
-      b.maxY = Math.max(b.maxY, m[i + 1]);
+    for (const m of [this.projected(), this.projectedTrail()]) {
+      for (let i = 0; m && i < m.length; i += 2) {
+        b.minX = Math.min(b.minX, m[i]);
+        b.maxX = Math.max(b.maxX, m[i]);
+        b.minY = Math.min(b.minY, m[i + 1]);
+        b.maxY = Math.max(b.maxY, m[i + 1]);
+      }
     }
-    return b;
+    return b.minX <= b.maxX ? b : null;
+  });
+
+  /** Route und Spur ganz im Bild, `null`, solange es keine gibt. */
+  readonly overview = computed<MapCamera | null>(() => {
+    const bounds = this.bounds();
+    const { w, h } = this.size();
+    if (!bounds || !w || !h) return null;
+    const free = Math.max(1, h - this.foot());
+    return { ...fitCamera(bounds, { w, h: free }, this.padding()), anchorY: free / 2 / h };
   });
 
   constructor() {
@@ -237,6 +266,9 @@ export class MapCanvas {
     effect(() => {
       // Alles lesen, was das Bild bestimmt: jede Änderung zeichnet neu.
       this.projected();
+      this.projectedTrail();
+      this.padding();
+      this.foot();
       this.windRuns();
       this.passedIndex();
       this.position();
@@ -332,7 +364,7 @@ export class MapCanvas {
 
     const route = this.route();
     const pos = this.position();
-    const cam = this.effectiveCamera({ w, h });
+    const cam = this.effectiveCamera();
     this.lastCamera = cam;
     if (!cam) return;
 
@@ -354,7 +386,7 @@ export class MapCanvas {
     const source = this.raster();
     if (this.showTiles() && !source) {
       drawBikeMap(tctx, { w, h }, dpr, cam, this.bikeTilesFor(cam, { w, h }), this.theme(), {
-        line: route && this.projected(),
+        line: route ? this.projected() : this.projectedTrail(),
         dot: pos && { x: mercX(pos.lon), y: mercY(pos.lat) },
       });
     } else if (this.showTiles() && source) {
@@ -386,18 +418,10 @@ export class MapCanvas {
 
     ctx.translate(ox, oy);
     ctx.rotate(rot);
-    const m = this.projected();
-    if (route && m) {
-      const lim = radius + 40;
-      const last = route.points.length - 1;
-      const passed = Math.min(this.passedIndex(), last);
-      const stroke = (
-        from: number,
-        to: number,
-        color: string,
-        width: number,
-        dash: number[],
-      ): void => {
+    const lim = radius + 40;
+    const strokeLine =
+      (m: Float64Array) =>
+      (from: number, to: number, color: string, width: number, dash: number[]): void => {
         ctx.beginPath();
         let pen = false;
         for (let i = from; i < to; i++) {
@@ -425,11 +449,22 @@ export class MapCanvas {
         ctx.lineCap = 'round';
         ctx.stroke();
       };
-      // Gefahrener Teil gestrichelt und blasser, der Rest kräftig mit Rand in Hintergrundfarbe.
-      stroke(0, passed, bg, 8, []);
-      stroke(0, passed, muted, 4, [2, 9]);
-      stroke(passed, last, bg, 10, []);
-      stroke(passed, last, fg, 5, []);
+    const m = this.projected();
+    const trail = this.projectedTrail();
+    if (route && m) {
+      const last = route.points.length - 1;
+      const passed = Math.min(this.passedIndex(), last);
+      const stroke = strokeLine(m);
+      if (trail) {
+        stroke(0, last, bg, 7, []);
+        stroke(0, last, fg, 3, [1, 8]);
+      } else {
+        // Gefahrener Teil gestrichelt und blasser, der Rest kräftig mit Rand in Hintergrundfarbe.
+        stroke(0, passed, bg, 8, []);
+        stroke(0, passed, muted, 4, [2, 9]);
+        stroke(passed, last, bg, 10, []);
+        stroke(passed, last, fg, 5, []);
+      }
       // Seitenwind bleibt in der Grundfarbe der Linie.
       for (const run of this.windRuns()) {
         const from = Math.max(run.from, passed);
@@ -438,7 +473,7 @@ export class MapCanvas {
       }
 
       ctx.setLineDash([]);
-      if (passed === 0) {
+      if (passed === 0 && !trail) {
         // Start als Ring: in der Übersicht sieht man, wo die Route beginnt.
         const x = m[0] * scale - cx;
         const y = m[1] * scale - cy;
@@ -468,6 +503,13 @@ export class MapCanvas {
       }
     }
 
+    if (trail) {
+      const stroke = strokeLine(trail);
+      stroke(0, trail.length / 2 - 1, bg, 10, []);
+      stroke(0, trail.length / 2 - 1, fg, 5, []);
+      ctx.setLineDash([]);
+    }
+
     if (pos) {
       // Standortpfeil in Kursrichtung, relativ zur Drehung der Karte: bei Fahrtrichtung
       // oben zeigt er also nach oben.
@@ -482,8 +524,19 @@ export class MapCanvas {
       ctx.lineTo(0, 6);
       ctx.lineTo(-12, 13);
       ctx.closePath();
-      ctx.fillStyle = fg;
+      ctx.lineJoin = 'round';
+      if (trail) {
+        // Zuschauer suchen ihn aus der Übersicht heraus: ein Schild statt nur einer Spitze.
+        ctx.strokeStyle = bg;
+        ctx.lineWidth = 11;
+        ctx.stroke();
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+      }
+      ctx.fillStyle = css.getPropertyValue('--here').trim() || fg;
       ctx.fill();
+      if (trail) return;
       ctx.strokeStyle = bg;
       ctx.lineWidth = 3;
       ctx.stroke();
@@ -491,11 +544,9 @@ export class MapCanvas {
   }
 
   /** Gesetzte Kamera, sonst die ganze Route, sonst der Standort. */
-  private effectiveCamera(view: Viewport): MapCamera | null {
-    const cam = this.camera();
+  private effectiveCamera(): MapCamera | null {
+    const cam = this.camera() ?? this.overview();
     if (cam) return cam;
-    const bounds = this.bounds();
-    if (bounds) return fitCamera(bounds, view);
     const pos = this.position();
     return pos
       ? { x: mercX(pos.lon), y: mercY(pos.lat), zoom: 16, bearing: 0, anchorY: 0.5 }

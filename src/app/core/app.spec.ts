@@ -31,4 +31,16 @@ describe('App', () => {
       (await open('/app/radcomputer/fahrt')).querySelector('app-email-prompt-dialog'),
     ).toBeNull();
   });
+
+  it('fragt auf einer geteilten Seite nichts und zeigt dort kein Strava-Logo', async () => {
+    for (const url of ['/live/abc', '/pass/abc']) {
+      const page = await open(url);
+      expect(page.querySelector('app-email-prompt-dialog')).toBeNull();
+      expect(page.querySelector('app-legal-links')!.innerHTML).not.toContain('strava');
+      TestBed.resetTestingModule();
+    }
+    expect((await open('/app/dashboard')).querySelector('app-legal-links')!.innerHTML).toContain(
+      'strava',
+    );
+  });
 });
