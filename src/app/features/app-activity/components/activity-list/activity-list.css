@@ -28,6 +28,10 @@
   margin-top: 1.75rem;
 }
 
+.bring {
+  align-self: flex-start;
+}
+
 .first {
   display: block;
   margin-top: 1.75rem;
@@ -47,8 +51,11 @@
   margin-top: 0.75rem;
 }
 
+/* Nach einem ganzen Archiv sind das hundert Monate: gezeichnet wird nur, was im Fenster steht. */
 .month {
   margin-top: 2rem;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 30rem;
 }
 
 /* Bleibt beim Scrollen oben stehen: bei langen Listen weiß man sonst nicht mehr, welcher Monat

@@ -1,6 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-import { Quantity, figure, markAt, measure, percent, unitOf } from './units';
+import { Quantity, figure, formatNumber, markAt, measure, percent, unitOf } from './units';
 
 /**
  * Metrischer Wert in der Einheit, die man eingestellt hat: `{{ km | measure: 'distance' }}` ergibt
@@ -18,6 +18,14 @@ export class MeasurePipe implements PipeTransform {
 export class FigurePipe implements PipeTransform {
   transform(value: number | null | undefined, quantity: Quantity, max = 0, min = 0): string {
     return value == null ? '' : figure(value, quantity, max, min);
+  }
+}
+
+/** Eine Anzahl, wie man sie hier schreibt: „1.234“ oder „1,234“. */
+@Pipe({ name: 'count' })
+export class CountPipe implements PipeTransform {
+  transform(value: number): string {
+    return formatNumber(value);
   }
 }
 

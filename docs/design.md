@@ -199,6 +199,8 @@ Aktionen sind `<button type="button">`, Wege sind `<a [routerLink]>`. Nie ein `d
 | `app-wear-legend` | – | erklärt das Lineal, einmal je Liste |
 | `app-ride-row` | `ride`, `bikes` | eine Fahrt, überall dieselbe. Mit `bikes` steht das Rad dabei, sobald es mehrere gibt; fehlt es, steht „ohne Rad“ in Gelb |
 | `app-ride-tally` | `activities`, `months` | Strichliste mit Summe |
+| `app-ride-years` | `rides` mit `start`, `km`, `here` | alle Jahre Woche für Woche als Lampen, matt = gefunden, hell = da. Nur vor der Bühne, und nur Bild: die Zahlen stehen daneben im Text |
+| `app-ride-drop` | `describedBy`, `(picked)` | Dateien antippen oder hineinziehen, eine oder viele. Was darauf steht, kommt als Inhalt |
 | `app-bike-header` | `onBike` | Kopf von Showroom und Werkstatt |
 | `app-garage-sheets` | – | alle Blätter zu Teilen und Baugruppen eines Rads |
 | `app-load-error` | `title`, `failure`, `busy`, `(retry)` | etwas ließ sich nicht laden; bei `failure="missing"` (404) ohne Knopf |

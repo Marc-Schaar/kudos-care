@@ -4,15 +4,27 @@ import { App as CapacitorApp } from '@capacitor/app';
 
 import { environment } from '../../../environments/environment';
 import { isNativeApp } from './native';
+import { isFileUrl, readOpenedFile } from './opened-file';
+
+/** `null`: da war eine Datei, aber sie ließ sich nicht lesen. */
+type OnFile = (file: File | null) => void;
 
 /**
  * Store-App: App Links (Strava-Rückleitung, Anmeldelinks aus Mails) landen als
  * `appUrlOpen` hier und werden auf dieselbe Route geleitet, die im Browser die Seite
- * öffnen würde. Welche Adressen die App übernimmt, steht im AndroidManifest.
+ * öffnen würde. Auf demselben Weg kommen Fahrten und Strecken, die jemand in einer anderen App mit
+ * Kudos Care öffnet. Was die App übernimmt, steht im AndroidManifest und in der Info.plist.
  */
-export function listenForAppLinks(router: Router, zone: NgZone): void {
+export function listenForAppLinks(router: Router, zone: NgZone, onFile: OnFile): void {
   if (!isNativeApp()) return;
   void CapacitorApp.addListener('appUrlOpen', ({ url }) => {
+    if (isFileUrl(url)) {
+      readOpenedFile(url).then(
+        (file) => zone.run(() => onFile(file)),
+        () => zone.run(() => onFile(null)),
+      );
+      return;
+    }
     const target = routeFor(url);
     if (target) zone.run(() => void router.navigateByUrl(target));
   });

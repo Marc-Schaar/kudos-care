@@ -1,17 +1,23 @@
 import { UnitPipe } from '../../../../shared/units/measure-pipe';
 import { toMetric } from '../../../../shared/units/units';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
+import { SKIP_ERROR_TOAST } from '../../../../core/interceptors/error-interceptor/error-interceptor';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { Stage } from '../../../../shared/components/stage/stage';
+import {
+  IncomingFiles,
+  isOneRide,
+} from '../../../../shared/services/incoming-files/incoming-files';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import {
   RideCreated,
   StravaService,
 } from '../../../../shared/services/strava-service/strava-service';
+import { RideDrop } from '../ride-drop/ride-drop';
 
 interface BikeChoice {
   id: number;
@@ -24,17 +30,20 @@ type Tab = 'file' | 'manual';
 /** Bis zu so vielen Rädern stehen alle als Platten da, darüber ein Auswahlfeld. */
 const MAX_BIKE_PLATES = 4;
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
+/** Was schiefging, steht über dem Knopf, nicht noch einmal als Hinweis am Rand. */
+const OWN_MESSAGE = new HttpContext().set(SKIP_ERROR_TOAST, true);
 
 /**
  * Eine Fahrt ohne Strava: als GPX/FIT/TCX-Datei vom Gerät oder von Hand.
  *
  * Das Rad steht sichtbar zur Wahl statt hinter einem Dropdown, weil es entscheidet, welche
  * Teile die Kilometer bekommen. Die `external_id` entsteht einmal je Seite: schickt jemand
- * dieselbe Fahrt doppelt ab, legt das Backend keine zweite an.
+ * dieselbe Fahrt doppelt ab, legt das Backend keine zweite an. Ein Archiv oder mehrere Dateien
+ * gehen weiter an „Alte Fahrten mitbringen“.
  */
 @Component({
   selector: 'app-add-ride',
-  imports: [FormsModule, Icon, RouterLink, Stage, UnitPipe],
+  imports: [FormsModule, Icon, RideDrop, RouterLink, Stage, UnitPipe],
   templateUrl: './add-ride.html',
   styleUrl: './add-ride.css',
 })
@@ -42,6 +51,7 @@ export class AddRide implements OnInit {
   readonly nav = inject(NavigationService);
   private readonly http = inject(HttpClient);
   private readonly kudos = inject(StravaService);
+  private readonly incoming = inject(IncomingFiles);
 
   readonly user = this.kudos.user;
   readonly tab = signal<Tab>('file');
@@ -51,6 +61,8 @@ export class AddRide implements OnInit {
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
   readonly duplicateId = signal<number | null>(null);
+  /** Die Datei ist laut eigener Angabe keine Radfahrt. Wer es besser weiß, speichert trotzdem. */
+  readonly otherSport = signal(false);
   readonly file = signal<File | null>(null);
   readonly uploadToStrava = signal(false);
 
@@ -68,6 +80,12 @@ export class AddRide implements OnInit {
   private readonly externalId = crypto.randomUUID();
   private readonly zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
+  constructor() {
+    effect(() => {
+      if (this.incoming.rides().length) untracked(() => this.pick(this.incoming.takeRides()));
+    });
+  }
+
   ngOnInit() {
     this.uploadToStrava.set(
       !!this.user()?.strava_connected && !!this.user()?.auto_upload_to_strava,
@@ -84,21 +102,36 @@ export class AddRide implements OnInit {
 
   setTab(tab: Tab) {
     this.tab.set(tab);
-    this.error.set(null);
-    this.duplicateId.set(null);
+    this.clearProblem();
   }
 
-  pickFile(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0] ?? null;
-    this.error.set(null);
-    this.duplicateId.set(null);
-    if (file && file.size > MAX_FILE_BYTES) {
-      this.error.set('Die Datei ist größer als 25 MB.');
+  pick(files: File[]) {
+    if (!isOneRide(files)) {
+      void this.incoming.offer(files);
+      return;
+    }
+    const [file] = files;
+    this.setTab('file');
+    if (file.size > MAX_FILE_BYTES) {
+      this.error.set($localize`Die Datei ist größer als 25 MB.`);
       this.file.set(null);
       return;
     }
     this.file.set(file);
+  }
+
+  private clearProblem() {
+    this.error.set(null);
+    this.duplicateId.set(null);
+    this.otherSport.set(false);
+  }
+
+  /** Eine GPX-Datei kann auch eine geplante Strecke sein. Die gehört in den Radcomputer. */
+  readonly maybeRoute = computed(() => /\.gpx$/i.test(this.file()?.name ?? ''));
+
+  openAsRoute() {
+    const file = this.file();
+    if (file) this.incoming.offerRoute(file);
   }
 
   pickBike(event: Event) {
@@ -108,16 +141,21 @@ export class AddRide implements OnInit {
 
   save() {
     if (this.busy()) return;
-    this.error.set(null);
-    this.duplicateId.set(null);
+    this.clearProblem();
     if (this.tab() === 'file') this.saveFile();
     else this.saveManual();
   }
 
-  private saveFile() {
+  saveAnyway() {
+    if (this.busy()) return;
+    this.clearProblem();
+    this.saveFile(true);
+  }
+
+  private saveFile(anySport = false) {
     const file = this.file();
     if (!file) {
-      this.error.set('Bitte eine GPX-, FIT- oder TCX-Datei wählen.');
+      this.error.set($localize`Bitte eine GPX-, FIT- oder TCX-Datei wählen.`);
       return;
     }
     const form = new FormData();
@@ -126,10 +164,11 @@ export class AddRide implements OnInit {
     form.append('external_id', this.externalId);
     form.append('timezone', this.zone);
     form.append('upload_to_strava', String(this.uploadToStrava()));
+    if (anySport) form.append('any_sport', 'true');
     if (this.name.trim()) form.append('name', this.name.trim());
     if (this.bikeId() != null) form.append('bike', String(this.bikeId()));
     this.busy.set(true);
-    this.kudos.importRide(form).subscribe({
+    this.kudos.importRide(form, OWN_MESSAGE).subscribe({
       next: (res) => this.done(res),
       error: (err) => this.failed(err),
     });
@@ -138,21 +177,24 @@ export class AddRide implements OnInit {
   private saveManual() {
     const seconds = parseDuration(this.duration);
     if (!this.date || !this.time || !this.distance || seconds == null) {
-      this.error.set('Bitte Datum, Startzeit, Strecke und Dauer (z. B. 0:45) angeben.');
+      this.error.set($localize`Bitte Datum, Startzeit, Strecke und Dauer (z. B. 0:45) angeben.`);
       return;
     }
     this.busy.set(true);
     this.kudos
-      .addManualRide({
-        name: this.name.trim(),
-        start_date: `${this.date}T${this.time}`,
-        elapsed_time: seconds,
-        distance_km: toMetric(this.distance, 'distance'),
-        bike: this.bikeId(),
-        external_id: this.externalId,
-        timezone: this.zone,
-        upload_to_strava: this.uploadToStrava(),
-      })
+      .addManualRide(
+        {
+          name: this.name.trim(),
+          start_date: `${this.date}T${this.time}`,
+          elapsed_time: seconds,
+          distance_km: toMetric(this.distance, 'distance'),
+          bike: this.bikeId(),
+          external_id: this.externalId,
+          timezone: this.zone,
+          upload_to_strava: this.uploadToStrava(),
+        },
+        OWN_MESSAGE,
+      )
       .subscribe({
         next: (res) => this.done(res),
         error: (err) => this.failed(err),
@@ -169,9 +211,12 @@ export class AddRide implements OnInit {
     const body = err.error as { error?: string; code?: string; ride_id?: number } | null;
     if (body?.code === 'duplicate_ride' && body.ride_id) {
       this.duplicateId.set(body.ride_id);
-      this.error.set('Diese Fahrt ist schon da, etwa weil dein Gerät sie zu Strava geschickt hat.');
+      this.error.set(
+        $localize`Diese Fahrt ist schon da, etwa weil dein Gerät sie zu Strava geschickt hat.`,
+      );
       return;
     }
+    this.otherSport.set(body?.code === 'not_cycling');
     this.error.set(body?.error ?? $localize`Die Fahrt konnte nicht gespeichert werden.`);
   }
 }

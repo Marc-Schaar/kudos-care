@@ -1,0 +1,139 @@
+.bring {
+  max-width: 44rem;
+}
+
+.stage {
+  --ground: 1.5rem;
+  padding-bottom: 2.5rem;
+}
+
+.g-lead {
+  margin-top: 0.75rem;
+}
+
+.g-stage-title:focus-visible {
+  outline-offset: 6px;
+}
+
+.years {
+  margin-top: 1.5rem;
+}
+
+.first {
+  margin-top: 1.75rem;
+}
+
+.first > .g-hint {
+  margin-top: 0.6rem;
+}
+
+.drop-title {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ── So kommst du an dein Archiv ── */
+.how {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.25rem 0 1.25rem 1.4rem;
+  line-height: 1.5;
+  list-style: decimal;
+}
+
+.how.plain {
+  padding-left: 1.1rem;
+  list-style: disc;
+}
+
+.how a {
+  overflow-wrap: anywhere;
+}
+
+.g-more summary {
+  min-height: 3rem;
+  font-size: var(--t-md);
+}
+
+.g-more.last {
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── Auf welches Rad ── */
+.gears {
+  display: grid;
+  gap: 1.25rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gear {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.gear-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.75rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.go {
+  width: 100%;
+  margin-top: 1.5rem;
+}
+
+.error {
+  margin: 0.9rem 0 0;
+  font-size: var(--t-sm);
+  color: var(--critical);
+}
+
+.left {
+  display: grid;
+  gap: 0.35rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.start {
+  justify-content: flex-start;
+}
+
+.first .start {
+  margin-top: 1.25rem;
+}
+
+.refused {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wrap {
+  white-space: normal;
+}
+
+@media (min-width: 640px) {
+  .gear {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .gear-name {
+    flex-direction: column;
+  }
+
+  .new {
+    grid-column: 1 / -1;
+  }
+
+  .go {
+    width: auto;
+  }
+}

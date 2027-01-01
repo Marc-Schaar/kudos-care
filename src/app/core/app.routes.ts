@@ -97,6 +97,15 @@ export const routes: Routes = [
           import('../features/app-activity/components/add-ride/add-ride').then((m) => m.AddRide),
       },
       {
+        path: 'activities/mitbringen',
+        title: $localize`Alte Fahrten mitbringen`,
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('../features/app-activity/components/bring-rides/bring-rides').then(
+            (m) => m.BringRides,
+          ),
+      },
+      {
         path: 'pro',
         title: $localize`Kudos Pro`,
         canActivate: [authGuard],
