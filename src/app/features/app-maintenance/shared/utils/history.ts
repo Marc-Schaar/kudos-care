@@ -24,24 +24,25 @@ export interface HistoryEntry extends HistoryEvent {
 }
 
 /** In jeder Sprache: die Namen stehen so im Konto, wie sie einmal angelegt wurden. */
-const SIDE = /\s+(vorne|hinten|front|rear|anteriore|posteriore)$/i;
+const SIDE = /\s+(vorne|hinten|front|rear|anteriore|posteriore)$|^(front|rear)\s+/i;
+
+const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /**
  * "Alu vorne" + "Alu hinten" heißen zusammen "Alu". Ist nur eine Seite dabei, bleibt sie stehen:
  * dann wurde auch nur dieses eine Laufrad gewechselt.
  */
-function setNames(events: HistoryEvent[]): string[] {
-  const titles = [...new Set(events.map((event) => event.title))];
-  const base = (title: string) => title.replace(SIDE, '');
-  return [
-    ...new Set(
-      titles.map((title) =>
-        titles.some((other) => other !== title && base(other) === base(title))
-          ? base(title)
-          : title,
-      ),
-    ),
-  ];
+function wheelSets(events: HistoryEvent[]): HistoryEvent[] {
+  // „Front wheel“ + „Rear wheel“ heißen zusammen „Wheel“, im Satz steht das Wort vorn.
+  const base = (title: string) => capitalized(title.replace(SIDE, ''));
+  const sets = new Map<string, HistoryEvent>();
+  for (const event of events) {
+    const name = base(event.title);
+    const pair = events.some((other) => other.title !== event.title && base(other.title) === name);
+    const title = pair ? name : event.title;
+    if (!sets.has(title)) sets.set(title, { ...event, title });
+  }
+  return [...sets.values()];
 }
 
 /**
@@ -66,16 +67,11 @@ export function collapseSwitches(events: HistoryEvent[]): HistoryEntry[] {
     const day = byDay.get(event.date)!;
     const mounted = day.filter((entry) => entry.kind === 'mounted');
     const parked = day.filter((entry) => entry.kind === 'parked');
-    const [on, off] = [setNames(mounted), setNames(parked)];
-    if (on.length === 1 && off.length === 1 && on[0] !== off[0]) {
-      return [{ ...mounted[0], title: on[0], replaced: off[0] }];
+    const [on, off] = [wheelSets(mounted), wheelSets(parked)];
+    if (on.length === 1 && off.length === 1 && on[0].title !== off[0].title) {
+      return [{ ...on[0], replaced: off[0].title }];
     }
-    const entries = (names: string[], source: HistoryEvent[]) =>
-      names.map((title) => ({
-        ...source.find((entry) => entry.title.startsWith(title))!,
-        title,
-      }));
-    return [...entries(off, parked), ...entries(on, mounted)];
+    return [...off, ...on];
   });
 }
 

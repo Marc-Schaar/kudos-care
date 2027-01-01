@@ -423,15 +423,19 @@ export function sortByUrgency(items: DueItem[], kmPerDay: number): DueItem[] {
 
 // ── Kettenpflege ─────────────────────────────────────────────────────────────
 
+const CHAIN = /kette|chain|catena/i;
+const WAX = /wachs|wax|cera/i;
+const OIL = /öl|schmier|\b(oil|lube)|lubrific|olio/i;
+
 /**
  * Womit eine Pflege die Kette schmiert, null wenn sie es nicht tut. Am Namen erkannt wie im
- * Backend (`views.py::_interval_kind_for_template`), der Katalog hat dafür kein Feld.
+ * Backend (`views.py::_interval_kind_for_template`), der Katalog hat dafür kein Feld. Der Name
+ * kommt in der Sprache der Oberfläche an, ein selbst getippter in irgendeiner.
  */
 export function chainLube(name: string): 'wax' | 'oil' | null {
-  const text = name.toLowerCase();
-  if (!text.includes('kette')) return null;
-  if (text.includes('wachs')) return 'wax';
-  return text.includes('öl') || text.includes('schmier') ? 'oil' : null;
+  if (!CHAIN.test(name)) return null;
+  if (WAX.test(name)) return 'wax';
+  return OIL.test(name) ? 'oil' : null;
 }
 
 /**

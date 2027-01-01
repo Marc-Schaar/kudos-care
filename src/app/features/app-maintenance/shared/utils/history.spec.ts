@@ -97,6 +97,17 @@ describe('collapseSwitches', () => {
     ).toEqual(['Alu → Carbon gewechselt']);
   });
 
+  it('fasst Laufräder auch zusammen, wenn die Seite vorn steht oder italienisch ist', () => {
+    for (const [front, rear, both] of [
+      ['Front wheel', 'Rear wheel', 'Wheel'],
+      ['Ruota anteriore', 'Ruota posteriore', 'Ruota'],
+    ]) {
+      expect(lines([wheel('mounted', front), wheel('mounted', rear)])).toEqual([
+        `${both} aufgezogen`,
+      ]);
+    }
+  });
+
   it('nennt die Seite, wenn nur ein Laufrad gewechselt wurde', () => {
     expect(lines([wheel('parked', 'Alu vorne'), wheel('mounted', 'Carbon vorne')])).toEqual([
       'Alu vorne → Carbon vorne gewechselt',
