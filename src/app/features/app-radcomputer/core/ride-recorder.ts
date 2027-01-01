@@ -188,6 +188,7 @@ export class RideRecorder {
   private applyIndoor(on: boolean): void {
     this.indoor.set(on);
     this.gps.setBlocked(on);
+    if (on) void this.trainer.resume();
   }
 
   /** Läuft nach jedem Sekundentakt der Aufzeichnung. `counting` ist falsch, solange pausiert ist. */

@@ -25,6 +25,7 @@ import { Toasts } from './core/toasts';
 import { TouchLock } from './core/touch-lock';
 import { Trainer } from './core/trainer';
 import { Wind } from './core/wind';
+import { MapPacks } from './nav/bike-map/map-packs';
 import { ClimbGuide } from './nav/climb-guide';
 import { CueSign } from './nav/cue-sign';
 import { CueKind } from './nav/nav-models';
@@ -81,6 +82,7 @@ interface NavStrip {
     '(gesturechange)': '$event.preventDefault()',
     '(dblclick)': '$event.preventDefault()',
     '(contextmenu)': 'onContextMenu($event)',
+    '(document:visibilitychange)': 'onVisibility()',
   },
 })
 export class RadcomputerShell {
@@ -107,6 +109,8 @@ export class RadcomputerShell {
   private readonly ticker = inject(Ticker);
   private readonly router = inject(Router);
   private readonly demo = inject(DemoDriver);
+  // Im Rahmen erzeugt, damit ein Kartendownload weiterläuft, den ein Funkloch unterbrochen hat.
+  private readonly mapPacks = inject(MapPacks);
   private readonly audio = inject(AudioFeedback);
   private readonly wind = inject(Wind);
   // Im Rahmen erzeugt, damit die Live-Rechnung läuft, solange der Radcomputer offen ist.
@@ -269,6 +273,7 @@ export class RadcomputerShell {
 
   constructor() {
     this.demo.start();
+    this.sensors.resume();
     this.strava.check();
     // Wieder Empfang: dann klärt sich, ob jemand angemeldet ist, und das Wetter kommt nach.
     const online = (): void => this.strava.check();
@@ -290,6 +295,7 @@ export class RadcomputerShell {
     inject(DestroyRef).onDestroy(() => {
       body.classList.remove('rc-active');
       window.removeEventListener('online', online);
+      this.sensors.rest();
       this.wind.setActive(false);
     });
   }
@@ -304,8 +310,15 @@ export class RadcomputerShell {
    * für den Kompass zu holen: Er dreht die Karte im Stand.
    */
   protected onMain(): void {
+    this.sensors.resume();
     if (this.settings.value().headingUp && !this.ride.indoor()) this.heading.enable();
     this.ride.toggle();
+  }
+
+  /** Sensoren suchen kostet Akku: nur, solange jemand hinsieht oder eine Fahrt läuft. */
+  protected onVisibility(): void {
+    if (!document.hidden) this.sensors.resume();
+    else if (this.ride.status() === 'idle') this.sensors.rest();
   }
 
   /** Vor dem Fuß gibt es die Anstiegsseite noch nicht, dann führt der Streifen zur Karte. */

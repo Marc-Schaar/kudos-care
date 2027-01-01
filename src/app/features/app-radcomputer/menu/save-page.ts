@@ -28,6 +28,7 @@ import { store } from '../core/storage';
 import { KudosBike, RideSportType, Strava } from '../core/strava';
 import { Toasts } from '../core/toasts';
 import { KeptRides } from './kept-rides';
+import { RideResult } from './ride-result';
 import { SaveAccount } from './save-account';
 import { SubHeader } from './sub-header';
 
@@ -112,7 +113,7 @@ interface DoneSummary {
  */
 @Component({
   selector: 'rc-save-page',
-  imports: [SubHeader, RouterLink, NgTemplateOutlet, KeptRides, SaveAccount, UnitPipe],
+  imports: [SubHeader, RouterLink, NgTemplateOutlet, KeptRides, RideResult, SaveAccount, UnitPipe],
   templateUrl: './save-page.html',
   styleUrl: './save-page.css',
 })

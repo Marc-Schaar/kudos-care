@@ -1,10 +1,10 @@
 import { Injectable, Signal, computed, inject, signal } from '@angular/core';
 
-import { BleClient } from '@capacitor-community/bluetooth-le';
-
-import { isNativeApp } from '../../../core/native/native';
+import { isCancelled } from './ble-link';
 import { CrankData, cadenceFrom, parseHeartRate, parsePower, uuid16 } from './ble-parsers';
 import { SensorState } from './models';
+import { SENSOR_LINK, SensorDevice } from './sensor-link';
+import { store } from './storage';
 import { Ticker } from './ticker';
 import { Toasts } from './toasts';
 import { TrainerReading } from './trainer-protocols';
@@ -40,27 +40,42 @@ const PEDALLING_W = 30;
 /** So viele Sekunden ohne Tritt gelten erst als Aufhören: einzelne Aussetzer nicht. */
 const STILL_TICKS = 2;
 
+const SENSOR_KEYS: SensorKey[] = ['pwr', 'hr'];
+
+const KNOWN_KEY = 'radcomputer.sensors.v1';
+/** Genug für jedes Rad im Keller, und die Runde bleibt kurz. */
+const MAX_KNOWN = 4;
+type KnownSensors = Partial<Record<SensorKey, { id: string; name: string }[]>>;
+
+/** Erst oft, weil man gerade losfährt, dann seltener, um den Akku zu schonen. */
+const EAGER_FOR_MS = 2 * 60_000;
+const EAGER_PAUSE_MS = 2000;
+const CALM_PAUSE_MS = 15_000;
+/** Länger dauert keine Pause, nach der man noch mit demselben Sensor weiterfährt. */
+const SEARCH_FOR_MS = 60 * 60_000;
+/** Ein zweiter Tipp in dieser Zeit meint: einen anderen Sensor. */
+const ANOTHER_WITHIN_MS = 6000;
+
+const pause = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
 interface Sample {
   value: number;
   at: number;
 }
 
 /**
- * Powermeter und Pulsgurt: im Browser über Web Bluetooth (auf dem iPhone nur im
- * Bluefy-Browser), in der Store-App über das native Bluetooth-Plugin (`connectNative`).
+ * Powermeter und Pulsgurt. Einmal gewählt, verbinden sie sich beim nächsten Mal von selbst, sobald
+ * sie aufwachen (`resume`). Wie man mit ihnen redet, steht in `sensor-link.ts`: im Browser über Web
+ * Bluetooth (auf dem iPhone nur in Bluefy), in der Store-App über das native Plugin.
  */
 @Injectable({ providedIn: 'root' })
 export class Sensors {
   private readonly ticker = inject(Ticker);
   private readonly toasts = inject(Toasts);
 
-  readonly supported = isNativeApp() || (typeof navigator !== 'undefined' && !!navigator.bluetooth);
-  /** Store-App: verbundene Geräte-Ids des nativen Plugins. */
-  private readonly nativeDevices: Record<SensorKey, { id: string; name: string } | null> = {
-    pwr: null,
-    hr: null,
-  };
-  private bleReady?: Promise<void>;
+  private readonly link = inject(SENSOR_LINK);
+
+  readonly supported = this.link.supported;
   /** Im Demo-Modus kommen die Werte aus der Simulation. */
   simulated = false;
 
@@ -68,8 +83,13 @@ export class Sensors {
     pwr: signal<SensorState>('off'),
     hr: signal<SensorState>('off'),
   };
-  private readonly devices: Record<SensorKey, BluetoothDevice | null> = { pwr: null, hr: null };
-  private readonly retries: Record<SensorKey, number> = { pwr: 0, hr: 0 };
+  private readonly devices: Record<SensorKey, SensorDevice | null> = { pwr: null, hr: null };
+  /** Zählt Suchen und Verbindungen: eine alte erkennt daran, dass sie nicht mehr gefragt ist. */
+  private readonly turns: Record<SensorKey, number> = { pwr: 0, hr: 0 };
+  private readonly toldAt: Record<SensorKey, number> = { pwr: 0, hr: 0 };
+  private readonly picking = new Set<SensorKey>();
+  /** Was in dieser Sitzung verbunden war, findet auch ein Browser ohne `recall` wieder. */
+  private readonly met = new Map<string, SensorDevice>();
 
   private readonly powerSample = signal<Sample | null>(null);
   private readonly hrSample = signal<Sample | null>(null);
@@ -166,6 +186,25 @@ export class Sensors {
     this.hrSample.set({ value: parseHeartRate(dv), at: Date.now() });
   }
 
+  /**
+   * Sucht die Sensoren, die schon einmal verbunden waren, bis sie aufwachen. Der Rahmen ruft das beim
+   * Öffnen, bei der Rückkehr in die App und beim Start auf; was schon läuft, läuft weiter.
+   */
+  resume(): void {
+    if (this.simulated || !this.supported) return;
+    for (const key of SENSOR_KEYS) {
+      if (this.stateSignals[key]() === 'off') void this.recall(key);
+    }
+  }
+
+  /** Niemand sieht mehr hin: nicht weiter suchen. Was verbunden ist, bleibt es. */
+  rest(): void {
+    for (const key of SENSOR_KEYS) {
+      if (this.stateSignals[key]() === 'busy' && !this.picking.has(key)) this.stop(key);
+    }
+  }
+
+  /** Antippen: verbinden. Während der Suche öffnet es die Auswahl, falls es ein anderer sein soll. */
   async connect(key: SensorKey): Promise<void> {
     const def = SENSOR_DEFS[key];
     const state = this.stateSignals[key];
@@ -173,140 +212,130 @@ export class Sensors {
       this.toasts.show($localize`Demo-Modus: Sensoren sind simuliert.`);
       return;
     }
-    if (state() === 'on') {
-      const name = this.devices[key]?.name || this.nativeDevices[key]?.name;
-      this.toasts.show(
-        $localize`${def.name}:name: verbunden: ${name || $localize`ohne Namen`}:name2:`,
-      );
-      return;
-    }
-    if (state() === 'busy') return;
-    if (isNativeApp()) {
-      await this.connectNative(key);
-      return;
-    }
-    if (!navigator.bluetooth) {
+    if (this.picking.has(key)) return;
+    if (!this.supported) {
       this.toasts.show(
         $localize`Dieser Browser kann kein Web Bluetooth. Auf dem iPhone die Seite in Bluefy öffnen.`,
       );
       return;
     }
-    try {
-      state.set('busy');
-      const device = await navigator.bluetooth.requestDevice({
-        filters: [{ services: [def.service] }],
-      });
-      this.devices[key] = device;
-      this.retries[key] = 0;
-      device.addEventListener('gattserverdisconnected', () => this.onLost(key, device));
-      await this.open(key, device);
+    if (state() === 'on' && Date.now() - this.toldAt[key] > ANOTHER_WITHIN_MS) {
+      this.toldAt[key] = Date.now();
       this.toasts.show(
-        $localize`${def.name}:name: verbunden: ${device.name || $localize`ohne Namen`}:name2:`,
+        $localize`${def.name}:name: verbunden: ${this.nameOf(key)}:name2:. Für einen anderen nochmal antippen.`,
       );
+      return;
+    }
+    this.picking.add(key);
+    let turn = -1;
+    try {
+      const device = await this.link.pick(def);
+      const before = this.devices[key];
+      turn = this.stop(key);
+      if (before && before.id !== device.id) await before.close().catch(() => undefined);
+      this.devices[key] = device;
+      state.set('busy');
+      await this.open(key, device, turn);
+      this.toasts.show($localize`${def.name}:name: verbunden: ${this.nameOf(key)}:name2:`);
     } catch (err) {
-      state.set('off');
-      // NotFoundError: Auswahl abgebrochen. Das ist kein Fehler.
-      if (!(err instanceof Error) || err.name !== 'NotFoundError') {
+      if (this.turns[key] === turn) this.stop(key);
+      // Auswahl abgebrochen: das ist kein Fehler, und eine Suche läuft weiter.
+      if (!isCancelled(err)) {
         this.toasts.show(
           $localize`${def.name}:name: nicht verbunden: ${err instanceof Error ? err.message : $localize`unbekannter Fehler`}:message:`,
         );
       }
+    } finally {
+      this.picking.delete(key);
     }
   }
 
-  private async open(key: SensorKey, device: BluetoothDevice): Promise<void> {
-    const def = SENSOR_DEFS[key];
-    const server = await device.gatt!.connect();
-    const service = await server.getPrimaryService(def.service);
-    const characteristic = await service.getCharacteristic(def.characteristic);
-    characteristic.addEventListener('characteristicvaluechanged', () => {
-      const value = characteristic.value;
-      if (!value) return;
-      if (key === 'pwr') this.handlePower(value);
-      else this.handleHeartRate(value);
-    });
-    await characteristic.startNotifications();
-    this.retries[key] = 0;
-    this.stateSignals[key].set('on');
+  private nameOf(key: SensorKey): string {
+    return this.devices[key]?.name || $localize`ohne Namen`;
   }
 
-  // ── Store-App: natives Bluetooth ────────────────────────────────────────────
+  /** Beendet Suche und Verbindung auf dem Papier; was davon noch ankommt, gilt nicht mehr. */
+  private stop(key: SensorKey): number {
+    this.devices[key] = null;
+    this.stateSignals[key].set('off');
+    return (this.turns[key] += 1);
+  }
 
-  private async connectNative(key: SensorKey): Promise<void> {
-    const def = SENSOR_DEFS[key];
-    const state = this.stateSignals[key];
-    try {
-      state.set('busy');
-      this.bleReady ??= BleClient.initialize({ androidNeverForLocation: true });
-      await this.bleReady;
-      const device = await BleClient.requestDevice({ services: [def.service] });
-      this.nativeDevices[key] = { id: device.deviceId, name: device.name ?? '' };
-      this.retries[key] = 0;
-      await this.openNative(key, device.deviceId);
-      this.toasts.show(
-        $localize`${def.name}:name: verbunden: ${device.name || $localize`ohne Namen`}:name2:`,
-      );
-    } catch (err) {
-      state.set('off');
-      const message = err instanceof Error ? err.message : '';
-      // Auswahl abgebrochen ist kein Fehler.
-      if (!/cancel/i.test(message)) {
-        this.toasts.show(
-          $localize`${def.name}:name: nicht verbunden: ${message || $localize`unbekannter Fehler`}:message:`,
+  private async open(key: SensorKey, device: SensorDevice, turn: number): Promise<void> {
+    await device.open(
+      (value) => {
+        if (this.turns[key] === turn) this.listen(key, value);
+      },
+      () => this.onLost(key, device, turn),
+    );
+    if (this.turns[key] !== turn) {
+      // Inzwischen anders gewählt. Ist es derselbe Sensor, gehört die Verbindung der neuen Wahl.
+      if (this.devices[key]?.id !== device.id) await device.close().catch(() => undefined);
+      return;
+    }
+    this.devices[key] = device;
+    this.stateSignals[key].set('on');
+    this.remember(key, device);
+  }
+
+  private listen(key: SensorKey, value: DataView): void {
+    if (key === 'pwr') this.handlePower(value);
+    else this.handleHeartRate(value);
+  }
+
+  /** Eingeschlafen oder außer Reichweite, etwa beim Kaffee: genau diesen wieder suchen. */
+  private onLost(key: SensorKey, device: SensorDevice, turn: number): void {
+    // Auch ein gescheiterter Versuch meldet sich als Abriss, dann war nichts verbunden.
+    if (this.turns[key] !== turn || this.stateSignals[key]() !== 'on') return;
+    void this.search(key, [device]);
+  }
+
+  private async recall(key: SensorKey): Promise<void> {
+    const turn = this.stop(key);
+    const known = this.known()[key] ?? [];
+    const found = await Promise.all(
+      known.map(
+        ({ id, name }) =>
+          this.met.get(id) ?? this.link.recall(id, name, SENSOR_DEFS[key]).catch(() => null),
+      ),
+    );
+    const devices = found.filter((device) => device !== null);
+    if (this.turns[key] === turn && devices.length) await this.search(key, devices);
+  }
+
+  /** Reihum probieren: wer zwei Räder hat, fährt mit dem Sensor, der gerade wach ist. */
+  private async search(key: SensorKey, devices: SensorDevice[]): Promise<void> {
+    const turn = this.stop(key);
+    this.stateSignals[key].set('busy');
+    const began = Date.now();
+    while (this.turns[key] === turn) {
+      for (const device of devices) {
+        if (this.turns[key] !== turn) return;
+        const connected = await this.open(key, device, turn).then(
+          () => true,
+          () => false,
         );
+        if (connected) return;
       }
+      const elapsed = Date.now() - began;
+      if (elapsed > SEARCH_FOR_MS) {
+        if (this.turns[key] === turn) this.stop(key);
+        return;
+      }
+      await pause(elapsed < EAGER_FOR_MS ? EAGER_PAUSE_MS : CALM_PAUSE_MS);
     }
   }
 
-  private async openNative(key: SensorKey, deviceId: string): Promise<void> {
-    const def = SENSOR_DEFS[key];
-    await BleClient.connect(deviceId, () => this.onLostNative(key, deviceId));
-    await BleClient.startNotifications(deviceId, def.service, def.characteristic, (value) => {
-      if (key === 'pwr') this.handlePower(value);
-      else this.handleHeartRate(value);
-    });
-    this.retries[key] = 0;
-    this.stateSignals[key].set('on');
+  private known(): KnownSensors {
+    return store.get<KnownSensors>(KNOWN_KEY) ?? {};
   }
 
-  private onLostNative(key: SensorKey, deviceId: string): void {
-    if (this.nativeDevices[key]?.id !== deviceId) return;
-    const def = SENSOR_DEFS[key];
-    if (this.retries[key] >= 8) {
-      this.stateSignals[key].set('off');
-      this.toasts.show(
-        $localize`${def.name}:name: getrennt. Zum Verbinden ${def.short}:short: antippen.`,
-      );
-      return;
-    }
-    this.stateSignals[key].set('busy');
-    this.retries[key] += 1;
-    setTimeout(
-      () => {
-        this.openNative(key, deviceId).catch(() => this.onLostNative(key, deviceId));
-      },
-      Math.min(1000 * 2 ** this.retries[key], 15000),
-    );
-  }
-
-  private onLost(key: SensorKey, device: BluetoothDevice): void {
-    if (this.devices[key] !== device) return; // inzwischen ein anderes Gerät gewählt
-    const def = SENSOR_DEFS[key];
-    if (this.retries[key] >= 8) {
-      this.stateSignals[key].set('off');
-      this.toasts.show(
-        $localize`${def.name}:name: getrennt. Zum Verbinden ${def.short}:short: antippen.`,
-      );
-      return;
-    }
-    this.stateSignals[key].set('busy');
-    this.retries[key] += 1;
-    setTimeout(
-      () => {
-        this.open(key, device).catch(() => this.onLost(key, device));
-      },
-      Math.min(1000 * 2 ** this.retries[key], 15000),
-    );
+  private remember(key: SensorKey, device: SensorDevice): void {
+    const { id, name } = device;
+    this.met.set(id, device);
+    const known = this.known();
+    const others = (known[key] ?? []).filter((sensor) => sensor.id !== id);
+    store.set(KNOWN_KEY, { ...known, [key]: [{ id, name }, ...others].slice(0, MAX_KNOWN) });
   }
 
   private fresh(sample: Sample | null): number | null {

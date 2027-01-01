@@ -240,6 +240,31 @@ body.rc-active {
 .rc .section-title:first-child {
   margin-top: 0;
 }
+/* Zustand als Form und Farbe, dieselben Formen wie in der Werkstatt. In Ordnung bleibt ohne
+   Farbe: Grün heißt am Lenker Rückenwind. */
+.rc .mark {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  background: var(--fg);
+}
+.rc .mark[data-tone='ok'] {
+  border-radius: 50%;
+}
+.rc .mark[data-tone='warn'] {
+  background: var(--hold);
+  clip-path: polygon(50% 4%, 100% 96%, 0 96%);
+}
+.rc .mark[data-tone='critical'] {
+  background: var(--warn);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.rc .mark[data-tone='unknown'] {
+  background: none;
+  border: 3px solid var(--muted);
+  border-radius: 50%;
+}
+
 .rc .hint {
   font-size: var(--t-m);
   line-height: 1.45;

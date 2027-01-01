@@ -843,9 +843,29 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   fehlt sie nach 500 ms, klingelt der erzeugte Klang, stumm bleibt die Klingel nie. Ein
   zweiter Tipp stoppt nur den Eiswagen. Gewählt wird unter Konto → Radcomputer, mit
   Vorschau; das Sprachpaket lädt dabei nicht mit (`AudioFeedback.onBike`, setzt die Shell).
-- **Kartenbild** (`nav/map-canvas.ts::TILE_SOURCES`): CyclOSM (Standard), OpenTopoMap, OSM.
-  Über der höchsten Stufe eines Dienstes werden dessen Kacheln vergrößert, bei Zoom mit
-  Nachkommastellen (Pinch) wird die Kachelstufe gerundet.
+- **Die eigene Karte** (`nav/bike-map/`, `mapStyle: 'kudos'`, Vorgabe) zeichnet Vektorkacheln von
+  OpenFreeMap selbst: `tile-decode.ts` holt aus dem OpenMapTiles-Schema nur, was ein Rad angeht
+  (`roadKey()`), `map-style.ts` hält Farben, Breiten und ab welcher Stufe etwas erscheint,
+  `draw-bike-map.ts` zeichnet. Namen stehen immer aufrecht und weichen Route und Standort aus
+  (`Foreground`). `BikeTiles` nimmt erst die Kachel vom Gerät, dann das Netz, zur Not eine gröbere.
+  Ohne Radwege oder Trinkbrunnen in OpenStreetMap steht dort auch nichts.
+- **Karten ohne Netz** (`nav/bike-map/map-packs.ts`): „Route starten“ nimmt die Kacheln entlang der
+  Strecke mit (`takeAlong()`, nicht bei Datensparmodus), die Umgebung lädt man in den Einstellungen.
+  Kacheln liegen in der IndexedDB `kudos-map`, mehrere Ausschnitte teilen sie sich. **Nur
+  OpenFreeMap erlaubt das Mitnehmen**, mit Grenzen (3.000 Kacheln, 50 MB, vier Anfragen zugleich,
+  vom Nutzer ausgelöst); die Bilddienste verbieten es, also nie deren Kacheln sichern.
+- **Bilddienste** (`nav/map-canvas.ts::TILE_SOURCES`): CyclOSM, OpenTopoMap, OSM. Antwortet einer
+  nicht, springt die eigene Karte ein; wem die gezeigte Karte zu verdanken ist, sagt
+  `MapCanvas.attribution()`. Über der höchsten Stufe eines Dienstes werden dessen Kacheln
+  vergrößert, bei Zoom mit Nachkommastellen (Pinch) wird die Kachelstufe gerundet.
+- **Sensoren verbinden sich von selbst** (`core/sensor-link.ts`): Leistungsmesser, Pulsgurt und Rolle
+  werden nach dem ersten Mal gemerkt (`radcomputer.sensors.v1`, `radcomputer.trainer.v1`) und beim
+  Öffnen gesucht. Vollständig geht das in der Store-App und in Browsern mit `getDevices()` und
+  `watchAdvertisements()`, sonst braucht es je Öffnen einen Tipp.
+- **Nach dem Speichern** (`menu/ride-result.ts`, Sätze in `core/after-ride.ts`, getestet): was die
+  Fahrt das am stärksten getroffene Teil gekostet hat und was jetzt ansteht, aus
+  `GET activities/<id>/after-ride/`. Das ist frei, die Aufschlüsselung je Teil auf der Fahrt-Seite
+  bleibt Pro. Die Formen `.mark[data-tone]` stehen dafür in `radcomputer.css`.
 - **Karte = Kamera** (`nav/map-camera.ts`, getestet): `rc-map` zeichnet, was `camera`
   (Mitte in Web-Mercator, Zoom, `bearing` = Kurs oben, `anchorY`) vorgibt; ohne Kamera die
   ganze Route (`fitCamera`). Gesten sitzen in `rc-map` selbst: ein Finger verschiebt, zwei

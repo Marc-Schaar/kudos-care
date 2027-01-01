@@ -21,6 +21,7 @@ export interface BleLink {
 
 /** Ein ausgewähltes Gerät; `open` geht auch nach einem Abriss noch einmal. */
 export interface BleDeviceRef {
+  id: string;
   name: string;
   open(onLost: () => void): Promise<BleLink>;
 }
@@ -37,6 +38,25 @@ const key = (service: string, characteristic: string): string => `${service}/${c
 /** Öffnet die Geräteauswahl. Wirft bei Abbruch; `isCancelled` erkennt das. */
 export async function pickDevice(pick: BlePick): Promise<BleDeviceRef> {
   return isNativeApp() ? pickNative(pick) : pickWeb(pick);
+}
+
+/**
+ * Holt ein früher gewähltes Gerät ohne Auswahl zurück. `null`, wenn der Browser das nicht erlaubt
+ * (siehe `sensor-link.ts`).
+ */
+export async function recallDevice(
+  id: string,
+  name: string,
+  pick: BlePick,
+): Promise<BleDeviceRef | null> {
+  if (isNativeApp()) {
+    await initNative();
+    const [device] = await BleClient.getDevices([id]);
+    return device ? nativeRef(id, name) : null;
+  }
+  if (!navigator.bluetooth || !('getDevices' in navigator.bluetooth)) return null;
+  const device = (await navigator.bluetooth.getDevices()).find((d) => d.id === id);
+  return device ? webRef(device, pick) : null;
 }
 
 export function isCancelled(err: unknown): boolean {
@@ -56,8 +76,14 @@ async function pickWeb(pick: BlePick): Promise<BleDeviceRef> {
     ],
     optionalServices: pick.services,
   });
-  return { name: device.name ?? '', open: (onLost) => openWeb(device, pick.services, onLost) };
+  return webRef(device, pick);
 }
+
+const webRef = (device: BluetoothDevice, pick: BlePick): BleDeviceRef => ({
+  id: device.id,
+  name: device.name ?? '',
+  open: (onLost) => openWeb(device, pick.services, onLost),
+});
 
 async function openWeb(
   device: BluetoothDevice,
@@ -116,14 +142,24 @@ async function openWeb(
 
 let nativeReady: Promise<void> | undefined;
 
-async function pickNative(pick: BlePick): Promise<BleDeviceRef> {
+async function initNative(): Promise<void> {
   nativeReady ??= BleClient.initialize({ androidNeverForLocation: true }).catch((err: unknown) => {
     nativeReady = undefined; // Bluetooth aus: beim nächsten Tippen neu versuchen
     throw err;
   });
   await nativeReady;
+}
+
+const nativeRef = (id: string, name: string): BleDeviceRef => ({
+  id,
+  name,
+  open: (onLost) => openNative(id, onLost),
+});
+
+async function pickNative(pick: BlePick): Promise<BleDeviceRef> {
+  await initNative();
   const device = await BleClient.requestDevice({ services: pick.services });
-  return { name: device.name ?? '', open: (onLost) => openNative(device.deviceId, onLost) };
+  return nativeRef(device.deviceId, device.name ?? '');
 }
 
 async function openNative(deviceId: string, onLost: () => void): Promise<BleLink> {

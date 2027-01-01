@@ -31,7 +31,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showControls: true,
   bellButton: true,
   bellSound: 'classic',
-  mapStyle: 'cyclosm',
+  mapStyle: 'kudos',
   dataPages: [],
   aeroPositions: [],
   trainerMount: 'direct',

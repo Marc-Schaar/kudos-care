@@ -13,7 +13,7 @@ import { Ticker } from '../core/ticker';
 import { Wind } from '../core/wind';
 import { Compass } from './compass';
 import { CueSign } from './cue-sign';
-import { MapCanvas, TILE_SOURCES } from './map-canvas';
+import { MapCanvas } from './map-canvas';
 import {
   MAX_ZOOM,
   MIN_ZOOM,
@@ -76,6 +76,7 @@ const RETURN_MIN_SPEED = 2;
 
     <div class="map-wrap">
       <rc-map
+        #map
         [route]="guide.route()"
         [passedIndex]="guide.progress()?.index ?? 0"
         [position]="gps.fix()"
@@ -139,7 +140,7 @@ const RETURN_MIN_SPEED = 2;
           href="https://www.openstreetmap.org/copyright"
           target="_blank"
           rel="noopener"
-          >{{ attribution() }}</a
+          >{{ map.attribution() }}</a
         >
       }
     </div>
@@ -300,6 +301,40 @@ const RETURN_MIN_SPEED = 2;
         font-size: 30px;
       }
     }
+    /* Telefon quer: untereinander bliebe für die Karte keine Höhe, also Hinweis und Werte links. */
+    @media (orientation: landscape) and (max-height: 500px) {
+      :host {
+        grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+        grid-template-rows: auto minmax(0, 1fr);
+      }
+      .banner {
+        min-width: 0;
+      }
+      .map-wrap {
+        grid-column: 2;
+        grid-row: 1 / 3;
+        border-left: 1px solid var(--line);
+      }
+      .strip {
+        border-top: 0;
+      }
+      .strip > div {
+        padding-inline: 8px;
+      }
+      .strip dt {
+        gap: 6px;
+      }
+      .strip dd {
+        font-size: 28px;
+      }
+      /* Kompass und Klingel rücken neben die Zoomtasten. */
+      .map-buttons {
+        grid-template-columns: repeat(2, auto);
+      }
+      .map-buttons rc-bell {
+        grid-area: 2 / 1;
+      }
+    }
   `,
 })
 export class MapView {
@@ -342,10 +377,6 @@ export class MapView {
   protected readonly bearing = computed(() => this.camera()?.bearing ?? 0);
   protected readonly detached = computed(
     () => this.view.mapFree() != null || this.view.mapZoom() != null,
-  );
-
-  protected readonly attribution = computed(
-    () => (TILE_SOURCES[this.settings.value().mapStyle] ?? TILE_SOURCES.osm).attribution,
   );
 
   protected readonly remaining = computed(() => {

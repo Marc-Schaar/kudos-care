@@ -17,7 +17,9 @@ import { SubHeader } from '../menu/sub-header';
 import { Geocoder } from './geocoder';
 import { routeTerrain, terrainWords, thinOut } from './climbs';
 import { ElevationProfile } from './elevation-profile';
-import { MapCanvas, TILE_SOURCES } from './map-canvas';
+import { MapPackLine } from './bike-map/map-pack-line';
+import { MapPacks } from './bike-map/map-packs';
+import { MapCanvas } from './map-canvas';
 import { MapCamera } from './map-camera';
 import { NavRoute } from './nav-models';
 import { RouteGuide } from './route-guide';
@@ -48,7 +50,7 @@ interface PendingRoute {
  */
 @Component({
   selector: 'rc-route-plan-page',
-  imports: [FormField, SubHeader, MapCanvas, ElevationProfile, MeasurePipe],
+  imports: [FormField, SubHeader, MapCanvas, MapPackLine, ElevationProfile, MeasurePipe],
   templateUrl: './route-plan-page.html',
   styleUrl: './route-plan-page.css',
 })
@@ -68,6 +70,7 @@ export class RoutePlanPage {
   private readonly router = inject(Router);
   private readonly view = inject(RideView);
   protected readonly settings = inject(SettingsStore);
+  private readonly packs = inject(MapPacks);
   protected readonly heading = inject(Heading);
 
   protected readonly fmtDistance = fmtDistance;
@@ -114,9 +117,6 @@ export class RoutePlanPage {
   /** Zählt Ladevorgänge: eine späte Antwort verdrängt keine neuere Wahl. */
   private ticket = 0;
 
-  protected readonly attribution = computed(
-    () => (TILE_SOURCES[this.settings.value().mapStyle] ?? TILE_SOURCES.osm).attribution,
-  );
   private readonly terrain = computed(() => {
     const p = this.pending();
     return p ? routeTerrain(p.route.points) : null;
@@ -190,6 +190,7 @@ export class RoutePlanPage {
   protected startPending(): void {
     const p = this.pending();
     if (!p) return;
+    this.packs.takeAlong(p.route);
     if (p.source === 'new') this.guide.start(p.route);
     else if (p.source === 'demo') this.demo.loadSampleRoute(p.route);
     this.pending.set(null);

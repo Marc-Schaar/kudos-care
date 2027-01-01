@@ -1,8 +1,9 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 
-import { BleDeviceRef, BleLink, isCancelled, pickDevice } from './ble-link';
+import { BleDeviceRef, BleLink, BlePick, isCancelled, pickDevice, recallDevice } from './ble-link';
 import { SensorState } from './models';
 import { Sensors } from './sensors';
+import { store } from './storage';
 import { Ticker } from './ticker';
 import { Toasts } from './toasts';
 import {
@@ -38,6 +39,20 @@ export const TRAINER_PICKER = new InjectionToken<typeof pickDevice>('TRAINER_PIC
   factory: () => pickDevice,
 });
 
+export const TRAINER_RECALL = new InjectionToken<typeof recallDevice>('TRAINER_RECALL', {
+  providedIn: 'root',
+  factory: () => recallDevice,
+});
+
+const PICK: BlePick = {
+  services: [FTMS.service, TACX.service, POWER.service],
+  namePrefixes: ['Tacx', 'KICKR'],
+};
+const KNOWN_KEY = 'radcomputer.trainer.v1';
+/** Die Rolle steht am Strom oder eben nicht: länger zu suchen lohnt sich nicht. */
+const RESUME_ATTEMPTS = 3;
+const RESUME_PAUSE_MS = 2000;
+
 const STALE_MS = 4000;
 const RESPONSE_MS = 2000;
 const MAX_RETRIES = 8;
@@ -64,6 +79,7 @@ export class Trainer {
   private readonly ticker = inject(Ticker);
   private readonly toasts = inject(Toasts);
   private readonly pick = inject(TRAINER_PICKER);
+  private readonly recall = inject(TRAINER_RECALL);
 
   readonly state = signal<SensorState>('off');
   readonly name = signal('');
@@ -104,10 +120,7 @@ export class Trainer {
     this.state.set('busy');
     this.lost.set(false);
     try {
-      const device = await this.pick({
-        services: [FTMS.service, TACX.service, POWER.service],
-        namePrefixes: ['Tacx', 'KICKR'],
-      });
+      const device = await this.pick(PICK);
       this.device = device;
       this.retries = 0;
       await this.open(device);
@@ -124,6 +137,31 @@ export class Trainer {
         );
       }
     }
+  }
+
+  /** Die Rolle vom letzten Mal, ohne Auswahl und ohne Meldung, falls sie gerade nicht da ist. */
+  async resume(): Promise<void> {
+    if (this.sensors.simulated || !this.sensors.supported || this.state() !== 'off') return;
+    const known = store.get<{ id: string; name: string }>(KNOWN_KEY);
+    if (!known) return;
+    this.state.set('busy');
+    const device = await this.recall(known.id, known.name, PICK).catch(() => null);
+    // Inzwischen abgebrochen oder von Hand gewählt.
+    if (this.state() !== 'busy' || this.device) return;
+    if (!device) {
+      this.state.set('off');
+      return;
+    }
+    this.device = device;
+    for (let attempt = 0; attempt < RESUME_ATTEMPTS && this.device === device; attempt++) {
+      try {
+        await this.open(device);
+        return;
+      } catch {
+        await new Promise((resolve) => setTimeout(resolve, RESUME_PAUSE_MS));
+      }
+    }
+    if (this.device === device) await this.disconnect();
   }
 
   async disconnect(): Promise<void> {
@@ -189,6 +227,8 @@ export class Trainer {
     this.retries = 0;
     this.name.set(device.name);
     this.state.set('on');
+    this.lost.set(false);
+    store.set(KNOWN_KEY, { id: device.id, name: device.name });
     // Nach einem Abriss weiß die Rolle nichts mehr: den letzten Wunsch neu schicken.
     this.applied.set(null);
     void this.flush();

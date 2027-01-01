@@ -1,0 +1,55 @@
+@if (packs.problem() === 'blocked') {
+  <p class="hint" i18n>
+    Dein Browser gibt keinen Speicher frei, vielleicht ein privates Fenster. Die Karte braucht dann
+    unterwegs Internet.
+  </p>
+} @else {
+  <p class="hint" i18n>
+    Startest du eine Route, kommt ihre Karte von selbst mit. So fährst du auch durchs Funkloch.
+  </p>
+  @if (packs.problem() === 'full') {
+    <p class="state" i18n>
+      <span class="sense" data-state="err"></span>
+      Der Speicher ist voll. Lösche eine Karte, dann passt die nächste.
+    </p>
+  }
+  @if (packs.packs().length) {
+    <ul>
+      @for (pack of packs.packs(); track pack.id) {
+        <li>
+          <span class="text">
+            <span class="name">{{ nameOf(pack) }}</span>
+            <span class="sub">
+              @if (percent(pack) !== null) {
+                <ng-container i18n>Lädt: {{ percent(pack) }} %</ng-container>
+              } @else if (pack.complete) {
+                {{ megabytes(pack.bytes) }} · {{ pack.savedAt | day: 'short' }}
+              } @else {
+                <ng-container i18n>Lädt mit Netz weiter</ng-container>
+              }
+            </span>
+          </span>
+          <button
+            type="button"
+            class="remove"
+            (click)="packs.remove(pack.id)"
+            attr.aria-label="Karte „{{ nameOf(pack) }}“ löschen"
+            i18n-aria-label
+            i18n
+          >
+            Löschen
+          </button>
+        </li>
+      }
+    </ul>
+  }
+  <button type="button" class="btn" [disabled]="areaBusy()" (click)="loadArea()">
+    @if (locating()) {
+      <ng-container i18n>Standort wird gesucht</ng-container>
+    } @else if (hasArea()) {
+      <ng-container i18n>Umgebung hier neu laden</ng-container>
+    } @else {
+      <ng-container i18n>Umgebung laden, rund {{ areaSize() }}</ng-container>
+    }
+  </button>
+}

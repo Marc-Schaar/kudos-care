@@ -241,8 +241,8 @@
   </div>
 
   <p class="hint footnote" i18n>
-    Routenberechnung, Suche und Kartenbild brauchen Internet. Eine geladene Route funktioniert
-    danach auch ohne.
+    Suche und Routenberechnung brauchen Internet. Eine gestartete Route läuft danach auch ohne, samt
+    Karte.
   </p>
 </div>
 
@@ -266,9 +266,13 @@
           <span class="away" i18n>· Start {{ d }} entfernt</span>
         }
       </p>
+      @if (settings.value().mapTiles) {
+        <rc-map-pack-line [route]="p.route" />
+      }
     </header>
     <div class="preview-map">
       <rc-map
+        #map
         [route]="p.route"
         [position]="gps.fix()"
         [heading]="heading.value()"
@@ -290,7 +294,7 @@
           href="https://www.openstreetmap.org/copyright"
           target="_blank"
           rel="noopener"
-          >{{ attribution() }}</a
+          >{{ map.attribution() }}</a
         >
       }
     </div>

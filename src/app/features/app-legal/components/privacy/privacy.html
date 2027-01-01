@@ -37,6 +37,11 @@
       erst an unseren Server, wenn du dich anmeldest.
     </li>
     <li i18n>
+      <b>Local Storage und IndexedDB</b>: der Radcomputer merkt sich auf diesem Gerät, mit welchen
+      Sensoren und welcher Rolle du ihn verbunden hast, und hält die Karten, die du mitnimmst.
+      Beides geht nicht an unseren Server. Karten löschst du in seinen Einstellungen.
+    </li>
+    <li i18n>
       <b>Session Storage</b>: merkt sich, dass du die Frage nach der E-Mail-Adresse verschoben hast.
     </li>
   </ul>
@@ -106,10 +111,12 @@
       Dienst, der dabei deine IP-Adresse sieht.
     </li>
     <li i18n>
-      <b>Karte und Route im Radcomputer</b>: Kartenbilder lädt dein Gerät von CyclOSM (OpenStreetMap
-      Frankreich), OpenTopoMap oder OpenStreetMap, je nachdem, was du einstellst. Suchst du ein
-      Ziel, geht der Suchtext mit deinem Standort an Photon (Komoot), für die Strecke gehen Start
-      und Ziel an BRouter oder OSRM. Alle sehen dabei deine IP-Adresse, aber weder Namen noch Konto.
+      <b>Karte und Route im Radcomputer</b>: Die Karte lädt dein Gerät von OpenFreeMap, CyclOSM
+      (OpenStreetMap Frankreich), OpenTopoMap oder OpenStreetMap, je nachdem, was du einstellst.
+      Startest du eine Route, holt es ihre Karte bei OpenFreeMap gleich ganz, damit sie ohne Netz
+      geht. Suchst du ein Ziel, geht der Suchtext mit deinem Standort an Photon (Komoot), für die
+      Strecke gehen Start und Ziel an BRouter oder OSRM. Alle sehen dabei deine IP-Adresse, aber
+      weder Namen noch Konto.
     </li>
     <li i18n>
       <b>Google Gemini und Groq (USA)</b>: Nur mit deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO)
