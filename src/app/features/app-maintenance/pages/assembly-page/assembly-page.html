@@ -36,7 +36,7 @@
           <ng-container i18n
             ><span class="g-num">{{ asm.assembly_km | measure: 'distance' }}</span>
             gefahren</ng-container
-          >
+          >&ngsp;
           @if (onBikeSince(); as since) {
             <ng-container i18n>· am Rad seit {{ since | day: 'medium' : 'UTC' }}</ng-container>
           }
@@ -72,7 +72,7 @@
             <div class="g-tag lage-tag here">
               <span class="g-tag-name">{{ asm.display_name }}</span>
               <span class="g-row-sub">
-                <ng-container i18n>diese hier</ng-container>
+                <ng-container i18n>diese hier</ng-container>&ngsp;
                 @if (onBikeSince(); as since) {
                   <ng-container i18n>· seit {{ since | day: 'medium' : 'UTC' }}</ng-container>
                 }
@@ -218,8 +218,8 @@
                   <button
                     type="button"
                     class="g-icon-btn"
-                    attr.aria-label="{{ slot.display_name }} bearbeiten"
-                    i18n-attr.aria-label
+                    ariaLabel="{{ slot.display_name }} bearbeiten"
+                    i18n-ariaLabel
                     (click)="editingSlot.set(slot)"
                   >
                     <app-icon name="ellipsis" />

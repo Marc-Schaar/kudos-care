@@ -1,5 +1,6 @@
 import { DayPipe } from '../../core/i18n/day-pipe';
-import { UnitPipe } from '../../shared/units/measure-pipe';
+import { LOCALE } from '../../core/i18n/language';
+import { MarkPipe, PctPipe, UnitPipe } from '../../shared/units/measure-pipe';
 import { exampleDistance } from '../../shared/units/units';
 import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -28,13 +29,16 @@ export const FREE_FEATURES = [
   $localize`Verlauf, Datenexport, Konto löschen`,
 ];
 
+const euros = (value: number): string =>
+  new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'EUR' }).format(value);
+
 /** Preise wie im Plan. Abgerechnet wird mit den Preisen bei Paddle, das hier ist nur Anzeige. */
 export const PRICES: Record<ProPlan, { label: string; price: string; hint: string }> = {
-  monthly: { label: $localize`Monatlich`, price: '2,99 €', hint: $localize`monatlich kündbar` },
+  monthly: { label: $localize`Monatlich`, price: euros(2.99), hint: $localize`monatlich kündbar` },
   yearly: {
     label: $localize`Jährlich`,
-    price: '24,99 €',
-    hint: $localize`entspricht 2,08 € im Monat`,
+    price: euros(24.99),
+    hint: $localize`entspricht ${euros(2.08)}:price: im Monat`,
   },
 };
 
@@ -48,7 +52,7 @@ const POLL_MS = 3000;
  */
 @Component({
   selector: 'app-pro-page',
-  imports: [DayPipe, Landscape, Stage, WearImpact, UnitPipe],
+  imports: [DayPipe, Landscape, Stage, WearImpact, MarkPipe, PctPipe, UnitPipe],
   templateUrl: './pro-page.html',
   styleUrl: './pro-page.css',
 })

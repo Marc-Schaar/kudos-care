@@ -284,6 +284,38 @@
     </p>
   </div>
 
+  <h3 class="section-title" i18n>Sprache und Einheiten</h3>
+  <div class="stack">
+    <div class="form-row">
+      <label for="set-language" i18n>Sprache</label>
+      <select
+        id="set-language"
+        #language
+        [disabled]="recording()"
+        (change)="region.setLanguage(language.value)"
+      >
+        @for (option of region.languageOptions; track option.value) {
+          <option [value]="option.value" [selected]="option.value === region.language">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+      @if (recording()) {
+        <span class="hint" i18n>Ändern geht, sobald die Fahrt gespeichert ist.</span>
+      }
+    </div>
+    <div class="form-row">
+      <label for="set-units" i18n>Einheiten</label>
+      <select id="set-units" #units (change)="region.setUnits(units.value)">
+        @for (option of region.unitOptions; track option.value) {
+          <option [value]="option.value" [selected]="option.value === region.units()">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+    </div>
+  </div>
+
   <h3 class="section-title" i18n>Im Kudos-Konto</h3>
   <div class="stack">
     @if (strava.guest()) {
@@ -317,7 +349,7 @@
           Helligkeit“ die automatische Sperre auf „Nie“ stellen.</ng-container
         >
       }
-      <ng-container i18n
+      &ngsp;<ng-container i18n
         >Die Seite muss im Vordergrund bleiben, sonst steht die Aufzeichnung.</ng-container
       >
     </p>

@@ -1,6 +1,6 @@
 import { computed, signal } from '@angular/core';
 
-import { LOCALE, deviceLocales } from '../../core/i18n/language';
+import { LANGUAGE, LOCALE, deviceLocales } from '../../core/i18n/language';
 
 export type UnitSystem = 'metric' | 'imperial';
 /** `null` heißt: nach der Region des Geräts richten. */
@@ -85,9 +85,12 @@ function stored(): UnitChoice {
 
 const REGION = deviceRegion();
 
+/** Was ohne eigene Wahl gilt. */
+export const deviceUnits = (): UnitSystem => unitsFor(REGION);
+
 /** Was eingestellt ist. Wirkt sofort, auch mitten in der Fahrt. */
 export const unitChoice = signal<UnitChoice>(stored());
-export const unitSystem = computed<UnitSystem>(() => unitChoice() ?? unitsFor(REGION));
+export const unitSystem = computed<UnitSystem>(() => unitChoice() ?? deviceUnits());
 
 export function setUnitChoice(choice: UnitChoice): void {
   unitChoice.set(choice);
@@ -102,6 +105,13 @@ export function setUnitChoice(choice: UnitChoice): void {
 const measures = computed(() => {
   if (unitSystem() === 'metric') return METRIC;
   return REGION === 'GB' ? MILES : US;
+});
+
+/** Einheiten für Mails: in Großbritannien Meilen, aber Grad Celsius. */
+export type UnitRegion = 'metric' | 'uk' | 'us';
+export const unitRegion = computed<UnitRegion>(() => {
+  if (unitSystem() === 'metric') return 'metric';
+  return REGION === 'GB' ? 'uk' : 'us';
 });
 
 /** „km“ oder „mi“, passend zu `convert()`. */
@@ -138,6 +148,18 @@ export const figure = (value: number, quantity: Quantity, max = 0, min = 0): str
 /** Zahl mit Einheit: „1.234 km“, „767 mi“. */
 export const measure = (value: number, quantity: Quantity, max = 0, min = 0): string =>
   `${figure(value, quantity, max, min)} ${unitOf(quantity)}`;
+
+/** Prozent in der Schreibweise der Sprache: „8 %“, auf Englisch und Italienisch „8%“. */
+export const percent = (value: string | number): string =>
+  LANGUAGE === 'de' ? `${value}\u00a0%` : `${value}%`;
+
+/**
+ * Stelle auf der Strecke: „km 8,4“ oder „Meile 5,2“. Ausgeschrieben, weil man „ab mi 5,2“ nicht
+ * sagt. `distanceMark()` rechnet um, `markAt()` nimmt die Zahl, wie sie ist.
+ */
+export const markAt = (shown: string | number): string =>
+  unitOf('distance') === 'km' ? `km\u00a0${shown}` : $localize`Meile\u00a0${shown}:shown:`;
+export const distanceMark = (km: number, max = 0): string => markAt(figure(km, 'distance', max));
 
 /** Für Eingabefelder: ganze Zahl in der angezeigten Einheit, und aus ihr wieder Kilometer. */
 export const toField = (km: number | null): number | null =>

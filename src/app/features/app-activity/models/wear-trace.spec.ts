@@ -97,7 +97,7 @@ describe('sentences', () => {
     const cat = category([0, 0, 6, 0]);
     const points = wearTrace(collection([10, 10, 10, 10]), 40, cat.segment_extra_km);
     expect(idleSentence(points, cat)).toBe(
-      'Die Hälfte des Aufschlags für Antrieb entstand auf 10 von 40 km, zwischen km 20 und 30.',
+      'Die Hälfte des Aufschlags für Antrieb entstand auf 10 von 40 km, zwischen km\u00a020 und 30.',
     );
   });
 
@@ -113,10 +113,10 @@ describe('sentences', () => {
     const cat = category([0, 5]);
     const points = wearTrace(collection([10, 10], [0, 3.4]), 20, cat.segment_extra_km);
     expect(pointSentence(points[1], cat)).toBe(
-      'Bis km 20,0: 25,0 km verschlissen. Hier zählte die Strecke 1,50-fach, bei 3,4 mm/h Regen.',
+      'Bis km\u00a020,0: 25,0 km verschlissen. Hier zählte die Strecke 1,50-fach, bei 3,4 mm/h Regen.',
     );
     expect(pointSentence(points[0], cat)).toBe(
-      'Bis km 10,0: 10,0 km verschlissen. Hier kam nichts dazu.',
+      'Bis km\u00a010,0: 10,0 km verschlissen. Hier kam nichts dazu.',
     );
   });
 });

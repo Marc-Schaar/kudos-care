@@ -31,6 +31,27 @@ describe('Seo', () => {
     expect(robots()).toBeUndefined();
   });
 
+  it('nennt Suchmaschinen die Startseite in jeder Sprache', () => {
+    const seo = TestBed.inject(Seo);
+    const alternates = () =>
+      [...document.head.querySelectorAll('link[rel="alternate"][hreflang]')].map((link) => [
+        link.getAttribute('hreflang'),
+        link.getAttribute('href'),
+      ]);
+
+    seo.apply('/en');
+    expect(canonical()).toBe(`${SITE_URL}/en`);
+    expect(alternates()).toEqual([
+      ['de', `${SITE_URL}/de`],
+      ['en', `${SITE_URL}/en`],
+      ['it', `${SITE_URL}/it`],
+      ['x-default', `${SITE_URL}/`],
+    ]);
+
+    seo.apply('/impressum');
+    expect(alternates()).toEqual([]);
+  });
+
   it('hebt ein noindex aus index.html nicht auf', () => {
     TestBed.inject(Meta).addTag({ name: 'robots', content: 'noindex, nofollow' });
 

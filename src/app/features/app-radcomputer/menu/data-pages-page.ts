@@ -35,6 +35,7 @@ function fieldLabel(key: string): string {
         i18n-title
         [back]="rc.settings"
         backLabel="Einstellungen"
+        i18n-backLabel
       />
 
       <p class="hint intro" i18n>
@@ -114,8 +115,8 @@ function fieldLabel(key: string): string {
                       type="button"
                       class="mini"
                       [disabled]="f === 0"
-                      attr.aria-label="{{ label(key) }} nach oben"
-                      i18n-attr.aria-label
+                      ariaLabel="{{ label(key) }} nach oben"
+                      i18n-ariaLabel
                       (click)="moveField(p, f, -1)"
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
@@ -124,8 +125,8 @@ function fieldLabel(key: string): string {
                       type="button"
                       class="mini"
                       [disabled]="f === page.fields.length - 1"
-                      attr.aria-label="{{ label(key) }} nach unten"
-                      i18n-attr.aria-label
+                      ariaLabel="{{ label(key) }} nach unten"
+                      i18n-ariaLabel
                       (click)="moveField(p, f, 1)"
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
@@ -134,8 +135,8 @@ function fieldLabel(key: string): string {
                       type="button"
                       class="mini"
                       [disabled]="page.fields.length === 1"
-                      attr.aria-label="{{ label(key) }} entfernen"
-                      i18n-attr.aria-label
+                      ariaLabel="{{ label(key) }} entfernen"
+                      i18n-ariaLabel
                       (click)="removeField(p, f)"
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">

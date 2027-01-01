@@ -75,7 +75,7 @@
           >Die Watt sind geschätzt: 0,30 m² ist eine Annahme, deinen CdA zeigt die Aerodynamik einer
           Fahrt mit Leistungsmesser. Ob die kleinere Fläche wirklich schneller ist, misst erst der
           Positionstest im Radcomputer.</ng-container
-        >
+        >&ngsp;
         @if (c.fewShots) {
           <ng-container i18n>Ab drei Fotos je Position wird der Vergleich genauer.</ng-container>
         }
@@ -118,8 +118,8 @@
                     <button
                       type="button"
                       class="g-link-btn"
-                      attr.aria-label="Messung {{ area(shot.areaM2) }} m² löschen"
-                      i18n-attr.aria-label
+                      ariaLabel="Messung {{ area(shot.areaM2) }} m² löschen"
+                      i18n-ariaLabel
                       (click)="remove(shot)"
                     >
                       {{ area(shot.areaM2) }}

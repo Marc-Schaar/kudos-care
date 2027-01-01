@@ -85,6 +85,31 @@
   "it": "«{name}» ora è nel tuo account."
  },
  {
+  "de": "Wie das Gerät ({language})",
+  "en": "Same as device ({language})",
+  "it": "Come il dispositivo ({language})"
+ },
+ {
+  "de": "Wie das Gerät (Kilometer)",
+  "en": "Same as device (kilometers)",
+  "it": "Come il dispositivo (chilometri)"
+ },
+ {
+  "de": "Wie das Gerät (Meilen)",
+  "en": "Same as device (miles)",
+  "it": "Come il dispositivo (miglia)"
+ },
+ {
+  "de": "Kilometer",
+  "en": "Kilometers",
+  "it": "Chilometri"
+ },
+ {
+  "de": "Meilen",
+  "en": "Miles",
+  "it": "Miglia"
+ },
+ {
   "de": "{error} Mehr unter Konto → Kudos Pro.",
   "en": "{error} More under Account → Kudos Pro.",
   "it": "{error} Maggiori informazioni in Account → Kudos Pro."
@@ -153,6 +178,11 @@
   "de": "E-Mail-Adresse",
   "en": "Email address",
   "it": "Indirizzo email"
+ },
+ {
+  "de": "du@example.de",
+  "en": "you@example.com",
+  "it": "tu@esempio.it"
  },
  {
   "de": "An diese Adresse gehen Warnungen und Anmeldelinks. Eine neue Adresse bestätigst du per Link, erst dann meldest du dich damit an.",
@@ -263,6 +293,31 @@
   "de": "Warnungen und Vorhersagen per Mail.",
   "en": "Alerts and forecasts by email.",
   "it": "Avvisi e previsioni via email."
+ },
+ {
+  "de": "Sprache und Einheiten",
+  "en": "Language and units",
+  "it": "Lingua e unità"
+ },
+ {
+  "de": "Sprache",
+  "en": "Language",
+  "it": "Lingua"
+ },
+ {
+  "de": "Gilt auf diesem Gerät. Mails kommen in derselben.",
+  "en": "Applies to this device. Emails arrive in the same language.",
+  "it": "Vale per questo dispositivo. Le email arrivano nella stessa lingua."
+ },
+ {
+  "de": "Einheiten",
+  "en": "Units",
+  "it": "Unità"
+ },
+ {
+  "de": "Für Strecke, Tempo, Höhe, Temperatur und Gewicht.",
+  "en": "For distance, speed, elevation, temperature and weight.",
+  "it": "Per distanza, velocità, altitudine, temperatura e peso."
  },
  {
   "de": "Konto löschen",
@@ -531,8 +586,8 @@
  },
  {
   "de": "Zu knapp: bis {range} % kann der Unterschied vom Foto kommen.",
-  "en": "Too close to call: up to {range} % of the difference can come from the photo.",
-  "it": "Troppo vicino: fino al {range} % della differenza può dipendere dalla foto."
+  "en": "Too close to call: up to {range}% of the difference can come from the photo.",
+  "it": "Troppo vicino: fino al {range}% della differenza può dipendere dalla foto."
  },
  {
   "de": "Stirnfläche: {name} ist kleiner als {name2}.",
@@ -1621,8 +1676,8 @@
  },
  {
   "de": "Bei <span>{0}</span> gehen <span>{1} %</span> deiner Leistung in den Luftwiderstand, rund <span>{2} W</span>.",
-  "en": "At <span>{0}</span>, <span>{1} %</span> of your power goes into air resistance, about <span>{2} W</span>.",
-  "it": "A <span>{0}</span> il <span>{1} %</span> della tua potenza va nella resistenza dell’aria, circa <span>{2} W</span>."
+  "en": "At <span>{0}</span>, <span>{1}%</span> of your power goes into air resistance, about <span>{2} W</span>.",
+  "it": "A <span>{0}</span> il <span>{1}%</span> della tua potenza va nella resistenza dell’aria, circa <span>{2} W</span>."
  },
  {
   "de": "aerodynamischer",
@@ -1671,8 +1726,8 @@
  },
  {
   "de": "Luft {0} % · Rollen {1} % · Steigung {2} %",
-  "en": "Air {0} % · rolling {1} % · gradient {2} %",
-  "it": "Aria {0} % · rotolamento {1} % · pendenza {2} %"
+  "en": "Air {0}% · rolling {1}% · gradient {2}%",
+  "it": "Aria {0}% · rotolamento {1}% · pendenza {2}%"
  },
  {
   "de": "Ausgewertet",
@@ -1936,8 +1991,8 @@
  },
  {
   "de": "Durch {0} zählt diese Fahrt für den Bereich {1} wie <b>{2}</b>.",
-  "en": "Because of {0}, for {1} this ride counts like <b>{2}</b>.",
-  "it": "A causa di {0}, per {1} questa uscita conta come <b>{2}</b>."
+  "en": "Because of {0}, this ride counts like <b>{2}</b> for the {1}.",
+  "it": "Causa {0}, per l’area {1} questa uscita conta come <b>{2}</b>."
  },
  {
   "de": "Auf der Rolle zählen nur die Kilometer, kein Wetter.",
@@ -1987,7 +2042,7 @@
  {
   "de": "die nasse Straße",
   "en": "the wet road",
-  "it": "la strada bagnata"
+  "it": "strada bagnata"
  },
  {
   "de": "diese Fahrt allein war länger als seine Lebensdauer",
@@ -2050,9 +2105,9 @@
   "it": ", a {temperature}"
  },
  {
-  "de": "Bis {unitOf} {end}: {worn} verschlissen.",
-  "en": "Up to {unitOf} {end}: {worn} of wear.",
-  "it": "Fino a {unitOf} {end}: {worn} di usura."
+  "de": "Bis {end}: {worn} verschlissen.",
+  "en": "Up to {end}: {worn} of wear.",
+  "it": "Fino a {end}: {worn} di usura."
  },
  {
   "de": "{head} Hier kam nichts dazu.",
@@ -2066,13 +2121,13 @@
  },
  {
   "de": "Der Aufschlag für {category_display} verteilt sich über die ganze Strecke.",
-  "en": "The extra wear for {category_display} is spread over the whole route.",
-  "it": "L’usura in più per {category_display} è distribuita su tutto il percorso."
+  "en": "The extra wear for the {category_display} is spread over the whole route.",
+  "it": "L’usura in più per l’area {category_display} è distribuita su tutto il percorso."
  },
  {
-  "de": "Die Hälfte des Aufschlags für {category_display} entstand auf {on} von {total}, zwischen {unitOf} {from} und {to}.",
-  "en": "Half of the extra wear for {category_display} came from {on} of {total}, between {unitOf} {from} and {to}.",
-  "it": "Metà dell’usura in più per {category_display} è nata su {on} di {total}, tra {unitOf} {from} e {to}."
+  "de": "Die Hälfte des Aufschlags für {category_display} entstand auf {on} von {total}, zwischen {from} und {to}.",
+  "en": "Half of the extra wear for the {category_display} came from {on} of {total}, between {from} and {to}.",
+  "it": "Metà dell’usura in più per l’area {category_display} è nata su {on} di {total}, tra {from} e {to}."
  },
  {
   "de": "Gegenwind<b>{0}</b>",
@@ -2175,9 +2230,9 @@
   "it": "{headwind} di {totalKm} controvento."
  },
  {
-  "de": "{unitOf} {startKm} bis {endKm}",
-  "en": "{unitOf} {startKm} to {endKm}",
-  "it": "{unitOf} {startKm}–{endKm}"
+  "de": "{startKm} bis {endKm}",
+  "en": "{startKm} to {endKm}",
+  "it": "{startKm}–{endKm}"
  },
  {
   "de": "{kmRange}: keine Regendaten.",
@@ -2225,9 +2280,9 @@
   "it": "Asciutto su tutto il percorso."
  },
  {
-  "de": "Am meisten Regen ab {unitOf} {startKm}: {rain}.",
-  "en": "Most rain from {unitOf} {startKm}: {rain}.",
-  "it": "Più pioggia da {unitOf} {startKm}: {rain}."
+  "de": "Am meisten Regen ab {startKm}: {rain}.",
+  "en": "Most rain from {startKm}: {rain}.",
+  "it": "Più pioggia da {startKm}: {rain}."
  },
  {
   "de": "Nirgends nennenswerter Gegenwind.",
@@ -2235,9 +2290,9 @@
   "it": "Nessun vento contrario degno di nota."
  },
  {
-  "de": "Am stärksten gegen dich ab {unitOf} {startKm}: {speed}.",
-  "en": "Strongest against you from {unitOf} {startKm}: {speed}.",
-  "it": "Più forte contro di te da {unitOf} {startKm}: {speed}."
+  "de": "Am stärksten gegen dich ab {startKm}: {speed}.",
+  "en": "Strongest headwind from {startKm}: {speed}.",
+  "it": "Vento contrario più forte da {startKm}: {speed}."
  },
  {
   "de": "Hallo {0},",
@@ -2622,7 +2677,7 @@
  {
   "de": "Dein Tacho merkt nichts.",
   "en": "Your odometer doesn’t notice.",
-  "it": "Il contachilometri non se ne accorge."
+  "it": "Il contakm non se ne accorge."
  },
  {
   "de": "Die App rechnet <b>das Wetter</b> mit und sagt dir, <b>wann Kette, Reifen oder Bremsen dran sind.</b>",
@@ -4461,8 +4516,8 @@
  },
  {
   "de": "Ab 0,75 % gehört die Kette gewechselt.",
-  "en": "At 0.75 % and above the chain should be replaced.",
-  "it": "Da 0,75 % la catena va sostituita."
+  "en": "At 0.75% and above the chain should be replaced.",
+  "it": "Da 0,75% la catena va sostituita."
  },
  {
   "de": "Restbelag (mm)",
@@ -4591,8 +4646,8 @@
  },
  {
   "de": "noch {0} %",
-  "en": "{0} % left",
-  "it": "resta il {0} %"
+  "en": "{0}% left",
+  "it": "resta il {0}%"
  },
  {
   "de": "Zurücknehmen",
@@ -4676,13 +4731,13 @@
  },
  {
   "de": "Unter 0,5 %",
-  "en": "Below 0.5 %",
-  "it": "Sotto 0,5 %"
+  "en": "Below 0.5%",
+  "it": "Sotto 0,5%"
  },
  {
   "de": "1,0 % oder mehr",
-  "en": "1.0 % or more",
-  "it": "1,0 % o più"
+  "en": "1.0% or more",
+  "it": "1,0% o più"
  },
  {
   "de": "Aufgezogen am",
@@ -5011,18 +5066,18 @@
  },
  {
   "de": "{percent} % der Lebensdauer verbraucht, das {times}-Fache",
-  "en": "{percent} % of the lifespan used, {times} the limit",
-  "it": "{percent} % della durata consumato, {times} il limite"
+  "en": "{percent}% of the lifespan used, {times} the limit",
+  "it": "{percent}% della durata consumato, {times} il limite"
  },
  {
   "de": "{percent} % der Lebensdauer verbraucht",
-  "en": "{percent} % of the lifespan used",
-  "it": "{percent} % della durata consumato"
+  "en": "{percent}% of the lifespan used",
+  "it": "{percent}% della durata consumato"
  },
  {
   "de": "{percent} % der Lebensdauer verbraucht, davon {kmRatio} % laut Tacho",
-  "en": "{percent} % of the lifespan used, {kmRatio} % of it by odometer",
-  "it": "{percent} % della durata consumato, di cui {kmRatio} % da contachilometri"
+  "en": "{percent}% of the lifespan used, {kmRatio}% of it by odometer",
+  "it": "{percent}% della durata consumato, di cui {kmRatio}% da contachilometri"
  },
  {
   "de": "<i></i>Tacho",
@@ -5455,14 +5510,19 @@
   "it": "Tutto"
  },
  {
-  "de": "Tausch",
+  "de": "Tausch [Filter]",
   "en": "Swaps",
   "it": "Cambi"
  },
  {
-  "de": "Prüfung",
+  "de": "Prüfung [Filter]",
   "en": "Checks",
   "it": "Controlli"
+ },
+ {
+  "de": "Pflege [Filter]",
+  "en": "Care",
+  "it": "Cura"
  },
  {
   "de": "Befund",
@@ -5661,8 +5721,8 @@
  },
  {
   "de": "{name} geprüft, noch {condition_pct} %",
-  "en": "{name} checked, {condition_pct} % left",
-  "it": "{name}: controllato, resta il {condition_pct} %"
+  "en": "{name} checked, {condition_pct}% left",
+  "it": "{name}: controllato, resta il {condition_pct}%"
  },
  {
   "de": "{name} geprüft und freigegeben",
@@ -5910,9 +5970,9 @@
   "it": "circa 13 W in più a {x}"
  },
  {
-  "de": "Eine Beispielfahrt: {0} {1}, ab {1} {2} Regen. An vier Stellen rechnet Pro für dich mit.",
-  "en": "An example ride: {0} {1}, rain from {1} {2}. Pro does the math for you at four points.",
-  "it": "Un’uscita di esempio: {0} {1}, pioggia da {1} {2}. In quattro momenti Pro fa i conti per te."
+  "de": "Eine Beispielfahrt: {0} {1}, ab {2} Regen. An vier Stellen rechnet Pro für dich mit.",
+  "en": "An example ride: {0} {1}, rain from {2}. Pro does the math for you at four points.",
+  "it": "Un’uscita di esempio: {0} {1}, pioggia da {2}. In quattro momenti Pro fa i conti per te."
  },
  {
   "de": "im Jahr",
@@ -5970,9 +6030,9 @@
   "it": "Disdici"
  },
  {
-  "de": "Vorher <span>{0} 0</span>",
-  "en": "Before <span>{0} 0</span>",
-  "it": "Prima <span>{0} 0</span>"
+  "de": "Vorher <span>{0}</span>",
+  "en": "Before <span>{0}</span>",
+  "it": "Prima <span>{0}</span>"
  },
  {
   "de": "Du weißt, was die Fahrt nicht durchhält",
@@ -5995,9 +6055,9 @@
   "it": "questa uscita, {0}"
  },
  {
-  "de": "Unterwegs <span>{0} 20</span>",
-  "en": "On the road <span>{0} 20</span>",
-  "it": "In strada <span>{0} 20</span>"
+  "de": "Unterwegs <span>{0}</span>",
+  "en": "On the road <span>{0}</span>",
+  "it": "Per strada <span>{0}</span>"
  },
  {
   "de": "Du siehst, welche Haltung schneller ist",
@@ -6020,9 +6080,9 @@
   "it": "più lento"
  },
  {
-  "de": "Danach <span>{0} {1}</span>",
-  "en": "Afterwards <span>{0} {1}</span>",
-  "it": "Dopo <span>{0} {1}</span>"
+  "de": "Danach <span>{0}</span>",
+  "en": "Afterwards <span>{0}</span>",
+  "it": "Dopo <span>{0}</span>"
  },
  {
   "de": "Du siehst, was der Regen gekostet hat",
@@ -6135,9 +6195,9 @@
   "it": "Annuale"
  },
  {
-  "de": "entspricht 2,08 € im Monat",
-  "en": "equals €2.08 per month",
-  "it": "pari a 2,08 € al mese"
+  "de": "entspricht {price} im Monat",
+  "en": "works out to {price} per month",
+  "it": "pari a {price} al mese"
  },
  {
   "de": "Die Kasse lässt sich gerade nicht öffnen.",
@@ -6800,6 +6860,11 @@
   "it": "Pagine dati"
  },
  {
+  "de": "Einstellungen",
+  "en": "Settings",
+  "it": "Impostazioni"
+ },
+ {
   "de": "Das erste Feld steht groß, die übrigen paarweise darunter. Bis zu {0} Felder je Seite und {1} Seiten; Karte und Training kommen immer dahinter.",
   "en": "The first field is large, the others sit below in pairs. Up to {0} fields per screen and {1} screens; map and workout always come after them.",
   "it": "Il primo campo è grande, gli altri sotto a coppie. Fino a {0} campi per pagina e {1} pagine; mappa e allenamento vengono sempre dopo."
@@ -6988,11 +7053,6 @@
   "de": "Rollentrainer (Beta)",
   "en": "Indoor trainer (beta)",
   "it": "Rullo (beta)"
- },
- {
-  "de": "Einstellungen",
-  "en": "Settings",
-  "it": "Impostazioni"
  },
  {
   "de": "Anzeige",
@@ -7715,6 +7775,11 @@
   "it": "Il test alterna le posizioni a blocchi e annuncia ogni cambio. Strada piatta, pedalata regolare, a metà inverti la direzione. Le posizioni le stabilisci nell’account Kudos alla voce «Ciclista»."
  },
  {
+  "de": "Ändern geht, sobald die Fahrt gespeichert ist.",
+  "en": "You can change this once the ride is saved.",
+  "it": "Puoi cambiarla appena l’uscita è salvata."
+ },
+ {
   "de": "Im Kudos-Konto",
   "en": "In your Kudos account",
   "it": "Nell’account Kudos"
@@ -7755,7 +7820,7 @@
   "it": "Questo browser non ha Web Bluetooth. Per misuratore di potenza e fascia cardio apri la pagina su iPhone in Bluefy."
  },
  {
-  "de": "Sprache",
+  "de": "Sprache [Ansagen]",
   "en": "Voice",
   "it": "Voce"
  },
@@ -7926,8 +7991,8 @@
  },
  {
   "de": "{endM}, {gainM} hoch, Ø {grade} %",
-  "en": "{endM}, {gainM} up, avg {grade} %",
-  "it": "{endM}, {gainM} di dislivello, media {grade} %"
+  "en": "{endM}, {gainM} up, avg {grade}%",
+  "it": "{endM}, {gainM} di dislivello, media {grade}%"
  },
  {
   "de": "Leistung 3 s",
@@ -7946,8 +8011,8 @@
  },
  {
   "de": "Profil des Anstiegs, {done} % geschafft. Noch {value} {unit}.",
-  "en": "Profile of the climb, {done} % done. {value} {unit} to go.",
-  "it": "Profilo della salita, {done} % fatto. Ancora {value} {unit}."
+  "en": "Profile of the climb, {done}% done. {value} {unit} to go.",
+  "it": "Profilo della salita, {done}% fatto. Ancora {value} {unit}."
  },
  {
   "de": "{ascentM} hoch",
@@ -8386,8 +8451,8 @@
  },
  {
   "de": "{endM} mit {grade} %",
-  "en": "{endM} at {grade} %",
-  "it": "{endM} al {grade} %"
+  "en": "{endM} at {grade}%",
+  "it": "{endM} al {grade}%"
  },
  {
   "de": "Strava-Routen nicht geladen.",
@@ -9511,13 +9576,13 @@
  },
  {
   "de": "5 % leichter",
-  "en": "5 % easier",
-  "it": "5 % più facile"
+  "en": "5% easier",
+  "it": "5% più facile"
  },
  {
   "de": "5 % schwerer",
-  "en": "5 % harder",
-  "it": "5 % più duro"
+  "en": "5% harder",
+  "it": "5% più duro"
  },
  {
   "de": "Keine Rolle verbunden. <underlined_text>Rolle verbinden</underlined_text>",
@@ -9905,11 +9970,6 @@
   "it": "Kudos Care, alla panoramica"
  },
  {
-  "de": "KUDOS<span></span>CARE",
-  "en": "KUDOS<span></span>CARE",
-  "it": "KUDOS<span></span>CARE"
- },
- {
   "de": "Hauptnavigation",
   "en": "Main navigation",
   "it": "Navigazione principale"
@@ -10033,5 +10093,10 @@
   "de": "Synchronisierung abgebrochen",
   "en": "Sync canceled",
   "it": "Sincronizzazione interrotta"
+ },
+ {
+  "de": "Meile {shown}",
+  "en": "mile {shown}",
+  "it": "miglio {shown}"
  }
 ]

@@ -40,3 +40,21 @@ a:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+
+/* Sieht aus wie die Links daneben, der Pfeil des Systems genügt als Hinweis. */
+select {
+  min-height: 2.75rem;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+option {
+  background: #16181b;
+  color: #e2e4e7;
+}
+select:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

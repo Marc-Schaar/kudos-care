@@ -50,9 +50,9 @@ export class HistoryPage {
 
   readonly filters: { value: HistoryFilter; label: string }[] = [
     { value: 'all', label: $localize`Alle` },
-    { value: 'swap', label: $localize`Tausch` },
-    { value: 'check', label: $localize`Prüfung` },
-    { value: 'care', label: $localize`Pflege` },
+    { value: 'swap', label: $localize`:Filter|Filter:Tausch` },
+    { value: 'check', label: $localize`:Filter|Filter:Prüfung` },
+    { value: 'care', label: $localize`:Filter|Filter:Pflege` },
   ];
 
   bikeId = signal(0);

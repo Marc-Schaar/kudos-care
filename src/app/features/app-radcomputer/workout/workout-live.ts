@@ -1,3 +1,4 @@
+import { percent } from '../../../shared/units/units';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -36,7 +37,7 @@ export class WorkoutLive {
   protected readonly trainer = inject(Trainer);
   private readonly control = inject(TrainerControl);
 
-  protected readonly intensity = computed(() => `${Math.round(this.player.intensity() * 100)} %`);
+  protected readonly intensity = computed(() => percent(Math.round(this.player.intensity() * 100)));
   /** Was die Rolle gerade tut; `null`, wenn keine im Spiel ist. */
   protected readonly trainerText = computed(() => {
     const state = this.trainer.state();

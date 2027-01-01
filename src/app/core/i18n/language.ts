@@ -33,6 +33,26 @@ export function matchLanguage(locales: readonly string[]): Language {
   return FALLBACK;
 }
 
+/**
+ * `/de`, `/en` und `/it` zeigen die Startseite in genau dieser Sprache, für Suchmaschinen und zum
+ * Verschicken. Die Sprache bleibt für diesen Tab, ohne die eigene Einstellung zu ändern.
+ */
+export function addressLanguage(path: string): LanguageChoice {
+  const first = path.split('/')[1] ?? '';
+  return isLanguage(first) ? first : null;
+}
+
+function tabLanguage(): LanguageChoice {
+  try {
+    const asked = addressLanguage(location.pathname);
+    if (asked) sessionStorage.setItem(STORAGE_KEY, asked);
+    const kept = sessionStorage.getItem(STORAGE_KEY) ?? '';
+    return isLanguage(kept) ? kept : null;
+  } catch {
+    return null;
+  }
+}
+
 export function languageChoice(): LanguageChoice {
   try {
     const stored = localStorage.getItem(STORAGE_KEY) ?? '';
@@ -45,6 +65,7 @@ export function languageChoice(): LanguageChoice {
 /** Gilt ab dem nächsten Laden der Seite, die Texte stehen dann schon fest. */
 export function storeLanguageChoice(choice: LanguageChoice): void {
   try {
+    sessionStorage.removeItem(STORAGE_KEY);
     if (choice) localStorage.setItem(STORAGE_KEY, choice);
     else localStorage.removeItem(STORAGE_KEY);
   } catch {
@@ -53,7 +74,12 @@ export function storeLanguageChoice(choice: LanguageChoice): void {
 }
 
 /** Sprache dieser Sitzung. Ein Wechsel lädt die Seite neu, deshalb steht sie hier fest. */
-export const LANGUAGE: Language = languageChoice() ?? matchLanguage(deviceLocales());
+export const LANGUAGE: Language = tabLanguage() ?? ownLanguage();
+
+/** Die eigene Sprache, auch wenn dieser Tab über `/en` oder `/it` kam. */
+export function ownLanguage(): Language {
+  return languageChoice() ?? matchLanguage(deviceLocales());
+}
 
 /**
  * Gebietsschema für Zahlen, Datum und Uhrzeit. Folgt der Region des Geräts, solange sie zur Sprache
@@ -66,6 +92,10 @@ export function localeFor(language: Language, locales: readonly string[]): strin
   if (language === 'en') return own ?? 'en-GB';
   return own ?? { de: 'de-DE', it: 'it-IT' }[language];
 }
+
+/** Bezeichnung mitten im Satz: nur im Deutschen bleibt „Regen“ groß. */
+export const midSentence = (label: string): string =>
+  LANGUAGE === 'de' ? label : label.charAt(0).toLocaleLowerCase(LOCALE) + label.slice(1);
 
 /** Was Angulars Pipes brauchen. Amerikanisches Englisch bringt Angular mit. */
 export const ANGULAR_LOCALE: string =

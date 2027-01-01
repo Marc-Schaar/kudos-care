@@ -1,6 +1,6 @@
 import { DayPipe } from '../../../../core/i18n/day-pipe';
 import { MeasurePipe, UnitPipe } from '../../../../shared/units/measure-pipe';
-import { fromField } from '../../../../shared/units/units';
+import { formatNumber, fromField, percent } from '../../../../shared/units/units';
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -44,8 +44,8 @@ const CONDITION_STAGES = [
 
 const CHAIN_READINGS = [
   { value: 0, label: $localize`Unter 0,5 %` },
-  { value: 0.5, label: '0,5 %' },
-  { value: 0.75, label: '0,75 %' },
+  { value: 0.5, label: percent(formatNumber(0.5, 2)) },
+  { value: 0.75, label: percent(formatNumber(0.75, 2)) },
   { value: 1, label: $localize`1,0 % oder mehr` },
 ] as const;
 

@@ -121,8 +121,8 @@
               placeholder="Marke"
               i18n-placeholder
               autocomplete="off"
-              attr.aria-label="Marke für {{ board.slot.display_name }}"
-              i18n-attr.aria-label
+              ariaLabel="Marke für {{ board.slot.display_name }}"
+              i18n-ariaLabel
               [ngModel]="draft.brand"
               (ngModelChange)="updateDraft(board, 'brand', $event)"
             />
@@ -132,8 +132,8 @@
               placeholder="Modell"
               i18n-placeholder
               autocomplete="off"
-              attr.aria-label="Modell für {{ board.slot.display_name }}"
-              i18n-attr.aria-label
+              ariaLabel="Modell für {{ board.slot.display_name }}"
+              i18n-ariaLabel
               [ngModel]="draft.model"
               (ngModelChange)="updateDraft(board, 'model', $event)"
             />
@@ -190,8 +190,8 @@
                   placeholder="Marke"
                   i18n-placeholder
                   autocomplete="off"
-                  attr.aria-label="Marke für {{ row.slot.display_name }}"
-                  i18n-attr.aria-label
+                  ariaLabel="Marke für {{ row.slot.display_name }}"
+                  i18n-ariaLabel
                   [(ngModel)]="row.newBrand"
                 />
                 <input
@@ -200,8 +200,8 @@
                   placeholder="Modell"
                   i18n-placeholder
                   autocomplete="off"
-                  attr.aria-label="Modell für {{ row.slot.display_name }}"
-                  i18n-attr.aria-label
+                  ariaLabel="Modell für {{ row.slot.display_name }}"
+                  i18n-ariaLabel
                   [(ngModel)]="row.newModel"
                 />
               </div>
@@ -236,8 +236,8 @@
       [name]="'peg-' + board.slot.id + '-' + wheel.id"
       [checked]="board.pegs()[wheel.id] === value"
       (change)="setPeg(board, wheel, value)"
-      attr.aria-label="{{ label }} für {{ wheel.display_name }}"
-      i18n-attr.aria-label
+      ariaLabel="{{ label }} für {{ wheel.display_name }}"
+      i18n-ariaLabel
     />
     <span class="peg-mark" aria-hidden="true"></span>
   </label>

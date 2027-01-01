@@ -85,7 +85,8 @@
                     @if (part.product) {
                       {{ part.product }} ·
                     }
-                    <span class="g-num">{{ part.component.wear_km | measure: 'distance' }}</span>
+                    <span class="g-num">{{ part.component.wear_km | measure: 'distance' }}</span
+                    >&ngsp;
                   </span>
                   @if (part.homeless) {
                     <span class="g-row-sub" i18n

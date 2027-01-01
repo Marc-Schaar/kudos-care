@@ -15,8 +15,8 @@ import { AeroPosition } from '../core/models';
       type="button"
       class="tile"
       [class.base]="aero.current().key === aero.base().key"
-      attr.aria-label="Position: {{ aero.current().name }}. Tippen zum Umsitzen"
-      i18n-attr.aria-label
+      ariaLabel="Position: {{ aero.current().name }}. Tippen zum Umsitzen"
+      i18n-ariaLabel
       (click)="tap()"
     >
       <span class="label" i18n>Position</span>

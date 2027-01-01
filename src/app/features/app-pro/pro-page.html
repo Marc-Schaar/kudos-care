@@ -4,8 +4,8 @@
       <div>
         <h1 class="g-stage-title" i18n>Kudos Pro</h1>
         <p class="g-lead" i18n>
-          Eine Beispielfahrt: {{ rideKm }} {{ 'distance' | unit }}, ab {{ 'distance' | unit }}
-          {{ rainFromKm }} Regen. An vier Stellen rechnet Pro für dich mit.
+          Eine Beispielfahrt: {{ rideKm }} {{ 'distance' | unit }}, ab
+          {{ rainFromKm | mark }} Regen. An vier Stellen rechnet Pro für dich mit.
         </p>
       </div>
       @if (showPrices()) {
@@ -88,7 +88,7 @@
   <ol class="ride">
     <li class="stop">
       <p class="place" i18n>
-        Vorher <span class="g-num">{{ 'distance' | unit }} 0</span>
+        Vorher <span class="g-num">{{ 0 | mark }}</span>
       </p>
       <div class="rail" aria-hidden="true">
         <span class="point"></span>
@@ -132,14 +132,14 @@
 
     <li class="stop">
       <p class="place" i18n>
-        Unterwegs <span class="g-num">{{ 'distance' | unit }} 20</span>
+        Unterwegs <span class="g-num">{{ 20 | mark }}</span>
       </p>
       <div class="rail" aria-hidden="true">
         <span class="point"></span>
         <svg class="road" viewBox="0 0 40 100" preserveAspectRatio="none">
           <path d="M20 0C20 30 6 30 8 60S20 80 20 100" />
         </svg>
-        <span class="rain-start g-num">{{ 'distance' | unit }} {{ rainFromKm }}</span>
+        <span class="rain-start g-num">{{ rainFromKm | mark }}</span>
         <svg class="road wet" viewBox="0 0 40 100" preserveAspectRatio="none">
           <path d="M20 0C20 25 33 25 31 50S20 72 20 100" />
         </svg>
@@ -159,7 +159,7 @@
           @for (pos of positions; track pos.name) {
             <li>
               <span class="aero-name">{{ pos.name }}</span>
-              <span class="g-num">{{ pos.pct < 0 ? '−' : '+' }}{{ abs(pos.pct) }} %</span>
+              <span class="g-num">{{ pos.pct < 0 ? '−' : '+' }}{{ abs(pos.pct) | pct }}</span>
               <span class="aero-track" aria-hidden="true">
                 <span
                   class="aero-bar"
@@ -176,7 +176,7 @@
 
     <li class="stop">
       <p class="place" i18n>
-        Danach <span class="g-num">{{ 'distance' | unit }} {{ rideKm }}</span>
+        Danach <span class="g-num">{{ rideKm | mark }}</span>
       </p>
       <div class="rail" aria-hidden="true">
         <span class="point"></span>

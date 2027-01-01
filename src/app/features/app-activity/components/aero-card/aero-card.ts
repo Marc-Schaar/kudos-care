@@ -1,7 +1,7 @@
 import { DayPipe } from '../../../../core/i18n/day-pipe';
 import { MeasurePipe } from '../../../../shared/units/measure-pipe';
 import { compassPoint } from '../../../../shared/units/compass';
-import { formatNumber, measure } from '../../../../shared/units/units';
+import { formatNumber, measure, percent } from '../../../../shared/units/units';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -34,7 +34,7 @@ const de = (value: number, digits = 0): string => formatNumber(value, digits, di
 
 export function signedPct(pct: number): string {
   const r = Math.round(pct);
-  return r === 0 ? '±0 %' : `${r < 0 ? '−' : '+'}${Math.abs(r)} %`;
+  return r === 0 ? `±${percent(0)}` : `${r < 0 ? '−' : '+'}${percent(Math.abs(r))}`;
 }
 
 export function mmss(seconds: number): string {

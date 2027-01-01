@@ -53,8 +53,8 @@
                 type="button"
                 class="place-side"
                 (click)="save(place)"
-                attr.aria-label="{{ place.name }} als festes Ziel merken"
-                i18n-attr.aria-label
+                ariaLabel="{{ place.name }} als festes Ziel merken"
+                i18n-ariaLabel
                 i18n
               >
                 Merken
@@ -113,8 +113,8 @@
                 type="button"
                 class="place-side danger"
                 (click)="removePlace(sign.place)"
-                attr.aria-label="{{ sign.place.name }} löschen"
-                i18n-attr.aria-label
+                ariaLabel="{{ sign.place.name }} löschen"
+                i18n-ariaLabel
                 i18n
               >
                 Löschen

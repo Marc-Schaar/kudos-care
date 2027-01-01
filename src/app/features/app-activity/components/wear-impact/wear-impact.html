@@ -1,7 +1,8 @@
 @if (view() === 'top') {
   @if (worst(); as top) {
     <p class="finding" i18n>
-      Durch {{ cause() }} zählt diese Fahrt für den Bereich {{ top.label }} wie
+      Durch {{ midSentence(cause()) }} zählt diese Fahrt für den Bereich
+      {{ midSentence(top.label) }} wie
       <b class="counts">{{ top.weightedKm | measure: 'distance' : 1 }}</b
       >.
     </p>
@@ -42,7 +43,9 @@
             <div class="area-head">
               <h3 class="area-name">{{ row.label }}</h3>
               @if (row.extraPct > 0) {
-                <span class="area-extra g-num">+{{ row.extraPct }} % {{ row.driverLabel }}</span>
+                <span class="area-extra g-num"
+                  >+{{ row.extraPct | pct }} {{ row.driverLabel }}</span
+                >
               } @else if (hasWeather()) {
                 <span class="area-extra none" i18n>kein Aufschlag</span>
               }
@@ -74,7 +77,9 @@
                     <span class="part-name">{{ part.name }}</span>
                     @if (part.sharePct != null) {
                       <span class="part-life">{{ part.lifeInRides }}</span>
-                      <span class="part-share g-num">{{ part.sharePct | number: '1.1-1' }} %</span>
+                      <span class="part-share g-num">{{
+                        part.sharePct | number: '1.1-1' | pct
+                      }}</span>
                     } @else {
                       <span class="part-life" i18n>keine Lebensdauer hinterlegt</span>
                     }

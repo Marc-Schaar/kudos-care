@@ -1,6 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-import { Quantity, figure, measure, unitOf } from './units';
+import { Quantity, figure, markAt, measure, percent, unitOf } from './units';
 
 /**
  * Metrischer Wert in der Einheit, die man eingestellt hat: `{{ km | measure: 'distance' }}` ergibt
@@ -18,6 +18,22 @@ export class MeasurePipe implements PipeTransform {
 export class FigurePipe implements PipeTransform {
   transform(value: number | null | undefined, quantity: Quantity, max = 0, min = 0): string {
     return value == null ? '' : figure(value, quantity, max, min);
+  }
+}
+
+/** Stelle auf einer erfundenen Strecke, ohne Umrechnung: „km 20“ oder „Meile 20“. */
+@Pipe({ name: 'mark', pure: false })
+export class MarkPipe implements PipeTransform {
+  transform(shown: number): string {
+    return markAt(shown);
+  }
+}
+
+/** „8 %“ oder „8%“, je nach Sprache. */
+@Pipe({ name: 'pct' })
+export class PctPipe implements PipeTransform {
+  transform(value: string | number | null): string {
+    return value == null ? '' : percent(value);
   }
 }
 

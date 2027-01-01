@@ -6,8 +6,8 @@
         <a
           class="chip"
           [routerLink]="rc.trainer"
-          attr.aria-label="Rolle {{ trainerText() }} – Rollentrainer"
-          i18n-attr.aria-label
+          ariaLabel="Rolle {{ trainerText() }} – Rollentrainer"
+          i18n-ariaLabel
           i18n
         >
           <span class="sense" [attr.data-state]="trainer.state()"></span>
@@ -17,8 +17,8 @@
         <button
           type="button"
           class="chip"
-          attr.aria-label="GPS {{ gpsText() }} – Standort"
-          i18n-attr.aria-label
+          ariaLabel="GPS {{ gpsText() }} – Standort"
+          i18n-ariaLabel
           (click)="onGps()"
           i18n
         >
@@ -29,8 +29,8 @@
       <button
         type="button"
         class="chip"
-        attr.aria-label="PWR {{ pwrText() }} – Powermeter"
-        i18n-attr.aria-label
+        ariaLabel="PWR {{ pwrText() }} – Powermeter"
+        i18n-ariaLabel
         (click)="sensors.connect('pwr')"
         i18n
       >
@@ -40,8 +40,8 @@
       <button
         type="button"
         class="chip"
-        attr.aria-label="HF {{ hrText() }} – Pulsgurt"
-        i18n-attr.aria-label
+        ariaLabel="HF {{ hrText() }} – Pulsgurt"
+        i18n-ariaLabel
         (click)="sensors.connect('hr')"
         i18n
       >

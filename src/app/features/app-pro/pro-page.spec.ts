@@ -29,7 +29,7 @@ function render(options: { available?: boolean; source?: string; native?: boolea
 describe('ProPage', () => {
   it('shows prices but no buy button before sales open', () => {
     const el = render();
-    expect(el.querySelector('.offer')?.textContent).toContain('24,99 €');
+    expect(el.querySelector('.offer')?.textContent).toContain('24,99\u00a0€');
     expect(el.querySelector('.offer')?.textContent).toContain('Bis dahin ist alles frei');
     expect(el.querySelector('.plan button')).toBeNull();
   });
@@ -39,12 +39,12 @@ describe('ProPage', () => {
   });
 
   it('hides web prices in the store app before sales open', () => {
-    expect(render({ native: true }).textContent).not.toContain('24,99 €');
+    expect(render({ native: true }).textContent).not.toContain('24,99\u00a0€');
   });
 
   it('does not sell to someone who already subscribes', () => {
     const el = render({ available: true, source: 'web' });
     expect(el.querySelector('.offer')).toBeNull();
-    expect(el.textContent).not.toContain('24,99 €');
+    expect(el.textContent).not.toContain('24,99\u00a0€');
   });
 });

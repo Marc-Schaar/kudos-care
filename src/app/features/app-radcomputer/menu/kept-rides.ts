@@ -55,8 +55,8 @@ const ARM_MS = 4000;
               <button
                 type="button"
                 class="btn"
-                attr.aria-label="{{ ride.name }} als Datei sichern"
-                i18n-attr.aria-label
+                ariaLabel="{{ ride.name }} als Datei sichern"
+                i18n-ariaLabel
                 (click)="share(ride)"
                 i18n
               >

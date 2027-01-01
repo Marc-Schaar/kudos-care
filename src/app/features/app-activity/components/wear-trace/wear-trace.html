@@ -30,8 +30,8 @@
       class="plot"
       tabindex="0"
       role="slider"
-      attr.aria-label="Verschleiß {{ cat.category_display }} entlang der Strecke"
-      i18n-attr.aria-label
+      ariaLabel="Verschleiß {{ cat.category_display }} entlang der Strecke"
+      i18n-ariaLabel
       aria-valuemin="0"
       [attr.aria-valuemax]="points().length - 1"
       [attr.aria-valuenow]="active() ?? 0"

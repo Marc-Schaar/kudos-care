@@ -16,6 +16,7 @@
                 name="email"
                 autocomplete="email"
                 placeholder="du@example.de"
+                i18n-placeholder
                 [(ngModel)]="emailDraft"
               />
             </div>
@@ -166,6 +167,43 @@
         >
           Warnungen und Vorhersagen per Mail.
         </app-setting-switch>
+      </div>
+    </section>
+
+    <section class="g-section">
+      <h2 class="group" i18n>Sprache und Einheiten</h2>
+      <div class="g-card g-rows">
+        <div class="g-row choice">
+          <label class="g-row-main" for="acc-language">
+            <span class="g-row-title" i18n>Sprache</span>
+            <span class="g-row-sub" i18n>Gilt auf diesem Gerät. Mails kommen in derselben.</span>
+          </label>
+          <select
+            id="acc-language"
+            class="g-input"
+            #language
+            (change)="region.setLanguage(language.value)"
+          >
+            @for (option of region.languageOptions; track option.value) {
+              <option [value]="option.value" [selected]="option.value === region.language">
+                {{ option.label }}
+              </option>
+            }
+          </select>
+        </div>
+        <div class="g-row choice">
+          <label class="g-row-main" for="acc-units">
+            <span class="g-row-title" i18n>Einheiten</span>
+            <span class="g-row-sub" i18n>Für Strecke, Tempo, Höhe, Temperatur und Gewicht.</span>
+          </label>
+          <select id="acc-units" class="g-input" #units (change)="region.setUnits(units.value)">
+            @for (option of region.unitOptions; track option.value) {
+              <option [value]="option.value" [selected]="option.value === region.units()">
+                {{ option.label }}
+              </option>
+            }
+          </select>
+        </div>
       </div>
     </section>
 

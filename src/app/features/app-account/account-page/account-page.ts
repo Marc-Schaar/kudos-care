@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RegionSettings } from '../../../core/i18n/region-settings';
 import { ConfirmAction } from '../../../shared/components/confirm-action/confirm-action';
 import { Icon } from '../../../shared/components/icon/icon';
 import { PasswordReveal } from '../../../shared/components/password-reveal/password-reveal';
@@ -9,7 +10,7 @@ import { AccountSettings } from '../account-settings';
 import { SettingSwitch } from '../components/setting-switch/setting-switch';
 
 /**
- * Konto: Anmeldung (Adresse, Passwort), Mails, Konto löschen. Abgemeldet wird im Benutzermenü.
+ * Konto: Anmeldung (Adresse, Passwort), Mails, Sprache und Einheiten, Konto löschen. Abgemeldet wird im Benutzermenü.
  *
  * Die übrigen Einstellungen liegen auf eigenen Seiten darunter (Fahrer, Radcomputer, Strava,
  * Daten). Auf einer Seite standen sieben Themen untereinander, und jeder Link „im Konto“ landete
@@ -25,6 +26,7 @@ export class AccountPage {
   private readonly kudos = inject(StravaService);
   private readonly notifications = inject(NotificationService);
   readonly settings = inject(AccountSettings);
+  readonly region = inject(RegionSettings);
 
   readonly user = this.kudos.user;
   /** Bestätigungslink oder Passwort unterwegs. */

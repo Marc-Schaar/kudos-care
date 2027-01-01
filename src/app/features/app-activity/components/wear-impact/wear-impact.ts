@@ -1,4 +1,5 @@
-import { MeasurePipe } from '../../../../shared/units/measure-pipe';
+import { midSentence } from '../../../../core/i18n/language';
+import { MeasurePipe, PctPipe } from '../../../../shared/units/measure-pipe';
 import { Component, computed, input } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import {
@@ -42,7 +43,7 @@ interface CategoryRow {
  */
 @Component({
   selector: 'app-wear-impact',
-  imports: [DecimalPipe, MeasurePipe],
+  imports: [DecimalPipe, MeasurePipe, PctPipe],
   templateUrl: './wear-impact.html',
   styleUrl: './wear-impact.css',
 })
@@ -96,6 +97,8 @@ export class WearImpact {
    * Der Verschleiß rechnet mit nasser Straße, nicht mit Regen: nach einem Guss vor dem Start steht
    * in der Wetterzeile „Kaum Regen“, und „durch Regen“ widerspräche ihr.
    */
+  protected readonly midSentence = midSentence;
+
   readonly cause = computed(() => {
     const top = this.worst();
     const rain = this.breakdown().conditions?.precipitation;

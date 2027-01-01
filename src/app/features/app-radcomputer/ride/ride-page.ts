@@ -79,8 +79,8 @@ const STATE_TEXT: Record<RideDisplayState, string> = {
           <section
             class="grid"
             [style.--rows]="current.rows"
-            attr.aria-label="Datenseite {{ current.name }}"
-            i18n-attr.aria-label
+            ariaLabel="Datenseite {{ current.name }}"
+            i18n-ariaLabel
           >
             @for (field of current.fields; track $index) {
               <div

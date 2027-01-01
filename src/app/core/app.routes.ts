@@ -3,18 +3,21 @@ import { Dashboard } from '../features/app-dashboard/components/dashboard/dashbo
 import { Login } from '../features/app-login/components/login/login';
 import { StravaCallback } from '../features/app-login/components/strava-callback/strava-callback';
 import { authGuard, sessionGuard } from '../features/app-login/guard/auth-guard';
+import { LANGUAGES } from './i18n/language';
 import { nativeStart } from './native/native-start';
+
+const landing = () =>
+  import('../features/app-landing/components/landingpage/landingpage').then((m) => m.Landingpage);
 
 /** `title` ist nur der Seitenname, „– Kudos Care“ hängt `PageTitle` an. */
 export const routes: Routes = [
   {
     path: '',
     canActivate: [nativeStart],
-    loadComponent: () =>
-      import('../features/app-landing/components/landingpage/landingpage').then(
-        (m) => m.Landingpage,
-      ),
+    loadComponent: landing,
   },
+  // Dieselbe Seite in fester Sprache (`addressLanguage`), damit Suchmaschinen alle drei finden.
+  ...LANGUAGES.map(({ key }) => ({ path: key, loadComponent: landing })),
   // Alte Landing-Page-Url — leitet auf die jetzige Startseite weiter, falls noch irgendwo
   // (Lesezeichen, extern) darauf verlinkt wird.
   { path: 'landingpage', redirectTo: '', pathMatch: 'full' },

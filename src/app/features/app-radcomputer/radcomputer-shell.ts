@@ -73,6 +73,8 @@ interface NavStrip {
     class: 'rc',
     '[attr.data-s]': 'ride.displayState()',
     '[attr.data-theme]': 'settings.value().theme',
+    '[style.--word-on]': 'wordOn',
+    '[style.--word-off]': 'wordOff',
     // Nasse Finger und Regentropfen: kein Zoomen per Zwei-Finger-Geste (iOS), kein
     // Kontextmenü, kein Doppeltipp-Zoom. Textfelder behalten ihr Menü zum Einfügen.
     '(gesturestart)': '$event.preventDefault()',
@@ -83,6 +85,9 @@ interface NavStrip {
 })
 export class RadcomputerShell {
   protected readonly rc = RC;
+  /** Beschriftung der Schalter, radcomputer.css setzt sie als `content` ein. */
+  protected readonly wordOn = JSON.stringify($localize`AN`);
+  protected readonly wordOff = JSON.stringify($localize`AUS`);
   protected readonly ride = inject(RideRecorder);
   protected readonly sync = inject(RideSync);
   protected readonly gps = inject(Gps);

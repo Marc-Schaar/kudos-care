@@ -28,6 +28,21 @@ describe('authInterceptor', () => {
     expect(await credentialsFor(`${environment.apiUrl}/strava/me/`)).toBe(true);
   });
 
+  it('nennt der eigenen API die Sprache, fremden Diensten nicht', async () => {
+    const languageFor = async (url: string): Promise<string | null> => {
+      let seen: string | null = null;
+      await firstValueFrom(
+        interceptor(new HttpRequest('GET', url), (req) => {
+          seen = req.headers.get('Accept-Language');
+          return of(new HttpResponse({ status: 200 }));
+        }),
+      );
+      return seen;
+    };
+    expect(await languageFor(`${environment.apiUrl}/strava/me/`)).toBe('de');
+    expect(await languageFor('https://photon.komoot.io/api/?q=Berlin')).toBeNull();
+  });
+
   // Regressionstest: Mit Cookies lehnt der Browser Antworten mit
   // `Access-Control-Allow-Origin: *` ab, im Radcomputer kam so keine Route zustande.
   it('lässt fremde Dienste ohne Cookie', async () => {

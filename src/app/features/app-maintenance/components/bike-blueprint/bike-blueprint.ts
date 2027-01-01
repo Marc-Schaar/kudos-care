@@ -1,4 +1,4 @@
-import { MeasurePipe } from '../../../../shared/units/measure-pipe';
+import { MeasurePipe, PctPipe } from '../../../../shared/units/measure-pipe';
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -27,7 +27,15 @@ import {
  */
 @Component({
   selector: 'app-bike-blueprint',
-  imports: [BikeArt, DecimalPipe, NgTemplateOutlet, RouterLink, WarnClassPipe, MeasurePipe],
+  imports: [
+    BikeArt,
+    DecimalPipe,
+    NgTemplateOutlet,
+    RouterLink,
+    WarnClassPipe,
+    MeasurePipe,
+    PctPipe,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bike-blueprint.html',
   styleUrl: './bike-blueprint.css',

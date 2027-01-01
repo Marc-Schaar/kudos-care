@@ -203,7 +203,7 @@
           @if (impact.summary) {
             <p class="g-text">{{ impact.summary }}</p>
             <p class="g-hint">
-              <ng-container i18n>Von Kudo</ng-container>
+              <ng-container i18n>Von Kudo</ng-container>&ngsp;
               @if (impact.generated_at) {
                 <ng-container i18n>am {{ impact.generated_at | day: 'longTime' }}</ng-container>
               }
@@ -322,7 +322,7 @@
             <ng-container i18n
               >Auf einen Balken oder die Strecke zeigen, um den Abschnitt auf der Karte zu
               finden.</ng-container
-            >
+            >&ngsp;
             @if (mapMode() === 'wind') {
               <ng-container i18n
                 >Blau ist Gegenwind, grau Rückenwind. Je kräftiger das Blau, desto stärker, gemessen

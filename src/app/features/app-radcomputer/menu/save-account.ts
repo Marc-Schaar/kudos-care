@@ -59,6 +59,7 @@ const CODE_LENGTH = 6;
             autocapitalize="none"
             enterkeyhint="send"
             placeholder="du@example.de"
+            i18n-placeholder
             [formField]="fields.email"
             [attr.aria-describedby]="error() ? 'acc-error' : 'acc-hint'"
           />

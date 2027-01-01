@@ -1,5 +1,8 @@
+import en from '../../../locale/en.json';
+import it_ from '../../../locale/it.json';
 import {
   LANGUAGE,
+  addressLanguage,
   languageChoice,
   localeFor,
   matchLanguage,
@@ -30,6 +33,21 @@ describe('Sprache', () => {
     expect(languageChoice()).toBe('it');
     storeLanguageChoice(null);
     expect(languageChoice()).toBeNull();
+  });
+
+  it('liest die Sprache aus /de, /en und /it, aus nichts anderem', () => {
+    expect(addressLanguage('/en')).toBe('en');
+    expect(addressLanguage('/it/')).toBe('it');
+    expect(addressLanguage('/')).toBeNull();
+    expect(addressLanguage('/impressum')).toBeNull();
+  });
+
+  it('kennt jeden Text auf Englisch und Italienisch', () => {
+    expect(Object.keys(en).length).toBeGreaterThan(1000);
+    expect(Object.keys(it_)).toEqual(Object.keys(en));
+    expect([...Object.values(en), ...Object.values(it_)].filter((text) => !text.trim())).toEqual(
+      [],
+    );
   });
 
   it('übergeht eine unbekannte Sprache im Speicher', () => {

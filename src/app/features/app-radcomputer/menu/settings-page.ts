@@ -5,6 +5,7 @@ import { FormField, form, max, min, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 
 import { NavigationService } from '../../../shared/services/navigation-service/navigation-service';
+import { RegionSettings } from '../../../core/i18n/region-settings';
 import { AeroLive } from '../core/aero';
 import { AeroTest, blockSeconds, testSequence } from '../core/aero-test';
 import { AudioFeedback } from '../core/audio-feedback';
@@ -13,6 +14,7 @@ import { Heading } from '../core/heading';
 import { AudioMode, MapStyle, RoutingProfile, Settings } from '../core/models';
 import { RC } from '../core/paths';
 import { effectivePositions } from '../core/positions';
+import { RideRecorder } from '../core/ride-recorder';
 import { ScreenWake } from '../core/screen-wake';
 import { Sensors } from '../core/sensors';
 import { DEFAULT_SETTINGS, SettingsStore } from '../core/settings-store';
@@ -54,6 +56,10 @@ export class SettingsPage {
   protected readonly nav = inject(NavigationService);
   protected readonly wind = inject(Wind);
   protected readonly heading = inject(Heading);
+  protected readonly region = inject(RegionSettings);
+  /** Ein Sprachwechsel lädt die Seite neu, das wäre mitten in der Aufnahme eine Lücke. */
+  protected readonly recording = computed(() => this.ride.status() !== 'idle');
+  private readonly ride = inject(RideRecorder);
   private readonly aeroTest = inject(AeroTest);
   protected readonly aeroLocked = inject(AeroLive).locked;
   private readonly router = inject(Router);
@@ -63,7 +69,7 @@ export class SettingsPage {
   protected readonly audioChoices: Choice<AudioMode>[] = [
     {
       value: 'speech',
-      label: $localize`Sprache`,
+      label: $localize`:Ansagen|Ansagen:Sprache`,
       hint: $localize`Abbiegen, Runden und Ziele werden angesagt.`,
     },
     { value: 'beep', label: $localize`Töne`, hint: $localize`Nur Signaltöne, keine Ansagen.` },

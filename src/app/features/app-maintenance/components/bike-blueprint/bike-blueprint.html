@@ -28,7 +28,7 @@
       <span class="dim-text g-num"
         ><ng-container i18n>mit Wetter {{ measured.weatherKm | measure: 'distance' }}</ng-container>
         @if (!compact) {
-          (+{{ (measured.weatherKm / measured.km - 1) * 100 | number: '1.0-0' }}&nbsp;%)
+          (+{{ (measured.weatherKm / measured.km - 1) * 100 | number: '1.0-0' | pct }})
         }
       </span>
     </div>

@@ -7,6 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "i18n": "node tools/i18n/texts.mjs",
     "build:app": "ng build --configuration app && npx cap sync",
     "postinstall": "patch-package"
   },

@@ -82,19 +82,19 @@ describe('Sätze zum Profil', () => {
   );
 
   it('nennt ohne Auswahl die stärkste Stelle', () => {
-    expect(idleSentence(rows, 'wind')).toBe('Am stärksten gegen dich ab km 1: 12,4 km/h.');
-    expect(idleSentence(rows, 'rain')).toBe('Am meisten Regen ab km 1: 0,8 mm/h.');
+    expect(idleSentence(rows, 'wind')).toBe('Am stärksten gegen dich ab km\u00a01: 12,4 km/h.');
+    expect(idleSentence(rows, 'rain')).toBe('Am meisten Regen ab km\u00a01: 0,8 mm/h.');
   });
 
   it('beschreibt einen Abschnitt mit Richtung von Wind und Fahrt', () => {
     expect(segmentSentence(rows[1], 'wind')).toBe(
-      'km 1 bis 2: 12,4 km/h Gegenwind. Wind aus SW, du fuhrst nach NO.',
+      'km\u00a01 bis 2: 12,4 km/h Gegenwind. Wind aus SW, du fuhrst nach NO.',
     );
   });
 
   it('nennt kaum spürbaren Gegenwind Seitenwind statt Rückenwind', () => {
-    expect(segmentSentence(rows[2], 'wind')).toBe('km 2 bis 3: Wind von der Seite, 9 km/h.');
-    expect(segmentSentence(rows[2], 'rain')).toBe('km 2 bis 3: trocken.');
+    expect(segmentSentence(rows[2], 'wind')).toBe('km\u00a02 bis 3: Wind von der Seite, 9 km/h.');
+    expect(segmentSentence(rows[2], 'rain')).toBe('km\u00a02 bis 3: trocken.');
   });
 
   it('sagt trocken, wenn es nirgends geregnet hat', () => {

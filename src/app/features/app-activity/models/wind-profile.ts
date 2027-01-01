@@ -1,5 +1,5 @@
 import { compassPoint } from '../../../shared/units/compass';
-import { convert, figure, measure, measureRain, unitOf } from '../../../shared/units/units';
+import { convert, distanceMark, figure, measure, measureRain } from '../../../shared/units/units';
 import { WindSegmentCollection, WindSegmentProperties } from './wind-segments';
 
 /**
@@ -102,10 +102,10 @@ export function verdictSentence(verdict: WindVerdict): string {
 }
 
 /** Eine Stelle auf der Strecke, auf eine Nachkommastelle. */
-const mark = (km: number): string => figure(km, 'distance', 1);
+const mark = (km: number): string => distanceMark(km, 1);
 
 function kmRange(segment: ProfileSegment): string {
-  return $localize`${unitOf('distance')}:unitOf: ${mark(segment.startKm)}:startKm: bis ${mark(segment.endKm)}:endKm:`;
+  return $localize`${mark(segment.startKm)}:startKm: bis ${figure(segment.endKm, 'distance', 1)}:endKm:`;
 }
 
 /** Der Satz zu einem Abschnitt, den man im Profil oder auf der Karte angetippt hat. */
@@ -138,13 +138,13 @@ export function idleSentence(segments: ProfileSegment[], mode: ProfileMode): str
   if (mode === 'rain') {
     if (!peak) return $localize`Auf der ganzen Strecke trocken.`;
     const rain = measureRain(peak.props.precipitation ?? 0, true);
-    return $localize`Am meisten Regen ab ${unitOf('distance')}:unitOf: ${mark(peak.startKm)}:startKm:: ${rain}:rain:.`;
+    return $localize`Am meisten Regen ab ${mark(peak.startKm)}:startKm:: ${rain}:rain:.`;
   }
   if (!peak || (peak.props.headwind ?? 0) < CROSSWIND_KMH) {
     return $localize`Nirgends nennenswerter Gegenwind.`;
   }
   const speed = measure(peak.props.headwind ?? 0, 'speed', 1);
-  return $localize`Am stärksten gegen dich ab ${unitOf('distance')}:unitOf: ${mark(peak.startKm)}:startKm:: ${speed}:speed:.`;
+  return $localize`Am stärksten gegen dich ab ${mark(peak.startKm)}:startKm:: ${speed}:speed:.`;
 }
 
 export interface RulerTick {

@@ -2,11 +2,17 @@ import { Component, computed, effect, inject, NgZone, signal, untracked } from '
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { RegionSync } from './i18n/region-sync';
 import { listenForAppLinks } from './native/app-links';
 import { AiConsentDialog } from '../shared/components/ai-consent-dialog/ai-consent-dialog';
 import { EmailPromptDialog } from '../shared/components/email-prompt-dialog/email-prompt-dialog';
 import { LegalLinks } from '../shared/components/legal-links/legal-links';
-import { isAppRoute, isFullscreenRoute, MainNav } from '../shared/components/main-nav/main-nav';
+import {
+  isAppRoute,
+  isFullscreenRoute,
+  isLandingRoute,
+  MainNav,
+} from '../shared/components/main-nav/main-nav';
 import { NotificationComponent } from '../shared/components/notification-component/notification-component';
 import { NotificationService } from '../shared/services/notification-service/notification-service';
 import { RideOutbox } from '../shared/services/ride-outbox/ride-outbox';
@@ -34,7 +40,7 @@ export class App {
 
   protected readonly title = signal('kudos-care');
   protected readonly showFooter = computed(
-    () => this.path().split(/[?#]/)[0] !== '/' && !isFullscreenRoute(this.path()),
+    () => !isLandingRoute(this.path()) && !isFullscreenRoute(this.path()),
   );
   /** Vor der Werkstatt (`app-workshop`) steht die Fußzeile im Bild. */
   protected readonly atLogin = computed(() => /^\/app\/(login|strava-callback)/.test(this.path()));
@@ -49,6 +55,7 @@ export class App {
   protected readonly mayAskForEmail = computed(() => !isFullscreenRoute(this.target()));
 
   constructor() {
+    inject(RegionSync);
     this.announceSentRides();
     listenForAppLinks(this.router, inject(NgZone));
     this.router.events

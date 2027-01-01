@@ -321,7 +321,7 @@ body.rc-active {
   border-radius: 2px;
 }
 .rc .check-row input::after {
-  content: 'AUS';
+  content: var(--word-off, 'AUS');
 }
 .rc .check-row input:checked {
   border-color: var(--edge);
@@ -332,7 +332,7 @@ body.rc-active {
   background: var(--tail);
 }
 .rc .check-row input:checked::after {
-  content: 'AN';
+  content: var(--word-on, 'AN');
 }
 .rc .check-row input:focus-visible {
   outline: 3px solid var(--fg);

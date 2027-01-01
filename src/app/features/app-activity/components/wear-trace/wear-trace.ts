@@ -1,5 +1,13 @@
 import { MeasurePipe } from '../../../../shared/units/measure-pipe';
-import { figure, formatNumber, measure, measureRain, unitOf } from '../../../../shared/units/units';
+import { midSentence } from '../../../../core/i18n/language';
+import {
+  distanceMark,
+  figure,
+  formatNumber,
+  markAt,
+  measure,
+  measureRain,
+} from '../../../../shared/units/units';
 import { Component, computed, input, linkedSignal, model } from '@angular/core';
 import { WearImpactBreakdown, WearImpactCategory } from '../../models/wear-impact';
 import { rulerTicks } from '../../models/wind-profile';
@@ -173,9 +181,9 @@ function condition(point: TracePoint, cat: WearImpactCategory): string {
 }
 
 export function pointSentence(point: TracePoint, cat: WearImpactCategory): string {
-  const end = figure(point.endKm, 'distance', 1, 1);
+  const end = markAt(figure(point.endKm, 'distance', 1, 1));
   const worn = measure(point.wearKm, 'distance', 1, 1);
-  const head = $localize`Bis ${unitOf('distance')}:unitOf: ${end}:end:: ${worn}:worn: verschlissen.`;
+  const head = $localize`Bis ${end}:end:: ${worn}:worn: verschlissen.`;
   if (point.factor < 1.005) return $localize`${head}:head: Hier kam nichts dazu.`;
   return $localize`${head}:head: Hier zählte die Strecke ${formatNumber(point.factor, 2, 2)}:factor:-fach${condition(point, cat)}:condition:.`;
 }
@@ -187,10 +195,10 @@ export function idleSentence(points: readonly TracePoint[], cat: WearImpactCateg
   const length = span.endKm - span.startKm;
   // Liegt die Hälfte auf der halben Strecke, gibt es keine Stelle, auf die es ankam.
   if (length >= total * 0.4) {
-    return $localize`Der Aufschlag für ${cat.category_display}:category_display: verteilt sich über die ganze Strecke.`;
+    return $localize`Der Aufschlag für ${midSentence(cat.category_display)}:category_display: verteilt sich über die ganze Strecke.`;
   }
   const on = figure(Math.max(1, length), 'distance');
-  const from = figure(span.startKm, 'distance');
+  const from = distanceMark(span.startKm);
   const to = figure(span.endKm, 'distance');
-  return $localize`Die Hälfte des Aufschlags für ${cat.category_display}:category_display: entstand auf ${on}:on: von ${measure(total, 'distance')}:total:, zwischen ${unitOf('distance')}:unitOf: ${from}:from: und ${to}:to:.`;
+  return $localize`Die Hälfte des Aufschlags für ${midSentence(cat.category_display)}:category_display: entstand auf ${on}:on: von ${measure(total, 'distance')}:total:, zwischen ${from}:from: und ${to}:to:.`;
 }

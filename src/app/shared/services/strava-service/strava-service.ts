@@ -3,6 +3,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { environment } from './../../../../environments/environment';
 import { catchError, interval, map, of, switchMap, takeWhile, tap } from 'rxjs';
 import { SKIP_ERROR_TOAST } from '../../../core/interceptors/error-interceptor/error-interceptor';
+import { UnitRegion } from '../../units/units';
 import { NotificationService } from '../notification-service/notification-service';
 import { isNativeApp } from '../../../core/native/native';
 import { NavigationService } from '../../../shared/services/navigation-service/navigation-service';
@@ -137,6 +138,9 @@ export interface CurrentUser {
   private_routes?: boolean;
   /** Kudos Pro. Solange der Verkauf nicht läuft (`BILLING_ENFORCED` aus), immer true. */
   pro?: boolean;
+  /** Sprache und Einheiten für Mails, setzt `RegionSync`. */
+  language?: string;
+  units?: UnitRegion;
 }
 
 export interface UserSettingsPatch {
@@ -150,6 +154,8 @@ export interface UserSettingsPatch {
   calibration_consent?: boolean;
   auto_upload_to_strava?: boolean;
   rider_weight_kg?: number | null;
+  language?: string;
+  units?: UnitRegion;
 }
 
 /** Antwort auf einen eingelösten Link oder Code aus der Mail. */
@@ -308,9 +314,9 @@ export class StravaService {
   }
 
   /** E-Mail und/oder Benachrichtigungs-Schalter aendern (Usermenue, E-Mail-Dialog). */
-  public updateSettings(patch: UserSettingsPatch) {
+  public updateSettings(patch: UserSettingsPatch, context?: HttpContext) {
     return this.http
-      .patch<Omit<CurrentUser, 'firstname'>>(`${this.baseUrl}/strava/me/`, patch)
+      .patch<Omit<CurrentUser, 'firstname'>>(`${this.baseUrl}/strava/me/`, patch, { context })
       .pipe(
         tap((userData) =>
           this.user.update((current) => ({

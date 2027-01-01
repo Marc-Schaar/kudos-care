@@ -123,8 +123,8 @@
               maxlength="20"
               [value]="row.name"
               [disabled]="!row.enabled || !radcomputer.ready()"
-              attr.aria-label="Name für {{ row.preset }}"
-              i18n-attr.aria-label
+              ariaLabel="Name für {{ row.preset }}"
+              i18n-ariaLabel
               (change)="renamePosition(row.key, $event)"
             />
             <label class="base">

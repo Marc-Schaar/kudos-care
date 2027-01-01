@@ -17,7 +17,7 @@
       <p class="lead">
         <ng-container i18n
           >Wir haben einen Link an <strong>{{ email.trim() }}</strong> geschickt.</ng-container
-        >
+        >&ngsp;
         @if (sentForReset()) {
           <ng-container i18n
             >Damit meldest du dich an und legst gleich danach ein neues Passwort fest.</ng-container
@@ -100,6 +100,7 @@
               name="email"
               autocomplete="username"
               placeholder="du@example.de"
+              i18n-placeholder
               [(ngModel)]="email"
             />
           </div>
@@ -156,6 +157,7 @@
               name="email"
               autocomplete="email"
               placeholder="du@example.de"
+              i18n-placeholder
               [(ngModel)]="email"
             />
           </div>

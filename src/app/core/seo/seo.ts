@@ -1,6 +1,8 @@
 import { DOCUMENT, inject, Injectable } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
 
+import { LANGUAGES } from '../i18n/language';
+
 /** Die öffentliche Adresse; dieselbe steht in `index.html` und `public/sitemap.xml`. */
 export const SITE_URL = 'https://kudoscare.marc-schaar.com';
 
@@ -12,12 +14,14 @@ interface SeoPage {
   description: string;
 }
 
+const LANDING: SeoPage = {
+  title: $localize`Kudos Care – Wissen, wann dein Fahrrad Wartung braucht`,
+  description: DEFAULT_DESCRIPTION,
+};
 /** Nur diese Seiten dürfen in Suchmaschinen. Alles andere liegt hinter dem Login. */
 const PUBLIC_PAGES: Record<string, SeoPage> = {
-  '/': {
-    title: $localize`Kudos Care – Wissen, wann dein Fahrrad Wartung braucht`,
-    description: DEFAULT_DESCRIPTION,
-  },
+  '/': LANDING,
+  ...Object.fromEntries(LANGUAGES.map(({ key }) => [`/${key}`, LANDING])),
   '/impressum': { description: $localize`Impressum von Kudos Care.` },
   '/datenschutz': {
     description: $localize`Welche Daten Kudos Care verarbeitet, wozu, und wie du sie exportierst oder löschst.`,
@@ -39,7 +43,12 @@ export class Seo {
 
     this.meta.updateTag({ name: 'description', content: description });
     this.setRobots(page ? this.siteRobots : 'noindex, nofollow');
-    this.setCanonical(page ? SITE_URL + path : null);
+    this.setLink('canonical', page ? SITE_URL + path : null);
+    // Sagt Google, dass `/de`, `/en` und `/it` dieselbe Seite sind; `/` folgt dem Gerät.
+    for (const { key } of LANGUAGES) {
+      this.setLink('alternate', page === LANDING ? `${SITE_URL}/${key}` : null, key);
+    }
+    this.setLink('alternate', page === LANDING ? `${SITE_URL}/` : null, 'x-default');
     return page?.title;
   }
 
@@ -48,15 +57,17 @@ export class Seo {
     else this.meta.removeTag('name="robots"');
   }
 
-  private setCanonical(url: string | null): void {
-    let link = this.document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  private setLink(rel: 'canonical' | 'alternate', url: string | null, lang = ''): void {
+    const selector = `link[rel="${rel}"]` + (lang && `[hreflang="${lang}"]`);
+    let link = this.document.head.querySelector<HTMLLinkElement>(selector);
     if (!url) {
       link?.remove();
       return;
     }
     if (!link) {
       link = this.document.createElement('link');
-      link.rel = 'canonical';
+      link.rel = rel;
+      if (lang) link.hreflang = lang;
       this.document.head.appendChild(link);
     }
     link.href = url;

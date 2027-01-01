@@ -29,11 +29,11 @@ export type DayStyle = keyof typeof STYLES;
 
 const formats = new Map<string, Intl.DateTimeFormat>();
 
-export function formatDay(
-  value: string | number | Date,
-  style: DayStyle,
-  timeZone?: 'UTC',
-): string {
+/** „2026-09-23“ ohne Uhrzeit: derselbe Tag, egal in welcher Zeitzone man ihn liest. */
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
+export function formatDay(value: string | number | Date, style: DayStyle, zone?: 'UTC'): string {
+  const timeZone = typeof value === 'string' && DATE_ONLY.test(value) ? 'UTC' : zone;
   const key = `${style}-${timeZone ?? ''}`;
   let format = formats.get(key);
   if (!format) {
