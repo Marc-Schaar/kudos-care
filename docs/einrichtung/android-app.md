@@ -85,7 +85,9 @@ Nichts davon ist bisher auf einem echten Gerät gelaufen. Durchgehen:
 4. Leistungsmesser und Pulsgurt verbinden, Bluetooth-Freigabe erteilen. Werte ansehen,
    den Sensor kurz ausschalten: Er verbindet sich von selbst wieder.
 5. Fahrt speichern und hochladen.
-6. Nach dem Einrichten der App Links: Strava-Login, Link aus einer Anmelde-Mail.
+6. Fahrten → Alte Fahrten mitbringen → „Aus Health Connect“. Im Fenster alles erlauben, auch frühere
+   Daten, danach bei „Strecken freigeben“ alle Strecken. Haben die Fahrten eine Karte?
+7. Nach dem Einrichten der App Links: Strava-Login, Link aus einer Anmelde-Mail.
 
 ## Noch offen für Google Play
 
@@ -94,6 +96,23 @@ Nichts davon ist bisher auf einem echten Gerät gelaufen. Durchgehen:
 - Store-Eintrag:
   - Datenschutz-Angaben (präziser Standort, Fitnessdaten, kein Tracking)
   - Erklärung samt Video für den Standort im Hintergrund
+  - **Health Connect:** Play Console → App-Inhalte → „Gesundheits-Apps“ ausfüllen. Passend ist
+    Aktivität und Fitness: Die App führt Buch über Radfahrten. Zu jeder Berechtigung will Google eine
+    Begründung:
+
+    | Berechtigung | Begründung |
+    | --- | --- |
+    | `READ_EXERCISE` | Radfahrten, die Uhren und andere Apps aufgezeichnet haben, ins Fahrtenbuch übernehmen |
+    | `READ_DISTANCE` | Kilometer dieser Fahrten |
+    | `READ_EXERCISE_ROUTES` | Strecke auf der Karte zeigen und das Wetter entlang der Strecke zuordnen |
+    | `READ_HEALTH_DATA_HISTORY` | beim ersten Mal auch ältere Fahrten übernehmen |
+
+    Die Datenschutzerklärung im Store muss dieselbe sein wie in der App (`/datenschutz`). Google prüft
+    die Angaben vor der Veröffentlichung.
+    ([Anleitung von Google](https://developer.android.com/health-and-fitness/health-connect/publish))
+  - **Genauer Standort:** Laut Google braucht es dafür ab dem 27. Januar 2027 unter Android 17 eine
+    eigene Erklärung.
+    ([Richtlinie](https://support.google.com/googleplay/android-developer/answer/16558241))
   - geschlossener Test mit mindestens 12 Personen über 14 Tage
 - Kauf in der App über Play Billing (RevenueCat), siehe `docs/einrichtung/pro-paddle.md`. Bis
   dahin zeigt die Pro-Seite in der App den Web-Kauf; vor dem Store-Eintrag muss das

@@ -1,9 +1,19 @@
-import { Component, computed, effect, inject, NgZone, signal, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  Injector,
+  NgZone,
+  signal,
+  untracked,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { RegionSync } from './i18n/region-sync';
 import { listenForAppLinks } from './native/app-links';
+import { watchHealth } from './native/health-watch';
 import { IncomingFiles } from '../shared/services/incoming-files/incoming-files';
 import { AiConsentDialog } from '../shared/components/ai-consent-dialog/ai-consent-dialog';
 import { EmailPromptDialog } from '../shared/components/email-prompt-dialog/email-prompt-dialog';
@@ -67,6 +77,7 @@ export class App {
     inject(RegionSync);
     inject(DeviceNotices);
     this.announceSentRides();
+    void watchHealth(inject(Injector));
     const incoming = inject(IncomingFiles);
     const notifications = inject(NotificationService);
     listenForAppLinks(this.router, inject(NgZone), (file) => {

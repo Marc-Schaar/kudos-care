@@ -1,5 +1,9 @@
 @if (user(); as u) {
   <div class="g-page account">
+    <a class="g-back" [routerLink]="nav.to.connections()">
+      <app-icon name="chevron-left" [size]="16" />
+      <ng-container i18n>Verbindungen</ng-container>
+    </a>
     <h1 class="g-title" i18n>Strava</h1>
 
     <section class="g-section">

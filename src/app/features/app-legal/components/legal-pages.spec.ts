@@ -27,6 +27,8 @@ describe('Rechtstexte', () => {
   // Die Liste spiegelt die externen Aufrufe in Frontend und Backend.
   it.each([
     'Strava',
+    'Apple Health',
+    'Health Connect',
     'Brevo',
     'Open-Meteo',
     'OpenFreeMap',

@@ -23,6 +23,7 @@ import { store } from './storage';
 import { Ticker } from './ticker';
 import { Toasts } from './toasts';
 import { Trainer } from './trainer';
+import { RIDE_KEY } from './unsaved-ride';
 
 /**
  * Die laufende Fahrt liegt in Stücken im localStorage: ein kleiner Kopf (Zustand, Zahlen,
@@ -31,8 +32,7 @@ import { Trainer } from './trainer';
  * 20 s die ganze Fahrt neu geschrieben, nach drei Stunden fast ein Megabyte je Sicherung.
  * Beendet der Browser den Tab, fehlen so höchstens ein paar Sekunden.
  */
-const META_KEY = 'radcomputer.ride.v3';
-const chunkKey = (i: number): string => `radcomputer.ride.v3.${i}`;
+const chunkKey = (i: number): string => `${RIDE_KEY}.${i}`;
 /** Früheres Format: alles in einem Schlüssel. Wird beim Start übernommen. */
 const LEGACY_KEY = 'radcomputer.ride.v2';
 /** Punkte je Stück: fünf Minuten Aufzeichnung, rund 20 kB. */
@@ -315,14 +315,14 @@ export class RideRecorder {
       points,
       chunks,
     };
-    store.set(META_KEY, meta);
+    store.set(RIDE_KEY, meta);
   }
 
   private clearStored(): void {
-    const meta = store.get<SavedMeta>(META_KEY);
+    const meta = store.get<SavedMeta>(RIDE_KEY);
     const chunks = Math.max(this.storedChunks, meta?.chunks ?? 0);
     for (let i = 0; i < chunks; i++) store.del(chunkKey(i));
-    store.del(META_KEY);
+    store.del(RIDE_KEY);
     store.del(LEGACY_KEY);
     this.flushedChunks = 0;
     this.storedChunks = 0;
@@ -358,7 +358,7 @@ export class RideRecorder {
   }
 
   private readStored(): SavedRide | null {
-    const meta = store.get<SavedMeta>(META_KEY);
+    const meta = store.get<SavedMeta>(RIDE_KEY);
     if (!meta) return store.get<SavedRide>(LEGACY_KEY);
     const track: TrackPoint[] = [];
     for (let i = 0; i < meta.chunks; i++) {

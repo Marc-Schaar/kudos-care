@@ -238,8 +238,9 @@ features/
   app-account/                 — Konto und Einstellungen, je Thema eine Seite; hin führt das
     Benutzermenü. `account-page` (`/app/konto`): Adresse, Passwort, Benachrichtigungen, Konto
     löschen. `rider-page` (`fahrer`): Gewicht, FTP, Sitzpositionen. `radcomputer-page`
-    (`radcomputer`): Klingel, Pausenschwelle, Routendienst. `strava-page` (`strava`):
-    verbinden/trennen (Rückfrage nennt die Zahl der Strava-Fahrten, die gelöscht werden, und
+    (`radcomputer`): Klingel, Pausenschwelle, Routendienst. `connections-page`
+    (`verbindungen`): woher Fahrten von selbst kommen, je Quelle ein Abschnitt. `strava-page` (`strava`),
+    von dort aus: verbinden/trennen (Rückfrage nennt die Zahl der Strava-Fahrten, die gelöscht werden, und
     dass der Verschleiß bleibt), Auto-Upload. `data-page` (`daten`): Einwilligungen,
     Kalibrierung, Datenexport (Art. 20, `GET auth/export/` als Blob gespeichert).
     **Wohin eine Einstellung gehört:** Was man für eine Fahrt umstellt (Farben, Datenseiten,
@@ -385,6 +386,17 @@ features/
     Rad stehen bei Strava nur in `activities.csv` (`models/archive-notes.ts`, Überschriften in der Sprache des
     Kontos). `components/ride-years` zeigt jede Woche als Säule aus Lampen: gefunden ist matt, da ist hell.
     Ohne Angabe zum Rad wählt man selbst, „Kein Rad“ ist nie Vorgabe: ändern ginge nur Fahrt für Fahrt.
+    **Apple Health und Health Connect** (nur Store-App, `services/health-rides`): eigene Plugins
+    (`HealthPlugin.swift`/`.kt`, Beschreibung `core/native/health.ts`, Token `HEALTH`, im Browser `null`),
+    weil die fertigen keine Strecken hergeben. Alle alten Fahrten laufen durch dieselbe Seite und denselben
+    Dienst wie ein Archiv (`RideArchive.openHealth()`), neue holt `look()` beim Öffnen der App, sobald der
+    Schalter unter „Verbindungen“ an ist. `models/health-ride.ts` macht daraus eine TCX, ohne Strecke mit
+    Punkten ohne Ort. **Dieselbe Fahrt liegt dort oft mehrfach** (Uhr, Radcomputer, dritte App): was sich zur
+    Hälfte überschneidet, ist eine, hier (`withoutDoubles()`) und auf dem Server (`ride_matching.py`).
+    Liegt im Radcomputer noch eine Fahrt, wartet `look()`: deren Aufzeichnung ist die bessere. Schalter, Rad
+    und schon Gesehenes liegen auf dem Gerät und gelten für ein Konto (`profile_id`). iOS verrät eine
+    Ablehnung nicht, Android gibt Strecken nur her, wenn man sie in einem eigenen Fenster freigibt
+    (`lockedRoute`), und nur solange die App vorn ist.
     **Eine Datei kommt herein** (`shared/services/incoming-files`), aus dem Formular oder aus einer anderen App:
     GPX ohne Uhrzeiten ist geplant und geht in die Vorschau des Radcomputers, eine Fahrt auf „Fahrt
     hinzufügen“, alles andere auf „Alte Fahrten mitbringen“. Testdateien baut `models/archive-samples.ts`.
@@ -1000,7 +1012,7 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
 - Die eigentliche App liegt komplett unter **`app/`** (eigene Zeile in
   `app.routes.ts`, `children:`): `''` → redirect `login`, `login`/`strava-callback` → eager,
   `login/link` → lazy, alle drei ungeschützt, `dashboard` → eager, `authGuard`, `activities`/`activities/neu`/`activities/mitbringen`/`activity/:id`/`konto`
-  samt `konto/fahrer|fahrer/stirnflaeche|radcomputer|strava|daten` →
+  samt `konto/fahrer|fahrer/stirnflaeche|radcomputer|verbindungen|strava|daten` →
   lazy (`loadComponent`), `authGuard`, `maintenance` → `loadChildren` →
   `MAINTENANCE_ROUTES`, `radcomputer` → `loadChildren` → `RADCOMPUTER_ROUTES`, `sessionGuard`
   (Unterseiten `fahrt`, `menue`, `menue/route|training|rolle|teilen|speichern|einstellungen`). Kein Template/keine Komponente baut diese Pfade selbst

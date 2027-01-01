@@ -68,16 +68,16 @@ describe('UserMenu', () => {
       '/app/konto',
       '/app/konto/fahrer',
       '/app/konto/radcomputer',
-      '/app/konto/strava',
+      '/app/konto/verbindungen',
       '/app/konto/daten',
       '/app/pro',
     ]);
     m.button.click();
-    m.item('Strava').click();
+    m.item('Verbindungen').click();
     await m.fixture.whenStable();
     expect(m.dialog.open).toBe(false);
     expect(document.documentElement.style.overflow).toBe('');
-    expect(TestBed.inject(Router).url).toBe('/app/konto/strava');
+    expect(TestBed.inject(Router).url).toBe('/app/konto/verbindungen');
   });
 
   it('markiert nur die offene Seite, nicht auch „Konto“ darüber', async () => {

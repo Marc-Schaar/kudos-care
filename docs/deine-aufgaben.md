@@ -29,7 +29,8 @@ Anleitung: [`einrichtung/ios-app.md`](einrichtung/ios-app.md)
 
 - [ ] Apple Developer Program beitreten (99 $/Jahr) und auf die Freischaltung warten.
 - [ ] Team-ID notieren.
-- [ ] Bundle-ID `com.marcschaar.kudoscare` registrieren.
+- [ ] Bundle-ID `com.marcschaar.kudoscare` registrieren und dabei **HealthKit** anhaken (Fahrten aus
+      Apple Health). Gibt es sie schon: dort nachträglich anhaken.
 - [ ] App „Kudos Care“ in App Store Connect anlegen.
 - [ ] API-Schlüssel (Rolle Admin) anlegen, die `.p8`-Datei **ins Backup**.
 - [ ] Vier Secrets im GitHub-Repo `kudos-care` eintragen: `APPLE_TEAM_ID`, `ASC_KEY_ID`,
@@ -79,6 +80,8 @@ Anleitung: [`einrichtung/pro-paddle.md`](einrichtung/pro-paddle.md)
 - [ ] **Android-Signaturschlüssel** anlegen (Befehl in der Android-Anleitung) und
       **ins Backup**. Danach richte ich mit dir die App Links ein: Damit öffnen Strava-Login
       und Mail-Links direkt die App.
+- [ ] **Angaben zu Fitnessdaten** in beiden Stores machen, weil die App Fahrten aus Apple Health und
+      Health Connect liest. Die Antworten stehen fertig in den beiden Anleitungen unter „Noch offen“.
 - [ ] **App-Icon:** Hast du ein Motiv im Kopf, oder soll ich Vorschläge machen?
 - [ ] **Für mich zu bauen, sobald die Konten stehen:**
   - Sign in with Apple
@@ -88,7 +91,8 @@ Anleitung: [`einrichtung/pro-paddle.md`](einrichtung/pro-paddle.md)
 
 ## 6. Fahrten direkt von Geräten
 
-Bis dahin kommen sie über „Alte Fahrten mitbringen“, über „Teilen“ aus anderen Apps und über Strava.
+Bis dahin kommen sie über „Alte Fahrten mitbringen“, über „Teilen“ aus anderen Apps, über Strava und in
+den Store-Apps über Apple Health und Health Connect.
 
 - [ ] **Garmin:** Direkt geht es nur als Partner im
       [Garmin Connect Developer Program](https://developer.garmin.com/gc-developer-program/). Den Antrag

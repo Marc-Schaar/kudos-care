@@ -6,12 +6,14 @@ const escapeXml = (s: string): string =>
 
 /**
  * Baut eine TCX-Datei mit einer Runde je aufgezeichneter Runde. Strava und der
- * Import von Garmin Connect lesen daraus Strecke, Puls, Kadenz und Leistung.
+ * Import von Garmin Connect lesen daraus Strecke, Puls, Kadenz und Leistung. Auch Fahrten aus
+ * Apple Health und Health Connect kommen so zum Server (`app-activity/models/health-ride.ts`).
  */
 export function buildTcx(
   track: readonly TrackPoint[],
   laps: readonly Lap[],
   stats: RideStats,
+  sport = 'Biking',
 ): string | null {
   if (!track.length) return null;
 
@@ -52,7 +54,7 @@ export function buildTcx(
   return (
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2" xmlns:ns3="http://www.garmin.com/xmlschemas/ActivityExtension/v2">' +
-    `<Activities><Activity Sport="Biking"><Id>${iso(track[0][0])}</Id>${lapsXml}</Activity></Activities></TrainingCenterDatabase>\n`
+    `<Activities><Activity Sport="${sport}"><Id>${iso(track[0][0])}</Id>${lapsXml}</Activity></Activities></TrainingCenterDatabase>\n`
   );
 }
 

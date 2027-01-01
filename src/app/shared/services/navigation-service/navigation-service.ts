@@ -48,6 +48,8 @@ export class NavigationService {
     frontalArea: (): RouteCommands => ['/app/konto', 'fahrer', 'stirnflaeche'],
     /** Was man am Radcomputer einmal festlegt: Klingel, Pausenschwelle, Routendienst. */
     radcomputerSettings: (): RouteCommands => ['/app/konto', 'radcomputer'],
+    /** Woher Fahrten von selbst kommen: Strava, Apple Health, Health Connect. */
+    connections: (): RouteCommands => ['/app/konto', 'verbindungen'],
     /** Strava verbinden, hochladen, trennen. */
     stravaSettings: (): RouteCommands => ['/app/konto', 'strava'],
     /** Einwilligungen und Datenexport. */
