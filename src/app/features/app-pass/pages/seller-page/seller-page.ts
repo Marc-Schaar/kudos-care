@@ -31,6 +31,7 @@ import { UnitPipe } from '../../../../shared/units/measure-pipe';
 import { fromField, toField } from '../../../../shared/units/units';
 import { BikeService } from '../../../app-maintenance/services/bike-service/bike-service';
 import { PassSheetView } from '../../components/pass-sheet/pass-sheet';
+import { PdfButton } from '../../components/pdf-button/pdf-button';
 import { QrCode } from '../../components/qr-code/qr-code';
 import { OwnPass, OwnPassPatch } from '../../models/pass.models';
 import { PassService } from '../../services/pass-service';
@@ -52,6 +53,7 @@ const WATCH_TIMES = 120;
     Icon,
     LoadError,
     PassSheetView,
+    PdfButton,
     QrCode,
     RouterLink,
     Skeleton,
@@ -75,7 +77,10 @@ export class SellerPage {
   protected readonly failure = signal<LoadFailure | null>(null);
   protected readonly busy = signal(false);
 
+  /** Der Pass kennt den neuesten Namen: hier lässt er sich auch ändern. */
   protected readonly bikeName = computed(() => {
+    const pass = this.pass();
+    if (pass?.title) return pass.title;
     const known = [this.bikes.selectedBike(), ...this.bikes.bikes()];
     return known.find((bike) => bike?.id === this.bikeId)?.name ?? null;
   });
@@ -85,7 +90,7 @@ export class SellerPage {
   protected readonly km = signal<number | null>(null);
   protected readonly frameNumber = signal('');
   protected readonly withCellar = signal(true);
-  /** Ohne Marke und Modell gibt es keinen Pass: bei Rädern von Strava fehlen sie zuerst. */
+  /** Ohne Namen gibt es keinen Pass. */
   protected readonly titleMissing = signal(false);
 
   /** Nur, was sich gegenüber dem Gespeicherten geändert hat. */

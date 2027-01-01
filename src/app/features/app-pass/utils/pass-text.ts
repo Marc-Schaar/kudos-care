@@ -272,6 +272,29 @@ export function stateText(state: PassPartState): string {
     : partRemaining({ wear_basis: state.basis });
 }
 
+/** „Geprüft am 5. Dezember 2026, 1,6 mm Belag“ */
+export function checkText(check: PassReading): string {
+  const date = formatDay(check.date, 'medium');
+  const reading = readingText(check);
+  return reading
+    ? $localize`Geprüft am ${date}:date:, ${reading}:reading:`
+    : $localize`Geprüft am ${date}:date:`;
+}
+
+/** Das Wort zum Status einer Pflege. */
+export function careStateText(status: WarnStatus): string {
+  switch (status) {
+    case 'ok':
+      return $localize`In Ordnung`;
+    case 'warn':
+      return $localize`Bald fällig`;
+    case 'critical':
+      return $localize`Überfällig`;
+    default:
+      return $localize`Ohne Angabe`;
+  }
+}
+
 /** „47-mal, zuletzt am 17. Dezember 2026“ */
 export function careText(care: PassCare): string {
   if (!care.last_done) return $localize`Noch nicht gemacht`;

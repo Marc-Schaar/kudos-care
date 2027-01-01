@@ -82,6 +82,7 @@
                   Link kopieren
                 </button>
                 <a class="g-btn ghost" [routerLink]="nav.to.pass(data.token!)" i18n>Ansehen</a>
+                <app-pdf-button [sheet]="data.sheet" [link]="url" />
               </div>
             } @else {
               <p class="g-text" i18n>
@@ -98,6 +99,7 @@
                 >
                   Link erstellen
                 </button>
+                <app-pdf-button [sheet]="data.sheet" />
               </div>
             }
           </section>
@@ -179,7 +181,7 @@
           </div>
           <form class="g-form" (ngSubmit)="save()">
             <label class="g-field">
-              <span class="g-label" i18n>Marke und Modell</span>
+              <span class="g-label" i18n>Name des Rads</span>
               <input
                 class="g-input"
                 name="title"
@@ -196,7 +198,9 @@
                 @if (titleMissing()) {
                   <ng-container i18n>Trag das zuerst ein, es ist die Überschrift.</ng-container>
                 } @else {
-                  <ng-container i18n>Die Überschrift des Passes.</ng-container>
+                  <ng-container i18n
+                    >Steht so im Pass. Änderst du ihn hier, heißt das Rad überall so.</ng-container
+                  >
                 }
               </span>
             </label>

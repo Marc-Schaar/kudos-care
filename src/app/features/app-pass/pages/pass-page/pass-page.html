@@ -43,6 +43,9 @@
             </p>
           }
         </app-pass-sheet>
+        <div class="save">
+          <app-pdf-button [sheet]="data.sheet" [link]="link" />
+        </div>
 
         @if (!canTakeOver()) {
           <aside class="invite" aria-labelledby="pass-invite">

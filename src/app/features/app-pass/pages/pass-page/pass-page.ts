@@ -11,7 +11,9 @@ import {
 } from '../../../../shared/components/load-error/load-error';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
+import { environment } from '../../../../../environments/environment';
 import { PassSheetView } from '../../components/pass-sheet/pass-sheet';
+import { PdfButton } from '../../components/pdf-button/pdf-button';
 import { PublicPass } from '../../models/pass.models';
 import { PassService } from '../../services/pass-service';
 import { Takeover } from '../../services/takeover';
@@ -23,7 +25,7 @@ import { Takeover } from '../../services/takeover';
  */
 @Component({
   selector: 'app-pass-page',
-  imports: [PassSheetView, RouterLink, LoadError, Skeleton, DayPipe],
+  imports: [PassSheetView, PdfButton, RouterLink, LoadError, Skeleton, DayPipe],
   templateUrl: './pass-page.html',
   styleUrl: './pass-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,6 +37,8 @@ export class PassPage {
   private readonly route = inject(ActivatedRoute);
 
   private readonly token = this.route.snapshot.paramMap.get('token') ?? '';
+  /** Ohne den Schlüssel hinter `#`: der gehört nicht auf ein Blatt Papier. */
+  protected readonly link = `${environment.redirectUrl}/pass/${this.token}`;
   private readonly secret = toSignal(this.route.fragment);
 
   protected readonly pass = signal<PublicPass | null>(null);
