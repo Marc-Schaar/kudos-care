@@ -18,7 +18,7 @@ export interface CheckLine {
   tone: CheckTone;
 }
 
-/** So viele fällige Dinge nennt die Startseite beim Namen; die ganze Liste hat die Werkstatt. */
+/** So viele fällige Dinge nennt die Startseite beim Namen, die eiligsten zuerst; alle stehen in der Werkstatt. */
 const NAMED_NEEDS = 2;
 
 const things = (n: number): string => (n === 1 ? 'Eine Sache' : `${n} Dinge`);
@@ -46,10 +46,10 @@ export function bikeLine(state: BikeState): CheckLine {
   const shown = overdue.length ? overdue : state.needs;
   if (!shown.length) return { headline: 'Nichts fällig', detail: [], tone: 'ok' };
 
-  const named = shown.slice(0, NAMED_NEEDS);
-  const more = shown.length - named.length;
-  const detail = named.map((n) => (n.remaining ? `${n.title}, ${n.remaining}` : n.title));
-  if (more > 0) detail.push(more === 1 ? 'und eine weitere' : `und ${more} weitere`);
+  // Wie viele es sind, sagt schon die Überschrift.
+  const detail = shown
+    .slice(0, NAMED_NEEDS)
+    .map((n) => (n.remaining ? `${n.title}, ${n.remaining}` : n.title));
   return {
     headline: `${things(shown.length)} ${overdue.length ? 'überfällig' : 'bald fällig'}`,
     detail,

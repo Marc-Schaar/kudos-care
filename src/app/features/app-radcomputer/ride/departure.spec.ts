@@ -34,14 +34,14 @@ describe('Satz zum Rad', () => {
   const overdue = (title: string, remaining = '') => ({ title, remaining, overdue: true });
   const soon = (title: string, remaining = '') => ({ title, remaining, overdue: false });
 
-  it('nennt Überfälliges beim Namen und zählt den Rest', () => {
+  it('zählt alles Überfällige und nennt die zwei eiligsten beim Namen', () => {
     const line = bikeLine({
       needs: [overdue('Kette', '398 km drüber'), overdue('Dichtmilch'), overdue('Kassette')],
       tracked: 9,
       total: 12,
     });
     expect(line.headline).toBe('3 Dinge überfällig');
-    expect(line.detail).toEqual(['Kette, 398 km drüber', 'Dichtmilch', 'und eine weitere']);
+    expect(line.detail).toEqual(['Kette, 398 km drüber', 'Dichtmilch']);
     expect(line.tone).toBe('critical');
   });
 
