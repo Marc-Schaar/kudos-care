@@ -1,5 +1,5 @@
+import { DayPipe } from '../../../../core/i18n/day-pipe';
 import { MeasurePipe } from '../../../../shared/units/measure-pipe';
-import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
@@ -18,7 +18,7 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
 @Component({
   selector: 'app-cellar-page',
   imports: [
-    DatePipe,
+    DayPipe,
     GarageSheets,
     Icon,
     LoadError,

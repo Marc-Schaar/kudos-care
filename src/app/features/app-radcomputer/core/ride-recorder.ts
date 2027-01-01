@@ -202,15 +202,15 @@ export class RideRecorder {
     if (status === 'idle') {
       this.stats.update((s) => ({ ...s, startedAt: Date.now() }));
       this.status.set('running');
-      this.audio.say('Aufnahme gestartet', { tone: 'go' });
+      this.audio.say($localize`Aufnahme gestartet`, { tone: 'go' });
     } else if (status === 'running') {
       this.status.set('paused');
       this.autoPaused.set(false);
       this.persist();
-      this.audio.say('Pausiert');
+      this.audio.say($localize`Pausiert`);
     } else {
       this.status.set('running');
-      this.audio.say('Weiter', { tone: 'go' });
+      this.audio.say($localize`Weiter`, { tone: 'go' });
     }
     const running = this.status() === 'running';
     this.wake.keepAwake(running);
@@ -229,9 +229,9 @@ export class RideRecorder {
     this.laps.update((laps) => [...laps, newLap(this.track.length, stats, label)]);
     this.persist();
     if (announce && this.settings.value().lapAnnouncements) {
-      const avg = prev.pwrN ? `, ${Math.round(prev.pwrSum / prev.pwrN)} Watt` : '';
+      const avg = prev.pwrN ? $localize`, ${Math.round(prev.pwrSum / prev.pwrN)}:watts: Watt` : '';
       this.audio.say(
-        `Runde ${this.laps().length}. Letzte Runde ${speakDuration((stats.movingMs - prev.t0) / 1000)}${avg}`,
+        $localize`Runde ${this.laps().length}:lapsCount:. Letzte Runde ${speakDuration((stats.movingMs - prev.t0) / 1000)}:movingMs:${avg}:avg:`,
       );
     }
   }
@@ -350,7 +350,10 @@ export class RideRecorder {
       store.del(LEGACY_KEY);
     }
     const ridden = measure(this.stats().distanceM / 1000, 'distance', 1, 1);
-    this.toasts.show(`Fahrt wiederhergestellt: ${ridden}. Pausiert, weiter mit „Weiter“.`, 6000);
+    this.toasts.show(
+      $localize`Fahrt wiederhergestellt: ${ridden}:ridden:. Pausiert, weiter mit „Weiter“.`,
+      6000,
+    );
   }
 
   private readStored(): SavedRide | null {
@@ -479,7 +482,7 @@ export class RideRecorder {
     const now = enabled && still;
     if (now === was) return;
     this.autoPaused.set(now);
-    if (now) this.audio.say('Auto-Pause');
-    else this.audio.say('Weiter', { tone: 'go' });
+    if (now) this.audio.say($localize`Auto-Pause`);
+    else this.audio.say($localize`Weiter`, { tone: 'go' });
   }
 }

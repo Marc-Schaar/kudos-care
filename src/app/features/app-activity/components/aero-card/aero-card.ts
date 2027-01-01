@@ -1,8 +1,8 @@
+import { DayPipe } from '../../../../core/i18n/day-pipe';
 import { MeasurePipe } from '../../../../shared/units/measure-pipe';
 import { compassPoint } from '../../../../shared/units/compass';
 import { formatNumber, measure } from '../../../../shared/units/units';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -53,7 +53,7 @@ export function mmss(seconds: number): string {
  */
 @Component({
   selector: 'app-aero-card',
-  imports: [DatePipe, FormsModule, RouterLink, MeasurePipe],
+  imports: [DayPipe, FormsModule, RouterLink, MeasurePipe],
   templateUrl: './aero-card.html',
   styleUrl: './aero-card.css',
 })
@@ -101,7 +101,7 @@ export class AeroCard {
   readonly windErrorText = computed(() => {
     const w = this.result()?.wind_error;
     if (!w) return null;
-    return `${measure(w.speed_ms * 3.6, 'speed')} aus ${compassPoint(w.from_deg)}`;
+    return $localize`${measure(w.speed_ms * 3.6, 'speed')}:speed_ms: aus ${compassPoint(w.from_deg)}:compassPoint:`;
   });
 
   /** Strecke nach Position, auf eine kleine Fläche projiziert. */
@@ -188,7 +188,7 @@ export class AeroCard {
     this.activities.setAeroPositions(this.rideId(), markers).subscribe({
       next: () => {
         this.saving.set(false);
-        this.notifications.show('Positionen übernommen.', 'success');
+        this.notifications.show($localize`Positionen übernommen.`, 'success');
         this.load(this.rideId());
       },
       error: () => this.saving.set(false),
@@ -204,13 +204,17 @@ export class AeroCard {
     if (c.watts != null && speedKmh) {
       const w = Math.abs(c.watts);
       const speed = measure(speedKmh, 'speed');
-      parts.push(c.watts <= 0 ? `${w} W weniger bei ${speed}` : `${w} W mehr bei ${speed}`);
+      parts.push(
+        c.watts <= 0
+          ? $localize`${w}:w: W weniger bei ${speed}:speed:`
+          : $localize`${w}:w: W mehr bei ${speed}:speed:`,
+      );
     }
     if (c.time_s != null && Math.abs(c.time_s) >= 5) {
       parts.push(
         c.time_s > 0
-          ? `die ganze Fahrt so: etwa ${mmss(c.time_s)} min schneller`
-          : `die ganze Fahrt so: etwa ${mmss(c.time_s)} min langsamer`,
+          ? $localize`die ganze Fahrt so: etwa ${mmss(c.time_s)}:time_s: min schneller`
+          : $localize`die ganze Fahrt so: etwa ${mmss(c.time_s)}:time_s: min langsamer`,
       );
     }
     return parts.join(' · ');

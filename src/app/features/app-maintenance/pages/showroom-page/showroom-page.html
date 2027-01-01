@@ -19,7 +19,7 @@
 <!-- Der Befund steht noch auf dem Boden vor dem Rad, mit dem Weg dorthin, wo man etwas tut. Die Liste
      dazu ist die Tafel in der Werkstatt; hier stehen nur die Namen im Satz. -->
 @if (!g.failed() || g.garage()) {
-  <section class="g-floor g-dark g-photo" aria-live="polite" aria-label="Befund">
+  <section class="g-floor g-dark g-photo" aria-live="polite" aria-label="Befund" i18n-aria-label>
     <div class="g-page">
       @if (g.garage(); as data) {
         @if (hasDrawing()) {
@@ -38,7 +38,11 @@
             <p class="g-lead">{{ verdict().lead }}</p>
           </div>
           <a class="g-btn primary verdict-action" [routerLink]="nav.to.workshop(g.bikeId())">
-            {{ g.needsSetup() ? 'In der Werkstatt einrichten' : 'In die Werkstatt' }}
+            @if (g.needsSetup()) {
+              <ng-container i18n>In der Werkstatt einrichten</ng-container>
+            } @else {
+              <ng-container i18n>In die Werkstatt</ng-container>
+            }
             <app-icon name="chevron-right" [size]="20" />
           </a>
         </div>
@@ -65,7 +69,7 @@
       @if (hasDrawing() && forecast(); as next) {
         <section class="g-section" aria-labelledby="next-title">
           <div class="g-section-head">
-            <h2 class="g-section-title" id="next-title">Nächste Fahrt</h2>
+            <h2 class="g-section-title" id="next-title" i18n>Nächste Fahrt</h2>
           </div>
           <app-next-ride [forecast]="next" [due]="g.allDue()" [explain]="true" />
         </section>
@@ -74,33 +78,33 @@
       <div class="g-split">
         <!-- Die Bilanz des Jahres -->
         @if (!statsHidden()) {
-          <section class="g-section" aria-label="Bilanz des Jahres">
+          <section class="g-section" aria-label="Bilanz des Jahres" i18n-aria-label>
             @if (stats(); as year) {
               <div class="g-section-head">
-                <h2 class="g-section-title">{{ year.year }} bisher</h2>
+                <h2 class="g-section-title" i18n>{{ year.year }} bisher</h2>
               </div>
               <div class="year">
                 @if (year.ride_count === 0) {
-                  <p class="g-hint">
+                  <p class="g-hint" i18n>
                     In diesem Jahr noch keine Fahrt mit diesem Rad. Sobald eine dazukommt, steht
                     hier die Bilanz.
                   </p>
                 } @else {
                   <dl class="g-stats">
                     <div class="g-stat">
-                      <dt>gefahren</dt>
+                      <dt i18n>gefahren</dt>
                       <dd>
                         {{ year.distance_km | figure: 'distance' }}
                         <small>{{ 'distance' | unit }}</small>
                       </dd>
                     </div>
                     <div class="g-stat">
-                      <dt>Fahrten</dt>
+                      <dt i18n="Anzahl|Anzahl">Fahrten</dt>
                       <dd>{{ year.ride_count }}</dd>
                     </div>
                     @if (year.wet_ride_count > 0 || !weatherOff()) {
                       <div class="g-stat">
-                        <dt>davon nass</dt>
+                        <dt i18n>davon nass</dt>
                         <dd class="wet">{{ year.wet_ride_count }}</dd>
                       </div>
                     }
@@ -108,12 +112,12 @@
 
                   @if (balance(); as b) {
                     <div class="balance">
-                      <p class="balance-text">
+                      <p class="balance-text" i18n>
                         Am stärksten traf das Wetter {{ b.subject }}:
                         <span class="g-num extra">+{{ b.extraKm | measure: 'distance' }}</span>
                         zusätzlicher Verschleiß.
                       </p>
-                      <ul class="bars" aria-label="Wodurch der Verschleiß entstand">
+                      <ul class="bars" aria-label="Wodurch der Verschleiß entstand" i18n-aria-label>
                         @for (bar of b.bars; track bar.driver) {
                           <li class="bar">
                             <span class="bar-label">{{ bar.label }}</span>
@@ -132,23 +136,32 @@
                         }
                       </ul>
                       @if (b.others) {
-                        <p class="g-hint">Danach: {{ b.others }}.</p>
+                        <p class="g-hint" i18n>Danach: {{ b.others }}.</p>
                       }
                     </div>
                   } @else {
                     <p class="g-hint balance">
                       @if (weatherOff()) {
-                        Das Wetter ist im Konto ausgeschaltet, der Verschleiß zählt hier nur nach
-                        Kilometern.
+                        <ng-container i18n
+                          >Das Wetter ist im Konto ausgeschaltet, der Verschleiß zählt hier nur nach
+                          Kilometern.</ng-container
+                        >
                       } @else {
-                        Das Wetter hat in diesem Jahr keinen zusätzlichen Verschleiß gekostet.
+                        <ng-container i18n
+                          >Das Wetter hat in diesem Jahr keinen zusätzlichen Verschleiß
+                          gekostet.</ng-container
+                        >
                       }
                     </p>
                   }
                 }
               </div>
             } @else if (statsFailed()) {
-              <app-load-error title="Die Jahresbilanz ließ sich nicht laden." (retry)="retry()" />
+              <app-load-error
+                title="Die Jahresbilanz ließ sich nicht laden."
+                i18n-title
+                (retry)="retry()"
+              />
             } @else {
               <app-skeleton height="14rem" />
             }
@@ -158,8 +171,10 @@
         <!-- Was zuletzt am Rad passiert ist -->
         <section class="g-section" aria-labelledby="recent-title">
           <div class="g-section-head">
-            <h2 class="g-section-title" id="recent-title">Zuletzt am Rad</h2>
-            <a class="g-section-link" [routerLink]="nav.to.history(g.bikeId())">Ganzer Verlauf</a>
+            <h2 class="g-section-title" id="recent-title" i18n>Zuletzt am Rad</h2>
+            <a class="g-section-link" [routerLink]="nav.to.history(g.bikeId())" i18n
+              >Ganzer Verlauf</a
+            >
           </div>
           @if (recent(); as events) {
             @if (events.length > 0) {
@@ -182,13 +197,17 @@
                 }
               </ol>
             } @else {
-              <p class="g-empty">
+              <p class="g-empty" i18n>
                 Noch nichts passiert. Sobald du in der Werkstatt etwas einbaust, prüfst oder
                 erledigst, steht es hier.
               </p>
             }
           } @else if (recentFailed()) {
-            <app-load-error title="Der Verlauf ließ sich nicht laden." (retry)="retry()" />
+            <app-load-error
+              title="Der Verlauf ließ sich nicht laden."
+              i18n-title
+              (retry)="retry()"
+            />
           } @else {
             <app-skeleton [count]="3" height="56px" />
           }
@@ -198,9 +217,9 @@
       <!-- KI-Zustandsbericht -->
       <section class="g-section report-section">
         <div class="g-section-head">
-          <h2 class="g-section-title">Zustandsbericht von Kudo</h2>
+          <h2 class="g-section-title" i18n>Zustandsbericht von Kudo</h2>
           @if (g.report(); as text) {
-            <span class="g-sub">{{ text.generatedAt | date: 'dd.MM.yyyy' }}</span>
+            <span class="g-sub">{{ text.generatedAt | day: 'medium' }}</span>
           }
         </div>
         @if (g.report(); as text) {
@@ -211,10 +230,14 @@
             [disabled]="g.reportLoading()"
             (click)="g.loadReport(true)"
           >
-            {{ g.reportLoading() ? 'Kudo schreibt …' : 'Neu schreiben lassen' }}
+            @if (g.reportLoading()) {
+              <ng-container i18n>Kudo schreibt …</ng-container>
+            } @else {
+              <ng-container i18n>Neu schreiben lassen</ng-container>
+            }
           </button>
         } @else {
-          <p class="g-hint explain">
+          <p class="g-hint explain" i18n>
             Kudo fasst den Stand aller Teile in ein paar Sätzen zusammen.
           </p>
           <button
@@ -224,7 +247,11 @@
             (click)="g.loadReport()"
           >
             <app-icon class="spark" name="sparkles" [size]="16" />
-            {{ g.reportLoading() ? 'Kudo schreibt …' : 'Zustandsbericht von Kudo' }}
+            @if (g.reportLoading()) {
+              <ng-container i18n>Kudo schreibt …</ng-container>
+            } @else {
+              <ng-container i18n>Zustandsbericht von Kudo</ng-container>
+            }
           </button>
         }
       </section>
@@ -233,9 +260,7 @@
 </div>
 
 <ng-template #eventRow let-event>
-  <time class="g-num event-date" [attr.datetime]="event.date">{{
-    event.date | date: 'd. MMM'
-  }}</time>
+  <time class="g-num event-date" [attr.datetime]="event.date">{{ event.date | day: 'short' }}</time>
   <span class="g-row-main">
     <span class="g-row-title">{{ describe(event) }}</span>
     @if (detail(event); as text) {

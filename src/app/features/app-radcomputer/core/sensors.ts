@@ -20,12 +20,17 @@ interface SensorDef {
 
 export const SENSOR_DEFS: Record<SensorKey, SensorDef> = {
   pwr: {
-    name: 'Powermeter',
+    name: $localize`Powermeter`,
     short: 'PWR',
     service: uuid16(0x1818),
     characteristic: uuid16(0x2a63),
   },
-  hr: { name: 'Pulsgurt', short: 'HF', service: uuid16(0x180d), characteristic: uuid16(0x2a37) },
+  hr: {
+    name: $localize`Pulsgurt`,
+    short: $localize`HF`,
+    service: uuid16(0x180d),
+    characteristic: uuid16(0x2a37),
+  },
 };
 
 /** Ein Sensorwert gilt nach dieser Zeit ohne neue Daten als veraltet. */
@@ -165,12 +170,14 @@ export class Sensors {
     const def = SENSOR_DEFS[key];
     const state = this.stateSignals[key];
     if (this.simulated) {
-      this.toasts.show('Demo-Modus: Sensoren sind simuliert.');
+      this.toasts.show($localize`Demo-Modus: Sensoren sind simuliert.`);
       return;
     }
     if (state() === 'on') {
       const name = this.devices[key]?.name || this.nativeDevices[key]?.name;
-      this.toasts.show(`${def.name} verbunden: ${name || 'ohne Namen'}`);
+      this.toasts.show(
+        $localize`${def.name}:name: verbunden: ${name || $localize`ohne Namen`}:name2:`,
+      );
       return;
     }
     if (state() === 'busy') return;
@@ -180,7 +187,7 @@ export class Sensors {
     }
     if (!navigator.bluetooth) {
       this.toasts.show(
-        'Dieser Browser kann kein Web Bluetooth. Auf dem iPhone die Seite in Bluefy öffnen.',
+        $localize`Dieser Browser kann kein Web Bluetooth. Auf dem iPhone die Seite in Bluefy öffnen.`,
       );
       return;
     }
@@ -193,13 +200,15 @@ export class Sensors {
       this.retries[key] = 0;
       device.addEventListener('gattserverdisconnected', () => this.onLost(key, device));
       await this.open(key, device);
-      this.toasts.show(`${def.name} verbunden: ${device.name || 'ohne Namen'}`);
+      this.toasts.show(
+        $localize`${def.name}:name: verbunden: ${device.name || $localize`ohne Namen`}:name2:`,
+      );
     } catch (err) {
       state.set('off');
       // NotFoundError: Auswahl abgebrochen. Das ist kein Fehler.
       if (!(err instanceof Error) || err.name !== 'NotFoundError') {
         this.toasts.show(
-          `${def.name} nicht verbunden: ${err instanceof Error ? err.message : 'unbekannter Fehler'}`,
+          $localize`${def.name}:name: nicht verbunden: ${err instanceof Error ? err.message : $localize`unbekannter Fehler`}:message:`,
         );
       }
     }
@@ -234,13 +243,17 @@ export class Sensors {
       this.nativeDevices[key] = { id: device.deviceId, name: device.name ?? '' };
       this.retries[key] = 0;
       await this.openNative(key, device.deviceId);
-      this.toasts.show(`${def.name} verbunden: ${device.name || 'ohne Namen'}`);
+      this.toasts.show(
+        $localize`${def.name}:name: verbunden: ${device.name || $localize`ohne Namen`}:name2:`,
+      );
     } catch (err) {
       state.set('off');
       const message = err instanceof Error ? err.message : '';
       // Auswahl abgebrochen ist kein Fehler.
       if (!/cancel/i.test(message)) {
-        this.toasts.show(`${def.name} nicht verbunden: ${message || 'unbekannter Fehler'}`);
+        this.toasts.show(
+          $localize`${def.name}:name: nicht verbunden: ${message || $localize`unbekannter Fehler`}:message:`,
+        );
       }
     }
   }
@@ -261,7 +274,9 @@ export class Sensors {
     const def = SENSOR_DEFS[key];
     if (this.retries[key] >= 8) {
       this.stateSignals[key].set('off');
-      this.toasts.show(`${def.name} getrennt. Zum Verbinden ${def.short} antippen.`);
+      this.toasts.show(
+        $localize`${def.name}:name: getrennt. Zum Verbinden ${def.short}:short: antippen.`,
+      );
       return;
     }
     this.stateSignals[key].set('busy');
@@ -279,7 +294,9 @@ export class Sensors {
     const def = SENSOR_DEFS[key];
     if (this.retries[key] >= 8) {
       this.stateSignals[key].set('off');
-      this.toasts.show(`${def.name} getrennt. Zum Verbinden ${def.short} antippen.`);
+      this.toasts.show(
+        $localize`${def.name}:name: getrennt. Zum Verbinden ${def.short}:short: antippen.`,
+      );
       return;
     }
     this.stateSignals[key].set('busy');

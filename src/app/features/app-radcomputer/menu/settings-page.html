@@ -4,14 +4,14 @@
      Routendienst, Sitzpositionen, Strava, Wetter), liegt im Kudos-Konto; die Wege dorthin
      stehen am Ende. -->
 <div class="scroll">
-  <rc-sub-header title="Einstellungen" />
+  <rc-sub-header title="Einstellungen" i18n-title />
 
-  <h3 class="section-title">Anzeige</h3>
+  <h3 class="section-title" i18n>Anzeige</h3>
   <div class="stack">
     <!-- Die Farbwahl zeigt sich selbst: zwei Platten im festen Schwarz und Weiß, unabhängig
          davon, welches Thema gerade aktiv ist. -->
     <fieldset class="themes">
-      <legend class="sr-only">Farben</legend>
+      <legend class="sr-only" i18n>Farben</legend>
       <label class="theme" data-swatch="night" [class.on]="s.theme === 'night'">
         <input
           type="radio"
@@ -25,11 +25,11 @@
           <span class="swatch-unit">{{ 'speed' | unit }}</span>
         </span>
         <span class="theme-cap">
-          <span class="theme-name"
+          <span class="theme-name" i18n
             ><span class="sense" [attr.data-state]="s.theme === 'night' ? 'on' : 'off'"></span
             >Nacht</span
           >
-          <span class="theme-sub">Schwarz, spart Akku</span>
+          <span class="theme-sub" i18n>Schwarz, spart Akku</span>
         </span>
       </label>
       <label class="theme" data-swatch="day" [class.on]="s.theme === 'day'">
@@ -45,32 +45,32 @@
           <span class="swatch-unit">{{ 'speed' | unit }}</span>
         </span>
         <span class="theme-cap">
-          <span class="theme-name"
+          <span class="theme-name" i18n
             ><span class="sense" [attr.data-state]="s.theme === 'day' ? 'on' : 'off'"></span
             >Tag</span
           >
-          <span class="theme-sub">Weiß, lesbar in der Sonne</span>
+          <span class="theme-sub" i18n>Weiß, lesbar in der Sonne</span>
         </span>
       </label>
     </fieldset>
 
     <a class="link-row" [routerLink]="rc.dataPages">
       <span class="text">
-        <span class="name">Datenseiten belegen</span>
+        <span class="name" i18n>Datenseiten belegen</span>
         <span class="sub">{{ pagesText() }}</span>
       </span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
     </a>
   </div>
 
-  <h3 class="section-title">Auto-Pause</h3>
+  <h3 class="section-title" i18n>Auto-Pause</h3>
   <div class="stack">
     <label class="check-row">
-      Bei Stillstand pausieren
+      <ng-container i18n>Bei Stillstand pausieren</ng-container>
       <input type="checkbox" [formField]="form.autoPause" />
     </label>
     @if (s.autoPause) {
-      <p class="hint">
+      <p class="hint" i18n>
         Unter {{ autoPauseText() }}. Die Uhr läuft weiter, sobald du etwas schneller bist. Braucht
         GPS.
       </p>
@@ -78,12 +78,12 @@
   </div>
 
   <div class="head">
-    <h3 class="section-line">Ton</h3>
-    <button type="button" class="test" (click)="testAudio()">Probehören</button>
+    <h3 class="section-line" i18n>Ton</h3>
+    <button type="button" class="test" (click)="testAudio()" i18n>Probehören</button>
   </div>
   <div class="stack">
     <fieldset class="choice">
-      <legend>Hinweise</legend>
+      <legend i18n>Hinweise</legend>
       <div class="seg">
         @for (c of audioChoices; track c.value) {
           <label [class.on]="s.audio === c.value">
@@ -104,21 +104,21 @@
     </fieldset>
     @if (s.audio !== 'off') {
       <label class="check-row">
-        Runden ansagen
+        <ng-container i18n>Runden ansagen</ng-container>
         <input type="checkbox" [formField]="form.lapAnnouncements" />
       </label>
     }
   </div>
 
-  <h3 class="section-title">Karte</h3>
+  <h3 class="section-title" i18n>Karte</h3>
   <div class="stack">
     <label class="check-row">
-      Kartenbild laden
+      <ng-container i18n>Kartenbild laden</ng-container>
       <input type="checkbox" [formField]="form.mapTiles" />
     </label>
     @if (s.mapTiles) {
       <fieldset class="choice">
-        <legend>Kartenbild</legend>
+        <legend i18n>Kartenbild</legend>
         <div class="seg">
           @for (c of mapStyleChoices; track c.value) {
             <label [class.on]="s.mapStyle === c.value">
@@ -133,39 +133,41 @@
             </label>
           }
         </div>
-        <p class="hint">{{ hintFor(mapStyleChoices, s.mapStyle) }} Braucht Internet.</p>
+        <p class="hint" i18n>{{ hintFor(mapStyleChoices, s.mapStyle) }} Braucht Internet.</p>
       </fieldset>
     } @else {
-      <p class="hint">Ohne Kartenbild zeigt die Karte nur Route und Spur. Spart Daten.</p>
+      <p class="hint" i18n>Ohne Kartenbild zeigt die Karte nur Route und Spur. Spart Daten.</p>
     }
     <label class="check-row">
-      In Fahrtrichtung drehen
+      <ng-container i18n>In Fahrtrichtung drehen</ng-container>
       <input type="checkbox" [formField]="form.headingUp" />
     </label>
     @if (s.headingUp) {
       @switch (heading.compassState()) {
         @case ('on') {
-          <p class="state">
+          <p class="state" i18n>
             <span class="sense" data-state="on"></span>
             Kompass an: Im Stand dreht die Karte nach dem Telefon, in Fahrt nach dem GPS-Kurs.
           </p>
         }
         @case ('denied') {
-          <p class="state">
+          <p class="state" i18n>
             <span class="sense" data-state="err"></span>
             Kompass nicht erlaubt. In den iOS-Einstellungen beim Browser „Bewegung &amp;
             Ausrichtung“ erlauben, dann die Seite neu laden.
           </p>
         }
         @case ('unsupported') {
-          <p class="state">
+          <p class="state" i18n>
             <span class="sense" data-state="off"></span>
             Kein Kompass im Gerät. Die Karte dreht nur in Fahrt.
           </p>
         }
         @default {
-          <button type="button" class="btn" (click)="heading.enable()">Kompass einschalten</button>
-          <p class="hint">
+          <button type="button" class="btn" (click)="heading.enable()" i18n>
+            Kompass einschalten
+          </button>
+          <p class="hint" i18n>
             Damit dreht die Karte auch im Stand. Das iPhone fragt einmal nach der Erlaubnis, sonst
             beim ersten Start einer Fahrt.
           </p>
@@ -175,10 +177,10 @@
   </div>
 
   @if (s.routingProvider === 'brouter') {
-    <h3 class="section-title">Routenplanung</h3>
+    <h3 class="section-title" i18n>Routenplanung</h3>
     <div class="stack">
       <fieldset class="choice">
-        <legend>Profil</legend>
+        <legend i18n>Profil</legend>
         <div class="seg">
           @for (c of profileChoices; track c.value) {
             <label [class.on]="s.routingProfile === c.value">
@@ -198,15 +200,16 @@
     </div>
   }
 
-  <h3 class="section-title">Training</h3>
+  <h3 class="section-title" i18n>Training</h3>
   <div class="stack">
     <div class="form-row">
-      <label for="set-ftp">FTP</label>
+      <label for="set-ftp" i18n>FTP</label>
       <div class="stepper">
         <button
           type="button"
           class="step"
           aria-label="5 Watt weniger"
+          i18n-aria-label
           [disabled]="atLimit(-1)"
           (click)="step(-1)"
         >
@@ -227,6 +230,7 @@
           type="button"
           class="step"
           aria-label="5 Watt mehr"
+          i18n-aria-label
           [disabled]="atLimit(1)"
           (click)="step(1)"
         >
@@ -236,48 +240,58 @@
       @for (error of form.ftp().errors(); track error.kind) {
         <span class="error">{{ error.message }}</span>
       }
-      <span class="hint" id="set-ftp-hint">Die Leistungsziele der Trainings rechnen damit.</span>
+      <span class="hint" id="set-ftp-hint" i18n
+        >Die Leistungsziele der Trainings rechnen damit.</span
+      >
     </div>
     <label class="check-row">
-      Warnen, wenn die Leistung vom Ziel abweicht
+      <ng-container i18n>Warnen, wenn die Leistung vom Ziel abweicht</ng-container>
       <input type="checkbox" [formField]="form.powerAlerts" />
     </label>
   </div>
 
-  <h3 class="section-title">Aerodynamik</h3>
+  <h3 class="section-title" i18n>Aerodynamik</h3>
   <div class="stack">
-    <p class="hint">
+    <p class="hint" i18n>
       Mit Leistungsmesser zeigt der Radcomputer nach dem Umsitzen, wie viel aerodynamischer du
       sitzt. Verglichen wird mit der Grundposition in derselben Richtung: so kürzt sich der Fehler
       des Wettermodells heraus. Die Positionstaste legst du als Datenfeld auf eine Seite.
     </p>
     @if (!hasAeroPage()) {
-      <button type="button" class="btn" (click)="addAeroPage()">Datenseite „Aero“ anlegen</button>
+      <button type="button" class="btn" (click)="addAeroPage()" i18n>
+        Datenseite „Aero“ anlegen
+      </button>
     }
     @if (aeroLocked()) {
-      <p class="hint">
+      <p class="hint" i18n>
         Der Vergleich während der Fahrt und der Positionstest gehören zu Kudos Pro. Die
         Positionstaste funktioniert auch ohne.
       </p>
     }
-    <button type="button" class="btn primary" [disabled]="aeroLocked()" (click)="startAeroTest()">
+    <button
+      type="button"
+      class="btn primary"
+      [disabled]="aeroLocked()"
+      (click)="startAeroTest()"
+      i18n
+    >
       Positionstest starten ({{ aeroTestMinutes() }} min)
     </button>
-    <p class="hint">
+    <p class="hint" i18n>
       Der Test wechselt die Positionen in Blöcken und sagt jeden Wechsel an. Flache Strecke,
       gleichmäßig treten, zur Halbzeit umdrehen. Welche Positionen du fährst, legst du im
       Kudos-Konto unter „Fahrer“ fest.
     </p>
   </div>
 
-  <h3 class="section-title">Im Kudos-Konto</h3>
+  <h3 class="section-title" i18n>Im Kudos-Konto</h3>
   <div class="stack">
     @if (strava.guest()) {
-      <p class="hint">
+      <p class="hint" i18n>
         Klingel, Pausenschwelle, Routendienst und Sitzpositionen stellst du im Konto ein. Was du
         hier einstellst, nimmt es beim Anlegen mit.
       </p>
-      <a class="btn" [routerLink]="nav.to.register()">Konto anlegen</a>
+      <a class="btn" [routerLink]="nav.to.register()" i18n>Konto anlegen</a>
     } @else {
       @for (link of accountLinks(); track link.name) {
         <a class="link-row" [routerLink]="link.to">
@@ -288,23 +302,27 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
         </a>
       }
-      <p class="hint">Braucht Internet. Eine laufende Aufnahme bleibt dabei erhalten.</p>
+      <p class="hint" i18n>Braucht Internet. Eine laufende Aufnahme bleibt dabei erhalten.</p>
     }
   </div>
 
-  <h3 class="section-title">Gut zu wissen</h3>
+  <h3 class="section-title" i18n>Gut zu wissen</h3>
   <div class="stack">
     <p class="hint">
       @if (wake.supported) {
-        Der Bildschirm bleibt während der Aufnahme an.
+        <ng-container i18n>Der Bildschirm bleibt während der Aufnahme an.</ng-container>
       } @else {
-        Dieser Browser kann die Bildschirmsperre nicht verhindern: in iOS unter „Anzeige &amp;
-        Helligkeit“ die automatische Sperre auf „Nie“ stellen.
+        <ng-container i18n
+          >Dieser Browser kann die Bildschirmsperre nicht verhindern: in iOS unter „Anzeige &amp;
+          Helligkeit“ die automatische Sperre auf „Nie“ stellen.</ng-container
+        >
       }
-      Die Seite muss im Vordergrund bleiben, sonst steht die Aufzeichnung.
+      <ng-container i18n
+        >Die Seite muss im Vordergrund bleiben, sonst steht die Aufzeichnung.</ng-container
+      >
     </p>
     @if (!sensors.supported) {
-      <p class="hint">
+      <p class="hint" i18n>
         Web Bluetooth fehlt in diesem Browser. Für Powermeter und Pulsgurt die Seite auf dem iPhone
         in Bluefy öffnen.
       </p>

@@ -100,7 +100,7 @@ export class AddItemSheet {
 
   private finish(name: string) {
     this.busy.set(false);
-    this.notifications.show(`${name} ist dabei.`, 'success');
+    this.notifications.show($localize`${name}:name: ist dabei.`, 'success');
     this.added.emit();
   }
 }

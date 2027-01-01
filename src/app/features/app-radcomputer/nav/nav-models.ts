@@ -63,14 +63,14 @@ export interface NavProgress {
 }
 
 export const CUE_TEXT: Record<CueKind, string> = {
-  left: 'Links abbiegen',
-  right: 'Rechts abbiegen',
-  'slight-left': 'Leicht links halten',
-  'slight-right': 'Leicht rechts halten',
-  'sharp-left': 'Scharf links abbiegen',
-  'sharp-right': 'Scharf rechts abbiegen',
-  uturn: 'Wenden',
-  straight: 'Geradeaus weiter',
-  roundabout: 'In den Kreisverkehr einfahren',
-  arrive: 'Ziel erreicht',
+  left: $localize`Links abbiegen`,
+  right: $localize`Rechts abbiegen`,
+  'slight-left': $localize`Leicht links halten`,
+  'slight-right': $localize`Leicht rechts halten`,
+  'sharp-left': $localize`Scharf links abbiegen`,
+  'sharp-right': $localize`Scharf rechts abbiegen`,
+  uturn: $localize`Wenden`,
+  straight: $localize`Geradeaus weiter`,
+  roundabout: $localize`In den Kreisverkehr einfahren`,
+  arrive: $localize`Ziel erreicht`,
 };

@@ -57,7 +57,7 @@ export class LoginLink implements OnInit {
     // Aus der Adresszeile nehmen: der Token ist ein Schlüssel und gehört nicht in den Verlauf.
     history.replaceState(null, '', location.pathname);
     if (!token) {
-      this.fail('Dem Link fehlt ein Teil. Öffne ihn bitte direkt aus der Mail.');
+      this.fail($localize`Dem Link fehlt ein Teil. Öffne ihn bitte direkt aus der Mail.`);
       return;
     }
     this.stravaService.confirmEmailLink(token).subscribe({
@@ -67,7 +67,7 @@ export class LoginLink implements OnInit {
         } else if (res.new_account) {
           this.stage.set('welcome');
         } else if (res.purpose === 'verify') {
-          this.notifications.show('Adresse bestätigt.', 'success');
+          this.notifications.show($localize`Adresse bestätigt.`, 'success');
           this.nav.goTo(this.nav.to.account());
         } else {
           this.enter();
@@ -77,10 +77,10 @@ export class LoginLink implements OnInit {
         const code = err?.error?.code;
         this.fail(
           code === 'email_in_use'
-            ? 'Diese Adresse gehört schon zu einem anderen Konto. Melde dich dort an oder trage eine andere ein.'
+            ? $localize`Diese Adresse gehört schon zu einem anderen Konto. Melde dich dort an oder trage eine andere ein.`
             : code === 'link_invalid'
-              ? 'Der Link ist abgelaufen oder wurde schon benutzt. Fordere einfach einen neuen an.'
-              : 'Der Link konnte gerade nicht geprüft werden. Bitte versuch es gleich noch einmal.',
+              ? $localize`Der Link ist abgelaufen oder wurde schon benutzt. Fordere einfach einen neuen an.`
+              : $localize`Der Link konnte gerade nicht geprüft werden. Bitte versuch es gleich noch einmal.`,
         );
       },
     });
@@ -96,14 +96,14 @@ export class LoginLink implements OnInit {
     this.stravaService.setPassword(this.password).subscribe({
       next: () => {
         this.busy.set(false);
-        this.notifications.show('Passwort gespeichert.', 'success');
+        this.notifications.show($localize`Passwort gespeichert.`, 'success');
         if (this.stage() === 'reset') this.enter();
         else this.password = '';
       },
       error: (err) => {
         this.busy.set(false);
         this.passwordError.set(
-          err?.error?.error ?? 'Das Passwort konnte nicht gespeichert werden.',
+          err?.error?.error ?? $localize`Das Passwort konnte nicht gespeichert werden.`,
         );
       },
     });

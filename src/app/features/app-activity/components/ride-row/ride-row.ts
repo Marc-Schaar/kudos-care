@@ -1,5 +1,5 @@
+import { DayPipe } from '../../../../core/i18n/day-pipe';
 import { MeasurePipe, FigurePipe, UnitPipe } from '../../../../shared/units/measure-pipe';
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
@@ -11,7 +11,7 @@ import { RouteGlyph } from '../route-glyph/route-glyph';
 /** Eine Fahrt als Zeile: auf der Startseite und in der Fahrtenliste dieselbe. */
 @Component({
   selector: 'app-ride-row',
-  imports: [DatePipe, Icon, RouterLink, RouteGlyph, MeasurePipe, FigurePipe, UnitPipe],
+  imports: [DayPipe, Icon, RouterLink, RouteGlyph, MeasurePipe, FigurePipe, UnitPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="g-row ride" [routerLink]="nav.to.activity(ride().id)">
@@ -20,23 +20,29 @@ import { RouteGlyph } from '../route-glyph/route-glyph';
         <span class="g-row-title name">{{ ride().name }}</span>
         <span class="g-row-sub">
           @if (ride().start_date) {
-            {{ ride().start_date | date: 'EEE, d. MMM' : 'UTC' }}
+            {{ ride().start_date | day: 'weekdayShort' : 'UTC' }}
           }
           @if (ride().elapsed_time) {
             · <span class="nb">{{ duration() }}</span>
           }
           @if (ride().indoor) {
-            · Rolle
+            <ng-container i18n>· Rolle</ng-container>
           }
           @switch (ride().strava_upload_status) {
             @case ('pending') {
-              <span class="up"><app-icon name="loader-circle" [size]="13" /> lädt zu Strava</span>
+              <span class="up"
+                ><app-icon name="loader-circle" [size]="13" />
+                <ng-container i18n>lädt zu Strava</ng-container></span
+              >
             }
             @case ('processing') {
-              <span class="up"><app-icon name="loader-circle" [size]="13" /> lädt zu Strava</span>
+              <span class="up"
+                ><app-icon name="loader-circle" [size]="13" />
+                <ng-container i18n>lädt zu Strava</ng-container></span
+              >
             }
             @case ('failed') {
-              <span class="up">Upload fehlgeschlagen</span>
+              <span class="up" i18n>Upload fehlgeschlagen</span>
             }
           }
         </span>
@@ -49,7 +55,7 @@ import { RouteGlyph } from '../route-glyph/route-glyph';
           @if (w.wet) {
             <span class="wet">
               <app-icon name="droplets" [size]="15" />
-              <span class="sr">nass</span>
+              <span class="sr" i18n>nass</span>
             </span>
           }
           @if (w.avgTemperature !== null) {

@@ -81,12 +81,12 @@ const GUEST_CONSENT_KEY = 'radcomputer.guestWeather';
 
 /** Beaufort-Wort für die Ansage auf der Kachel. */
 export function windWord(kmh: number): string {
-  if (kmh < 6) return 'still';
-  if (kmh < 12) return 'schwach';
-  if (kmh < 20) return 'mäßig';
-  if (kmh < 29) return 'frisch';
-  if (kmh < 39) return 'stark';
-  return 'stürmisch';
+  if (kmh < 6) return $localize`still`;
+  if (kmh < 12) return $localize`schwach`;
+  if (kmh < 20) return $localize`:Wind|Wind:mäßig`;
+  if (kmh < 29) return $localize`frisch`;
+  if (kmh < 39) return $localize`:Wind|Wind:stark`;
+  return $localize`stürmisch`;
 }
 
 /**

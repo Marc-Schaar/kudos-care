@@ -172,7 +172,7 @@ export class AddRide implements OnInit {
       this.error.set('Diese Fahrt ist schon da, etwa weil dein Gerät sie zu Strava geschickt hat.');
       return;
     }
-    this.error.set(body?.error ?? 'Die Fahrt konnte nicht gespeichert werden.');
+    this.error.set(body?.error ?? $localize`Die Fahrt konnte nicht gespeichert werden.`);
   }
 }
 

@@ -1,4 +1,4 @@
-<ol class="g-card g-rows steps" aria-label="Erste Schritte">
+<ol class="g-card g-rows steps" aria-label="Erste Schritte" i18n-aria-label>
   @for (step of steps(); track step.title; let i = $index) {
     <li
       class="step"
@@ -16,7 +16,7 @@
       <div class="body">
         <span class="g-row-title">{{ step.title }}</span>
         @if (step.done) {
-          <span class="sr-only">erledigt</span>
+          <span class="sr-only" i18n>erledigt</span>
         } @else {
           <span class="g-row-sub hint">{{ step.hint }}</span>
         }
@@ -25,7 +25,11 @@
             <a class="g-btn primary" [routerLink]="step.link">{{ step.action }}</a>
             @if (strava() && step.viaStrava) {
               <button type="button" class="g-btn" [disabled]="syncing()" (click)="sync.emit()">
-                {{ syncing() ? 'Gleicht ab …' : 'Mit Strava abgleichen' }}
+                @if (syncing()) {
+                  <ng-container i18n>Gleicht ab …</ng-container>
+                } @else {
+                  <ng-container i18n>Mit Strava abgleichen</ng-container>
+                }
               </button>
             }
           </div>

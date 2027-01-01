@@ -15,9 +15,9 @@ import { RC } from '../core/paths';
 
 const VERDICT: Record<Compliance, string> = {
   none: '',
-  low: 'zu niedrig',
-  ok: 'im Ziel',
-  high: 'zu hoch',
+  low: $localize`zu niedrig`,
+  ok: $localize`im Ziel`,
+  high: $localize`zu hoch`,
 };
 
 /** Trainingsseite der Fahrt. Laden und Auswählen geschieht im Menü unter „Training“. */
@@ -40,13 +40,15 @@ export class WorkoutLive {
   /** Was die Rolle gerade tut; `null`, wenn keine im Spiel ist. */
   protected readonly trainerText = computed(() => {
     const state = this.trainer.state();
-    if (state === 'busy') return 'Rolle: Verbindung weg, verbindet neu …';
+    if (state === 'busy') return $localize`Rolle: Verbindung weg, verbindet neu …`;
     if (state !== 'on' || !this.trainer.controllable()) return null;
-    if (this.control.locked()) return 'Rolle steuern gehört zu Kudos Pro';
-    if (!this.control.enabled()) return 'Rolle: Steuerung aus';
-    if (this.trainer.failing()) return 'Rolle nimmt die Vorgabe nicht an';
+    if (this.control.locked()) return $localize`Rolle steuern gehört zu Kudos Pro`;
+    if (!this.control.enabled()) return $localize`Rolle: Steuerung aus`;
+    if (this.trainer.failing()) return $localize`Rolle nimmt die Vorgabe nicht an`;
     const load = this.trainer.applied();
-    return load?.mode === 'erg' ? `Rolle hält ${load.watts} W` : 'Rolle läuft frei';
+    return load?.mode === 'erg'
+      ? $localize`Rolle hält ${load.watts}:watts: W`
+      : $localize`Rolle läuft frei`;
   });
 
   /** Sonst steht oben schon der große Knopf „Rolle verbinden“. */
@@ -60,11 +62,11 @@ export class WorkoutLive {
   protected readonly remaining = computed(() => fmtTime(this.player.stepRemainingS() * 1000));
   protected readonly targetText = computed(() => {
     const range = this.player.range();
-    return range ? `${range.low}–${range.high}` : 'frei';
+    return range ? `${range.low}–${range.high}` : $localize`frei`;
   });
   protected readonly targetNote = computed(() => {
     const target = this.player.targetW();
-    return target == null ? 'ohne Vorgabe' : `Mitte ${target} W`;
+    return target == null ? $localize`ohne Vorgabe` : $localize`Mitte ${target}:target: W`;
   });
   protected readonly power = computed(() => num(this.sensors.power3s()));
   protected readonly verdict = computed(() => {
@@ -72,9 +74,9 @@ export class WorkoutLive {
     const range = this.player.range();
     const power = this.sensors.power3s();
     if (compliance === 'low' && range && power != null)
-      return `${VERDICT.low}, ${Math.round(range.low - power)} W fehlen`;
+      return $localize`${VERDICT.low}:low:, ${Math.round(range.low - power)}:low2: W fehlen`;
     if (compliance === 'high' && range && power != null)
-      return `${VERDICT.high}, ${Math.round(power - range.high)} W drüber`;
+      return $localize`${VERDICT.high}:high:, ${Math.round(power - range.high)}:power: W drüber`;
     return VERDICT[compliance];
   });
   protected readonly stepCount = computed(

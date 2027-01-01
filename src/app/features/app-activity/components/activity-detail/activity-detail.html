@@ -8,17 +8,18 @@
     <div class="g-top">
       <a class="g-back" [routerLink]="nav.to.activities()">
         <app-icon name="chevron-left" [size]="16" />
-        Alle Fahrten
+        <ng-container i18n>Alle Fahrten</ng-container>
       </a>
       @if (activityService.activityData()) {
         <button
           type="button"
           class="g-btn small edit"
           aria-label="Fahrt bearbeiten"
+          i18n-aria-label
           (click)="editing.set(true)"
         >
           <app-icon name="pencil" [size]="16" />
-          Bearbeiten
+          <ng-container i18n>Bearbeiten</ng-container>
         </button>
       }
     </div>
@@ -30,9 +31,7 @@
     @if (error(); as failure) {
       <app-load-error
         class="alert"
-        [title]="
-          failure === 'missing' ? 'Diese Fahrt gibt es nicht.' : 'Die Fahrt ließ sich nicht laden.'
-        "
+        [title]="failureTitle[failure]"
         [failure]="failure"
         [busy]="loading()"
         (retry)="reload()"
@@ -43,16 +42,16 @@
       <header class="head">
         <h1 class="g-stage-title">{{ data.name }}</h1>
         @if (data.start_date) {
-          <p class="g-sub">{{ data.start_date | date: 'EEEE, d. MMMM yyyy, HH:mm' : 'UTC' }}</p>
+          <p class="g-sub">{{ data.start_date | day: 'full' : 'UTC' }}</p>
         }
         <p class="origin">
           @if (data.bike && data.bike_name) {
             <a class="bike" [routerLink]="nav.to.bike(data.bike)">{{ data.bike_name }}</a>
           } @else {
-            Kein Rad
+            <ng-container i18n>Kein Rad</ng-container>
           }
           @if (data.indoor) {
-            · auf der Rolle
+            <ng-container i18n>· auf der Rolle</ng-container>
           }
           · {{ sourceText(data.source) }}
           @if (garminDevice(data); as device) {
@@ -67,6 +66,7 @@
                 [href]="'https://www.strava.com/activities/' + data.strava_id"
                 target="_blank"
                 rel="noopener"
+                i18n
               >
                 View on Strava
               </a>
@@ -74,17 +74,18 @@
               @switch (data.strava_upload?.status) {
                 @case ('pending') {
                   <span class="up"
-                    ><app-icon name="loader-circle" [size]="14" /> wird zu Strava hochgeladen</span
+                    ><app-icon name="loader-circle" [size]="14" />
+                    <ng-container i18n>wird zu Strava hochgeladen</ng-container></span
                   >
                 }
                 @case ('processing') {
                   <span class="up"
-                    ><app-icon name="loader-circle" [size]="14" /> Strava verarbeitet die
-                    Fahrt</span
+                    ><app-icon name="loader-circle" [size]="14" />
+                    <ng-container i18n>Strava verarbeitet die Fahrt</ng-container></span
                   >
                 }
                 @case ('failed') {
-                  <span class="up"
+                  <span class="up" i18n
                     >Upload fehlgeschlagen{{
                       data.strava_upload?.error ? ': ' + data.strava_upload?.error : ''
                     }}</span
@@ -94,6 +95,7 @@
                     class="g-link-btn"
                     [disabled]="uploadBusy()"
                     (click)="retryUpload()"
+                    i18n
                   >
                     Erneut hochladen
                   </button>
@@ -107,34 +109,46 @@
       <dl class="g-stats stats">
         @if (data.distance_km != null) {
           <div class="g-stat">
-            <dt>Distanz</dt>
+            <dt i18n>Distanz</dt>
             <dd>{{ data.distance_km | measure: 'distance' : 1 }}</dd>
           </div>
         }
         @if (data.moving_time || data.elapsed_time) {
           <div class="g-stat">
-            <dt>{{ withPauses() ? 'Fahrzeit' : 'Dauer' }}</dt>
+            <dt>
+              @if (withPauses()) {
+                <ng-container i18n>Fahrzeit</ng-container>
+              } @else {
+                <ng-container i18n>Dauer</ng-container>
+              }
+            </dt>
             <dd>{{ formatDuration(data.moving_time || data.elapsed_time) }}</dd>
             @if (withPauses(); as total) {
-              <dd class="note">mit Pausen {{ formatDuration(total) }}</dd>
+              <dd class="note" i18n>mit Pausen {{ formatDuration(total) }}</dd>
             }
           </div>
         }
         @if (speed(); as s) {
           <div class="g-stat">
-            <dt>{{ s.withPauses ? 'Schnitt mit Pausen' : 'Schnitt' }}</dt>
+            <dt>
+              @if (s.withPauses) {
+                <ng-container i18n>Schnitt mit Pausen</ng-container>
+              } @else {
+                <ng-container i18n>Schnitt</ng-container>
+              }
+            </dt>
             <dd>{{ s.kmh | measure: 'speed' : 1 : 1 }}</dd>
           </div>
         }
         @if (data.ascent_m != null) {
           <div class="g-stat">
-            <dt>Höhenmeter</dt>
+            <dt i18n>Höhenmeter</dt>
             <dd>{{ data.ascent_m | measure: 'height' }}</dd>
           </div>
         }
         @if (data.avg_watts != null) {
           <div class="g-stat">
-            <dt>Ø Leistung</dt>
+            <dt i18n>Ø Leistung</dt>
             <dd>{{ data.avg_watts | number: '1.0-0' }} W</dd>
           </div>
         }
@@ -154,7 +168,7 @@
   @if (activityService.activityData(); as data) {
     <section class="g-section" aria-labelledby="wear-title">
       <div class="g-section-head">
-        <h2 class="g-section-title" id="wear-title">Verschleiß</h2>
+        <h2 class="g-section-title" id="wear-title" i18n>Verschleiß</h2>
       </div>
 
       @if (wearImpact(); as impact) {
@@ -167,7 +181,11 @@
           [attr.aria-expanded]="allParts()"
           (click)="allParts.set(!allParts())"
         >
-          {{ allParts() ? 'Weniger zeigen' : allPartsLabel(impact.breakdown.component_count) }}
+          @if (allParts()) {
+            <ng-container i18n>Weniger zeigen</ng-container>
+          } @else {
+            {{ allPartsLabel(impact.breakdown.component_count) }}
+          }
         </button>
         <div id="all-parts" class="all-parts" [hidden]="!allParts()">
           @if (allParts()) {
@@ -185,22 +203,22 @@
           @if (impact.summary) {
             <p class="g-text">{{ impact.summary }}</p>
             <p class="g-hint">
-              Von Kudo
+              <ng-container i18n>Von Kudo</ng-container>
               @if (impact.generated_at) {
-                am {{ impact.generated_at | date: 'd. MMMM yyyy, HH:mm' }}
+                <ng-container i18n>am {{ impact.generated_at | day: 'longTime' }}</ng-container>
               }
             </p>
           }
           @if (impact.strava_data) {
             <p class="g-hint">{{ stravaNoAi }}</p>
           } @else if (impact.ai_consent_required) {
-            <p class="g-hint">
+            <p class="g-hint" i18n>
               Kudos Erklärungen sind aus.
               <a [routerLink]="nav.to.dataSettings()">Im Konto einschalten</a>
             </p>
           } @else {
             @if (explainFailed() || impact.ai_unavailable) {
-              <p class="g-hint" role="status">
+              <p class="g-hint" role="status" i18n>
                 Kudo antwortet gerade nicht. Die Zahlen oben stimmen trotzdem.
               </p>
             }
@@ -211,40 +229,45 @@
               (click)="explain(!!impact.summary)"
             >
               <app-icon name="sparkles" [size]="16" />
-              {{
-                explaining()
-                  ? 'Kudo schreibt …'
-                  : impact.summary
-                    ? 'Neu schreiben lassen'
-                    : 'Von Kudo erklären lassen'
-              }}
+              @if (explaining()) {
+                <ng-container i18n>Kudo schreibt …</ng-container>
+              } @else if (impact.summary) {
+                <ng-container i18n>Neu schreiben lassen</ng-container>
+              } @else {
+                <ng-container i18n>Von Kudo erklären lassen</ng-container>
+              }
             </button>
           }
         </div>
       } @else if (wearImpactLoading()) {
-        <p class="g-hint">Wird berechnet …</p>
+        <p class="g-hint" i18n>Wird berechnet …</p>
       } @else {
         @switch (wearProblem()) {
           @case ('pro') {
-            <p class="g-hint explain">
+            <p class="g-hint explain" i18n>
               Pro rechnet aus, welche Teile diese Fahrt wie viel Lebensdauer gekostet hat, mit dem
               Wetter dieses Tages.
             </p>
-            <a class="g-btn" [routerLink]="nav.to.pro()">Kudos Pro ansehen</a>
+            <a class="g-btn" [routerLink]="nav.to.pro()" i18n>Kudos Pro ansehen</a>
           }
           @case ('no_parts') {
             @if (data.bike) {
-              <p class="g-empty">Zum Zeitpunkt dieser Fahrt war kein Teil an diesem Rad erfasst.</p>
+              <p class="g-empty" i18n>
+                Zum Zeitpunkt dieser Fahrt war kein Teil an diesem Rad erfasst.
+              </p>
             } @else {
-              <p class="g-hint explain">
+              <p class="g-hint explain" i18n>
                 Diese Fahrt gehört zu keinem Rad, deshalb zählt sie für kein Teil.
               </p>
-              <button type="button" class="g-btn" (click)="editing.set(true)">Rad zuordnen</button>
+              <button type="button" class="g-btn" (click)="editing.set(true)" i18n>
+                Rad zuordnen
+              </button>
             }
           }
           @case ('failed') {
             <app-load-error
               title="Der Verschleiß dieser Fahrt ließ sich nicht laden."
+              i18n-title
               [busy]="wearImpactLoading()"
               (retry)="loadWearNumbers()"
             />
@@ -256,13 +279,14 @@
     @if (windSegments()?.features?.length) {
       <section class="g-section">
         <div class="g-section-head">
-          <h2 class="g-section-title">Strecke</h2>
+          <h2 class="g-section-title" i18n>Strecke</h2>
           @if (windSource() !== 'none') {
-            <div class="g-switch" role="group" aria-label="Einfärbung der Strecke">
+            <div class="g-switch" role="group" aria-label="Einfärbung der Strecke" i18n-aria-label>
               <button
                 type="button"
                 [attr.aria-pressed]="mapMode() === 'wind'"
                 (click)="setMapMode('wind')"
+                i18n
               >
                 Wind
               </button>
@@ -270,6 +294,7 @@
                 type="button"
                 [attr.aria-pressed]="mapMode() === 'rain'"
                 (click)="setMapMode('rain')"
+                i18n
               >
                 Regen
               </button>
@@ -294,23 +319,31 @@
             [(active)]="activeSegment"
           />
           <p class="g-hint how">
-            Auf einen Balken oder die Strecke zeigen, um den Abschnitt auf der Karte zu finden.
+            <ng-container i18n
+              >Auf einen Balken oder die Strecke zeigen, um den Abschnitt auf der Karte zu
+              finden.</ng-container
+            >
             @if (mapMode() === 'wind') {
-              Blau ist Gegenwind, grau Rückenwind. Je kräftiger das Blau, desto stärker, gemessen an
-              der stärksten Stelle dieser Fahrt.
+              <ng-container i18n
+                >Blau ist Gegenwind, grau Rückenwind. Je kräftiger das Blau, desto stärker, gemessen
+                an der stärksten Stelle dieser Fahrt.</ng-container
+              >
             } @else {
-              Je kräftiger die Farbe, desto mehr Regen. Die Skala reicht mindestens bis
-              {{ measureRain(1, true) }}, damit Niesel nicht wie ein Wolkenbruch aussieht.
+              <ng-container i18n
+                >Je kräftiger die Farbe, desto mehr Regen. Die Skala reicht mindestens bis
+                {{ measureRain(1, true) }}, damit Niesel nicht wie ein Wolkenbruch
+                aussieht.</ng-container
+              >
             }
           </p>
         }
         @if (windSource() === 'coarse') {
-          <p class="g-hint caution how">
+          <p class="g-hint caution how" i18n>
             Für diese Fahrt liegen keine GPS-Detaildaten vor. Der Wind ist als grobe
             Start-Ziel-Schätzung dargestellt, nicht abschnittsweise.
           </p>
         } @else if (windSource() === 'none') {
-          <p class="g-hint caution how">
+          <p class="g-hint caution how" i18n>
             Für diese Fahrt liegen keine Winddaten vor, die Strecke wird neutral dargestellt.
           </p>
         }
@@ -324,7 +357,7 @@
     @if (!data.indoor && data.weather_timeline.temperature_2m?.length) {
       <section class="g-section">
         <div class="g-section-head">
-          <h2 class="g-section-title">Temperatur</h2>
+          <h2 class="g-section-title" i18n>Temperatur</h2>
         </div>
         <div class="chart-wrap">
           <canvas #climateChart></canvas>

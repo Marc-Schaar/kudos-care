@@ -1,3 +1,4 @@
+import { listOf } from '../../../../core/i18n/list-of';
 import { measure } from '../../../../shared/units/units';
 import { NgTemplateOutlet } from '@angular/common';
 import {
@@ -99,8 +100,8 @@ export class LinksSheet implements OnInit {
 
   title = computed(() =>
     this.wheels().length === 1
-      ? `Was wechselt mit ${this.wheels()[0].display_name} mit?`
-      : 'Was wechselt mit diesem Satz mit?',
+      ? $localize`Was wechselt mit ${this.wheels()[0].display_name}:display_name: mit?`
+      : $localize`Was wechselt mit diesem Satz mit?`,
   );
 
   private openedIds = computed(() => new Set(this.wheels().map((wheel) => wheel.id)));
@@ -115,7 +116,7 @@ export class LinksSheet implements OnInit {
       for (const slot of assembly.slots) placed.push({ slot, where: assembly.display_name });
     }
     for (const slot of this.garage().ungrouped_slots) {
-      placed.push({ slot, where: 'Ohne Baugruppe' });
+      placed.push({ slot, where: $localize`Ohne Baugruppe` });
     }
 
     const boards: Board[] = [];
@@ -212,6 +213,10 @@ export class LinksSheet implements OnInit {
     return board.wheels.filter((wheel) => pegs[wheel.id] == null);
   }
 
+  unpeggedNames(board: Board): string {
+    return listOf(this.unpegged(board).map((wheel) => wheel.display_name));
+  }
+
   /** Dasselbe Teil an mehreren Laufrädern: es bleibt beim Wechsel einfach drauf. */
   shared(board: Board): BikeComponent[] {
     const counts = new Map<number, number>();
@@ -240,7 +245,9 @@ export class LinksSheet implements OnInit {
 
   draftLabel(board: Board): string {
     const draft = board.draft();
-    return [draft?.brand.trim(), draft?.model.trim()].filter(Boolean).join(' ') || 'Neues Teil';
+    return (
+      [draft?.brand.trim(), draft?.model.trim()].filter(Boolean).join(' ') || $localize`Neues Teil`
+    );
   }
 
   km(part: BikeComponent): string {
@@ -249,7 +256,7 @@ export class LinksSheet implements OnInit {
 
   partLabel(part: BikeComponent): string {
     return part.is_mounted
-      ? `${part.label} · gerade drauf · ${this.km(part)}`
+      ? $localize`${part.label}:label: · gerade drauf · ${this.km(part)}:part:`
       : `${part.label} · ${this.km(part)}`;
   }
 
@@ -292,7 +299,7 @@ export class LinksSheet implements OnInit {
       .subscribe({
         next: () => {
           this.busy.set(false);
-          this.notifications.show('Gespeichert. Das wechselt ab jetzt mit.', 'success');
+          this.notifications.show($localize`Gespeichert. Das wechselt ab jetzt mit.`, 'success');
           this.changed.emit();
         },
         error: () => this.busy.set(false),

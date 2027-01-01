@@ -53,7 +53,7 @@ import { buildWeather } from './weather';
             }
             @if (explain()) {
               @if (w.kind === 'consent') {
-                <p>
+                <p i18n>
                   Das Wetter am Fahrtag steht hier, sobald du im Konto die Wetterdaten erlaubst.
                 </p>
               }

@@ -35,7 +35,7 @@ export function ratioPercent(ratio: number | null | undefined): number {
 }
 
 export function partsLabel(count: number): string {
-  return `${count} ${count === 1 ? 'Teil' : 'Teile'}`;
+  return `${count} ${count === 1 ? $localize`Teil` : $localize`Teile`}`;
 }
 
 // ── Laufradsätze ─────────────────────────────────────────────────────────────
@@ -59,7 +59,7 @@ function setName(wheels: BikeAssembly[]): string {
   if (wheels.length === 1) return wheels[0].display_name;
   const firstWords = wheels.map((wheel) => wheel.name.trim().split(/\s+/)[0] ?? '');
   if (firstWords[0] && firstWords.every((word) => word === firstWords[0])) return firstWords[0];
-  if (wheels.every((wheel) => !wheel.name.trim())) return 'Laufradsatz';
+  if (wheels.every((wheel) => !wheel.name.trim())) return $localize`Laufradsatz`;
   return wheels.map((wheel) => wheel.display_name).join(' + ');
 }
 
@@ -195,10 +195,15 @@ export interface DueItem {
   interval?: MaintenanceInterval;
 }
 
+/** „Kette, noch 709 km“ oder nur „Kette“, wenn es keine Grenze gibt, gegen die man misst. */
+export const describeDue = (item: DueItem): string =>
+  item.remaining ? `${item.title}, ${item.remaining}` : item.title;
+
 const formatCount = (value: number): string => formatNumber(value);
 
 const hard = (text: string): string => text.replace(' ', '\u00a0');
-const days = (count: number): string => hard(count === 1 ? '1 Tag' : `${formatCount(count)} Tage`);
+const days = (count: number): string =>
+  hard(count === 1 ? $localize`1 Tag` : $localize`${formatCount(count)}:count: Tage`);
 
 /**
  * Abstand zur Grenze in Worten. Über der Grenze zählt die Zahl weiter, statt bei 100 % zu enden.
@@ -206,9 +211,9 @@ const days = (count: number): string => hard(count === 1 ? '1 Tag' : `${formatCo
  */
 function distanceToLimit(used: number, limit: number, unit: 'km' | 'days'): string {
   const left = Math.round(limit - used);
-  if (left === 0) return 'jetzt fällig';
+  if (left === 0) return $localize`jetzt fällig`;
   const amount = unit === 'km' ? hard(measure(Math.abs(left), 'distance')) : days(Math.abs(left));
-  return left > 0 ? `noch ${amount}` : `${amount} drüber`;
+  return left > 0 ? $localize`noch ${amount}:amount:` : $localize`${amount}:amount: drüber`;
 }
 
 /**
@@ -276,9 +281,9 @@ export function tachoRatio(component: BikeComponent): number | null {
 
 /** „3.312 von 5.000 km“ */
 export const kmOf = (used: number, limit: number): string =>
-  `${figure(used, 'distance')} von ${measure(limit, 'distance')}`;
+  $localize`${figure(used, 'distance')}:used: von ${measure(limit, 'distance')}:limit:`;
 export const daysOf = (used: number, limit: number): string =>
-  `${formatCount(used)} von ${formatCount(limit)} Tagen`;
+  $localize`${formatCount(used)}:used: von ${formatCount(limit)}:limit: Tagen`;
 
 /** Die Herleitung zu `partRemaining()`: „3.312 von 5.000 km seit der Prüfung“. */
 export function partDetail(component: BikeComponent): string {
@@ -287,9 +292,11 @@ export function partDetail(component: BikeComponent): string {
   const text =
     basis.unit === 'km' ? kmOf(basis.used, basis.limit) : daysOf(basis.used, basis.limit);
   if (basis.weather) {
-    return basis.since_check ? `${text} mit Wetter seit der Prüfung` : `${text} mit Wetter`;
+    return basis.since_check
+      ? $localize`${text}:text: mit Wetter seit der Prüfung`
+      : $localize`${text}:text: mit Wetter`;
   }
-  return basis.since_check ? `${text} seit der Prüfung` : text;
+  return basis.since_check ? $localize`${text}:text: seit der Prüfung` : text;
 }
 
 function intervalDetail(interval: MaintenanceInterval): string {
@@ -299,7 +306,7 @@ function intervalDetail(interval: MaintenanceInterval): string {
   if (interval.interval_days && interval.days_since != null) {
     return daysOf(interval.days_since, interval.interval_days);
   }
-  return 'Pflege';
+  return $localize`Pflege`;
 }
 
 /**
@@ -346,7 +353,7 @@ function addPart(items: DueItem[], slot: ComponentSlot, assembly: BikeAssembly |
     ratio: component.wear_ratio,
     status: component.warn_status_overall,
     title: slot.display_name,
-    where: assembly?.display_name ?? 'Ohne Baugruppe',
+    where: assembly?.display_name ?? $localize`Ohne Baugruppe`,
     detail: partDetail(component),
     remaining: partRemaining(component),
     left: leftOf(component.wear_basis),

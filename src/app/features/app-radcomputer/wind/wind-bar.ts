@@ -81,12 +81,12 @@ export class WindBar {
     const kind = this.kind();
     const word =
       kind === 'head'
-        ? 'Gegenwind'
+        ? $localize`Gegenwind`
         : kind === 'tail'
-          ? 'Rückenwind'
+          ? $localize`Rückenwind`
           : kind === 'cross'
-            ? 'Seitenwind'
-            : 'Wind';
+            ? $localize`Seitenwind`
+            : $localize`Wind`;
     return `${word}, ${speed}`;
   });
 }

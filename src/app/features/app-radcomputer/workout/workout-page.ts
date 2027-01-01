@@ -46,7 +46,7 @@ export class WorkoutPage {
 
   protected async forget(saved: SavedWorkout): Promise<void> {
     if (!(await this.library.remove(saved)))
-      this.toasts.show('Löschen geht nur mit Verbindung zu Kudos Care.');
+      this.toasts.show($localize`Löschen geht nur mit Verbindung zu Kudos Care.`);
   }
 
   protected loadDemo(): void {

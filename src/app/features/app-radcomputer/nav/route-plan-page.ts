@@ -53,6 +53,11 @@ interface PendingRoute {
   styleUrl: './route-plan-page.css',
 })
 export class RoutePlanPage {
+  protected signLabel(sign: { place: Place; distance: string | null }): string {
+    const { name } = sign.place;
+    return sign.distance ? $localize`${name}:name:, ${sign.distance}:distance: Luftlinie` : name;
+  }
+
   protected readonly guide = inject(RouteGuide);
   protected readonly gps = inject(Gps);
   protected readonly places = inject(SavedPlaces);
@@ -129,10 +134,10 @@ export class RoutePlanPage {
     return {
       samples: thinOut(samples, PROFILE_POINTS),
       lit: t.climbs.map((c) => [c.startM / lengthM, c.endM / lengthM] as const),
-      label: `Höhenprofil: ${terrainWords(t).join(', ')}.`,
+      label: $localize`Höhenprofil: ${terrainWords(t).join(', ')}:x:.`,
       hardest: top
-        ? `${t.climbs.length > 1 ? 'Größter Anstieg' : 'Anstieg'} nach ${fmtDistance(top.startM)}: ` +
-          `${fmtDistance(top.endM - top.startM)} mit ${num(top.grade)} %`
+        ? $localize`${t.climbs.length > 1 ? $localize`Größter Anstieg` : $localize`Anstieg`}:x: nach ${fmtDistance(top.startM)}:startM:: ` +
+          $localize`${fmtDistance(top.endM - top.startM)}:endM: mit ${num(top.grade)}:grade: %`
         : null,
     };
   });
@@ -210,7 +215,10 @@ export class RoutePlanPage {
       // Beim ersten Laden ist das ein Zustand der Liste; „Weitere laden“ meldet sich laut.
       if (more) {
         this.stravaPage -= 1;
-        this.toasts.show(err instanceof Error ? err.message : 'Strava-Routen nicht geladen.', 6000);
+        this.toasts.show(
+          err instanceof Error ? err.message : $localize`Strava-Routen nicht geladen.`,
+          6000,
+        );
       } else {
         this.stravaFailed.set(true);
       }
@@ -226,7 +234,7 @@ export class RoutePlanPage {
         this.guide.routeFromGpx(await this.strava.routeGpx(route.id), route.name),
       );
     } catch (err) {
-      this.toasts.show(err instanceof Error ? err.message : 'Route nicht geladen.', 6000);
+      this.toasts.show(err instanceof Error ? err.message : $localize`Route nicht geladen.`, 6000);
     } finally {
       this.stravaLoading.set(null);
     }
@@ -236,7 +244,7 @@ export class RoutePlanPage {
     event.preventDefault();
     const query = this.searchModel().query.trim();
     if (query.length < 3) {
-      this.toasts.show('Bitte mindestens drei Zeichen eingeben.');
+      this.toasts.show($localize`Bitte mindestens drei Zeichen eingeben.`);
       return;
     }
     this.searching.set(true);
@@ -246,8 +254,8 @@ export class RoutePlanPage {
       this.results.set(null);
       this.toasts.show(
         navigator.onLine === false
-          ? 'Keine Verbindung. Die Suche braucht Internet.'
-          : 'Die Suche ist fehlgeschlagen.',
+          ? $localize`Keine Verbindung. Die Suche braucht Internet.`
+          : $localize`Die Suche ist fehlgeschlagen.`,
       );
     } finally {
       this.searching.set(false);
@@ -261,14 +269,14 @@ export class RoutePlanPage {
   protected async save(place: Place): Promise<void> {
     this.toasts.show(
       (await this.places.add(place))
-        ? `Gespeichert: ${place.name}`
-        : 'Speichern fehlgeschlagen. Die Ziele brauchen Internet.',
+        ? $localize`Gespeichert: ${place.name}:name:`
+        : $localize`Speichern fehlgeschlagen. Die Ziele brauchen Internet.`,
     );
   }
 
   protected async removePlace(place: Place): Promise<void> {
     if (!(await this.places.remove(place))) {
-      this.toasts.show('Löschen fehlgeschlagen. Die Ziele brauchen Internet.');
+      this.toasts.show($localize`Löschen fehlgeschlagen. Die Ziele brauchen Internet.`);
     } else if (!this.places.list().length) {
       this.editing.set(false);
     }
@@ -280,20 +288,20 @@ export class RoutePlanPage {
     const fix = this.gps.fix();
     const name = this.searchModel().placeName.trim();
     if (!fix) {
-      this.toasts.show('Noch kein Standort. Warte auf GPS.');
+      this.toasts.show($localize`Noch kein Standort. Warte auf GPS.`);
       return;
     }
     if (!name) {
-      this.toasts.show('Bitte einen Namen eingeben, z. B. Zuhause.');
+      this.toasts.show($localize`Bitte einen Namen eingeben, z. B. Zuhause.`);
       return;
     }
     if (!(await this.places.add({ name, lat: fix.lat, lon: fix.lon }))) {
-      this.toasts.show('Speichern fehlgeschlagen. Die Ziele brauchen Internet.');
+      this.toasts.show($localize`Speichern fehlgeschlagen. Die Ziele brauchen Internet.`);
       return;
     }
     this.searchModel.update((m) => ({ ...m, placeName: '' }));
     this.adding.set(false);
-    this.toasts.show(`Gespeichert: ${name}`);
+    this.toasts.show($localize`Gespeichert: ${name}:name:`);
   }
 
   protected openAdd(): void {

@@ -1,14 +1,14 @@
 @if (user(); as u) {
   <div class="g-page account">
-    <h1 class="g-title">Konto</h1>
+    <h1 class="g-title" i18n>Konto</h1>
 
     <section class="g-section">
-      <h2 class="group">Anmeldung</h2>
+      <h2 class="group" i18n>Anmeldung</h2>
       <div class="g-card g-rows">
         @if (editingEmail()) {
           <form class="g-form pad" (ngSubmit)="saveEmail()">
             <div class="g-field">
-              <label class="g-label" for="acc-email">E-Mail-Adresse</label>
+              <label class="g-label" for="acc-email" i18n>E-Mail-Adresse</label>
               <input
                 id="acc-email"
                 class="g-input"
@@ -19,15 +19,15 @@
                 [(ngModel)]="emailDraft"
               />
             </div>
-            <p class="g-hint">
+            <p class="g-hint" i18n>
               An diese Adresse gehen Warnungen und Anmeldelinks. Eine neue Adresse bestätigst du per
               Link, erst dann meldest du dich damit an.
             </p>
             <div class="g-actions">
-              <button type="button" class="g-btn" (click)="editingEmail.set(false)">
+              <button type="button" class="g-btn" (click)="editingEmail.set(false)" i18n>
                 Abbrechen
               </button>
-              <button type="submit" class="g-btn primary" [disabled]="settings.saving()">
+              <button type="submit" class="g-btn primary" [disabled]="settings.saving()" i18n>
                 Speichern
               </button>
             </div>
@@ -35,32 +35,43 @@
         } @else {
           <div class="g-row">
             <div class="g-row-main">
-              <span class="g-row-title">{{ u.email || 'Keine E-Mail hinterlegt' }}</span>
+              <span class="g-row-title">
+                @if (u.email) {
+                  {{ u.email }}
+                } @else {
+                  <ng-container i18n>Keine E-Mail hinterlegt</ng-container>
+                }
+              </span>
               @if (u.email && u.email_verified) {
                 <span class="g-row-sub verified">
                   <app-icon name="check" [size]="14" [stroke]="2.4" />
-                  Bestätigt, damit meldest du dich an
+                  <ng-container i18n>Bestätigt, damit meldest du dich an</ng-container>
                 </span>
               } @else if (u.email) {
-                <span class="g-row-sub">
+                <span class="g-row-sub" i18n>
                   Noch nicht bestätigt. Erst danach kannst du dich ohne Strava anmelden.
                 </span>
               } @else {
-                <span class="g-row-sub">Ohne Adresse gibt es keine Warnungen per Mail.</span>
+                <span class="g-row-sub" i18n>Ohne Adresse gibt es keine Warnungen per Mail.</span>
               }
             </div>
             <button type="button" class="g-link-btn" (click)="startEditingEmail()">
-              {{ u.email ? 'Ändern' : 'Eintragen' }}
+              @if (u.email) {
+                <ng-container i18n>Ändern</ng-container>
+              } @else {
+                <ng-container i18n>Eintragen</ng-container>
+              }
             </button>
           </div>
           @if (needsVerification()) {
             <div class="g-row">
-              <span class="g-row-main g-row-sub">Kein Link bekommen?</span>
+              <span class="g-row-main g-row-sub" i18n>Kein Link bekommen?</span>
               <button
                 type="button"
                 class="g-link-btn"
                 [disabled]="saving()"
                 (click)="resendVerification()"
+                i18n
               >
                 Link schicken
               </button>
@@ -72,7 +83,7 @@
           <form class="g-form pad" (ngSubmit)="savePassword()">
             @if (u.has_password) {
               <div class="g-field">
-                <label class="g-label" for="acc-pw-current">Bisheriges Passwort</label>
+                <label class="g-label" for="acc-pw-current" i18n>Bisheriges Passwort</label>
                 <app-password-reveal>
                   <input
                     id="acc-pw-current"
@@ -86,7 +97,7 @@
               </div>
             }
             <div class="g-field">
-              <label class="g-label" for="acc-pw-new">Neues Passwort</label>
+              <label class="g-label" for="acc-pw-new" i18n>Neues Passwort</label>
               <app-password-reveal>
                 <input
                   id="acc-pw-new"
@@ -97,29 +108,31 @@
                   [(ngModel)]="password"
                 />
               </app-password-reveal>
-              <span class="g-hint">Mindestens 8 Zeichen, nicht nur Ziffern.</span>
+              <span class="g-hint" i18n>Mindestens 8 Zeichen, nicht nur Ziffern.</span>
             </div>
             @if (passwordError(); as message) {
               <p class="error" role="alert">{{ message }}</p>
             }
             <div class="g-actions">
-              <button type="button" class="g-btn" (click)="editingPassword.set(false)">
+              <button type="button" class="g-btn" (click)="editingPassword.set(false)" i18n>
                 Abbrechen
               </button>
-              <button type="submit" class="g-btn primary" [disabled]="saving()">Speichern</button>
+              <button type="submit" class="g-btn primary" [disabled]="saving()" i18n>
+                Speichern
+              </button>
             </div>
           </form>
         } @else {
           <div class="g-row">
             <div class="g-row-main">
-              <span class="g-row-title">Passwort</span>
+              <span class="g-row-title" i18n>Passwort</span>
               <span class="g-row-sub">
                 @if (!u.login_email) {
-                  Geht, sobald deine Adresse bestätigt ist
+                  <ng-container i18n>Geht, sobald deine Adresse bestätigt ist</ng-container>
                 } @else if (u.has_password) {
-                  Gesetzt
+                  <ng-container i18n>Gesetzt</ng-container>
                 } @else {
-                  Nicht gesetzt, Anmeldung per Link
+                  <ng-container i18n>Nicht gesetzt, Anmeldung per Link</ng-container>
                 }
               </span>
             </div>
@@ -129,7 +142,11 @@
               [disabled]="!u.login_email"
               (click)="editingPassword.set(true)"
             >
-              {{ u.has_password ? 'Ändern' : 'Festlegen' }}
+              @if (u.has_password) {
+                <ng-container i18n>Ändern</ng-container>
+              } @else {
+                <ng-container i18n>Festlegen</ng-container>
+              }
             </button>
           </div>
         }
@@ -137,13 +154,15 @@
     </section>
 
     <section class="g-section">
-      <h2 class="group">Mails</h2>
+      <h2 class="group" i18n>Mails</h2>
       <div class="g-card g-rows">
         <app-setting-switch
           label="Benachrichtigungen"
+          i18n-label
           [on]="!!u.email_notifications_enabled"
           [disabled]="settings.saving()"
           (toggled)="settings.toggle('email_notifications_enabled')"
+          i18n
         >
           Warnungen und Vorhersagen per Mail.
         </app-setting-switch>
@@ -151,7 +170,13 @@
     </section>
 
     <section class="g-section g-danger-zone">
-      <app-confirm-action label="Konto löschen" [busy]="deleting()" (confirmed)="deleteAccount()">
+      <app-confirm-action
+        label="Konto löschen"
+        i18n-label
+        [busy]="deleting()"
+        (confirmed)="deleteAccount()"
+        i18n
+      >
         Alle Fahrten, Räder und Komponenten werden entfernt. Das lässt sich nicht rückgängig machen.
       </app-confirm-action>
     </section>

@@ -22,7 +22,11 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
       [disabled]="disabled()"
       (click)="toggled.emit()"
     >
-      {{ on() ? 'AN' : 'AUS' }}
+      @if (on()) {
+        <ng-container i18n>AN</ng-container>
+      } @else {
+        <ng-container i18n>AUS</ng-container>
+      }
     </button>
   `,
   styles: `

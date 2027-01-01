@@ -1,32 +1,38 @@
 @if (user(); as u) {
   <div class="g-page account">
-    <h1 class="g-title">Daten</h1>
+    <h1 class="g-title" i18n>Daten</h1>
 
     <section class="g-section">
-      <h2 class="group">An Dritte</h2>
+      <h2 class="group" i18n>An Dritte</h2>
       <div class="g-card g-rows">
         <app-setting-switch
           label="Wetter einrechnen"
+          i18n-label
           [on]="!!u.weather_consent"
           [disabled]="settings.saving()"
           (toggled)="settings.toggle('weather_consent')"
+          i18n
         >
           Startpunkt und Datum jeder Fahrt gehen an Open-Meteo, beim Einschalten auch die deiner
           bisherigen. Im Radcomputer kommt der Wind dazu, dafür geht dein Standort gerundet mit.
         </app-setting-switch>
         <app-setting-switch
           label="Regen entlang der Strecke"
+          i18n-label
           [on]="!!u.route_weather_consent"
           [disabled]="settings.saving() || !u.weather_consent"
           (toggled)="settings.toggle('route_weather_consent')"
+          i18n
         >
           Auf etwa 1 km gerundete Streckenpunkte gehen an Open-Meteo.
         </app-setting-switch>
         <app-setting-switch
           label="KI-Texte"
+          i18n-label
           [on]="!!u.ai_consent"
           [disabled]="settings.saving()"
           (toggled)="settings.toggle('ai_consent')"
+          i18n
         >
           Kudo erklärt dir die Zahlen in Worten. Angaben zu Fahrt, Wetter und Teilen gehen dafür an
           Google Gemini oder Groq in den USA.
@@ -36,13 +42,15 @@
 
     <!-- Eigener Abschnitt: hier geht nichts an Dritte. -->
     <section class="g-section">
-      <h2 class="group">Verschleiß-Rechnung</h2>
+      <h2 class="group" i18n>Verschleiß-Rechnung</h2>
       <div class="g-card g-rows">
         <app-setting-switch
           label="Mit meinen Prüfungen verbessern"
+          i18n-label
           [on]="!!u.calibration_consent"
           [disabled]="settings.saving()"
           (toggled)="settings.toggle('calibration_consent')"
+          i18n
         >
           Wir werten deine Prüfungen und das Wetter deiner Fahrten aus, damit die Rechnung für alle
           genauer wird. Die Daten bleiben bei uns, Strava-Fahrten zählen nicht mit.
@@ -51,18 +59,22 @@
     </section>
 
     <section class="g-section">
-      <h2 class="group">Deine Daten</h2>
+      <h2 class="group" i18n>Deine Daten</h2>
       <div class="g-card g-rows">
         <div class="g-row">
           <div class="g-row-main">
-            <span class="g-row-title">Alles herunterladen</span>
-            <span class="g-row-sub"
+            <span class="g-row-title" i18n>Alles herunterladen</span>
+            <span class="g-row-sub" i18n
               >Konto, Räder, Teile, Wartung und alle Fahrten samt Strecken als eine
               JSON-Datei.</span
             >
           </div>
           <button type="button" class="g-btn small" [disabled]="exporting()" (click)="exportData()">
-            {{ exporting() ? 'Lädt …' : 'Exportieren' }}
+            @if (exporting()) {
+              <ng-container i18n>Lädt …</ng-container>
+            } @else {
+              <ng-container i18n>Exportieren</ng-container>
+            }
           </button>
         </div>
       </div>

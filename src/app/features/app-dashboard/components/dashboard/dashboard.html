@@ -12,14 +12,14 @@
       <div class="hero-text">
         <p class="g-eyebrow">
           @if (user()?.firstname; as name) {
-            Hallo {{ name }},
+            <ng-container i18n>Hallo {{ name }},</ng-container>
           }
-          {{ today | date: 'EEEE, d. MMMM' }}
+          {{ today | day: 'weekday' }}
         </p>
         @if (loading()) {
           <app-skeleton height="3.25rem" width="min(30rem, 100%)" />
         } @else if (bikesFailed()) {
-          <h1 class="g-stage-title">Deine Räder ließen sich nicht laden.</h1>
+          <h1 class="g-stage-title" i18n>Deine Räder ließen sich nicht laden.</h1>
         } @else {
           <h1 class="g-stage-title">{{ verdict().headline }}</h1>
           <!-- Der Untertitel nennt das erste fällige Teil. Steht die Liste darunter, wäre das doppelt. -->
@@ -45,17 +45,26 @@
 
 <div class="g-page below-stage">
   @if (missingBikes().length > 0) {
-    <section class="g-card g-rows missing" aria-label="Nicht geladene Räder" role="alert">
+    <section
+      class="g-card g-rows missing"
+      aria-label="Nicht geladene Räder"
+      i18n-aria-label
+      role="alert"
+    >
       @for (bike of missingBikes(); track bike.id) {
         <div class="missing-row">
           <span class="g-dot"></span>
           <span class="g-row-main">
             <span class="g-row-title">{{ bike.name }}</span
             >&ngsp;
-            <span class="g-row-sub">ließ sich nicht laden</span>
+            <span class="g-row-sub" i18n>ließ sich nicht laden</span>
           </span>
           <button type="button" class="g-btn small" [disabled]="reloading()" (click)="retry()">
-            {{ reloading() ? 'Lädt …' : 'Nochmal versuchen' }}
+            @if (reloading()) {
+              <ng-container i18n>Lädt …</ng-container>
+            } @else {
+              <ng-container i18n>Nochmal versuchen</ng-container>
+            }
           </button>
         </div>
       }
@@ -78,6 +87,7 @@
     <app-load-error
       class="missing"
       title="Ob etwas ansteht, lässt sich gerade nicht sagen."
+      i18n-title
       [busy]="reloading()"
       (retry)="retry()"
     />
@@ -88,7 +98,7 @@
       @if (showBikes()) {
         <section class="g-section" aria-labelledby="bikes-title">
           <div class="g-section-head">
-            <h2 class="g-section-title" id="bikes-title">Räder</h2>
+            <h2 class="g-section-title" id="bikes-title" i18n>Räder</h2>
           </div>
           <div class="bikes">
             @for (row of bikeRows(); track row.bike.id) {
@@ -107,7 +117,7 @@
       @if (nextRide(); as next) {
         <section class="g-section" aria-labelledby="next-title">
           <div class="g-section-head">
-            <h2 class="g-section-title" id="next-title">Nächste Fahrt</h2>
+            <h2 class="g-section-title" id="next-title" i18n>Nächste Fahrt</h2>
           </div>
           <app-next-ride
             [forecast]="next.forecast"
@@ -124,15 +134,16 @@
   @if (showRides()) {
     <section class="g-section rides">
       <div class="g-section-head">
-        <h2 class="g-section-title">Gefahren</h2>
+        <h2 class="g-section-title" i18n="Abschnitt|Abschnitt">Gefahren</h2>
         <a class="g-section-link" [routerLink]="nav.to.activities()">
-          Alle Fahrten
+          <ng-container i18n>Alle Fahrten</ng-container>
           <app-icon name="chevron-right" [size]="16" />
         </a>
       </div>
       @if (ridesFailed()) {
         <app-load-error
           title="Deine Fahrten ließen sich nicht laden."
+          i18n-title
           [busy]="ridesLoading()"
           (retry)="retry()"
         />
@@ -149,25 +160,32 @@
         </div>
       } @else {
         <p class="g-empty">
-          Noch keine Fahrten. Zeichne eine mit dem Radcomputer auf, lade eine Datei hoch oder trag
-          sie von Hand ein{{
-            user()?.strava_connected ? '; „Mit Strava abgleichen“ holt die von dort' : ''
-          }}.
+          <ng-container i18n
+            >Noch keine Fahrten. Zeichne eine mit dem Radcomputer auf, lade eine Datei hoch oder
+            trag sie von Hand ein.</ng-container
+          >
+          @if (user()?.strava_connected) {
+            <ng-container i18n>„Mit Strava abgleichen“ holt die von dort.</ng-container>
+          }
         </p>
       }
 
       <div class="ride-actions">
         <a class="g-btn" [routerLink]="nav.to.addRide()">
           <app-icon name="plus" [size]="16" />
-          Fahrt hinzufügen
+          <ng-container i18n>Fahrt hinzufügen</ng-container>
         </a>
         @if (user()?.strava_connected) {
           <button type="button" class="g-btn" [disabled]="syncing()" (click)="syncNow()">
             <app-icon name="refresh-cw" [size]="16" [class.spin]="syncing()" />
-            {{ syncing() ? 'Gleicht ab …' : 'Mit Strava abgleichen' }}
+            @if (syncing()) {
+              <ng-container i18n>Gleicht ab …</ng-container>
+            } @else {
+              <ng-container i18n>Mit Strava abgleichen</ng-container>
+            }
           </button>
           @if (syncing()) {
-            <button type="button" class="g-btn ghost" (click)="cancelSync()">Abbrechen</button>
+            <button type="button" class="g-btn ghost" (click)="cancelSync()" i18n>Abbrechen</button>
           }
         }
       </div>
@@ -180,11 +198,11 @@
                 [style.width.%]="(progress.current / progress.total) * 100"
               ></div>
             </div>
-            <span class="g-num progress-label"
+            <span class="g-num progress-label" i18n
               >{{ progress.current }} / {{ progress.total }} neue Fahrten</span
             >
           } @else {
-            <span class="g-num progress-label">{{ progress.current }} neue Fahrten</span>
+            <span class="g-num progress-label" i18n>{{ progress.current }} neue Fahrten</span>
           }
         </div>
       }

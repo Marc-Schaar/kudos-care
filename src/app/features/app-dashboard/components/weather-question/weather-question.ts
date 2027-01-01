@@ -19,18 +19,18 @@ import {
   template: `
     <section class="card g-dark g-photo" aria-labelledby="weather-title">
       <app-landscape class="view" [wet]="true" />
-      <h2 class="g-verdict title" id="weather-title">Soll das Wetter mitzählen?</h2>
-      <p class="g-sub text">
+      <h2 class="g-verdict title" id="weather-title" i18n>Soll das Wetter mitzählen?</h2>
+      <p class="g-sub text" i18n>
         Bei Regen verschleißen Kette und Beläge schneller. Um das einzurechnen, schicken wir
         Startpunkt und Datum jeder Fahrt an Open-Meteo, auch die deiner bisherigen. Im Konto kannst
         du das jederzeit wieder ausschalten.
         <a class="more" [routerLink]="nav.to.privacy()">Mehr dazu</a>
       </p>
       <div class="actions">
-        <button type="button" class="g-btn" [disabled]="saving()" (click)="accept()">
+        <button type="button" class="g-btn" [disabled]="saving()" (click)="accept()" i18n>
           Wetter einrechnen
         </button>
-        <button type="button" class="g-btn" [disabled]="saving()" (click)="decline()">
+        <button type="button" class="g-btn" [disabled]="saving()" (click)="decline()" i18n>
           Nicht jetzt
         </button>
       </div>
@@ -89,7 +89,7 @@ export class WeatherQuestion {
   accept() {
     this.save({ weather_consent: true }, () =>
       this.notifications.show(
-        'Das Wetter zählt jetzt mit. Deine bisherigen Fahrten rechnen wir gerade nach.',
+        $localize`Das Wetter zählt jetzt mit. Deine bisherigen Fahrten rechnen wir gerade nach.`,
         'success',
       ),
     );

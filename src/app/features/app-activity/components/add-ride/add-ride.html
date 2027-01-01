@@ -2,15 +2,20 @@
   <div class="g-page on-stage add">
     <a class="g-back" [routerLink]="nav.to.activities()">
       <app-icon name="chevron-left" [size]="16" />
-      Alle Fahrten
+      <ng-container i18n>Alle Fahrten</ng-container>
     </a>
-    <h1 class="g-stage-title">Fahrt hinzufügen</h1>
+    <h1 class="g-stage-title" i18n>Fahrt hinzufügen</h1>
 
-    <div class="g-seg tabs" role="group" aria-label="Art der Erfassung">
-      <button type="button" [attr.aria-pressed]="tab() === 'file'" (click)="setTab('file')">
+    <div class="g-seg tabs" role="group" aria-label="Art der Erfassung" i18n-aria-label>
+      <button type="button" [attr.aria-pressed]="tab() === 'file'" (click)="setTab('file')" i18n>
         Datei
       </button>
-      <button type="button" [attr.aria-pressed]="tab() === 'manual'" (click)="setTab('manual')">
+      <button
+        type="button"
+        [attr.aria-pressed]="tab() === 'manual'"
+        (click)="setTab('manual')"
+        i18n
+      >
         Von Hand
       </button>
     </div>
@@ -25,10 +30,10 @@
         <span class="drop-text">
           @if (file(); as f) {
             <span class="g-num">{{ f.name }}</span>
-            <span class="g-hint">Andere Datei wählen</span>
+            <span class="g-hint" i18n>Andere Datei wählen</span>
           } @else {
-            <span class="drop-title">GPX, FIT oder TCX wählen</span>
-            <span class="g-hint">Vom Garmin, Wahoo oder einer anderen App, bis 25 MB.</span>
+            <span class="drop-title" i18n>GPX, FIT oder TCX wählen</span>
+            <span class="g-hint" i18n>Vom Garmin, Wahoo oder einer anderen App, bis 25 MB.</span>
           }
         </span>
         <input
@@ -39,22 +44,22 @@
           (change)="pickFile($event)"
         />
       </label>
-      <p class="g-hint">
+      <p class="g-hint" i18n>
         Die Datei wird aufbewahrt und mit der Fahrt gelöscht. Zeit, Strecke und Ort kommen aus der
         Datei.
       </p>
     } @else {
       <div class="grid">
         <div class="g-field">
-          <label class="g-label" for="m-date">Datum</label>
+          <label class="g-label" for="m-date" i18n>Datum</label>
           <input id="m-date" class="g-input" type="date" name="date" [(ngModel)]="date" />
         </div>
         <div class="g-field">
-          <label class="g-label" for="m-time">Start</label>
+          <label class="g-label" for="m-time" i18n="Uhrzeit|Uhrzeit">Start</label>
           <input id="m-time" class="g-input" type="time" name="time" [(ngModel)]="time" />
         </div>
         <div class="g-field">
-          <label class="g-label" for="m-km">Strecke in {{ 'distance' | unit }}</label>
+          <label class="g-label" for="m-km" i18n>Strecke in {{ 'distance' | unit }}</label>
           <input
             id="m-km"
             class="g-input"
@@ -67,7 +72,7 @@
           />
         </div>
         <div class="g-field">
-          <label class="g-label" for="m-dur">Dauer (h:mm)</label>
+          <label class="g-label" for="m-dur" i18n>Dauer (h:mm)</label>
           <input
             id="m-dur"
             class="g-input"
@@ -79,21 +84,21 @@
           />
         </div>
       </div>
-      <p class="g-hint">
+      <p class="g-hint" i18n>
         Ohne Ort gibt es kein Wetter. Die Kilometer zählen trotzdem für alle Teile, die gerade am
         Rad sind.
       </p>
     }
 
     <div class="g-field">
-      <label class="g-label" for="ride-name">Name <span class="muted">(optional)</span></label>
+      <label class="g-label" for="ride-name" i18n>Name <span class="muted">(optional)</span></label>
       <input id="ride-name" class="g-input" type="text" name="name" [(ngModel)]="name" />
     </div>
 
     @if (bikes().length) {
       @if (bikes().length <= maxPlates) {
         <fieldset class="plates">
-          <legend class="g-label">Rad</legend>
+          <legend class="g-label" i18n>Rad</legend>
           @for (bike of bikes(); track bike.id) {
             <label class="plate" [class.on]="bikeId() === bike.id">
               <input
@@ -109,27 +114,30 @@
         </fieldset>
       } @else {
         <div class="g-field">
-          <label class="g-label" for="ride-bike">Rad</label>
+          <label class="g-label" for="ride-bike" i18n>Rad</label>
           <select id="ride-bike" class="g-input" (change)="pickBike($event)">
-            <option value="" [selected]="bikeId() === null">Kein Rad</option>
+            <option value="" [selected]="bikeId() === null" i18n>Kein Rad</option>
             @for (bike of bikes(); track bike.id) {
               <option [value]="bike.id" [selected]="bikeId() === bike.id">{{ bike.name }}</option>
             }
           </select>
         </div>
       }
-      <p class="g-hint">Bestimmt, welche Teile die Kilometer bekommen.</p>
+      <p class="g-hint" i18n>Bestimmt, welche Teile die Kilometer bekommen.</p>
     }
 
     @if (stravaChoice()) {
       <div class="g-card strava">
         <div class="g-row-main">
-          <span class="g-row-title">Auch zu Strava hochladen</span>
+          <span class="g-row-title" i18n>Auch zu Strava hochladen</span>
           <span class="g-row-sub">
             @if (canUpload()) {
-              Ist sie dort schon, verknüpfen wir sie nur.
+              <ng-container i18n>Ist sie dort schon, verknüpfen wir sie nur.</ng-container>
             } @else {
-              Dafür fehlt die Strava-Erlaubnis „Aktivitäten hochladen“, siehe Konto.
+              <ng-container i18n
+                >Dafür fehlt die Strava-Erlaubnis „Aktivitäten hochladen“, siehe
+                Konto.</ng-container
+              >
             }
           </span>
         </div>
@@ -142,7 +150,11 @@
           [disabled]="!canUpload()"
           (click)="uploadToStrava.set(!uploadToStrava())"
         >
-          {{ uploadToStrava() ? 'AN' : 'AUS' }}
+          @if (uploadToStrava()) {
+            <ng-container i18n>AN</ng-container>
+          } @else {
+            <ng-container i18n>AUS</ng-container>
+          }
         </button>
       </div>
     }
@@ -151,13 +163,17 @@
       <p class="error" role="alert">
         {{ message }}
         @if (duplicateId(); as id) {
-          <a class="g-link-btn" [routerLink]="nav.to.activity(id)">Zur vorhandenen Fahrt</a>
+          <a class="g-link-btn" [routerLink]="nav.to.activity(id)" i18n>Zur vorhandenen Fahrt</a>
         }
       </p>
     }
 
     <button type="submit" class="g-btn primary save" [disabled]="busy()">
-      {{ busy() ? 'Speichert …' : 'Fahrt speichern' }}
+      @if (busy()) {
+        <ng-container i18n>Speichert …</ng-container>
+      } @else {
+        <ng-container i18n>Fahrt speichern</ng-container>
+      }
     </button>
   </form>
 </div>

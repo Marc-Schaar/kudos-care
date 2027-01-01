@@ -67,7 +67,7 @@ export class WorkoutChart {
   protected readonly cursorX = computed(() => Math.round((this.progress() ?? 0) * 1000));
   protected readonly label = computed(() => {
     const w = this.workout();
-    return `Trainingsprofil: ${w.steps.length} Schritte, ${fmtTime(w.totalS * 1000)} gesamt`;
+    return $localize`Trainingsprofil: ${w.steps.length}:stepsCount: Schritte, ${fmtTime(w.totalS * 1000)}:fmtTime: gesamt`;
   });
 
   protected readonly bars = computed<Bar[]>(() => {

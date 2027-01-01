@@ -1,12 +1,12 @@
 <app-bottom-sheet [title]="title()" (closed)="closed.emit()">
   <form class="g-form" (ngSubmit)="save()">
     <label class="g-field">
-      <span class="g-label">Bezeichnung</span>
+      <span class="g-label" i18n>Bezeichnung</span>
       <input class="g-input" name="label" autocomplete="off" [(ngModel)]="label" />
     </label>
     <div class="g-two">
       <label class="g-field">
-        <span class="g-label">Alle ({{ 'distance' | unit }})</span>
+        <span class="g-label" i18n>Alle ({{ 'distance' | unit }})</span>
         <input
           class="g-input"
           type="number"
@@ -17,7 +17,7 @@
         />
       </label>
       <label class="g-field">
-        <span class="g-label">Alle (Tage)</span>
+        <span class="g-label" i18n>Alle (Tage)</span>
         <input
           class="g-input"
           type="number"
@@ -29,25 +29,31 @@
       </label>
     </div>
     <label class="g-field">
-      <span class="g-label">Zuletzt erledigt am</span>
+      <span class="g-label" i18n>Zuletzt erledigt am</span>
       <input class="g-input" type="date" name="lastDone" [max]="today" [(ngModel)]="lastDoneAt" />
     </label>
 
     <div class="g-actions">
-      <button type="button" class="g-btn ghost" (click)="closed.emit()">Abbrechen</button>
-      <button type="submit" class="g-btn primary" [disabled]="busy() || !label().trim()">
+      <button type="button" class="g-btn ghost" (click)="closed.emit()" i18n>Abbrechen</button>
+      <button type="submit" class="g-btn primary" [disabled]="busy() || !label().trim()" i18n>
         Speichern
       </button>
     </div>
 
     @if (interval(); as current) {
       @if (current.last_log) {
-        <button type="button" class="g-link-btn" [disabled]="busy()" (click)="undoLast()">
+        <button type="button" class="g-link-btn" [disabled]="busy()" (click)="undoLast()" i18n>
           Letztes „Erledigt" zurücknehmen
         </button>
       }
       <div class="g-danger-zone">
-        <app-confirm-action label="Pflege löschen" [busy]="busy()" (confirmed)="delete()">
+        <app-confirm-action
+          label="Pflege löschen"
+          i18n-label
+          [busy]="busy()"
+          (confirmed)="delete()"
+          i18n
+        >
           Diese Pflege und ihr Verlauf werden gelöscht.
         </app-confirm-action>
       </div>

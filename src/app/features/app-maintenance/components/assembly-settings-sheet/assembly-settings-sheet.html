@@ -2,26 +2,28 @@
   @switch (view()) {
     @case ('retire') {
       <form class="g-form" (ngSubmit)="retire()">
-        <p class="g-text">
+        <p class="g-text" i18n>
           Für verkauft oder entsorgt. Die Geschichte bleibt erhalten und du kannst es jederzeit
           zurückholen. Montierte Teile werden mit ausgemustert, Teile im Keller bleiben dort.
         </p>
         @if (hasPartner()) {
           <label class="g-check">
             <input type="checkbox" name="withLinked" [(ngModel)]="withLinked" />
-            <span>
+            <span i18n>
               Den ganzen Satz ausmustern
               <span class="g-row-sub">Sonst bleibt das gekoppelte Laufrad, wo es ist.</span>
             </span>
           </label>
         }
         <label class="g-field">
-          <span class="g-label">Ausgemustert am</span>
+          <span class="g-label" i18n>Ausgemustert am</span>
           <input class="g-input" type="date" name="retireOn" [max]="today" [(ngModel)]="retireOn" />
         </label>
         <div class="g-actions">
-          <button type="button" class="g-btn ghost" (click)="view.set('main')">Abbrechen</button>
-          <button type="submit" class="g-btn primary" [disabled]="busy()">Ausmustern</button>
+          <button type="button" class="g-btn ghost" (click)="view.set('main')" i18n>
+            Abbrechen
+          </button>
+          <button type="submit" class="g-btn primary" [disabled]="busy()" i18n>Ausmustern</button>
         </div>
       </form>
     }
@@ -29,14 +31,29 @@
     @case ('delete') {
       <div class="g-form">
         <p class="g-text">
-          {{ assembly().display_name }} wird endgültig gelöscht, samt
-          {{ partCount() }}
-          {{ partCount() === 1 ? 'Teil' : 'Teilen' }} und ihrem Verlauf. Das lässt sich nicht
-          rückgängig machen.
+          @if (partCount() === 1) {
+            <ng-container i18n
+              >{{ assembly().display_name }} wird endgültig gelöscht, samt dem Teil daran und seinem
+              Verlauf. Das lässt sich nicht rückgängig machen.</ng-container
+            >
+          } @else {
+            <ng-container i18n
+              >{{ assembly().display_name }} wird endgültig gelöscht, samt {{ partCount() }} Teilen
+              und ihrem Verlauf. Das lässt sich nicht rückgängig machen.</ng-container
+            >
+          }
         </p>
         <div class="g-actions">
-          <button type="button" class="g-btn ghost" (click)="view.set('main')">Abbrechen</button>
-          <button type="button" class="g-btn danger-solid" [disabled]="busy()" (click)="delete()">
+          <button type="button" class="g-btn ghost" (click)="view.set('main')" i18n>
+            Abbrechen
+          </button>
+          <button
+            type="button"
+            class="g-btn danger-solid"
+            [disabled]="busy()"
+            (click)="delete()"
+            i18n
+          >
             Endgültig löschen
           </button>
         </div>
@@ -47,7 +64,7 @@
       <div class="g-form">
         <form class="g-form" (ngSubmit)="rename()">
           <label class="g-field">
-            <span class="g-label">Name</span>
+            <span class="g-label" i18n>Name</span>
             <input
               class="g-input"
               name="name"
@@ -56,14 +73,14 @@
               [(ngModel)]="name"
             />
           </label>
-          <button type="submit" class="g-btn" [disabled]="busy()">Namen speichern</button>
+          <button type="submit" class="g-btn" [disabled]="busy()" i18n>Namen speichern</button>
         </form>
 
         @if (!assembly().is_retired) {
           <hr class="g-divider" />
           <form class="g-form" (ngSubmit)="setInstalledAt()">
             <label class="g-field">
-              <span class="g-label">Einbaudatum für alle Teile</span>
+              <span class="g-label" i18n>Einbaudatum für alle Teile</span>
               <input
                 class="g-input"
                 type="date"
@@ -71,22 +88,22 @@
                 [max]="today"
                 [(ngModel)]="installedAt"
               />
-              <span class="g-hint">
+              <span class="g-hint" i18n>
                 Für den Fall, dass du die Baugruppe erst nach den Fahrten angelegt hast. Die km
                 werden aus deinen Fahrten ab diesem Tag berechnet.
               </span>
             </label>
-            <button type="submit" class="g-btn" [disabled]="busy()">Datum übernehmen</button>
+            <button type="submit" class="g-btn" [disabled]="busy()" i18n>Datum übernehmen</button>
           </form>
         }
 
         <div class="g-danger-zone">
           @if (!assembly().is_retired) {
-            <button type="button" class="g-btn wide" (click)="view.set('retire')">
+            <button type="button" class="g-btn wide" (click)="view.set('retire')" i18n>
               Ausmustern
             </button>
           }
-          <button type="button" class="g-btn danger wide" (click)="view.set('delete')">
+          <button type="button" class="g-btn danger wide" (click)="view.set('delete')" i18n>
             Endgültig löschen
           </button>
         </div>

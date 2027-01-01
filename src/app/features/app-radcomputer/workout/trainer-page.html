@@ -1,8 +1,8 @@
 <div class="scroll">
-  <rc-sub-header title="Rollentrainer (Beta)" />
+  <rc-sub-header title="Rollentrainer (Beta)" i18n-title />
 
-  <section class="stack" aria-label="Verbindung">
-    <p class="hint">
+  <section class="stack" aria-label="Verbindung" i18n-aria-label>
+    <p class="hint" i18n>
       Neu und noch nicht mit vielen Rollen getestet. Reagiert deine anders als erwartet, trenn die
       Verbindung, die Aufzeichnung bleibt erhalten.
     </p>
@@ -12,31 +12,35 @@
     </p>
     @if (trainer.state() === 'on') {
       @if (!trainer.controllable()) {
-        <p class="hint">
+        <p class="hint" i18n>
           Diese Rolle sendet Messwerte, lässt sich aber nicht steuern. Fahr nach der Anzeige.
         </p>
       }
-      <button type="button" class="btn" (click)="trainer.disconnect()">Verbindung trennen</button>
+      <button type="button" class="btn" (click)="trainer.disconnect()" i18n>
+        Verbindung trennen
+      </button>
     } @else if (trainer.state() === 'busy') {
-      <button type="button" class="btn" (click)="trainer.disconnect()">Abbrechen</button>
+      <button type="button" class="btn" (click)="trainer.disconnect()" i18n>Abbrechen</button>
     } @else if (supported) {
-      <button type="button" class="btn primary" (click)="trainer.connect()">Rolle verbinden</button>
-      <p class="hint">
+      <button type="button" class="btn primary" (click)="trainer.connect()" i18n>
+        Rolle verbinden
+      </button>
+      <p class="hint" i18n>
         Tritt kurz an, damit die Rolle aufwacht. Findet die App sie nicht, beende andere Apps, die
         mit ihr verbunden sind. Rollen, die nur ANT+ senden, kann ein Handy nicht empfangen.
       </p>
     } @else {
-      <p class="hint">
+      <p class="hint" i18n>
         Dieser Browser kann kein Bluetooth. Öffne die Seite auf dem iPhone in Bluefy, sonst in
         Chrome.
       </p>
     }
   </section>
 
-  <h3 class="section-title">Training</h3>
-  <section class="stack" aria-label="Training">
+  <h3 class="section-title" i18n>Training</h3>
+  <section class="stack" aria-label="Training" i18n-aria-label>
     <label class="check-row">
-      Rolle hält die Wattvorgabe
+      <ng-container i18n>Rolle hält die Wattvorgabe</ng-container>
       <input
         type="checkbox"
         [checked]="control.enabled() && !control.locked()"
@@ -45,23 +49,23 @@
       />
     </label>
     @if (control.locked()) {
-      <p class="hint">
+      <p class="hint" i18n>
         Dass die Rolle dem Training folgt, gehört zu Kudos Pro. Verbinden, Training abspielen und
         aufzeichnen geht auch ohne. <a [routerLink]="nav.to.pro()">Kudos Pro ansehen</a>
       </p>
     } @else {
-      <p class="hint">
+      <p class="hint" i18n>
         Im Training stellt die Rolle den Widerstand jedes Schritts selbst ein. Hörst du auf zu
         treten, lässt sie los und kommt beim Antreten langsam zurück.
       </p>
     }
-    <a class="btn" [routerLink]="rc.training">Training auswählen</a>
+    <a class="btn" [routerLink]="rc.training" i18n>Training auswählen</a>
   </section>
 
-  <h3 class="section-title">Fahrt</h3>
-  <section class="stack" aria-label="Fahrt">
+  <h3 class="section-title" i18n>Fahrt</h3>
+  <section class="stack" aria-label="Fahrt" i18n-aria-label>
     <label class="check-row">
-      Diese Fahrt ist drinnen
+      <ng-container i18n>Diese Fahrt ist drinnen</ng-container>
       <input
         type="checkbox"
         [checked]="ride.indoor()"
@@ -71,18 +75,22 @@
     </label>
     <p class="hint">
       @if (canSwitch()) {
-        Drinnen bleibt GPS aus. Tempo und Strecke kommen von der Rolle.
+        <ng-container i18n
+          >Drinnen bleibt GPS aus. Tempo und Strecke kommen von der Rolle.</ng-container
+        >
       } @else {
-        Die Fahrt läuft schon. Ändern kannst du das vor der nächsten.
+        <ng-container i18n
+          >Die Fahrt läuft schon. Ändern kannst du das vor der nächsten.</ng-container
+        >
       }
     </p>
     <div class="form-row">
-      <label for="tr-mount">So steht das Rad auf der Rolle</label>
+      <label for="tr-mount" i18n>So steht das Rad auf der Rolle</label>
       <select id="tr-mount" (change)="setMount($event)">
-        <option value="direct" [selected]="settings.value().trainerMount === 'direct'">
+        <option value="direct" [selected]="settings.value().trainerMount === 'direct'" i18n>
           Direktantrieb, Hinterrad ausgebaut
         </option>
-        <option value="wheel_on" [selected]="settings.value().trainerMount === 'wheel_on'">
+        <option value="wheel_on" [selected]="settings.value().trainerMount === 'wheel_on'" i18n>
           Hinterrad auf der Walze
         </option>
       </select>

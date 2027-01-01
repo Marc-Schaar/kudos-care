@@ -1,4 +1,10 @@
-import { LANGUAGE, languageChoice, localeFor, matchLanguage, storeLanguageChoice } from './language';
+import {
+  LANGUAGE,
+  languageChoice,
+  localeFor,
+  matchLanguage,
+  storeLanguageChoice,
+} from './language';
 
 describe('Sprache', () => {
   afterEach(() => storeLanguageChoice('de'));

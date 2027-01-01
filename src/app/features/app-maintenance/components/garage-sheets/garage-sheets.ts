@@ -68,7 +68,8 @@ import { WheelsetSheet } from '../wheelset-sheet/wheelset-sheet';
       @if (g.switching(); as entry) {
         <app-switch-sheet
           [target]="entry.target"
-          [title]="entry.name + ' aufziehen'"
+          title="{{ entry.name }} aufziehen"
+          i18n-title
           (closed)="g.switching.set(null)"
           (switched)="g.afterChange()"
           (editLinks)="g.onSwitchWantsLinks(entry)"

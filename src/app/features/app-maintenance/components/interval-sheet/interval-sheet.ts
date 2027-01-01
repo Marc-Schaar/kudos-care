@@ -35,7 +35,7 @@ export class IntervalSheet implements OnInit {
   lastDoneAt = signal(this.today);
   busy = signal(false);
 
-  title = computed(() => this.interval()?.label ?? 'Neue Pflege');
+  title = computed(() => this.interval()?.label ?? $localize`Neue Pflege`);
 
   ngOnInit() {
     const interval = this.interval();
@@ -73,15 +73,18 @@ export class IntervalSheet implements OnInit {
       interval
         ? this.bikeService.updateInterval(interval.id, fields)
         : this.bikeService.addInterval(this.bikeId(), { ...fields, assembly: this.assemblyId() }),
-      'Gespeichert.',
+      $localize`Gespeichert.`,
     );
   }
 
   undoLast() {
-    this.act(this.bikeService.undoIntervalLog(this.interval()!.id), 'Eintrag zurückgenommen.');
+    this.act(
+      this.bikeService.undoIntervalLog(this.interval()!.id),
+      $localize`Eintrag zurückgenommen.`,
+    );
   }
 
   delete() {
-    this.act(this.bikeService.deleteInterval(this.interval()!.id), 'Pflege gelöscht.');
+    this.act(this.bikeService.deleteInterval(this.interval()!.id), $localize`Pflege gelöscht.`);
   }
 }

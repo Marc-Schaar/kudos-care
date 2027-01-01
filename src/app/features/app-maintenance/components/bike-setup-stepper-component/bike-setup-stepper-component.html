@@ -19,24 +19,26 @@
   } @else if (finished()) {
     <div class="done-panel">
       <app-icon class="done-icon" name="check" [size]="28" />
-      <h2 class="done-title">Einrichtung abgeschlossen</h2>
+      <h2 class="done-title" i18n>Einrichtung abgeschlossen</h2>
       <p class="done-sub">
         {{ addedCount() }}
         @if (addedCount() === 1) {
-          Baugruppe wurde angelegt.
+          <ng-container i18n>Baugruppe wurde angelegt.</ng-container>
         } @else {
-          Baugruppen wurden angelegt.
+          <ng-container i18n>Baugruppen wurden angelegt.</ng-container>
         }
-        Weitere kannst du jederzeit über „Baugruppe hinzufügen" ergänzen.
+        <ng-container i18n
+          >Weitere kannst du jederzeit über „Baugruppe hinzufügen" ergänzen.</ng-container
+        >
       </p>
-      <button class="done-btn" (click)="finish()">Zum Bike</button>
+      <button class="done-btn" (click)="finish()" i18n>Zum Bike</button>
     </div>
   } @else {
     <div class="step-head">
       <div class="step-progress">
         <div class="step-progress-fill" [style.width.%]="progress()"></div>
       </div>
-      <span class="step-count">Schritt {{ index() + 1 }} / {{ steps().length }}</span>
+      <span class="step-count" i18n>Schritt {{ index() + 1 }} / {{ steps().length }}</span>
     </div>
 
     @for (g of [currentGroup()]; track g) {
@@ -56,6 +58,7 @@
             [showSkip]="true"
             [showName]="false"
             saveLabel="Hinzufügen & weiter"
+            i18n-saveLabel
             (created)="onCreated()"
             (skipped)="onSkipped()"
           />

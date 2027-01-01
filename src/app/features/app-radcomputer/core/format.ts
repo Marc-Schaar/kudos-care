@@ -25,10 +25,6 @@ export function fmtTime(ms: number): string {
 export const shown = (v: number | null | undefined, quantity: Quantity, digits = 0): string =>
   num(v == null ? null : convert(v, quantity), digits);
 
-/** Uhrzeit, wie man sie hier schreibt: „14:05“ oder „2:05 PM“. */
-export const clockTime = (at: number | Date): string =>
-  new Date(at).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
-
 export function kmh(meters: number, ms: number): number | null {
   return ms >= 1000 ? (meters / (ms / 1000)) * 3.6 : null;
 }
@@ -63,18 +59,20 @@ const decimal = (v: number): string => String(v).replace('.', DECIMAL);
 export function speakDistance(m: number, dative = true): string {
   if (unitSystem() === 'imperial') {
     const feet = convert(m, 'height');
-    if (feet < SHORT_FEET) return `${Math.max(100, Math.round(feet / 100) * 100)} Fuß`;
+    if (feet < SHORT_FEET) return $localize`${Math.max(100, Math.round(feet / 100) * 100)}:x: Fuß`;
     const miles = Math.round(convert(m / 100, 'distance')) / 10;
-    if (miles === 1) return dative ? 'einer Meile' : 'eine Meile';
-    return `${decimal(miles)} Meilen`;
+    if (miles === 1) return dative ? $localize`einer Meile` : $localize`eine Meile`;
+    return $localize`${decimal(miles)}:decimal: Meilen`;
   }
   if (m < 950) {
     const meters = Math.max(50, Math.round(m / 50) * 50);
-    return dative ? `${meters} Metern` : `${meters} Meter`;
+    return dative ? $localize`${meters}:meters: Metern` : $localize`${meters}:meters: Meter`;
   }
   const km = Math.round(m / 100) / 10;
-  if (km === 1) return dative ? 'einem Kilometer' : 'ein Kilometer';
-  return dative ? `${decimal(km)} Kilometern` : `${decimal(km)} Kilometer`;
+  if (km === 1) return dative ? $localize`einem Kilometer` : $localize`ein Kilometer`;
+  return dative
+    ? $localize`${decimal(km)}:decimal: Kilometern`
+    : $localize`${decimal(km)}:decimal: Kilometer`;
 }
 
 /** Dauer für die Sprachausgabe: „4 Minuten 30 Sekunden“ */
@@ -84,10 +82,10 @@ export function speakDuration(totalS: number): string {
   const m = Math.floor((s % 3600) / 60);
   const sec = s % 60;
   const parts: string[] = [];
-  if (h) parts.push(h === 1 ? '1 Stunde' : `${h} Stunden`);
-  if (m) parts.push(m === 1 ? '1 Minute' : `${m} Minuten`);
-  if (sec && !h) parts.push(sec === 1 ? '1 Sekunde' : `${sec} Sekunden`);
-  return parts.length ? parts.join(' ') : '0 Sekunden';
+  if (h) parts.push(h === 1 ? $localize`1 Stunde` : $localize`${h}:h: Stunden`);
+  if (m) parts.push(m === 1 ? $localize`1 Minute` : $localize`${m}:m: Minuten`);
+  if (sec && !h) parts.push(sec === 1 ? $localize`1 Sekunde` : $localize`${sec}:sec: Sekunden`);
+  return parts.length ? parts.join(' ') : $localize`0 Sekunden`;
 }
 
 export function clamp(v: number, lo: number, hi: number): number {

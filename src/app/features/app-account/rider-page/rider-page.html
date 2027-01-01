@@ -1,14 +1,16 @@
 @if (user(); as u) {
   <div class="g-page account">
-    <h1 class="g-title">Fahrer</h1>
+    <h1 class="g-title" i18n>Fahrer</h1>
 
     <section class="g-section">
-      <h2 class="group">Leistung</h2>
+      <h2 class="group" i18n>Leistung</h2>
       <div class="g-card g-rows">
         @if (editingWeight()) {
           <form class="g-form pad" (ngSubmit)="saveWeight()">
             <div class="g-field">
-              <label class="g-label" for="acc-weight">Dein Gewicht ({{ 'weight' | unit }})</label>
+              <label class="g-label" for="acc-weight" i18n
+                >Dein Gewicht ({{ 'weight' | unit }})</label
+              >
               <input
                 id="acc-weight"
                 class="g-input"
@@ -19,17 +21,17 @@
                 [(ngModel)]="weightDraft"
               />
             </div>
-            <p class="g-hint">
+            <p class="g-hint" i18n>
               Freiwillig. Fahrer und Rad zusammen sind die Masse, mit der die Aero-Auswertung
               rechnet. Für den Vergleich zweier Sitzpositionen kürzt es sich fast heraus, für den
               absoluten Luftwiderstand und am Berg zählt es. Bleibt in Kudos Care, geht an niemanden
               weiter.
             </p>
             <div class="g-actions">
-              <button type="button" class="g-btn" (click)="editingWeight.set(false)">
+              <button type="button" class="g-btn" (click)="editingWeight.set(false)" i18n>
                 Abbrechen
               </button>
-              <button type="submit" class="g-btn primary" [disabled]="settings.saving()">
+              <button type="submit" class="g-btn primary" [disabled]="settings.saving()" i18n>
                 Speichern
               </button>
             </div>
@@ -38,32 +40,40 @@
           <div class="g-row">
             <div class="g-row-main">
               <span class="g-row-title">
-                {{
-                  u.rider_weight_kg != null
-                    ? (u.rider_weight_kg | measure: 'weight' : 1)
-                    : 'Kein Gewicht eingetragen'
-                }}
+                @if (u.rider_weight_kg != null) {
+                  {{ u.rider_weight_kg | measure: 'weight' : 1 }}
+                } @else {
+                  <ng-container i18n>Kein Gewicht eingetragen</ng-container>
+                }
               </span>
               <span class="g-row-sub">
                 @if (u.rider_weight_kg != null) {
-                  Für die Aero-Auswertung deiner Fahrten.
+                  <ng-container i18n>Für die Aero-Auswertung deiner Fahrten.</ng-container>
                 } @else {
-                  Die Aero-Auswertung rechnet dann mit {{ 75 | measure: 'weight' }}.
+                  <ng-container i18n
+                    >Die Aero-Auswertung rechnet dann mit
+                    {{ 75 | measure: 'weight' }}.</ng-container
+                  >
                 }
               </span>
             </div>
             <button type="button" class="g-link-btn" (click)="startEditingWeight()">
-              {{ u.rider_weight_kg != null ? 'Ändern' : 'Eintragen' }}
+              @if (u.rider_weight_kg != null) {
+                <ng-container i18n>Ändern</ng-container>
+              } @else {
+                <ng-container i18n>Eintragen</ng-container>
+              }
             </button>
           </div>
           @if (u.rider_weight_kg != null) {
             <div class="g-row">
-              <span class="g-row-main g-row-sub">Lieber ohne Gewicht?</span>
+              <span class="g-row-main g-row-sub" i18n>Lieber ohne Gewicht?</span>
               <button
                 type="button"
                 class="g-link-btn"
                 [disabled]="settings.saving()"
                 (click)="clearWeight()"
+                i18n
               >
                 Löschen
               </button>
@@ -72,8 +82,8 @@
         }
         <label class="g-row">
           <span class="g-row-main">
-            <span class="g-row-title">FTP in Watt</span>
-            <span class="g-row-sub">Damit rechnen die Trainings im Radcomputer.</span>
+            <span class="g-row-title" i18n>FTP in Watt</span>
+            <span class="g-row-sub" i18n>Damit rechnen die Trainings im Radcomputer.</span>
           </span>
           <input
             class="g-input g-num"
@@ -90,8 +100,8 @@
     </section>
 
     <section class="g-section">
-      <h2 class="group">Sitzpositionen</h2>
-      <p class="g-hint">
+      <h2 class="group" i18n>Sitzpositionen</h2>
+      <p class="g-hint" i18n>
         Zwischen diesen wechselst du mit der Positionstaste im Radcomputer. Die Aero-Auswertung
         vergleicht jede mit der Grundposition.
       </p>
@@ -105,7 +115,7 @@
                 [disabled]="row.base || !radcomputer.ready()"
                 (change)="togglePosition(row.key)"
               />
-              <span class="sr-only">{{ row.preset }} verwenden</span>
+              <span class="sr-only" i18n>{{ row.preset }} verwenden</span>
             </label>
             <input
               class="g-input"
@@ -113,7 +123,8 @@
               maxlength="20"
               [value]="row.name"
               [disabled]="!row.enabled || !radcomputer.ready()"
-              [attr.aria-label]="'Name für ' + row.preset"
+              attr.aria-label="Name für {{ row.preset }}"
+              i18n-attr.aria-label
               (change)="renamePosition(row.key, $event)"
             />
             <label class="base">
@@ -124,14 +135,14 @@
                 [disabled]="!row.enabled || !radcomputer.ready()"
                 (change)="setBase(row.key)"
               />
-              Grundposition
+              <ng-container i18n>Grundposition</ng-container>
             </label>
           </div>
         }
         <a class="g-row link-row" [routerLink]="nav.to.frontalArea()">
           <span class="g-row-main">
-            <span class="g-row-title">Stirnfläche vergleichen</span>
-            <span class="g-row-sub">Mit Fotos von vorn, ohne Leistungsmesser.</span>
+            <span class="g-row-title" i18n>Stirnfläche vergleichen</span>
+            <span class="g-row-sub" i18n>Mit Fotos von vorn, ohne Leistungsmesser.</span>
           </span>
           <app-icon name="chevron-right" [size]="16" />
         </a>

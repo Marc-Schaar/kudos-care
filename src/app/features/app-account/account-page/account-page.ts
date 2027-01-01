@@ -48,15 +48,15 @@ export class AccountPage {
   saveEmail() {
     const email = this.emailDraft.trim();
     if (!email) {
-      this.notifications.show('Bitte eine E-Mail-Adresse eingeben.', 'error');
+      this.notifications.show($localize`Bitte eine E-Mail-Adresse eingeben.`, 'error');
       return;
     }
     this.settings.patch({ email }, () => {
       this.editingEmail.set(false);
       this.notifications.show(
         this.user()?.email_verified
-          ? 'E-Mail-Adresse gespeichert.'
-          : 'Gespeichert. Wir haben dir einen Link zum Bestätigen geschickt.',
+          ? $localize`E-Mail-Adresse gespeichert.`
+          : $localize`Gespeichert. Wir haben dir einen Link zum Bestätigen geschickt.`,
         'success',
       );
     });
@@ -67,7 +67,7 @@ export class AccountPage {
     this.kudos.resendVerification().subscribe({
       next: () => {
         this.saving.set(false);
-        this.notifications.show('Link zum Bestätigen ist unterwegs.', 'success');
+        this.notifications.show($localize`Link zum Bestätigen ist unterwegs.`, 'success');
       },
       error: () => this.saving.set(false),
     });
@@ -92,12 +92,12 @@ export class AccountPage {
         this.editingPassword.set(false);
         this.password = '';
         this.currentPassword = '';
-        this.notifications.show('Passwort gespeichert.', 'success');
+        this.notifications.show($localize`Passwort gespeichert.`, 'success');
       },
       error: (err) => {
         this.saving.set(false);
         this.passwordError.set(
-          err?.error?.error ?? 'Das Passwort konnte nicht gespeichert werden.',
+          err?.error?.error ?? $localize`Das Passwort konnte nicht gespeichert werden.`,
         );
       },
     });
@@ -111,13 +111,13 @@ export class AccountPage {
     this.kudos.deleteAccount().subscribe({
       next: () => {
         this.deleting.set(false);
-        this.notifications.show('Konto und alle Daten gelöscht.', 'success');
+        this.notifications.show($localize`Konto und alle Daten gelöscht.`, 'success');
         // Die Session ist serverseitig weg — den lokalen Zustand mitnehmen.
         this.kudos.logout();
       },
       error: (err) => {
         this.deleting.set(false);
-        this.notifications.show(err?.error?.error ?? 'Löschen fehlgeschlagen.', 'error');
+        this.notifications.show(err?.error?.error ?? $localize`Löschen fehlgeschlagen.`, 'error');
       },
     });
   }

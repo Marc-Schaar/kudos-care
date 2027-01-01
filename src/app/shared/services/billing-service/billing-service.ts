@@ -1,3 +1,4 @@
+import { LANGUAGE } from '../../../core/i18n/language';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
@@ -79,7 +80,7 @@ export class BillingService {
       items: [{ priceId: status.checkout.prices[plan], quantity: 1 }],
       customData: { profile_id: String(status.profile_id) },
       ...(email ? { customer: { email } } : {}),
-      settings: { successUrl: `${location.origin}/app/pro?danke=1`, locale: 'de' },
+      settings: { successUrl: `${location.origin}/app/pro?danke=1`, locale: LANGUAGE },
     });
   }
 

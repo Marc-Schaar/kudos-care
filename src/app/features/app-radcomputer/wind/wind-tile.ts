@@ -8,12 +8,12 @@ import { Wind, WindState, windWord } from '../core/wind';
 import { WindArrow } from './wind-arrow';
 
 const STATE_HINT: Record<WindState, string> = {
-  off: 'warte auf GPS',
-  consent: 'Wetterdaten nicht freigegeben',
-  loading: 'wird geladen …',
+  off: $localize`warte auf GPS`,
+  consent: $localize`Wetterdaten nicht freigegeben`,
+  loading: $localize`wird geladen …`,
   ok: '',
-  offline: 'kein Netz',
-  error: 'Wetterdienst nicht erreichbar',
+  offline: $localize`kein Netz`,
+  error: $localize`Wetterdienst nicht erreichbar`,
 };
 
 /**
@@ -110,10 +110,10 @@ export class WindTile {
 
   protected readonly title = computed(() => {
     const rel = this.wind.relative();
-    if (!rel) return 'Wind';
-    if (rel.kind === 'head') return 'Gegenwind';
-    if (rel.kind === 'tail') return 'Rückenwind';
-    return rel.cross > 0 ? 'Seitenwind rechts' : 'Seitenwind links';
+    if (!rel) return $localize`Wind`;
+    if (rel.kind === 'head') return $localize`Gegenwind`;
+    if (rel.kind === 'tail') return $localize`Rückenwind`;
+    return rel.cross > 0 ? $localize`Seitenwind rechts` : $localize`Seitenwind links`;
   });
 
   /** Gegen-/Rückenanteil, bei Seitenwind der Queranteil, ohne Kurs die Windstärke. */
@@ -137,10 +137,10 @@ export class WindTile {
     const wind = this.wind.current();
     if (!wind) return STATE_HINT[this.wind.state()] || STATE_HINT.off;
     const parts = [
-      `${figure(wind.speed_kmh, 'speed')} ${windWord(wind.speed_kmh)} aus ${compassPoint(wind.direction_deg)}`,
+      $localize`${figure(wind.speed_kmh, 'speed')}:speed_kmh: ${windWord(wind.speed_kmh)}:windWord: aus ${compassPoint(wind.direction_deg)}:compassPoint:`,
     ];
     if (wind.gusts_kmh != null && wind.gusts_kmh > wind.speed_kmh + 5)
-      parts.push(`Böen ${figure(wind.gusts_kmh, 'speed')}`);
+      parts.push($localize`Böen ${figure(wind.gusts_kmh, 'speed')}:gusts_kmh:`);
     if (this.wind.state() === 'offline') parts.push('alt');
     return parts.join(' · ');
   });

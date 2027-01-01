@@ -2,12 +2,12 @@ import { Workout, WorkoutStep, makeWorkout } from './workout-models';
 
 /** Name für einen gleichmäßigen Block nach Anteil der FTP (übliche Leistungszonen). */
 export function intensityLabel(fraction: number): string {
-  if (fraction < 0.56) return 'Locker';
-  if (fraction < 0.76) return 'Grundlage';
-  if (fraction < 0.91) return 'Tempo';
-  if (fraction < 1.06) return 'Schwelle';
-  if (fraction < 1.21) return 'VO2max';
-  return 'Sprint';
+  if (fraction < 0.56) return $localize`Locker`;
+  if (fraction < 0.76) return $localize`Grundlage`;
+  if (fraction < 0.91) return $localize`Tempo`;
+  if (fraction < 1.06) return $localize`Schwelle`;
+  if (fraction < 1.21) return $localize`VO2max`;
+  return $localize`Sprint`;
 }
 
 /**
@@ -15,25 +15,25 @@ export function intensityLabel(fraction: number): string {
  * (Kalender → Start/Export → Weitere Optionen).
  */
 export function parseWorkoutFile(fileName: string, content: string, ftp: number): Workout {
-  const base = fileName.replace(/\.[^.]+$/, '') || 'Training';
+  const base = fileName.replace(/\.[^.]+$/, '') || $localize`Training`;
   const ext = fileName.toLowerCase().split('.').pop() ?? '';
   if (ext === 'fit')
     throw new Error(
-      'FIT-Workouts kann die App noch nicht lesen. Wähle in enduco beim Export .zwo.',
+      $localize`FIT-Workouts kann die App noch nicht lesen. Wähle in enduco beim Export .zwo.`,
     );
   if (ext === 'zwo' || content.trimStart().startsWith('<')) return parseZwo(content, ftp, base);
   if (ext === 'erg' || ext === 'mrc' || /\[COURSE HEADER\]/i.test(content))
     return parseErgMrc(content, ftp, base);
-  throw new Error('Unbekanntes Format. Unterstützt werden .zwo, .erg und .mrc.');
+  throw new Error($localize`Unbekanntes Format. Unterstützt werden .zwo, .erg und .mrc.`);
 }
 
 /** Zwift-Workout: Leistungen als Anteil der FTP. */
-export function parseZwo(xml: string, ftp: number, fallbackName = 'Training'): Workout {
+export function parseZwo(xml: string, ftp: number, fallbackName = $localize`Training`): Workout {
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
   if (doc.getElementsByTagName('parsererror').length)
-    throw new Error('Die ZWO-Datei ist beschädigt.');
+    throw new Error($localize`Die ZWO-Datei ist beschädigt.`);
   const root = doc.getElementsByTagName('workout')[0];
-  if (!root) throw new Error('In der Datei steht kein Workout.');
+  if (!root) throw new Error($localize`In der Datei steht kein Workout.`);
 
   const attr = (el: Element, ...names: string[]): number | null => {
     for (const name of names) {
@@ -56,7 +56,11 @@ export function parseZwo(xml: string, ftp: number, fallbackName = 'Training'): W
         const from = attr(el, 'PowerLow', 'Power');
         const to = attr(el, 'PowerHigh', 'Power');
         const label =
-          el.tagName === 'Warmup' ? 'Einfahren' : el.tagName === 'Cooldown' ? 'Ausfahren' : 'Rampe';
+          el.tagName === 'Warmup'
+            ? $localize`Einfahren`
+            : el.tagName === 'Cooldown'
+              ? $localize`Ausfahren`
+              : $localize`Rampe`;
         steps.push({ label, durationS, fromW: watts(from), toW: watts(to) });
         break;
       }
@@ -66,7 +70,7 @@ export function parseZwo(xml: string, ftp: number, fallbackName = 'Training'): W
         const power =
           attr(el, 'Power') ?? (low != null && high != null ? (low + high) / 2 : (low ?? high));
         steps.push({
-          label: power == null ? 'Freie Fahrt' : intensityLabel(power),
+          label: power == null ? $localize`Freie Fahrt` : intensityLabel(power),
           durationS,
           fromW: watts(power),
           toW: watts(power),
@@ -79,13 +83,13 @@ export function parseZwo(xml: string, ftp: number, fallbackName = 'Training'): W
         const off = watts(attr(el, 'OffPower', 'PowerOffHigh', 'PowerOffLow'));
         for (let i = 1; i <= repeat; i++) {
           steps.push({
-            label: `Belastung ${i} von ${repeat}`,
+            label: $localize`Belastung ${i}:i: von ${repeat}:repeat:`,
             durationS: attr(el, 'OnDuration') ?? 0,
             fromW: on,
             toW: on,
           });
           steps.push({
-            label: `Erholung ${i} von ${repeat}`,
+            label: $localize`Erholung ${i}:i: von ${repeat}:repeat:`,
             durationS: attr(el, 'OffDuration') ?? 0,
             fromW: off,
             toW: off,
@@ -96,7 +100,7 @@ export function parseZwo(xml: string, ftp: number, fallbackName = 'Training'): W
       case 'FreeRide':
       case 'MaxEffort':
         steps.push({
-          label: el.tagName === 'MaxEffort' ? 'Maximal' : 'Freie Fahrt',
+          label: el.tagName === 'MaxEffort' ? $localize`Maximal` : $localize`Freie Fahrt`,
           durationS,
           fromW: null,
           toW: null,
@@ -114,7 +118,11 @@ export function parseZwo(xml: string, ftp: number, fallbackName = 'Training'): W
  * ERG (Watt) und MRC (Prozent der FTP): Stützpunkte „Minute Wert“, dazwischen linear.
  * Zwei Punkte zur selben Minute sind ein Sprung.
  */
-export function parseErgMrc(text: string, ftp: number, fallbackName = 'Training'): Workout {
+export function parseErgMrc(
+  text: string,
+  ftp: number,
+  fallbackName = $localize`Training`,
+): Workout {
   let section: 'none' | 'header' | 'data' = 'none';
   let percent = false;
   let name = fallbackName;
@@ -136,7 +144,7 @@ export function parseErgMrc(text: string, ftp: number, fallbackName = 'Training'
       if (Number.isFinite(minute) && Number.isFinite(value)) points.push([minute, value]);
     }
   }
-  if (points.length < 2) throw new Error('In der Datei stehen keine Trainingsdaten.');
+  if (points.length < 2) throw new Error($localize`In der Datei stehen keine Trainingsdaten.`);
 
   const watts = (v: number): number => Math.round(percent ? (v / 100) * ftp : v);
   const steps: WorkoutStep[] = [];
@@ -152,7 +160,7 @@ export function parseErgMrc(text: string, ftp: number, fallbackName = 'Training'
       last.durationS += durationS; // gleichmäßige Abschnitte zusammenziehen
     } else {
       steps.push({
-        label: fromW === toW ? intensityLabel(fromW / ftp) : 'Rampe',
+        label: fromW === toW ? intensityLabel(fromW / ftp) : $localize`Rampe`,
         durationS,
         fromW,
         toW,

@@ -20,6 +20,7 @@ const HOLD_MS = 1200;
       [class.holding]="holding()"
       [style.--hold-ms]="holdMs + 'ms'"
       aria-label="Bildschirm gesperrt. Zum Entsperren gedrückt halten."
+      i18n-aria-label
       (pointerdown)="start($event)"
       (pointerup)="cancel()"
       (pointercancel)="cancel()"
@@ -30,7 +31,13 @@ const HOLD_MS = 1200;
         <rect x="5" y="11" width="14" height="10" rx="1.5" />
         <path d="M8 11V8a4 4 0 0 1 8 0v3" />
       </svg>
-      <span class="text">{{ holding() ? 'Halten …' : 'Gesperrt · zum Entsperren halten' }}</span>
+      <span class="text">
+        @if (holding()) {
+          <ng-container i18n>Halten …</ng-container>
+        } @else {
+          <ng-container i18n>Gesperrt · zum Entsperren halten</ng-container>
+        }
+      </span>
       <span class="bar" aria-hidden="true"></span>
     </button>
   `,

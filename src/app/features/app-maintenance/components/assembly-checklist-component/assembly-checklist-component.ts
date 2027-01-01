@@ -1,3 +1,4 @@
+import { formatDay } from '../../../../core/i18n/day-pipe';
 import { MeasurePipe, UnitPipe } from '../../../../shared/units/measure-pipe';
 import { fromField, measure, toField } from '../../../../shared/units/units';
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
@@ -72,7 +73,7 @@ interface IntervalRow {
 export class AssemblyChecklistComponent implements OnInit {
   bikeId = input.required<number>();
   group = input.required<ComponentGroupCatalog>();
-  saveLabel = input<string>('Baugruppe anlegen');
+  saveLabel = input<string>($localize`Baugruppe anlegen`);
   showSkip = input<boolean>(false);
   showName = input<boolean>(true);
   /**
@@ -200,13 +201,13 @@ export class AssemblyChecklistComponent implements OnInit {
   existingLabel(slot: ComponentSlot): string {
     const comp = slot.mounted_component;
     const name = [comp?.brand, comp?.model_name].filter((v) => !!v).join(' ');
-    return name || 'ohne Marke/Modell';
+    return name || $localize`ohne Marke/Modell`;
   }
 
   /** Anzeigename für den Übernehmen-Vorschlag eines ausgebauten Teils. */
   spareLabel(spare: SpareComponent): string {
     const name = [spare.brand, spare.model_name].filter((v) => !!v).join(' ');
-    return name || 'ohne Marke/Modell';
+    return name || $localize`ohne Marke/Modell`;
   }
 
   /** Anzeigetext einer Zeile im Auswahlfeld, wenn mehrere Kandidaten existieren. */
@@ -216,7 +217,7 @@ export class AssemblyChecklistComponent implements OnInit {
       parts.push(measure(spare.prior_wear_km, 'distance'));
     }
     if (spare.retired_at) {
-      parts.push(`ausgebaut ${spare.retired_at}`);
+      parts.push($localize`ausgebaut ${formatDay(spare.retired_at, 'medium')}:date:`);
     }
     return parts.join(' · ');
   }
@@ -279,7 +280,9 @@ export class AssemblyChecklistComponent implements OnInit {
       },
       error: (err) => {
         this.saving.set(false);
-        this.error.set(err?.error?.error ?? 'Anlegen fehlgeschlagen. Bitte erneut versuchen.');
+        this.error.set(
+          err?.error?.error ?? $localize`Anlegen fehlgeschlagen. Bitte erneut versuchen.`,
+        );
       },
     });
   }

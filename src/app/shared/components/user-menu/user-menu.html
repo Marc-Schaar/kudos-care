@@ -6,7 +6,7 @@
       class="avatar-btn"
       aria-haspopup="dialog"
       [attr.aria-expanded]="open()"
-      [attr.aria-label]="attention() ? 'Benutzermenü, etwas ist zu erledigen' : 'Benutzermenü'"
+      [attr.aria-label]="menuLabel()"
       (click)="show()"
     >
       <span class="avatar-circle">
@@ -16,7 +16,13 @@
           <app-icon name="user" [size]="18" />
         }
       </span>
-      <span class="avatar-name">{{ currentUser.firstname?.trim() || 'Konto' }}</span>
+      <span class="avatar-name">
+        @if (currentUser.firstname?.trim()) {
+          {{ currentUser.firstname?.trim() }}
+        } @else {
+          <ng-container i18n>Konto</ng-container>
+        }
+      </span>
       @if (attention()) {
         <span class="dot avatar-dot" aria-hidden="true"></span>
       }
@@ -26,6 +32,7 @@
       #dialog
       class="menu g-dark g-photo"
       aria-label="Benutzermenü"
+      i18n-aria-label
       [class.closing]="closing()"
       (cancel)="onCancel($event)"
       (close)="onClosed()"
@@ -38,17 +45,29 @@
       <div class="panel">
         <header class="who">
           <div class="who-text">
-            <p class="who-name">{{ currentUser.firstname?.trim() || 'Dein Konto' }}</p>
+            <p class="who-name">
+              @if (currentUser.firstname?.trim()) {
+                {{ currentUser.firstname?.trim() }}
+              } @else {
+                <ng-container i18n>Dein Konto</ng-container>
+              }
+            </p>
             @if (currentUser.email) {
               <p class="who-mail">{{ currentUser.email }}</p>
             }
           </div>
-          <button type="button" class="g-icon-btn shut" aria-label="Schließen" (click)="close()">
+          <button
+            type="button"
+            class="g-icon-btn shut"
+            aria-label="Schließen"
+            i18n-aria-label
+            (click)="close()"
+          >
             <app-icon name="x" />
           </button>
         </header>
 
-        <nav class="items" aria-label="Konto und Einstellungen">
+        <nav class="items" aria-label="Konto und Einstellungen" i18n-aria-label>
           @for (item of items(); track item.label) {
             <a
               class="item"
@@ -74,7 +93,7 @@
 
         <button type="button" class="item logout" (click)="logout()">
           <app-icon name="log-out" [size]="20" />
-          <span class="item-label">Abmelden</span>
+          <span class="item-label" i18n>Abmelden</span>
         </button>
       </div>
     </dialog>

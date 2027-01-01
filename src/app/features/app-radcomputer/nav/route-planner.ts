@@ -47,14 +47,21 @@ export function osrmCue(step: OsrmStep): RawCue | null {
       lat,
       lon,
       kind: 'roundabout',
-      text: exit ? `Im Kreisverkehr die ${exit}. Ausfahrt nehmen` : CUE_TEXT.roundabout,
+      text: exit
+        ? $localize`Im Kreisverkehr die ${exit}:exit:. Ausfahrt nehmen`
+        : CUE_TEXT.roundabout,
     };
   }
   const kind = OSRM_KIND[modifier ?? ''];
   if (!kind || kind === 'straight') return null;
   // Reiner Namenswechsel mit leichtem Knick ist keine Abbiegung.
   if ((type === 'new name' || type === 'continue') && kind.startsWith('slight')) return null;
-  return { lat, lon, kind, text: CUE_TEXT[kind] + (step.name ? ` auf ${step.name}` : '') };
+  return {
+    lat,
+    lon,
+    kind,
+    text: step.name ? $localize`${CUE_TEXT[kind]}:turn: auf ${step.name}:street:` : CUE_TEXT[kind],
+  };
 }
 
 /**
@@ -83,8 +90,8 @@ export class RoutePlanner {
     }
     throw new Error(
       navigator.onLine === false
-        ? 'Keine Verbindung. Die Routenberechnung braucht Internet.'
-        : 'Die Route konnte nicht berechnet werden.',
+        ? $localize`Keine Verbindung. Die Routenberechnung braucht Internet.`
+        : $localize`Die Route konnte nicht berechnet werden.`,
     );
   }
 

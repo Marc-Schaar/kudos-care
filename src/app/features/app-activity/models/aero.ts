@@ -83,8 +83,8 @@ export interface AeroMarker {
 }
 
 export const AERO_POSITION_NAMES: Record<string, string> = {
-  hoods: 'Bremsgriffe',
-  drops: 'Unterlenker',
-  tops: 'Oberlenker',
-  aerobars: 'Aufleger',
+  hoods: $localize`Bremsgriffe`,
+  drops: $localize`Unterlenker`,
+  tops: $localize`Oberlenker`,
+  aerobars: $localize`Aufleger`,
 };

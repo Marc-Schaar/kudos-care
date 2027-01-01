@@ -2,11 +2,11 @@
   <div class="g-form">
     <form class="g-form" (ngSubmit)="save()">
       <label class="g-field">
-        <span class="g-label">Name</span>
+        <span class="g-label" i18n>Name</span>
         <input class="g-input" name="name" autocomplete="off" [(ngModel)]="name" />
       </label>
       <label class="g-field">
-        <span class="g-label">Art</span>
+        <span class="g-label" i18n>Art</span>
         <select
           class="g-input"
           name="type"
@@ -24,14 +24,14 @@
         (brakesChange)="chooseBrakes($event)"
       />
       @if (bike()) {
-        <p class="g-hint">
+        <p class="g-hint" i18n>
           Danach richten sich das Bild und die Bremsteile, die du eintragen kannst. Schon
           eingetragene Teile bleiben, wie sie sind.
         </p>
       }
       @if (bike()) {
         <label class="g-field">
-          <span class="g-label">Gewicht ({{ 'weight' | unit }}, optional)</span>
+          <span class="g-label" i18n>Gewicht ({{ 'weight' | unit }}, optional)</span>
           <input
             class="g-input"
             name="weight"
@@ -40,24 +40,28 @@
             placeholder="z. B. 8,4"
             [(ngModel)]="weight"
           />
-          <span class="g-hint">
+          <span class="g-hint" i18n>
             Für die Aero-Auswertung deiner Fahrten. Leer rechnet mit einem üblichen Wert für die
             Radart.
           </span>
         </label>
         <label class="g-check">
           <input type="checkbox" name="retired" [(ngModel)]="retired" />
-          <span>
+          <span i18n>
             Im Ruhestand
             <span class="g-row-sub">Keine Warnungen mehr, die Geschichte bleibt.</span>
           </span>
         </label>
       }
       <button type="submit" class="g-btn primary" [disabled]="busy() || !name().trim()">
-        {{ bike() ? 'Speichern' : 'Anlegen' }}
+        @if (bike()) {
+          <ng-container i18n>Speichern</ng-container>
+        } @else {
+          <ng-container i18n>Anlegen</ng-container>
+        }
       </button>
       @if (!bike()) {
-        <p class="g-hint">
+        <p class="g-hint" i18n>
           Beim Speichern einer Fahrt wählst du dieses Rad aus. Fahrten von Strava landen hier, wenn
           das Rad dort genauso heißt.
         </p>
@@ -68,7 +72,7 @@
       <hr class="g-divider" />
       <form class="g-form" (ngSubmit)="setInstalledAt()">
         <label class="g-field">
-          <span class="g-label">Einbaudatum für alle Teile am Rad</span>
+          <span class="g-label" i18n>Einbaudatum für alle Teile am Rad</span>
           <input
             class="g-input"
             type="date"
@@ -76,20 +80,25 @@
             [max]="today"
             [(ngModel)]="installedAt"
           />
-          <span class="g-hint">
+          <span class="g-hint" i18n>
             Für den Fall, dass du das Rad erst nach den Fahrten eingerichtet hast. Laufräder im
             Keller bleiben unberührt.
           </span>
         </label>
-        <button type="submit" class="g-btn" [disabled]="busy()">Datum übernehmen</button>
+        <button type="submit" class="g-btn" [disabled]="busy()" i18n>Datum übernehmen</button>
       </form>
 
       <div class="g-danger-zone">
-        <app-confirm-action label="Rad löschen" [busy]="busy()" (confirmed)="delete()">
-          Das Rad wird samt aller Teile und ihres Verlaufs gelöscht. Deine Fahrten bleiben.
+        <app-confirm-action label="Rad löschen" i18n-label [busy]="busy()" (confirmed)="delete()">
+          <ng-container i18n
+            >Das Rad wird samt aller Teile und ihres Verlaufs gelöscht. Deine Fahrten
+            bleiben.</ng-container
+          >
           @if (fromStrava()) {
-            Beim nächsten Strava-Sync taucht es leer wieder auf. Für „will ich nicht mehr sehen" ist
-            der Ruhestand der bessere Weg.
+            <ng-container i18n
+              >Beim nächsten Strava-Sync taucht es leer wieder auf. Für „will ich nicht mehr sehen"
+              ist der Ruhestand der bessere Weg.</ng-container
+            >
           }
         </app-confirm-action>
       </div>

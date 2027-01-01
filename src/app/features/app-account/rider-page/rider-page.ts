@@ -61,20 +61,20 @@ export class RiderPage {
     const kg = parseWeight(this.weightDraft, 30, 250);
     if (kg === undefined || kg === null) {
       this.notifications.show(
-        `Bitte eine Zahl zwischen ${figure(30, 'weight')} und ${measure(250, 'weight')}.`,
+        $localize`Bitte eine Zahl zwischen ${figure(30, 'weight')}:x: und ${measure(250, 'weight')}:x2:.`,
         'error',
       );
       return;
     }
     this.settings.patch({ rider_weight_kg: kg }, () => {
       this.editingWeight.set(false);
-      this.notifications.show('Gewicht gespeichert.', 'success');
+      this.notifications.show($localize`Gewicht gespeichert.`, 'success');
     });
   }
 
   clearWeight() {
     this.settings.patch({ rider_weight_kg: null }, () =>
-      this.notifications.show('Gewicht gelöscht.', 'info'),
+      this.notifications.show($localize`Gewicht gelöscht.`, 'info'),
     );
   }
 

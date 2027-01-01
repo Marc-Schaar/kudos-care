@@ -12,7 +12,7 @@
     <header class="tag-head">
       <h3 class="g-tag-name">{{ entry.name }}</h3>
       @if (entry.partial) {
-        <span class="g-sub">nur teilweise</span>
+        <span class="g-sub" i18n>nur teilweise</span>
       }
     </header>
 
@@ -24,7 +24,7 @@
           <span class="g-row-main">
             <span class="g-row-title">{{ member.group_detail.name }}</span>
             @if (entry.partial && !member.is_active) {
-              <span class="g-row-sub">im Keller</span>
+              <span class="g-row-sub" i18n>im Keller</span>
             }
           </span>
           <span class="g-figure km"
@@ -42,20 +42,20 @@
         @if (entry.kind === 'wheelset') {
           <button type="button" class="tag-links" (click)="link.emit(entry)">
             @if (linked(entry).length > 0) {
-              Wechselt mit {{ linked(entry).join(', ') }}
+              <ng-container i18n>Wechselt mit {{ linked(entry).join(', ') }}</ng-container>
             } @else {
-              Bremsbeläge und Co. koppeln
+              <ng-container i18n>Bremsbeläge und Co. koppeln</ng-container>
             }
           </button>
         } @else if (entry.instead) {
-          <span class="tag-links static">Statt {{ entry.instead }}</span>
+          <span class="tag-links static" i18n>Statt {{ entry.instead }}</span>
         } @else {
           <span class="tag-links static"></span>
         }
         @if (inKeller || entry.partial) {
           <button type="button" class="g-btn primary small" (click)="switch.emit(entry)">
             <app-icon name="arrow-left-right" [size]="15" />
-            Aufziehen
+            <ng-container i18n>Aufziehen</ng-container>
           </button>
         }
       </footer>
@@ -63,14 +63,14 @@
   </article>
 </ng-template>
 
-<div class="rk" role="group" aria-label="Was am Rad ist und was im Keller liegt">
+<div class="rk" role="group" aria-label="Was am Rad ist und was im Keller liegt" i18n-aria-label>
   <section class="side rad" aria-labelledby="rk-rad">
-    <h2 class="g-side-title" id="rk-rad">Am Rad</h2>
+    <h2 class="g-side-title" id="rk-rad" i18n>Am Rad</h2>
     <div class="stack">
       @for (entry of board().rad; track entry.key) {
         <ng-container *ngTemplateOutlet="tag; context: { $implicit: entry, inKeller: false }" />
       } @empty {
-        <p class="g-empty">Noch kein Laufradsatz am Rad.</p>
+        <p class="g-empty" i18n>Noch kein Laufradsatz am Rad.</p>
       }
     </div>
   </section>
@@ -81,9 +81,9 @@
 
   <section class="side keller" aria-labelledby="rk-keller">
     <h2 class="g-side-title" id="rk-keller">
-      Im Keller
+      <ng-container i18n>Im Keller</ng-container>
       @if (board().keller.length > 0) {
-        <span class="g-sub">sammelt keine km</span>
+        <span class="g-sub" i18n>sammelt keine km</span>
       }
     </h2>
     <div class="stack">
@@ -93,12 +93,14 @@
       <button type="button" class="free" (click)="addSet.emit()">
         <app-icon name="plus" [size]="18" />
         <span>
-          <span class="free-title">Laufradsatz anlegen</span>
+          <span class="free-title" i18n>Laufradsatz anlegen</span>
           <span class="g-row-sub">
             @if (board().keller.length === 0) {
-              Ein zweiter Satz, z.B. für den Winter, wartet hier aufs Aufziehen.
+              <ng-container i18n
+                >Ein zweiter Satz, z.B. für den Winter, wartet hier aufs Aufziehen.</ng-container
+              >
             } @else {
-              Kommt erstmal hierher.
+              <ng-container i18n>Kommt erstmal hierher.</ng-container>
             }
           </span>
         </span>

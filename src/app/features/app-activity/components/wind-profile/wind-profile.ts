@@ -41,6 +41,11 @@ interface Bar {
   styleUrl: './wind-profile.css',
 })
 export class WindProfile {
+  protected readonly labels = {
+    rain: $localize`Regenprofil der Fahrt`,
+    wind: $localize`Windprofil der Fahrt`,
+  };
+
   segments = input<WindSegmentCollection | null>(null);
   mode = input<ProfileMode>('wind');
   /** Distanz laut Strava, auf die die Achse gestreckt wird (siehe `profileSegments`). */

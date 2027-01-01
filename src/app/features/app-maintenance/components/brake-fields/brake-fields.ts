@@ -12,7 +12,7 @@ import { BikeArt } from '../bike-art/bike-art';
     <app-bike-art class="preview" [type]="type()" [brakes]="brakes()" />
     <div class="brakes">
       <label class="g-field">
-        <span class="g-label">Bremse hinten</span>
+        <span class="g-label" i18n>Bremse hinten</span>
         <select
           class="g-input"
           name="rearBrake"
@@ -26,7 +26,7 @@ import { BikeArt } from '../bike-art/bike-art';
         </select>
       </label>
       <label class="g-field">
-        <span class="g-label">Bremse vorne</span>
+        <span class="g-label" i18n>Bremse vorne</span>
         <select
           class="g-input"
           name="frontBrake"

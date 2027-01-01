@@ -67,7 +67,12 @@ export class WindBadge {
 
   protected readonly label = computed(() => {
     const kind = this.kind();
-    const word = kind === 'head' ? 'Gegenwind' : kind === 'tail' ? 'Rückenwind' : 'Wind';
+    const word =
+      kind === 'head'
+        ? $localize`Gegenwind`
+        : kind === 'tail'
+          ? $localize`Rückenwind`
+          : $localize`Wind`;
     return `${word}, ${this.speed()} ${unitOf('speed')}`;
   });
 }

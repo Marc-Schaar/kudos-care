@@ -155,12 +155,18 @@ function condition(point: TracePoint, cat: WearImpactCategory): string {
   const p = point.props;
   switch (cat.dominant_driver) {
     case 'rain':
-      return p.precipitation ? `, bei ${measureRain(p.precipitation, true)} Regen` : '';
+      return p.precipitation
+        ? $localize`, bei ${measureRain(p.precipitation, true)}:precipitation: Regen`
+        : '';
     case 'wind':
-      return p.wind_speed != null ? `, bei ${measure(p.wind_speed, 'speed')} Wind` : '';
+      return p.wind_speed != null
+        ? $localize`, bei ${measure(p.wind_speed, 'speed')}:wind_speed: Wind`
+        : '';
     case 'cold':
     case 'heat':
-      return p.temperature != null ? `, bei ${measure(p.temperature, 'temperature')}` : '';
+      return p.temperature != null
+        ? $localize`, bei ${measure(p.temperature, 'temperature')}:temperature:`
+        : '';
     default:
       return '';
   }
@@ -169,9 +175,9 @@ function condition(point: TracePoint, cat: WearImpactCategory): string {
 export function pointSentence(point: TracePoint, cat: WearImpactCategory): string {
   const end = figure(point.endKm, 'distance', 1, 1);
   const worn = measure(point.wearKm, 'distance', 1, 1);
-  const head = `Bis ${unitOf('distance')} ${end}: ${worn} verschlissen.`;
-  if (point.factor < 1.005) return `${head} Hier kam nichts dazu.`;
-  return `${head} Hier zählte die Strecke ${formatNumber(point.factor, 2, 2)}-fach${condition(point, cat)}.`;
+  const head = $localize`Bis ${unitOf('distance')}:unitOf: ${end}:end:: ${worn}:worn: verschlissen.`;
+  if (point.factor < 1.005) return $localize`${head}:head: Hier kam nichts dazu.`;
+  return $localize`${head}:head: Hier zählte die Strecke ${formatNumber(point.factor, 2, 2)}:factor:-fach${condition(point, cat)}:condition:.`;
 }
 
 export function idleSentence(points: readonly TracePoint[], cat: WearImpactCategory): string {
@@ -181,10 +187,10 @@ export function idleSentence(points: readonly TracePoint[], cat: WearImpactCateg
   const length = span.endKm - span.startKm;
   // Liegt die Hälfte auf der halben Strecke, gibt es keine Stelle, auf die es ankam.
   if (length >= total * 0.4) {
-    return `Der Aufschlag für ${cat.category_display} verteilt sich über die ganze Strecke.`;
+    return $localize`Der Aufschlag für ${cat.category_display}:category_display: verteilt sich über die ganze Strecke.`;
   }
   const on = figure(Math.max(1, length), 'distance');
   const from = figure(span.startKm, 'distance');
   const to = figure(span.endKm, 'distance');
-  return `Die Hälfte des Aufschlags für ${cat.category_display} entstand auf ${on} von ${measure(total, 'distance')}, zwischen ${unitOf('distance')} ${from} und ${to}.`;
+  return $localize`Die Hälfte des Aufschlags für ${cat.category_display}:category_display: entstand auf ${on}:on: von ${measure(total, 'distance')}:total:, zwischen ${unitOf('distance')}:unitOf: ${from}:from: und ${to}:to:.`;
 }

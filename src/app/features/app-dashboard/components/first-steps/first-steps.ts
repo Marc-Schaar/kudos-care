@@ -41,25 +41,25 @@ export class FirstSteps {
     const bikeId = this.bikeId();
     return [
       {
-        title: 'Rad anlegen',
-        hint: 'Name, Typ und Bremsen reichen.',
-        action: 'Rad anlegen',
+        title: $localize`Rad anlegen`,
+        hint: $localize`Name, Typ und Bremsen reichen.`,
+        action: $localize`Rad anlegen`,
         link: this.nav.to.bikes(),
         done: bikeId !== null,
         viaStrava: true,
       },
       {
-        title: 'Teile eintragen',
+        title: $localize`Teile eintragen`,
         hint: 'Kudo schlägt vor, was an deinem Modell verbaut ist.',
-        action: 'Teile eintragen',
+        action: $localize`Teile eintragen`,
         link: bikeId === null ? this.nav.to.bikes() : this.nav.to.workshop(bikeId),
         done: this.hasParts(),
         viaStrava: false,
       },
       {
-        title: 'Erste Fahrt',
-        hint: 'Als Datei hochladen, von Hand eintragen oder mit dem Radcomputer aufzeichnen.',
-        action: 'Fahrt hinzufügen',
+        title: $localize`Erste Fahrt`,
+        hint: $localize`Als Datei hochladen, von Hand eintragen oder mit dem Radcomputer aufzeichnen.`,
+        action: $localize`Fahrt hinzufügen`,
         link: this.nav.to.addRide(),
         done: this.hasRides(),
         viaStrava: true,

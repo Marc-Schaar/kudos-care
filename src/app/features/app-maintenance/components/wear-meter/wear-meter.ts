@@ -53,7 +53,7 @@ export function formatTimes(ratio: number): string {
       }
       <span class="limit"></span>
       @if (limitLabel()) {
-        <span class="limit-label" aria-hidden="true">Grenze</span>
+        <span class="limit-label" aria-hidden="true" i18n>Grenze</span>
       }
     </div>
     @if (past()) {
@@ -189,11 +189,12 @@ export class WearMeter {
 
   label = computed(() => {
     const percent = Math.round(this.overall() * 100);
-    if (this.past()) return `${percent} % der Lebensdauer verbraucht, das ${this.times()}-Fache`;
+    if (this.past())
+      return $localize`${percent}:percent: % der Lebensdauer verbraucht, das ${this.times()}:times:-Fache`;
     const kmRatio = this.kmRatio();
     return kmRatio === null
-      ? `${percent} % der Lebensdauer verbraucht`
-      : `${percent} % der Lebensdauer verbraucht, davon ${Math.round(kmRatio * 100)} % laut Tacho`;
+      ? $localize`${percent}:percent: % der Lebensdauer verbraucht`
+      : $localize`${percent}:percent: % der Lebensdauer verbraucht, davon ${Math.round(kmRatio * 100)}:kmRatio: % laut Tacho`;
   });
 }
 
@@ -202,10 +203,10 @@ export class WearMeter {
   selector: 'app-wear-legend',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <span class="key"><i class="swatch"></i>Tacho</span>
-    <span class="key"><i class="swatch weather"></i>Aufschlag durch Wetter</span>
-    <span class="key"><i class="swatch limit"></i>Grenze</span>
-    <span class="key"><b>2×</b>doppelte Lebensdauer</span>
+    <span class="key" i18n><i class="swatch"></i>Tacho</span>
+    <span class="key" i18n><i class="swatch weather"></i>Aufschlag durch Wetter</span>
+    <span class="key" i18n><i class="swatch limit"></i>Grenze</span>
+    <span class="key" i18n><b>2×</b>doppelte Lebensdauer</span>
   `,
   styles: `
     :host {

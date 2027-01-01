@@ -70,8 +70,12 @@ export class AeroBar {
   protected readonly label = computed(() => {
     const pct = this.aero.pct();
     const name = this.aero.current().name;
-    if (pct == null) return `${name}: wartet auf gleichmäßige Fahrt`;
+    if (pct == null) return $localize`${name}:name:: wartet auf gleichmäßige Fahrt`;
     const r = Math.round(pct);
-    return `${name}: ${Math.abs(r)} Prozent ${r <= 0 ? 'aerodynamischer' : 'mehr Luftwiderstand'} als ${this.aero.base().name}`;
+    const base = this.aero.base().name;
+    const percent = Math.abs(r);
+    return r <= 0
+      ? $localize`${name}:position:: ${percent}:percent: Prozent aerodynamischer als ${base}:base:`
+      : $localize`${name}:position:: ${percent}:percent: Prozent mehr Luftwiderstand als ${base}:base:`;
   });
 }

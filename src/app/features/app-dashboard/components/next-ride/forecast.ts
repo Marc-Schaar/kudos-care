@@ -35,16 +35,18 @@ function format(date: string, options: Intl.DateTimeFormatOptions): string {
 }
 
 function when(date: string, days: number): string {
-  if (days <= 0) return 'heute';
-  if (days === 1) return 'morgen';
-  return `am ${format(date, isThisWeek(days) ? { weekday: 'long' } : { day: 'numeric', month: 'long' })}`;
+  if (days <= 0) return $localize`heute`;
+  if (days === 1) return $localize`morgen`;
+  return isThisWeek(days)
+    ? $localize`:Wochentag|Wochentag:am ${format(date, { weekday: 'long' })}:format:`
+    : $localize`:Datum|Datum:am ${format(date, { day: 'numeric', month: 'long' })}:format:`;
 }
 
 function rhythm(gapDays: number): string {
   const gap = Math.round(gapDays);
-  if (gap <= 0) return 'meist mehrmals am Tag';
-  if (gap === 1) return 'meist täglich';
-  return `meist alle ${gap} Tage`;
+  if (gap <= 0) return $localize`meist mehrmals am Tag`;
+  if (gap === 1) return $localize`meist täglich`;
+  return $localize`meist alle ${gap}:gap: Tage`;
 }
 
 function effectSentence(checks: ForecastCheck[]): string {
@@ -55,7 +57,10 @@ function effectSentence(checks: ForecastCheck[]): string {
       .join(', ');
   const critical = names('critical');
   const warn = names('warn');
-  return [critical && `Danach überfällig: ${critical}.`, warn && `Danach bald fällig: ${warn}.`]
+  return [
+    critical && $localize`Danach überfällig: ${critical}:critical:.`,
+    warn && $localize`Danach bald fällig: ${warn}:warn:.`,
+  ]
     .filter(Boolean)
     .join(' ');
 }
@@ -72,8 +77,8 @@ export function buildForecast(forecast: NextRideForecast, due: DueItem[]): Forec
       kind: 'pending',
       sentence:
         left === 1
-          ? 'Noch eine Fahrt mit diesem Rad, dann schätzt Kudos Care, wann du wieder fährst und was bis dahin fällig wird.'
-          : `Noch ${left} Fahrten mit diesem Rad, dann schätzt Kudos Care, wann du wieder fährst und was bis dahin fällig wird.`,
+          ? $localize`Noch eine Fahrt mit diesem Rad, dann schätzt Kudos Care, wann du wieder fährst und was bis dahin fällig wird.`
+          : $localize`Noch ${left}:left: Fahrten mit diesem Rad, dann schätzt Kudos Care, wann du wieder fährst und was bis dahin fällig wird.`,
     };
   }
 
@@ -98,11 +103,11 @@ export function buildForecast(forecast: NextRideForecast, due: DueItem[]): Forec
     kind: 'ready',
     sentence: forecast.is_overdue
       ? about
-        ? `Nach deinem Rhythmus wärst du schon wieder dran, rund ${about}`
-        : 'Nach deinem Rhythmus wärst du schon wieder dran'
+        ? $localize`Nach deinem Rhythmus wärst du schon wieder dran, rund ${about}:about:`
+        : $localize`Nach deinem Rhythmus wärst du schon wieder dran`
       : about
-        ? `Wohl ${when(date, days)}, rund ${about}`
-        : `Wohl ${when(date, days)}`,
+        ? $localize`Wohl ${when(date, days)}:when:, rund ${about}:about:`
+        : $localize`Wohl ${when(date, days)}:when:`,
     day:
       forecast.is_overdue || days <= 0
         ? null
@@ -113,7 +118,7 @@ export function buildForecast(forecast: NextRideForecast, due: DueItem[]): Forec
     checks,
     effect: effectSentence(checks),
     basis: about
-      ? `Geschätzt aus deinen letzten ${count} Fahrten mit diesem Rad: ${gap}, meist ${about}.`
-      : `Geschätzt aus deinen letzten ${count} Fahrten mit diesem Rad: ${gap}.`,
+      ? $localize`Geschätzt aus deinen letzten ${count}:count: Fahrten mit diesem Rad: ${gap}:gap:, meist ${about}:about:.`
+      : $localize`Geschätzt aus deinen letzten ${count}:count: Fahrten mit diesem Rad: ${gap}:gap:.`,
   };
 }

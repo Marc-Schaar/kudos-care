@@ -28,8 +28,8 @@ export class CareActions {
 
   markDone(interval: MaintenanceInterval, done: () => void) {
     this.bikeService.logInterval(interval.id).subscribe(() => {
-      this.notifications.show(`${interval.label}: erledigt.`, 'success', {
-        label: 'Rückgängig',
+      this.notifications.show($localize`${interval.label}:label:: erledigt.`, 'success', {
+        label: $localize`Rückgängig`,
         run: () => this.undoDone(interval),
       });
       done();
@@ -38,22 +38,22 @@ export class CareActions {
 
   /** Meldet das Ersetzen; ersetzt hat das Formular schon. */
   announceReplaced(replacement: Replacement) {
-    this.notifications.show(`${replacement.title} ersetzt.`, 'success', {
-      label: 'Rückgängig',
+    this.notifications.show($localize`${replacement.title}:title: ersetzt.`, 'success', {
+      label: $localize`Rückgängig`,
       run: () => this.undoReplace(replacement),
     });
   }
 
   private undoDone(interval: MaintenanceInterval) {
     this.bikeService.undoIntervalLog(interval.id).subscribe(() => {
-      this.notifications.show(`${interval.label}: zurückgenommen.`, 'success');
+      this.notifications.show($localize`${interval.label}:label:: zurückgenommen.`, 'success');
       this.undone$.next();
     });
   }
 
   private undoReplace({ title, newId, oldId, linkedAssemblyIds }: Replacement) {
     this.bikeService.undoReplace(newId, oldId, linkedAssemblyIds).subscribe(() => {
-      this.notifications.show(`${title}: Ersetzen zurückgenommen.`, 'success');
+      this.notifications.show($localize`${title}:title:: Ersetzen zurückgenommen.`, 'success');
       this.undone$.next();
     });
   }

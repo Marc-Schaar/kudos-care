@@ -3,17 +3,21 @@
     <div class="g-form">
       <table class="swap" [class.crossed]="crossed()">
         <caption class="sr-only">
-          {{
-            crossed()
-              ? 'Nach dem Wechsel: was am Rad ist und was im Keller liegt'
-              : 'Vor dem Wechsel: was am Rad ist und was im Keller liegt'
-          }}
+          @if (crossed()) {
+            <ng-container i18n
+              >Nach dem Wechsel: was am Rad ist und was im Keller liegt</ng-container
+            >
+          } @else {
+            <ng-container i18n
+              >Vor dem Wechsel: was am Rad ist und was im Keller liegt</ng-container
+            >
+          }
         </caption>
         <thead>
           <tr>
-            <th scope="col" class="col-rad">Am Rad</th>
-            <th scope="col" class="col-axis"><span class="sr-only">Wechsel</span></th>
-            <th scope="col" class="col-keller">Im Keller</th>
+            <th scope="col" class="col-rad" i18n>Am Rad</th>
+            <th scope="col" class="col-axis"><span class="sr-only" i18n>Wechsel</span></th>
+            <th scope="col" class="col-keller" i18n>Im Keller</th>
           </tr>
         </thead>
         @for (row of rows(); track row.key) {
@@ -25,11 +29,21 @@
               <!-- Vorher: was jetzt am Rad ist (off) gegen das, was gleich kommt (on). -->
               <td class="cell rad">
                 @if (crossed()) {
-                  <span class="item g-cross-in-left" [class.none]="!row.on">{{
-                    row.on ?? 'nichts'
-                  }}</span>
+                  <span class="item g-cross-in-left" [class.none]="!row.on">
+                    @if (row.on) {
+                      {{ row.on }}
+                    } @else {
+                      <ng-container i18n>nichts</ng-container>
+                    }
+                  </span>
                 } @else {
-                  <span class="item" [class.none]="!row.off">{{ row.off ?? 'nichts' }}</span>
+                  <span class="item" [class.none]="!row.off">
+                    @if (row.off) {
+                      {{ row.off }}
+                    } @else {
+                      <ng-container i18n>nichts</ng-container>
+                    }
+                  </span>
                 }
               </td>
               <td class="axis" aria-hidden="true">
@@ -39,11 +53,21 @@
               </td>
               <td class="cell keller">
                 @if (crossed()) {
-                  <span class="item g-cross-in-right" [class.none]="!row.off">{{
-                    row.off ?? 'nichts'
-                  }}</span>
+                  <span class="item g-cross-in-right" [class.none]="!row.off">
+                    @if (row.off) {
+                      {{ row.off }}
+                    } @else {
+                      <ng-container i18n>nichts</ng-container>
+                    }
+                  </span>
                 } @else {
-                  <span class="item" [class.none]="!row.on">{{ row.on ?? 'nichts' }}</span>
+                  <span class="item" [class.none]="!row.on">
+                    @if (row.on) {
+                      {{ row.on }}
+                    } @else {
+                      <ng-container i18n>nichts</ng-container>
+                    }
+                  </span>
                 }
               </td>
             </tr>
@@ -54,19 +78,24 @@
       @if (crossed()) {
         <p class="g-hint done" role="status">
           <app-icon name="check" [size]="16" />
-          Gewechselt. Ab jetzt zählen die km für {{ arrivingLabel() }}.
+          <ng-container i18n
+            >Gewechselt. Ab jetzt zählen die km für {{ arrivingLabel() }}.</ng-container
+          >
         </p>
       } @else {
         @if (parksSomething()) {
-          <p class="g-hint">Was in den Keller kommt, behält seine Teile und seine Kilometer.</p>
+          <p class="g-hint" i18n>
+            Was in den Keller kommt, behält seine Teile und seine Kilometer.
+          </p>
         }
 
         @for (item of plan()!.unpaired; track item.component_id) {
           <div class="g-note warn">
-            {{ item.label }} ({{ item.slot_name }}) gehört zu {{ item.from_assembly }} und bleibt
-            drauf, weil hier nichts anderes hinterlegt ist.
-            <br />
-            <button type="button" class="g-link-btn" (click)="editLinks.emit()">
+            <ng-container i18n
+              >{{ item.label }} ({{ item.slot_name }}) gehört zu {{ item.from_assembly }} und bleibt
+              drauf, weil hier nichts anderes hinterlegt ist. <br
+            /></ng-container>
+            <button type="button" class="g-link-btn" (click)="editLinks.emit()" i18n>
               Passendes Teil festlegen
             </button>
           </div>
@@ -74,26 +103,30 @@
 
         @if (showDate()) {
           <label class="g-field">
-            <span class="g-label">Gewechselt am</span>
+            <span class="g-label" i18n>Gewechselt am</span>
             <input class="g-input" type="date" name="on" [max]="today" [(ngModel)]="on" />
-            <span class="g-hint">Fahrten ab diesem Tag zählen für den neuen Satz.</span>
+            <span class="g-hint" i18n>Fahrten ab diesem Tag zählen für den neuen Satz.</span>
           </label>
         } @else {
-          <button type="button" class="g-link-btn" (click)="showDate.set(true)">
+          <button type="button" class="g-link-btn" (click)="showDate.set(true)" i18n>
             Das war an einem anderen Tag
           </button>
         }
 
         <div class="g-actions">
-          <button type="button" class="g-btn ghost" (click)="closed.emit()">Abbrechen</button>
+          <button type="button" class="g-btn ghost" (click)="closed.emit()" i18n>Abbrechen</button>
           <button type="button" class="g-btn primary" [disabled]="busy()" (click)="confirm()">
             <app-icon name="arrow-left-right" [size]="16" />
-            {{ busy() ? 'Wechselt …' : 'Jetzt wechseln' }}
+            @if (busy()) {
+              <ng-container i18n>Wechselt …</ng-container>
+            } @else {
+              <ng-container i18n>Jetzt wechseln</ng-container>
+            }
           </button>
         </div>
       }
     </div>
   } @else {
-    <p class="g-hint">Wird geladen …</p>
+    <p class="g-hint" i18n>Wird geladen …</p>
   }
 </app-bottom-sheet>

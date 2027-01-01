@@ -1,3 +1,4 @@
+import { clockTime } from '../../core/i18n/day-pipe';
 import { measure } from '../../shared/units/units';
 import { DOCUMENT } from '@angular/common';
 import { Component, DestroyRef, computed, effect, inject } from '@angular/core';
@@ -8,7 +9,7 @@ import { filter, map } from 'rxjs';
 import { RideOutbox } from '../../shared/services/ride-outbox/ride-outbox';
 import { AudioFeedback } from './core/audio-feedback';
 import { DemoDriver } from './core/demo-driver';
-import { clockTime, fmtDistance, fmtTime } from './core/format';
+import { fmtDistance, fmtTime } from './core/format';
 import { Gps } from './core/gps';
 import { Heading } from './core/heading';
 import { RC } from './core/paths';
@@ -39,10 +40,10 @@ import { TrainerControl } from './workout/trainer-control';
 import { WorkoutPlayer, describeTarget } from './workout/workout-player';
 
 const SENSOR_TEXT: Record<SensorState, string> = {
-  off: 'aus',
-  busy: 'sucht',
+  off: $localize`aus`,
+  busy: $localize`sucht`,
   on: 'ok',
-  err: 'Fehler',
+  err: $localize`Fehler`,
 };
 
 /** Näher verdrängt ein Abbiegehinweis den Anstieg im Streifen (bei 30 km/h gut eine halbe Minute). */
@@ -132,7 +133,7 @@ export class RadcomputerShell {
   protected readonly clock = computed(() => clockTime(this.ticker.now()));
   protected readonly mainLabel = computed(() => {
     const status = this.ride.status();
-    return status === 'running' ? 'Pause' : 'Start';
+    return status === 'running' ? $localize`Pause` : $localize`:Taste|Taste:Start`;
   });
 
   protected readonly onRide = computed(() => this.url().startsWith(RC.ride));
@@ -186,7 +187,7 @@ export class RadcomputerShell {
     if (!this.aeroTest.active() || !block) return null;
     return {
       remaining: fmtTime(this.aeroTest.remainingS() * 1000),
-      text: `Positionstest ${this.aeroTest.index() + 1}/${this.aeroTest.total()}: ${block.name}`,
+      text: $localize`Positionstest ${this.aeroTest.index() + 1}:index:/${this.aeroTest.total()}:total:: ${block.name}:name:`,
     };
   });
 
@@ -207,12 +208,17 @@ export class RadcomputerShell {
     if (this.onRide() && this.view.page() === 'map') return null;
     if (!this.turnSoon() && this.climbStrip()) return null;
     if (p.offRoute)
-      return { kind: 'uturn', distance: fmtDistance(p.offM), text: 'Route verlassen', off: true };
+      return {
+        kind: 'uturn',
+        distance: fmtDistance(p.offM),
+        text: $localize`Route verlassen`,
+        off: true,
+      };
     if (!p.nextCue || p.cueDistM == null) return null;
     return {
       kind: p.nextCue.kind,
       distance: fmtDistance(p.cueDistM),
-      text: p.arrived ? 'Ziel erreicht' : p.nextCue.text,
+      text: p.arrived ? $localize`Ziel erreicht` : p.nextCue.text,
       off: false,
     };
   });
@@ -227,8 +233,8 @@ export class RadcomputerShell {
       const { climb, distM } = ahead;
       const length = fmtDistance(climb.endM - climb.startM);
       return {
-        value: `in ${fmtDistance(distM)}`,
-        text: `Anstieg: ${length}, ${measure(climb.gainM, 'height').replace(' ', '\u00a0')}\u00a0hoch`,
+        value: $localize`in ${fmtDistance(distM)}:distance:`,
+        text: $localize`Anstieg: ${length}:length:, ${measure(climb.gainM, 'height').replace(' ', '\u00a0')}:replace:\u00a0hoch`,
         active: false,
       };
     }
@@ -236,7 +242,7 @@ export class RadcomputerShell {
     if (!rest || (this.onRide() && this.view.page() === 'climb')) return null;
     return {
       value: measure(rest.upM, 'height'),
-      text: `bis oben, noch ${fmtDistance(rest.distM)}`,
+      text: $localize`bis oben, noch ${fmtDistance(rest.distM)}:distM:`,
       active: true,
     };
   });
@@ -265,7 +271,8 @@ export class RadcomputerShell {
     // Im Funkloch gespeichert, jetzt hochgeladen: das soll man auch am Lenker erfahren.
     effect(() => {
       const last = this.outbox.sent()[0];
-      if (last && !this.onSave()) this.toasts.show(`„${last.name}“ ist jetzt im Konto.`);
+      if (last && !this.onSave())
+        this.toasts.show($localize`„${last.name}:name:“ ist jetzt im Konto.`);
     });
     // Am Laptop geändert, während die App hier offen blieb: vor der Fahrt den Stand holen.
     void this.settings.refresh();
@@ -327,8 +334,9 @@ export class RadcomputerShell {
   }
 
   protected onGps(): void {
-    if (this.gps.simulated) this.toasts.show('Demo-Modus: GPS ist simuliert.');
-    else if (this.gps.state() === 'on') this.toasts.show(`GPS-Genauigkeit: ${this.gpsText()}`);
+    if (this.gps.simulated) this.toasts.show($localize`Demo-Modus: GPS ist simuliert.`);
+    else if (this.gps.state() === 'on')
+      this.toasts.show($localize`GPS-Genauigkeit: ${this.gpsText()}:gpsText:`);
     else this.gps.start();
   }
 }

@@ -23,7 +23,8 @@ export interface HistoryEntry extends HistoryEvent {
   replaced?: string;
 }
 
-const SIDE = /\s+(vorne|hinten)$/i;
+/** In jeder Sprache: die Namen stehen so im Konto, wie sie einmal angelegt wurden. */
+const SIDE = /\s+(vorne|hinten|front|rear|anteriore|posteriore)$/i;
 
 /**
  * "Alu vorne" + "Alu hinten" heißen zusammen "Alu". Ist nur eine Seite dabei, bleibt sie stehen:
@@ -84,22 +85,22 @@ export function describeEvent(event: HistoryEntry): string {
   const name = event.part || event.title;
   switch (event.kind) {
     case 'installed':
-      return event.replaces ? `${name} ersetzt` : `${name} eingebaut`;
+      return event.replaces ? $localize`${name}:name: ersetzt` : $localize`${name}:name: eingebaut`;
     case 'retired':
     case 'assembly_retired':
-      return `${name} ausgemustert`;
+      return $localize`${name}:name: ausgemustert`;
     case 'checked':
       return event.condition_pct != null
-        ? `${name} geprüft, noch ${event.condition_pct} %`
-        : `${name} geprüft und freigegeben`;
+        ? $localize`${name}:name: geprüft, noch ${event.condition_pct}:condition_pct: %`
+        : $localize`${name}:name: geprüft und freigegeben`;
     case 'done':
-      return `${name} erledigt`;
+      return $localize`${name}:name: erledigt`;
     case 'mounted':
       return event.replaced
-        ? `${event.replaced} → ${event.title} gewechselt`
-        : `${event.title} aufgezogen`;
+        ? $localize`${event.replaced}:replaced: → ${event.title}:title: gewechselt`
+        : $localize`${event.title}:title: aufgezogen`;
     case 'parked':
-      return `${event.title} in den Keller`;
+      return $localize`${event.title}:title: in den Keller`;
   }
 }
 
@@ -120,20 +121,22 @@ const SAME_LIFE = 0.03;
  */
 export function eventLifetime(event: HistoryEntry): string {
   if (event.kind === 'retired') {
-    return event.km && event.km >= 1 ? `Hielt ${km(event.km)}.` : '';
+    return event.km && event.km >= 1 ? $localize`Hielt ${km(event.km)}:km:.` : '';
   }
   const old = event.replaces;
   if (!old || old.km < 1) return '';
-  const lasted = `Das alte Teil hielt ${km(old.km)}`;
-  if (!old.previous_km || old.previous_km < 1) return `${lasted}.`;
+  const lasted = km(old.km);
+  if (!old.previous_km || old.previous_km < 1) {
+    return $localize`Das alte Teil hielt ${lasted}:lasted:.`;
+  }
   const difference = Math.round(old.km) - Math.round(old.previous_km);
   if (Math.abs(difference) <= old.previous_km * SAME_LIFE) {
-    return `${lasted}, etwa so viel wie das davor.`;
+    return $localize`Das alte Teil hielt ${lasted}:lasted:, etwa so viel wie das davor.`;
   }
   const by = km(Math.abs(difference));
   return difference > 0
-    ? `${lasted}, ${by} mehr als das davor.`
-    : `${lasted}, ${by} weniger als das davor.`;
+    ? $localize`Das alte Teil hielt ${lasted}:lasted:, ${by}:difference: mehr als das davor.`
+    : $localize`Das alte Teil hielt ${lasted}:lasted:, ${by}:difference: weniger als das davor.`;
 }
 
 export interface HistoryMonth {

@@ -1,6 +1,6 @@
+import { DayPipe } from '../../core/i18n/day-pipe';
 import { UnitPipe } from '../../shared/units/measure-pipe';
 import { exampleDistance } from '../../shared/units/units';
-import { DatePipe } from '@angular/common';
 import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IS_NATIVE_APP } from '../../core/native/native';
@@ -22,16 +22,20 @@ import {
 
 /** Was nie Pro wird. Dieselbe Aufteilung wie `docs/plaene/monetarisierung.md`, Abschnitt 3. */
 export const FREE_FEATURES = [
-  'Beliebig viele Räder, Teile und Wartungsintervalle',
-  'Ampel mit Wetter-Gewichtung und Warn-Mails, wenn etwas fällig ist',
-  'Strava-Sync, Upload zu Strava, Datei-Import, Radcomputer',
-  'Verlauf, Datenexport, Konto löschen',
+  $localize`Beliebig viele Räder, Teile und Wartungsintervalle`,
+  $localize`Ampel mit Wetter-Gewichtung und Warn-Mails, wenn etwas fällig ist`,
+  $localize`Strava-Sync, Upload zu Strava, Datei-Import, Radcomputer`,
+  $localize`Verlauf, Datenexport, Konto löschen`,
 ];
 
 /** Preise wie im Plan. Abgerechnet wird mit den Preisen bei Paddle, das hier ist nur Anzeige. */
 export const PRICES: Record<ProPlan, { label: string; price: string; hint: string }> = {
-  monthly: { label: 'Monatlich', price: '2,99 €', hint: 'monatlich kündbar' },
-  yearly: { label: 'Jährlich', price: '24,99 €', hint: 'entspricht 2,08 € im Monat' },
+  monthly: { label: $localize`Monatlich`, price: '2,99 €', hint: $localize`monatlich kündbar` },
+  yearly: {
+    label: $localize`Jährlich`,
+    price: '24,99 €',
+    hint: $localize`entspricht 2,08 € im Monat`,
+  },
 };
 
 /** So oft fragt die Seite nach dem Kauf nach, bis Paddles Webhook angekommen ist. */
@@ -44,7 +48,7 @@ const POLL_MS = 3000;
  */
 @Component({
   selector: 'app-pro-page',
-  imports: [DatePipe, Landscape, Stage, WearImpact, UnitPipe],
+  imports: [DayPipe, Landscape, Stage, WearImpact, UnitPipe],
   templateUrl: './pro-page.html',
   styleUrl: './pro-page.css',
 })
@@ -106,7 +110,7 @@ export class ProPage implements OnInit, OnDestroy {
     try {
       await this.billing.openCheckout(plan, this.kudos.user()?.email || undefined);
     } catch {
-      this.notifications.show('Die Kasse lässt sich gerade nicht öffnen.', 'error');
+      this.notifications.show($localize`Die Kasse lässt sich gerade nicht öffnen.`, 'error');
     } finally {
       this.busy.set(null);
     }

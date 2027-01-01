@@ -1,36 +1,39 @@
 <div class="auth-page g-dark g-photo">
   <app-workshop class="auth-room" />
   <div class="auth-card" appSmoothHeight>
-    <div class="header-eyebrow">Kudos Care</div>
+    <div class="header-eyebrow" i18n>Kudos Care</div>
 
     @switch (stage()) {
       @case ('checking') {
         <app-skeleton variant="bar" />
-        <h1 class="auth-title">Link wird geprüft</h1>
+        <h1 class="auth-title" i18n>Link wird geprüft</h1>
       }
 
       @case ('error') {
-        <h1 class="auth-title">Das hat nicht geklappt</h1>
+        <h1 class="auth-title" i18n>Das hat nicht geklappt</h1>
         <p class="lead" role="alert">{{ errorMessage() }}</p>
-        <a class="btn primary as-link" [routerLink]="nav.to.login()">Neuen Link anfordern</a>
+        <a class="btn primary as-link" [routerLink]="nav.to.login()" i18n>Neuen Link anfordern</a>
       }
 
       @case ('reset') {
-        <h1 class="auth-title">Neues Passwort</h1>
-        <p class="lead">Du bist angemeldet. Das alte Passwort brauchst du dafür nicht.</p>
+        <h1 class="auth-title" i18n>Neues Passwort</h1>
+        <p class="lead" i18n>Du bist angemeldet. Das alte Passwort brauchst du dafür nicht.</p>
         <ng-container *ngTemplateOutlet="passwordForm" />
       }
 
       @case ('welcome') {
-        <p class="badge"><app-icon name="check" [size]="16" [stroke]="2.2" /> Adresse bestätigt</p>
-        <h1 class="auth-title">Willkommen bei Kudos Care</h1>
+        <p class="badge">
+          <app-icon name="check" [size]="16" [stroke]="2.2" />
+          <ng-container i18n>Adresse bestätigt</ng-container>
+        </p>
+        <h1 class="auth-title" i18n>Willkommen bei Kudos Care</h1>
 
         <section class="panel">
           <div class="panel-head">
-            <h2>Passwort festlegen</h2>
-            <span class="optional">Optional</span>
+            <h2 i18n>Passwort festlegen</h2>
+            <span class="optional" i18n>Optional</span>
           </div>
-          <p class="fine">
+          <p class="fine" i18n>
             Ohne Passwort schicken wir dir zum Anmelden jedes Mal einen Link. Mit Passwort geht es
             direkt.
           </p>
@@ -39,26 +42,26 @@
 
         <ol class="steps">
           <li>
-            <strong>Rad anlegen</strong>
-            <span>Marke und Modell reichen, die Teile schlagen wir dir vor.</span>
+            <strong i18n>Rad anlegen</strong>
+            <span i18n>Marke und Modell reichen, die Teile schlagen wir dir vor.</span>
           </li>
           <li>
-            <strong>Fahrten erfassen</strong>
-            <span
+            <strong i18n>Fahrten erfassen</strong>
+            <span i18n
               >Mit dem Handy aufzeichnen, Datei vom Radcomputer hochladen oder von Hand
               eintragen.</span
             >
           </li>
           <li>
-            <strong>Strava verbinden (optional)</strong>
-            <span
+            <strong i18n>Strava verbinden (optional)</strong>
+            <span i18n
               >Geht jederzeit unter „Konto“. Deine Strava-Fahrten kommen dann dazu, und was du hier
               aufzeichnest, landet auf Wunsch dort.</span
             >
           </li>
         </ol>
 
-        <button type="button" class="btn primary" (click)="continue()">Rad anlegen</button>
+        <button type="button" class="btn primary" (click)="continue()" i18n>Rad anlegen</button>
       }
     }
   </div>
@@ -67,7 +70,7 @@
 <ng-template #passwordForm>
   <form class="stack" (ngSubmit)="savePassword()">
     <div class="field">
-      <label class="field-label" for="new-password">Neues Passwort</label>
+      <label class="field-label" for="new-password" i18n>Neues Passwort</label>
       <app-password-reveal>
         <input
           id="new-password"
@@ -78,13 +81,17 @@
           [(ngModel)]="password"
         />
       </app-password-reveal>
-      <span class="fine">Mindestens 8 Zeichen, nicht nur Ziffern.</span>
+      <span class="fine" i18n>Mindestens 8 Zeichen, nicht nur Ziffern.</span>
     </div>
     @if (passwordError(); as message) {
       <p class="form-error" role="alert">{{ message }}</p>
     }
     <button type="submit" class="btn" [class.primary]="stage() === 'reset'" [disabled]="busy()">
-      {{ busy() ? 'Speichert …' : 'Passwort speichern' }}
+      @if (busy()) {
+        <ng-container i18n>Speichert …</ng-container>
+      } @else {
+        <ng-container i18n>Passwort speichern</ng-container>
+      }
     </button>
   </form>
 </ng-template>

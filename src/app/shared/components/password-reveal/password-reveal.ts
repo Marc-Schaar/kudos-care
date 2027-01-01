@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -35,7 +36,7 @@ import { Icon } from '../icon/icon';
       type="button"
       class="reveal"
       style="position: absolute; top: 50%; right: 2px; transform: translateY(-50%); width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--muted)"
-      [attr.aria-label]="visible() ? 'Passwort verbergen' : 'Passwort anzeigen'"
+      [attr.aria-label]="label()"
       [attr.aria-pressed]="visible()"
       (click)="toggle()"
     >
@@ -61,6 +62,10 @@ import { Icon } from '../icon/icon';
   `,
 })
 export class PasswordReveal implements AfterContentInit {
+  protected readonly label = computed(() =>
+    this.visible() ? $localize`Passwort verbergen` : $localize`Passwort anzeigen`,
+  );
+
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private input: HTMLInputElement | null = null;
 

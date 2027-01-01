@@ -26,8 +26,8 @@ function wattSentence(result: { change: number; range: number }, kmh: number, cd
   const error = de(wattsForChange(result.range, kmh, cda));
   const speed = measure(kmh, 'speed');
   return result.change < 0
-    ? `Etwa ${watts} W weniger bei ${speed}, ± ${error} W.`
-    : `Etwa ${watts} W mehr bei ${speed}, ± ${error} W.`;
+    ? $localize`Etwa ${watts}:watts: W weniger bei ${speed}:speed:, ± ${error}:error: W.`
+    : $localize`Etwa ${watts}:watts: W mehr bei ${speed}:speed:, ± ${error}:error: W.`;
 }
 
 const de = (value: number, digits = 0): string => formatNumber(value, digits, digits);
@@ -99,10 +99,10 @@ export class FrontalAreaPage {
       smaller,
       percent: `${smaller ? '−' : '+'}${de(Math.abs(result.change) * 100, 1)}`,
       verdict: !result.clear
-        ? `Zu knapp: bis ${de(result.range * 100, 1)} % kann der Unterschied vom Foto kommen.`
+        ? $localize`Zu knapp: bis ${de(result.range * 100, 1)}:range: % kann der Unterschied vom Foto kommen.`
         : smaller
-          ? `Stirnfläche: ${other.name} ist kleiner als ${base.name}.`
-          : `Stirnfläche: ${other.name} ist größer als ${base.name}.`,
+          ? $localize`Stirnfläche: ${other.name}:name: ist kleiner als ${base.name}:name2:.`
+          : $localize`Stirnfläche: ${other.name}:name: ist größer als ${base.name}:name2:.`,
       watts: speed != null && cda != null ? wattSentence(result, speed, cda) : null,
       fewShots: base.shots.length < 3 || other.shots.length < 3,
       baseOutline: base.shots[base.shots.length - 1].outline,
@@ -140,14 +140,14 @@ export class FrontalAreaPage {
     const shot: Shot = { ...measurement, id: crypto.randomUUID(), takenAt: Date.now() };
     const kept = this.store.add(shot);
     this.file.set(null);
-    if (kept) this.notifications.show('Foto ausgemessen.', 'success');
+    if (kept) this.notifications.show($localize`Foto ausgemessen.`, 'success');
     else this.warnNotKept();
   }
 
   protected remove(shot: Shot): void {
     this.store.remove(shot.id);
-    this.notifications.show('Messung gelöscht.', 'success', {
-      label: 'Rückgängig',
+    this.notifications.show($localize`Messung gelöscht.`, 'success', {
+      label: $localize`Rückgängig`,
       run: () => {
         if (!this.store.add(shot)) this.warnNotKept();
       },
@@ -156,7 +156,7 @@ export class FrontalAreaPage {
 
   private warnNotKept(): void {
     this.notifications.show(
-      'Der Browser konnte die Messung nicht speichern. Sie gilt bis zum Neuladen.',
+      $localize`Der Browser konnte die Messung nicht speichern. Sie gilt bis zum Neuladen.`,
       'error',
     );
   }

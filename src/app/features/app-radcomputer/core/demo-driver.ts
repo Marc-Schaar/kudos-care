@@ -123,7 +123,7 @@ export class DemoDriver {
       east += dE;
       north += dN;
     }
-    return buildRoute('Beispielroute', coords);
+    return buildRoute($localize`Beispielroute`, coords);
   }
 
   /** Startet die Beispielroute: die simulierte Fahrt beginnt an ihrem Anfang. */
@@ -137,12 +137,12 @@ export class DemoDriver {
   /** Kurzes Training mit Rampe und zwei Intervallen: in gut einer Minute durch. */
   loadSampleWorkout(): void {
     this.player.load(
-      makeWorkout('Beispieltraining', [
-        { label: 'Einfahren', durationS: 15, fromW: 100, toW: 150 },
-        { label: 'Belastung 1 von 2', durationS: 15, fromW: 250, toW: 250 },
-        { label: 'Erholung 1 von 2', durationS: 10, fromW: 120, toW: 120 },
-        { label: 'Belastung 2 von 2', durationS: 15, fromW: 250, toW: 250 },
-        { label: 'Ausfahren', durationS: 10, fromW: 140, toW: 90 },
+      makeWorkout($localize`Beispieltraining`, [
+        { label: $localize`Einfahren`, durationS: 15, fromW: 100, toW: 150 },
+        { label: $localize`Belastung 1 von 2`, durationS: 15, fromW: 250, toW: 250 },
+        { label: $localize`Erholung 1 von 2`, durationS: 10, fromW: 120, toW: 120 },
+        { label: $localize`Belastung 2 von 2`, durationS: 15, fromW: 250, toW: 250 },
+        { label: $localize`Ausfahren`, durationS: 10, fromW: 140, toW: 90 },
       ]),
     );
   }

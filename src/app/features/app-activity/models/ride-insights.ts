@@ -142,7 +142,7 @@ export function rideBike(
   bikes: readonly { id: number; name: string }[],
 ): RideBike | null {
   if (bikes.length === 0) return null;
-  if (ride.bike == null) return { text: 'ohne Rad', missing: true };
+  if (ride.bike == null) return { text: $localize`ohne Rad`, missing: true };
   if (bikes.length < 2) return null;
   const name = bikes.find((bike) => bike.id === ride.bike)?.name;
   return name ? { text: name, missing: false } : null;
@@ -162,8 +162,8 @@ export function formatDuration(seconds: number | null | undefined): string {
   if (!seconds) return '–';
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.round((seconds % 3600) / 60);
-  if (hours === 0) return `${minutes} min`;
-  return `${hours} h ${minutes.toString().padStart(2, '0')} min`;
+  if (hours === 0) return $localize`${minutes}:minutes: min`;
+  return $localize`${hours}:hours: h ${minutes.toString().padStart(2, '0')}:padStart: min`;
 }
 
 /**
@@ -196,8 +196,9 @@ export function weatherSentence(weather: {
   const { precipitation, temperature, windSentence, avgHeadwind } = weather;
   const sky: string[] = [];
   if (precipitation != null) {
-    if (precipitation >= WET_MM_PER_HOUR) sky.push(`Regen ${measureRain(precipitation, true)}`);
-    else sky.push(precipitation > 0 ? 'Kaum Regen' : 'Trocken');
+    if (precipitation >= WET_MM_PER_HOUR)
+      sky.push($localize`Regen ${measureRain(precipitation, true)}:precipitation:`);
+    else sky.push(precipitation > 0 ? $localize`Kaum Regen` : $localize`Trocken`);
   }
   if (temperature != null) sky.push(measure(temperature, 'temperature'));
 
@@ -207,7 +208,9 @@ export function weatherSentence(weather: {
   else if (avgHeadwind != null && Math.abs(avgHeadwind) >= NOTABLE_WIND_KMH) {
     const speed = measure(Math.abs(avgHeadwind), 'speed');
     sentences.push(
-      avgHeadwind > 0 ? `Im Schnitt ${speed} Gegenwind.` : `Im Schnitt ${speed} Rückenwind.`,
+      avgHeadwind > 0
+        ? $localize`Im Schnitt ${speed}:speed: Gegenwind.`
+        : $localize`Im Schnitt ${speed}:speed: Rückenwind.`,
     );
   }
   return sentences.length ? sentences.join(' ') : null;
@@ -249,7 +252,7 @@ export function groupByMonth(activities: Activity[]): MonthGroup[] {
       groups.get(key) ??
       ({
         key,
-        label: date ? monthFormat.format(date) : 'Ohne Datum',
+        label: date ? monthFormat.format(date) : $localize`Ohne Datum`,
         rides: [],
         km: 0,
       } as MonthGroup);

@@ -1,12 +1,12 @@
 @if (user(); as u) {
   <div class="g-page account">
-    <h1 class="g-title">Strava</h1>
+    <h1 class="g-title" i18n>Strava</h1>
 
     <section class="g-section">
       @if (!u.strava_connected) {
         <div class="g-card pad stack">
-          <span class="g-row-title">Nicht verbunden</span>
-          <p class="g-hint">
+          <span class="g-row-title" i18n>Nicht verbunden</span>
+          <p class="g-hint" i18n>
             Verbunden kommen deine Strava-Fahrten dazu, gleichnamige Räder werden zugeordnet, und
             was du hier aufzeichnest, lädt Kudos Care zu Strava hoch. Doppelt wird dabei nichts.
           </p>
@@ -14,6 +14,7 @@
             <img
               src="strava/btn_strava_connect_with_orange.svg"
               alt="Connect with Strava"
+              i18n-alt
               width="237"
               height="48"
             />
@@ -23,36 +24,38 @@
         <div class="g-card g-rows">
           <div class="g-row">
             <div class="g-row-main">
-              <span class="g-row-title">Verbunden</span>
-              <span class="g-row-sub g-num">Athlet {{ u.athlete_id }}</span>
+              <span class="g-row-title" i18n>Verbunden</span>
+              <span class="g-row-sub g-num" i18n>Athlet {{ u.athlete_id }}</span>
             </div>
-            <button type="button" class="g-btn" (click)="sync()">Abgleichen</button>
+            <button type="button" class="g-btn" (click)="sync()" i18n>Abgleichen</button>
           </div>
           <app-setting-switch
             label="Neue Fahrten hochladen"
+            i18n-label
             [on]="!!u.auto_upload_to_strava"
             [disabled]="settings.saving()"
             (toggled)="settings.toggle('auto_upload_to_strava')"
+            i18n
           >
             Radcomputer, Dateien, von Hand. Je Fahrt abwählbar.
           </app-setting-switch>
           @if (!u.can_upload) {
             <div class="g-row">
               <div class="g-row-main">
-                <span class="g-row-title">Erlaubnis „Aktivitäten hochladen“ fehlt</span>
-                <span class="g-row-sub">
+                <span class="g-row-title" i18n>Erlaubnis „Aktivitäten hochladen“ fehlt</span>
+                <span class="g-row-sub" i18n>
                   Strava ließ sie beim Verbinden abwählen. Ohne sie bleiben neue Fahrten nur hier.
                 </span>
               </div>
-              <button type="button" class="g-link-btn" (click)="connectStrava()">
+              <button type="button" class="g-link-btn" (click)="connectStrava()" i18n>
                 Bei Strava erlauben
               </button>
             </div>
           }
           @if (confirmingDisconnect()) {
             <div class="pad stack confirm" role="alertdialog" aria-labelledby="disc-title">
-              <h2 id="disc-title" class="confirm-title">Strava trennen?</h2>
-              <p class="g-hint">
+              <h2 id="disc-title" class="confirm-title" i18n>Strava trennen?</h2>
+              <p class="g-hint" i18n>
                 Strava verlangt, dass wir dann alles löschen, was wir von dort bekommen haben. Auf
                 Strava selbst wird nichts gelöscht.
               </p>
@@ -60,8 +63,8 @@
                 <li>
                   <span class="g-num n">{{ stravaRides() ?? '…' }}</span>
                   <span>
-                    <strong>Fahrten von Strava werden gelöscht</strong>
-                    <span class="g-hint">
+                    <strong i18n>Fahrten von Strava werden gelöscht</strong>
+                    <span class="g-hint" i18n>
                       Mit Karte, Wetter und Verlauf. Jahresbilanz und Gesamt-km der Räder werden
                       kleiner.
                     </span>
@@ -70,23 +73,23 @@
                 <li>
                   <app-icon class="n" name="check" [size]="20" [stroke]="2.2" />
                   <span>
-                    <strong>Eigene Fahrten bleiben</strong>
-                    <span class="g-hint">Im Radcomputer aufgezeichnet oder importiert.</span>
+                    <strong i18n>Eigene Fahrten bleiben</strong>
+                    <span class="g-hint" i18n>Im Radcomputer aufgezeichnet oder importiert.</span>
                   </span>
                 </li>
                 <li>
                   <app-icon class="n" name="check" [size]="20" [stroke]="2.2" />
                   <span>
-                    <strong>Verschleiß bleibt, wo er ist</strong>
-                    <span class="g-hint">
+                    <strong i18n>Verschleiß bleibt, wo er ist</strong>
+                    <span class="g-hint" i18n>
                       Kette, Reifen und Intervalle behalten ihre Kilometer und ihre Ampel.
                     </span>
                   </span>
                 </li>
               </ul>
-              <p class="g-hint">Du bekommst eine Bestätigung per Mail.</p>
+              <p class="g-hint" i18n>Du bekommst eine Bestätigung per Mail.</p>
               <div class="g-actions">
-                <button type="button" class="g-btn" (click)="confirmingDisconnect.set(false)">
+                <button type="button" class="g-btn" (click)="confirmingDisconnect.set(false)" i18n>
                   Abbrechen
                 </button>
                 <button
@@ -95,17 +98,26 @@
                   [disabled]="disconnecting()"
                   (click)="disconnect()"
                 >
-                  {{ disconnecting() ? 'Trennt …' : 'Trennen und löschen' }}
+                  @if (disconnecting()) {
+                    <ng-container i18n>Trennt …</ng-container>
+                  } @else {
+                    <ng-container i18n>Trennen und löschen</ng-container>
+                  }
                 </button>
               </div>
             </div>
           } @else {
             <div class="g-row">
-              <span class="g-row-main g-row-sub">
+              <span class="g-row-main g-row-sub" i18n>
                 Trennen löscht die Fahrten, die von Strava kommen. Deine eigenen und der
                 Verschleiß-Stand bleiben.
               </span>
-              <button type="button" class="g-link-btn danger-text" (click)="requestDisconnect()">
+              <button
+                type="button"
+                class="g-link-btn danger-text"
+                (click)="requestDisconnect()"
+                i18n
+              >
                 Trennen
               </button>
             </div>

@@ -20,13 +20,13 @@ export const routes: Routes = [
   { path: 'landingpage', redirectTo: '', pathMatch: 'full' },
   {
     path: 'impressum',
-    title: 'Impressum',
+    title: $localize`Impressum`,
     loadComponent: () =>
       import('../features/app-legal/components/imprint/imprint').then((m) => m.Imprint),
   },
   {
     path: 'datenschutz',
-    title: 'Datenschutz',
+    title: $localize`Datenschutz`,
     loadComponent: () =>
       import('../features/app-legal/components/privacy/privacy').then((m) => m.Privacy),
   },
@@ -34,28 +34,38 @@ export const routes: Routes = [
     path: 'app',
     children: [
       { path: '', redirectTo: 'login', pathMatch: 'full' },
-      { path: 'login', title: 'Anmelden', component: Login },
-      { path: 'login/neu', title: 'Konto anlegen', component: Login, data: { register: true } },
+      { path: 'login', title: $localize`Anmelden`, component: Login },
+      {
+        path: 'login/neu',
+        title: $localize`Konto anlegen`,
+        component: Login,
+        data: { register: true },
+      },
       // Der Link aus der Mail (Anmelden, Konto anlegen, Passwort vergessen).
       {
         path: 'login/link',
-        title: 'Anmelden',
+        title: $localize`Anmelden`,
         loadComponent: () =>
           import('../features/app-login/components/login-link/login-link').then((m) => m.LoginLink),
       },
       {
         path: 'login/passwort-vergessen',
-        title: 'Passwort vergessen',
+        title: $localize`Passwort vergessen`,
         loadComponent: () =>
           import('../features/app-login/components/forgot-password/forgot-password').then(
             (m) => m.ForgotPassword,
           ),
       },
-      { path: 'strava-callback', title: 'Strava verbinden', component: StravaCallback },
-      { path: 'dashboard', title: 'Start', canActivate: [authGuard], component: Dashboard },
+      { path: 'strava-callback', title: $localize`Strava verbinden`, component: StravaCallback },
+      {
+        path: 'dashboard',
+        title: $localize`Start`,
+        canActivate: [authGuard],
+        component: Dashboard,
+      },
       {
         path: 'activities',
-        title: 'Fahrten',
+        title: $localize`Fahrten`,
         canActivate: [authGuard],
         loadComponent: () =>
           import('../features/app-activity/components/activity-list/activity-list').then(
@@ -64,34 +74,34 @@ export const routes: Routes = [
       },
       {
         path: 'activities/neu',
-        title: 'Fahrt hinzufügen',
+        title: $localize`Fahrt hinzufügen`,
         canActivate: [authGuard],
         loadComponent: () =>
           import('../features/app-activity/components/add-ride/add-ride').then((m) => m.AddRide),
       },
       {
         path: 'pro',
-        title: 'Kudos Pro',
+        title: $localize`Kudos Pro`,
         canActivate: [authGuard],
         loadComponent: () => import('../features/app-pro/pro-page').then((m) => m.ProPage),
       },
       {
         path: 'konto',
-        title: 'Konto',
+        title: $localize`Konto`,
         canActivate: [authGuard],
         loadComponent: () =>
           import('../features/app-account/account-page/account-page').then((m) => m.AccountPage),
       },
       {
         path: 'konto/fahrer',
-        title: 'Fahrer',
+        title: $localize`Fahrer`,
         canActivate: [authGuard],
         loadComponent: () =>
           import('../features/app-account/rider-page/rider-page').then((m) => m.RiderPage),
       },
       {
         path: 'konto/fahrer/stirnflaeche',
-        title: 'Stirnfläche vergleichen',
+        title: $localize`Stirnfläche vergleichen`,
         canActivate: [authGuard],
         loadComponent: () =>
           import('../features/app-account/frontal-area-page/frontal-area-page').then(
@@ -100,7 +110,7 @@ export const routes: Routes = [
       },
       {
         path: 'konto/radcomputer',
-        title: 'Radcomputer einrichten',
+        title: $localize`Radcomputer einrichten`,
         canActivate: [authGuard],
         loadComponent: () =>
           import('../features/app-account/radcomputer-page/radcomputer-page').then(
@@ -116,14 +126,14 @@ export const routes: Routes = [
       },
       {
         path: 'konto/daten',
-        title: 'Daten',
+        title: $localize`Daten`,
         canActivate: [authGuard],
         loadComponent: () =>
           import('../features/app-account/data-page/data-page').then((m) => m.DataPage),
       },
       {
         path: 'activity/:id',
-        title: 'Fahrt',
+        title: $localize`Fahrt`,
         canActivate: [authGuard],
         loadComponent: () =>
           import('../features/app-activity/components/activity-detail/activity-detail').then(

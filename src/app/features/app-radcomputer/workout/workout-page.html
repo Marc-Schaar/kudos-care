@@ -1,16 +1,18 @@
 @let workout = player.workout();
 
 <div class="scroll">
-  <rc-sub-header title="Training" />
+  <rc-sub-header title="Training" i18n-title />
 
-  <section class="stack" aria-label="Training">
+  <section class="stack" aria-label="Training" i18n-aria-label>
     @if (workout) {
       <h3 class="section-title">{{ workout.name }}</h3>
       <p class="hint">
-        {{ workout.steps.length }} Schritte, {{ fmtTime(workout.totalS * 1000) }} gesamt, gerechnet
-        mit FTP {{ settings.ftp() }} W.
+        <ng-container i18n
+          >{{ workout.steps.length }} Schritte, {{ fmtTime(workout.totalS * 1000) }} gesamt,
+          gerechnet mit FTP {{ settings.ftp() }} W.</ng-container
+        >
         @if (player.status() === 'done') {
-          <strong>Abgeschlossen.</strong>
+          <strong i18n>Abgeschlossen.</strong>
         }
       </p>
       <rc-workout-chart
@@ -20,10 +22,14 @@
       />
 
       @if (player.status() === 'running') {
-        <button type="button" class="btn primary" (click)="showOnRide()">Zur Trainingsseite</button>
+        <button type="button" class="btn primary" (click)="showOnRide()" i18n>
+          Zur Trainingsseite
+        </button>
         <div class="pair">
-          <button type="button" class="btn" (click)="player.skip()">Schritt überspringen</button>
-          <button type="button" class="btn" (click)="player.stop()">Training beenden</button>
+          <button type="button" class="btn" (click)="player.skip()" i18n>
+            Schritt überspringen
+          </button>
+          <button type="button" class="btn" (click)="player.stop()" i18n>Training beenden</button>
         </div>
       } @else {
         <rc-workout-start (started)="showOnRide()" />
@@ -38,26 +44,32 @@
           </li>
         }
       </ol>
-      <button type="button" class="btn" (click)="player.clear()">Training entfernen</button>
+      <button type="button" class="btn" (click)="player.clear()" i18n>Training entfernen</button>
     } @else {
-      <p class="hint">
+      <p class="hint" i18n>
         Lade ein geplantes Training aus enduco: im Kalender beim Workout auf „Start/Export“, dann
         „Weitere Optionen“ und
         <strong>.zwo</strong> wählen. Auch .erg und .mrc funktionieren. Die Datei muss auf diesem
         Gerät liegen, zum Beispiel per AirDrop oder in „Dateien“.
       </p>
-      <p class="hint">Geladen erscheint das Training als eigene Seite in der Fahrt.</p>
+      <p class="hint" i18n>Geladen erscheint das Training als eigene Seite in der Fahrt.</p>
     }
 
     <label class="btn file">
       <input type="file" class="sr-only" (change)="onFile($event)" />
-      {{ workout ? 'Anderes Training laden' : 'Trainingsdatei laden' }}
+      @if (workout) {
+        <ng-container i18n>Anderes Training laden</ng-container>
+      } @else {
+        <ng-container i18n>Trainingsdatei laden</ng-container>
+      }
     </label>
     @if (demo.active) {
-      <button type="button" class="btn" (click)="loadDemo()">Beispieltraining laden (Demo)</button>
+      <button type="button" class="btn" (click)="loadDemo()" i18n>
+        Beispieltraining laden (Demo)
+      </button>
     }
     @if (library.list().length) {
-      <h3 class="section-title">Gespeicherte Trainings</h3>
+      <h3 class="section-title" i18n>Gespeicherte Trainings</h3>
       <ul class="library">
         @for (saved of library.list(); track saved.file_name) {
           <li>
@@ -72,8 +84,10 @@
             <button
               type="button"
               class="forget"
-              [attr.aria-label]="saved.name + ' löschen'"
+              attr.aria-label="{{ saved.name }} löschen"
+              i18n-attr.aria-label
               (click)="forget(saved)"
+              i18n
             >
               Löschen
             </button>
@@ -81,8 +95,8 @@
         }
       </ul>
     }
-    <a class="btn" [routerLink]="rc.trainer">Rollentrainer verbinden</a>
-    <p class="hint">
+    <a class="btn" [routerLink]="rc.trainer" i18n>Rollentrainer verbinden</a>
+    <p class="hint" i18n>
       Prozentwerte aus der Datei werden mit deiner FTP ({{ settings.ftp() }} W) in Watt umgerechnet.
       <a [routerLink]="rc.settings">FTP ändern</a>
     </p>

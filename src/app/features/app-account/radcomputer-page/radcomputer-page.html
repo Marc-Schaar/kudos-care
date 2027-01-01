@@ -1,14 +1,14 @@
 @let s = store.value();
 
 <div class="g-page account">
-  <h1 class="g-title">Radcomputer</h1>
+  <h1 class="g-title" i18n>Radcomputer</h1>
 
   <section class="g-section">
-    <h2 class="group">Klingel</h2>
+    <h2 class="group" i18n>Klingel</h2>
     <div class="g-card g-rows">
       <div class="g-row bell">
         <label class="g-row-main" for="bell-sound">
-          <span class="g-row-title">Klang</span>
+          <span class="g-row-title" i18n>Klang</span>
           <span class="g-row-sub">{{ bellHint() }}</span>
         </label>
         <select
@@ -27,13 +27,15 @@
             </optgroup>
           }
         </select>
-        <button type="button" class="g-btn" (click)="ring()">Klingeln</button>
+        <button type="button" class="g-btn" (click)="ring()" i18n>Klingeln</button>
       </div>
       <app-setting-switch
         label="In der Bedienleiste zeigen"
+        i18n-label
         [on]="s.bellButton"
         [disabled]="!store.ready()"
         (toggled)="store.patch({ bellButton: !s.bellButton })"
+        i18n
       >
         Auf der Karte und als Datenfeld gibt es sie auch. Im Stummmodus des iPhones bleibt sie
         still.
@@ -42,12 +44,12 @@
   </section>
 
   <section class="g-section">
-    <h2 class="group">Auto-Pause</h2>
+    <h2 class="group" i18n>Auto-Pause</h2>
     <div class="g-card g-rows">
       <label class="g-row">
         <span class="g-row-main">
-          <span class="g-row-title">Pausieren unter ({{ 'speed' | unit }})</span>
-          <span class="g-row-sub">
+          <span class="g-row-title" i18n>Pausieren unter ({{ 'speed' | unit }})</span>
+          <span class="g-row-sub" i18n>
             Weiter geht es, sobald du etwas schneller bist. Ein- und ausschalten kannst du sie am
             Lenker.
           </span>
@@ -66,9 +68,11 @@
       </label>
       <app-setting-switch
         label="Auch im Training"
+        i18n-label
         [on]="s.autoPauseInWorkout"
         [disabled]="!store.ready()"
         (toggled)="store.patch({ autoPauseInWorkout: !s.autoPauseInWorkout })"
+        i18n
       >
         Sonst läuft das Intervall an der Ampel weiter.
       </app-setting-switch>
@@ -76,16 +80,16 @@
   </section>
 
   <section class="g-section">
-    <h2 class="group">Routen</h2>
+    <h2 class="group" i18n>Routen</h2>
     <div class="g-card g-rows">
       <div class="g-row">
         <label class="g-row-main" for="routing">
-          <span class="g-row-title">Routendienst</span>
+          <span class="g-row-title" i18n>Routendienst</span>
           <span class="g-row-sub">
             @if (s.routingProvider === 'brouter') {
-              Plant über Radwege und ruhige Straßen.
+              <ng-container i18n>Plant über Radwege und ruhige Straßen.</ng-container>
             } @else {
-              Sagt beim Abbiegen die Straßennamen an.
+              <ng-container i18n>Sagt beim Abbiegen die Straßennamen an.</ng-container>
             }
           </span>
         </label>
@@ -95,20 +99,20 @@
           [disabled]="!store.ready()"
           (change)="pickProvider($event)"
         >
-          <option value="brouter" [selected]="s.routingProvider === 'brouter'">BRouter</option>
-          <option value="osrm" [selected]="s.routingProvider === 'osrm'">OSRM</option>
+          <option value="brouter" [selected]="s.routingProvider === 'brouter'" i18n>BRouter</option>
+          <option value="osrm" [selected]="s.routingProvider === 'osrm'" i18n>OSRM</option>
         </select>
       </div>
     </div>
   </section>
 
   <section class="g-section">
-    <h2 class="group">Am Lenker</h2>
+    <h2 class="group" i18n>Am Lenker</h2>
     <div class="g-card g-rows">
       <a class="g-row link-row" [routerLink]="rc.settings">
         <div class="g-row-main">
-          <span class="g-row-title">Einstellungen im Radcomputer</span>
-          <span class="g-row-sub">Farben, Datenseiten, Ton, Karte, Training.</span>
+          <span class="g-row-title" i18n>Einstellungen im Radcomputer</span>
+          <span class="g-row-sub" i18n>Farben, Datenseiten, Ton, Karte, Training.</span>
         </div>
         <app-icon name="chevron-right" [size]="18" />
       </a>

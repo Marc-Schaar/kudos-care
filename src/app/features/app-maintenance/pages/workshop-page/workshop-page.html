@@ -38,7 +38,7 @@
       <!-- Die Orte am Rad -->
       <section class="g-section">
         <div class="g-section-head">
-          <h2 class="g-section-title">Am Rad</h2>
+          <h2 class="g-section-title" i18n>Am Rad</h2>
         </div>
         <div class="tiles">
           @for (tile of tiles(); track tile.id) {
@@ -62,7 +62,7 @@
           @if (g.canAddAssembly()) {
             <button type="button" class="add" (click)="g.addingAssembly.set(true)">
               <app-icon name="plus" [size]="22" />
-              Baugruppe hinzufügen
+              <ng-container i18n>Baugruppe hinzufügen</ng-container>
             </button>
           }
         </div>
@@ -72,7 +72,7 @@
       @if (g.ungrouped().length > 0) {
         <section class="g-section">
           <div class="g-section-head">
-            <h2 class="g-section-title">Ohne Baugruppe</h2>
+            <h2 class="g-section-title" i18n>Ohne Baugruppe</h2>
           </div>
           <div class="g-card g-rows">
             @for (slot of g.ungrouped(); track slot.id) {
@@ -95,18 +95,18 @@
 
       <section class="g-section">
         <div class="g-section-head">
-          <h2 class="g-section-title">Nicht am Rad</h2>
+          <h2 class="g-section-title" i18n>Nicht am Rad</h2>
         </div>
         <div class="tiles">
           <a class="g-tile g-dark g-photo wide" [routerLink]="nav.to.cellar(g.bikeId())">
             <span class="g-tile-photo"><app-spare-wheels /></span>
-            <span class="g-tile-title">Keller</span>
+            <span class="g-tile-title" i18n>Keller</span>
             <span class="g-sub">{{ cellarSummary() }}</span>
           </a>
           <a class="g-tile g-dark g-photo wide" [routerLink]="nav.to.history(g.bikeId())">
             <span class="g-tile-photo room tools"></span>
-            <span class="g-tile-title">Verlauf</span>
-            <span class="g-sub">Getauscht, geprüft, gepflegt</span>
+            <span class="g-tile-title" i18n>Verlauf</span>
+            <span class="g-sub" i18n>Getauscht, geprüft, gepflegt</span>
           </a>
         </div>
       </section>

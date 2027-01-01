@@ -97,54 +97,54 @@ export function windVerdict(segments: ProfileSegment[]): WindVerdict | null {
 
 export function verdictSentence(verdict: WindVerdict): string {
   const headwind = Math.round(verdict.headwindKm);
-  if (headwind === 0) return 'Kein Kilometer gegen den Wind.';
-  return `${figure(headwind, 'distance')} von ${measure(verdict.totalKm, 'distance')} gegen den Wind.`;
+  if (headwind === 0) return $localize`Kein Kilometer gegen den Wind.`;
+  return $localize`${figure(headwind, 'distance')}:headwind: von ${measure(verdict.totalKm, 'distance')}:totalKm: gegen den Wind.`;
 }
 
 /** Eine Stelle auf der Strecke, auf eine Nachkommastelle. */
 const mark = (km: number): string => figure(km, 'distance', 1);
 
 function kmRange(segment: ProfileSegment): string {
-  return `${unitOf('distance')} ${mark(segment.startKm)} bis ${mark(segment.endKm)}`;
+  return $localize`${unitOf('distance')}:unitOf: ${mark(segment.startKm)}:startKm: bis ${mark(segment.endKm)}:endKm:`;
 }
 
 /** Der Satz zu einem Abschnitt, den man im Profil oder auf der Karte angetippt hat. */
 export function segmentSentence(segment: ProfileSegment, mode: ProfileMode): string {
   const p = segment.props;
   if (mode === 'rain') {
-    if (p.precipitation == null) return `${kmRange(segment)}: keine Regendaten.`;
-    if (p.precipitation <= 0) return `${kmRange(segment)}: trocken.`;
-    return `${kmRange(segment)}: ${measureRain(p.precipitation, true)} Regen.`;
+    if (p.precipitation == null) return $localize`${kmRange(segment)}:kmRange:: keine Regendaten.`;
+    if (p.precipitation <= 0) return $localize`${kmRange(segment)}:kmRange:: trocken.`;
+    return $localize`${kmRange(segment)}:kmRange:: ${measureRain(p.precipitation, true)}:precipitation: Regen.`;
   }
 
-  if (p.headwind == null) return `${kmRange(segment)}: keine Winddaten.`;
+  if (p.headwind == null) return $localize`${kmRange(segment)}:kmRange:: keine Winddaten.`;
   const direction =
     p.wind_direction != null && p.bearing != null
-      ? ` Wind aus ${compassPoint(p.wind_direction)}, du fuhrst nach ${compassPoint(p.bearing)}.`
+      ? $localize` Wind aus ${compassPoint(p.wind_direction)}:compassPoint:, du fuhrst nach ${compassPoint(p.bearing)}:compassPoint2:.`
       : '';
   if (Math.abs(p.headwind) < CROSSWIND_KMH) {
     const speed = p.wind_speed != null ? `, ${measure(p.wind_speed, 'speed')}` : '';
-    return `${kmRange(segment)}: Wind von der Seite${speed}.${direction}`;
+    return $localize`${kmRange(segment)}:kmRange:: Wind von der Seite${speed}:speed:.${direction}:direction:`;
   }
   const speed = measure(Math.abs(p.headwind), 'speed', 1);
   return p.headwind > 0
-    ? `${kmRange(segment)}: ${speed} Gegenwind.${direction}`
-    : `${kmRange(segment)}: ${speed} Rückenwind.${direction}`;
+    ? $localize`${kmRange(segment)}:kmRange:: ${speed}:speed: Gegenwind.${direction}:direction:`
+    : $localize`${kmRange(segment)}:kmRange:: ${speed}:speed: Rückenwind.${direction}:direction:`;
 }
 
 /** Was das Profil sagt, solange nichts angetippt ist: die Stelle, auf die es ankommt. */
 export function idleSentence(segments: ProfileSegment[], mode: ProfileMode): string {
   const peak = peakSegment(segments, mode);
   if (mode === 'rain') {
-    if (!peak) return 'Auf der ganzen Strecke trocken.';
+    if (!peak) return $localize`Auf der ganzen Strecke trocken.`;
     const rain = measureRain(peak.props.precipitation ?? 0, true);
-    return `Am meisten Regen ab ${unitOf('distance')} ${mark(peak.startKm)}: ${rain}.`;
+    return $localize`Am meisten Regen ab ${unitOf('distance')}:unitOf: ${mark(peak.startKm)}:startKm:: ${rain}:rain:.`;
   }
   if (!peak || (peak.props.headwind ?? 0) < CROSSWIND_KMH) {
-    return 'Nirgends nennenswerter Gegenwind.';
+    return $localize`Nirgends nennenswerter Gegenwind.`;
   }
   const speed = measure(peak.props.headwind ?? 0, 'speed', 1);
-  return `Am stärksten gegen dich ab ${unitOf('distance')} ${mark(peak.startKm)}: ${speed}.`;
+  return $localize`Am stärksten gegen dich ab ${unitOf('distance')}:unitOf: ${mark(peak.startKm)}:startKm:: ${speed}:speed:.`;
 }
 
 export interface RulerTick {

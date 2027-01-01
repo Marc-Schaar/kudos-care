@@ -5,14 +5,14 @@
        Vollausschlag: so weit reicht der stärkste Wert dieser Fahrt. -->
   <div class="axis" aria-hidden="true">
     @if (mode() === 'wind') {
-      <span class="side top"
+      <span class="side top" i18n
         >Gegenwind<b class="g-num">{{ scaleMax() | measure: 'speed' : 1 }}</b></span
       >
-      <span class="side bottom"
+      <span class="side bottom" i18n
         >Rückenwind<b class="g-num">{{ scaleMax() | measure: 'speed' : 1 }}</b></span
       >
     } @else {
-      <span class="side top"
+      <span class="side top" i18n
         >Regen<b class="g-num">{{ measureRain(scaleMax(), true) }}</b></span
       >
     }
@@ -24,7 +24,7 @@
     [class.scrubbing]="active() !== null"
     tabindex="0"
     role="slider"
-    [attr.aria-label]="mode() === 'rain' ? 'Regenprofil der Fahrt' : 'Windprofil der Fahrt'"
+    [attr.aria-label]="labels[mode()]"
     aria-valuemin="0"
     [attr.aria-valuemax]="rows().length - 1"
     [attr.aria-valuenow]="active() ?? 0"

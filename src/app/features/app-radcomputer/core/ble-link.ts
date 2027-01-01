@@ -46,7 +46,7 @@ export function isCancelled(err: unknown): boolean {
 async function pickWeb(pick: BlePick): Promise<BleDeviceRef> {
   if (!navigator.bluetooth) {
     throw new Error(
-      'Dieser Browser kann kein Web Bluetooth. Auf dem iPhone die Seite in Bluefy öffnen.',
+      $localize`Dieser Browser kann kein Web Bluetooth. Auf dem iPhone die Seite in Bluefy öffnen.`,
     );
   }
   const device = await navigator.bluetooth.requestDevice({
@@ -84,7 +84,7 @@ async function openWeb(
   device.addEventListener('gattserverdisconnected', lost, { once: true });
   const get = (s: string, c: string): BluetoothRemoteGATTCharacteristic => {
     const characteristic = found.get(key(s, c));
-    if (!characteristic) throw new Error('Das Gerät hat diese Funktion nicht.');
+    if (!characteristic) throw new Error($localize`Das Gerät hat diese Funktion nicht.`);
     return characteristic;
   };
   return {

@@ -20,9 +20,9 @@ type Rgb = readonly [number, number, number];
       [attr.aria-label]="label()"
     ></canvas>
     <p class="legend">
-      <span><i class="gone"></i>fällt weg</span>
-      <span><i class="added"></i>kommt dazu</span>
-      <span><i class="same"></i>bleibt</span>
+      <span i18n><i class="gone"></i>fällt weg</span>
+      <span i18n><i class="added"></i>kommt dazu</span>
+      <span i18n><i class="same"></i>bleibt</span>
     </p>
   `,
   styles: `

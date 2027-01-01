@@ -1,5 +1,5 @@
+import { DayPipe } from '../../../../core/i18n/day-pipe';
 import { MeasurePipe } from '../../../../shared/units/measure-pipe';
-import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -52,12 +52,12 @@ import { intervalRemaining, kmOf, partDetail, partRemaining } from '../../shared
 @Component({
   selector: 'app-assembly-page',
   imports: [
+    DayPipe,
     AddItemSheet,
     AssemblySettingsSheet,
     BikeCloseup,
     BottomSheet,
     BrakeRow,
-    DatePipe,
     Icon,
     IntervalSheet,
     LinksSheet,
@@ -79,6 +79,11 @@ import { intervalRemaining, kmOf, partDetail, partRemaining } from '../../shared
   styleUrl: './assembly-page.css',
 })
 export class AssemblyPage {
+  protected readonly failureTitle = {
+    missing: $localize`Dieses Rad gibt es nicht.`,
+    error: $localize`Die Baugruppe ließ sich nicht laden.`,
+  };
+
   readonly nav = inject(NavigationService);
   private readonly route = inject(ActivatedRoute);
   private readonly bikeService = inject(BikeService);
@@ -235,7 +240,7 @@ export class AssemblyPage {
       error: (err) => {
         this.loading.set(false);
         if (this.garage()) {
-          this.notifications.show('Der neue Stand ließ sich nicht laden.', 'error');
+          this.notifications.show($localize`Der neue Stand ließ sich nicht laden.`, 'error');
         } else {
           this.failed.set(loadFailure(err));
         }
@@ -278,7 +283,7 @@ export class AssemblyPage {
       next: () => {
         this.busy.set(false);
         this.notifications.show(
-          `${part.label} ist drauf. Ab jetzt zählen die Fahrten hierfür.`,
+          $localize`${part.label}:label: ist drauf. Ab jetzt zählen die Fahrten hierfür.`,
           'success',
         );
         this.reload();
@@ -289,7 +294,7 @@ export class AssemblyPage {
 
   markDone(interval: MaintenanceInterval) {
     this.bikeService.logInterval(interval.id).subscribe(() => {
-      this.notifications.show(`${interval.label}: erledigt.`, 'success');
+      this.notifications.show($localize`${interval.label}:label:: erledigt.`, 'success');
       this.justDone.set(interval.id);
       this.reload();
     });
@@ -297,7 +302,7 @@ export class AssemblyPage {
 
   undoDone(interval: MaintenanceInterval) {
     this.bikeService.undoIntervalLog(interval.id).subscribe(() => {
-      this.notifications.show('Zurückgenommen.', 'success');
+      this.notifications.show($localize`Zurückgenommen.`, 'success');
       this.justDone.set(null);
       this.reload();
     });
@@ -307,7 +312,10 @@ export class AssemblyPage {
     const assembly = this.assembly();
     if (!assembly) return;
     this.bikeService.restoreAssembly(assembly.id).subscribe(() => {
-      this.notifications.show(`${assembly.display_name} ist zurück.`, 'success');
+      this.notifications.show(
+        $localize`${assembly.display_name}:display_name: ist zurück.`,
+        'success',
+      );
       this.reload();
     });
   }
@@ -318,12 +326,14 @@ export class AssemblyPage {
       parts.push(kmOf(interval.km_since, interval.interval_km));
     }
     if (interval.interval_days && interval.days_since != null) {
-      parts.push(`${interval.days_since} von ${interval.interval_days} Tagen`);
+      parts.push(
+        $localize`${interval.days_since}:days_since: von ${interval.interval_days}:interval_days: Tagen`,
+      );
     }
-    return parts.join(' · ') || 'Ohne Grenze';
+    return parts.join(' · ') || $localize`Ohne Grenze`;
   }
 
   addPartTitle(slot: ComponentSlot): string {
-    return `Neu: ${slot.display_name}`;
+    return $localize`Neu: ${slot.display_name}:display_name:`;
   }
 }

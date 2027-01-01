@@ -64,7 +64,9 @@ export class BikeGarage {
   /** Warum das Rad fehlt. Ein leeres Rad ist etwas anderes als eins, das nicht lädt. */
   failed = signal<LoadFailure | null>(null);
   failedTitle = computed(() =>
-    this.failed() === 'missing' ? 'Dieses Rad gibt es nicht.' : 'Das Rad ließ sich nicht laden.',
+    this.failed() === 'missing'
+      ? $localize`Dieses Rad gibt es nicht.`
+      : $localize`Das Rad ließ sich nicht laden.`,
   );
   setupDismissed = signal(false);
 
@@ -216,7 +218,7 @@ export class BikeGarage {
         const reason = loadFailure(err);
         // Steht ein alter Stand noch da, nur sagen, dass er alt ist. Ein gelöschtes Rad geht ganz.
         if (this.garage() && reason !== 'missing') {
-          this.notifications.show('Der neue Stand ließ sich nicht laden.', 'error');
+          this.notifications.show($localize`Der neue Stand ließ sich nicht laden.`, 'error');
         } else {
           this.garage.set(null);
           this.failed.set(reason);
@@ -265,8 +267,8 @@ export class BikeGarage {
       const old = before && before.label !== part.slot.display_name ? before.label : null;
       this.notifications.show(
         before
-          ? `${part.name} getauscht. ${old ?? 'Das bisherige Teil'} liegt jetzt im Keller.`
-          : `${part.name} aufgezogen.`,
+          ? $localize`${part.name}:name: getauscht. ${old ?? $localize`Das bisherige Teil`}:old: liegt jetzt im Keller.`
+          : $localize`${part.name}:name: aufgezogen.`,
         'success',
       );
       this.reload();
@@ -275,7 +277,10 @@ export class BikeGarage {
 
   restorePart(part: CellarPart) {
     this.bikeService.restoreComponent(part.component.id).subscribe(() => {
-      this.notifications.show(`${part.name} liegt wieder bei den Teilen im Keller.`, 'success');
+      this.notifications.show(
+        $localize`${part.name}:name: liegt wieder bei den Teilen im Keller.`,
+        'success',
+      );
       this.reload();
     });
   }
@@ -288,7 +293,10 @@ export class BikeGarage {
 
   restore(assembly: BikeAssembly) {
     this.bikeService.restoreAssembly(assembly.id).subscribe(() => {
-      this.notifications.show(`${assembly.display_name} ist zurück.`, 'success');
+      this.notifications.show(
+        $localize`${assembly.display_name}:display_name: ist zurück.`,
+        'success',
+      );
       this.reload();
     });
   }
@@ -308,7 +316,8 @@ export class BikeGarage {
         );
         if (hasPads && fresh.length > 0) this.linkingWheels.set(fresh);
       },
-      error: () => this.notifications.show('Der neue Stand ließ sich nicht laden.', 'error'),
+      error: () =>
+        this.notifications.show($localize`Der neue Stand ließ sich nicht laden.`, 'error'),
     });
   }
 

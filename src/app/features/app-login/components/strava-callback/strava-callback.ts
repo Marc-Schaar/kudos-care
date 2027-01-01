@@ -44,15 +44,13 @@ export class StravaCallback {
 
       if (error) {
         this.status.set('error');
-        this.errorMessage =
-          'Du hast den Zugriff auf Strava abgelehnt. Du kannst es jederzeit noch einmal versuchen.';
+        this.errorMessage = $localize`Du hast den Zugriff auf Strava abgelehnt. Du kannst es jederzeit noch einmal versuchen.`;
         return;
       }
 
       if (!code) {
         this.status.set('error');
-        this.errorMessage =
-          'Strava hat uns keine Bestätigung geschickt. Bitte versuch es noch einmal.';
+        this.errorMessage = $localize`Strava hat uns keine Bestätigung geschickt. Bitte versuch es noch einmal.`;
         return;
       }
 
@@ -117,17 +115,13 @@ export class StravaCallback {
     this.status.set('error');
     const code = err?.error?.code ?? err?.error?.error;
     if (code === 'scope_insufficient') {
-      this.errorMessage =
-        'Bitte erlaube beim Verbinden mit Strava auch den Zugriff auf private Aktivitäten.';
+      this.errorMessage = $localize`Bitte erlaube beim Verbinden mit Strava auch den Zugriff auf private Aktivitäten.`;
     } else if (code === 'strava_account_in_use') {
-      this.errorMessage =
-        'Dieses Strava-Konto gehört schon zu einem anderen Kudos-Care-Konto. Melde dich dort an, oder melde dich bei Strava ab und verbinde ein anderes.';
+      this.errorMessage = $localize`Dieses Strava-Konto gehört schon zu einem anderen Kudos-Care-Konto. Melde dich dort an, oder melde dich bei Strava ab und verbinde ein anderes.`;
     } else if (code === 'strava_already_connected') {
-      this.errorMessage =
-        'Du bist schon mit einem anderen Strava-Konto verbunden. Trenne es zuerst unter Konto → Strava.';
+      this.errorMessage = $localize`Du bist schon mit einem anderen Strava-Konto verbunden. Trenne es zuerst unter Konto → Strava.`;
     } else {
-      this.errorMessage =
-        'Die Verbindung mit Strava hat nicht geklappt. Bitte versuch es noch einmal.';
+      this.errorMessage = $localize`Die Verbindung mit Strava hat nicht geklappt. Bitte versuch es noch einmal.`;
     }
     console.error(err);
   }

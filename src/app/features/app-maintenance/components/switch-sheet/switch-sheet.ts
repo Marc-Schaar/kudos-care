@@ -114,7 +114,7 @@ export class SwitchSheet implements OnInit {
   private finish() {
     if (this.holdTimer) clearTimeout(this.holdTimer);
     this.holdTimer = null;
-    this.notifications.show('Gewechselt. Ab jetzt zählen die km dort.', 'success');
+    this.notifications.show($localize`Gewechselt. Ab jetzt zählen die km dort.`, 'success');
     this.switched.emit();
   }
 

@@ -6,27 +6,31 @@
     [appSmoothHeight]="registering ? 1 : 0"
     [class.is-arriving]="arriving"
   >
-    <div class="header-eyebrow">Kudos Care</div>
+    <div class="header-eyebrow" i18n>Kudos Care</div>
 
     @if (checking()) {
       <div class="loading-bar"></div>
-      <h1 class="auth-title">Einen Moment</h1>
-      <p class="auth-sub">Wir schauen, ob du schon angemeldet bist …</p>
+      <h1 class="auth-title" i18n>Einen Moment</h1>
+      <p class="auth-sub" i18n>Wir schauen, ob du schon angemeldet bist …</p>
     } @else if (mode() === 'sent') {
-      <h1 class="auth-title">Schau ins Postfach</h1>
+      <h1 class="auth-title" i18n>Schau ins Postfach</h1>
       <p class="lead">
-        Wir haben einen Link an <strong>{{ email.trim() }}</strong> geschickt.
+        <ng-container i18n
+          >Wir haben einen Link an <strong>{{ email.trim() }}</strong> geschickt.</ng-container
+        >
         @if (sentForReset()) {
-          Damit meldest du dich an und legst gleich danach ein neues Passwort fest.
+          <ng-container i18n
+            >Damit meldest du dich an und legst gleich danach ein neues Passwort fest.</ng-container
+          >
         } @else {
-          Ein Klick darauf, und du bist drin.
+          <ng-container i18n>Ein Klick darauf, und du bist drin.</ng-container>
         }
       </p>
       @if (request() && !sentForReset()) {
         <!-- Die Mail ist oft auf einem anderen Gerät, oder der Link öffnet den falschen Browser. -->
         <form class="stack code-form" (ngSubmit)="confirmCode()">
           <div class="field">
-            <label class="field-label" for="login-code">Oder den Code aus der Mail</label>
+            <label class="field-label" for="login-code" i18n>Oder den Code aus der Mail</label>
             <input
               id="login-code"
               class="field-input code-input g-num"
@@ -43,42 +47,52 @@
       }
       <dl class="validity">
         <div>
-          <dt class="g-num">15 min</dt>
-          <dd>gilt ein Anmeldelink, und nur einmal.</dd>
+          <dt class="g-num" i18n>15 min</dt>
+          <dd i18n>gilt ein Anmeldelink, und nur einmal.</dd>
         </div>
         <div>
-          <dt class="g-num">3 Tage</dt>
-          <dd>gilt der Link, wenn er ein neues Konto anlegt.</dd>
+          <dt class="g-num" i18n>3 Tage</dt>
+          <dd i18n>gilt der Link, wenn er ein neues Konto anlegt.</dd>
         </div>
       </dl>
-      <p class="fine">Nichts angekommen? Schau im Spam-Ordner nach.</p>
+      <p class="fine" i18n>Nichts angekommen? Schau im Spam-Ordner nach.</p>
       @if (error(); as message) {
         <p class="form-error" role="alert">{{ message }}</p>
       }
       <div class="stack">
         <button type="button" class="btn" (click)="resend()" [disabled]="busy() || cooldown() > 0">
-          {{ cooldown() > 0 ? 'Erneut schicken (' + cooldown() + ' s)' : 'Erneut schicken' }}
+          @if (cooldown() > 0) {
+            <ng-container i18n>Erneut schicken ({{ cooldown() }} s)</ng-container>
+          } @else {
+            <ng-container i18n>Erneut schicken</ng-container>
+          }
         </button>
-        <button type="button" class="link-btn" (click)="setMode('link')">
+        <button type="button" class="link-btn" (click)="setMode('link')" i18n>
           Andere Adresse eingeben
         </button>
         @if (registering) {
-          <button type="button" class="link-btn" (click)="nav.goTo(nav.to.login())">
+          <button type="button" class="link-btn" (click)="nav.goTo(nav.to.login())" i18n>
             Zurück zur Anmeldung
           </button>
         } @else {
-          <button type="button" class="link-btn" (click)="setMode('password')">
+          <button type="button" class="link-btn" (click)="setMode('password')" i18n>
             Zurück zur Anmeldung
           </button>
         }
       </div>
     } @else {
-      <h1 class="auth-title">{{ registering ? 'Konto anlegen' : 'Anmelden' }}</h1>
+      <h1 class="auth-title">
+        @if (registering) {
+          <ng-container i18n>Konto anlegen</ng-container>
+        } @else {
+          <ng-container i18n>Anmelden</ng-container>
+        }
+      </h1>
 
       @if (mode() === 'password') {
         <form class="stack" (ngSubmit)="loginWithPassword()">
           <div class="field">
-            <label class="field-label" for="login-email-pw">E-Mail</label>
+            <label class="field-label" for="login-email-pw" i18n>E-Mail</label>
             <input
               id="login-email-pw"
               class="field-input"
@@ -91,8 +105,8 @@
           </div>
           <div class="field">
             <div class="label-row">
-              <label class="field-label" for="login-password">Passwort</label>
-              <button type="button" class="inline-link" (click)="forgotPassword()">
+              <label class="field-label" for="login-password" i18n>Passwort</label>
+              <button type="button" class="inline-link" (click)="forgotPassword()" i18n>
                 Vergessen?
               </button>
             </div>
@@ -111,20 +125,30 @@
             <p class="form-error" role="alert">{{ message }}</p>
           }
           <button type="submit" class="btn primary" [disabled]="busy()">
-            {{ busy() ? 'Meldet an …' : 'Anmelden' }}
+            @if (busy()) {
+              <ng-container i18n>Meldet an …</ng-container>
+            } @else {
+              <ng-container i18n>Anmelden</ng-container>
+            }
           </button>
         </form>
       } @else {
         <p class="lead">
-          {{
-            registering
-              ? 'Wir schicken dir einen Link. Ein Klick darauf legt dein Konto an, ein Passwort brauchst du nicht.'
-              : 'Ohne Passwort: Wir schicken dir einen Link, ein Klick darauf meldet dich an.'
-          }}
+          @if (registering) {
+            <ng-container i18n
+              >Wir schicken dir einen Link. Ein Klick darauf legt dein Konto an, ein Passwort
+              brauchst du nicht.</ng-container
+            >
+          } @else {
+            <ng-container i18n
+              >Ohne Passwort: Wir schicken dir einen Link, ein Klick darauf meldet dich
+              an.</ng-container
+            >
+          }
         </p>
         <form class="stack" (ngSubmit)="sendLink()">
           <div class="field">
-            <label class="field-label" for="login-email">E-Mail</label>
+            <label class="field-label" for="login-email" i18n>E-Mail</label>
             <input
               id="login-email"
               class="field-input"
@@ -139,12 +163,16 @@
             <p class="form-error" role="alert">{{ message }}</p>
           }
           <button type="submit" class="btn primary" [disabled]="busy()">
-            {{ busy() ? 'Wird verschickt …' : 'Link schicken' }}
+            @if (busy()) {
+              <ng-container i18n>Wird verschickt …</ng-container>
+            } @else {
+              <ng-container i18n>Link schicken</ng-container>
+            }
           </button>
         </form>
       }
 
-      <div class="divider" aria-hidden="true"><span>oder</span></div>
+      <div class="divider" aria-hidden="true"><span i18n>oder</span></div>
 
       <div class="alt-logins">
         @if (registering) {
@@ -152,18 +180,19 @@
         } @else if (mode() === 'password') {
           <button type="button" class="alt-btn" (click)="setMode('link')">
             <app-icon name="mail" [size]="20" />
-            Mit E-Mail-Link anmelden
+            <ng-container i18n>Mit E-Mail-Link anmelden</ng-container>
           </button>
         } @else {
           <button type="button" class="alt-btn" (click)="setMode('password')">
             <app-icon name="user" [size]="20" />
-            Mit Passwort anmelden
+            <ng-container i18n>Mit Passwort anmelden</ng-container>
           </button>
         }
         <button (click)="connectWithStrava()" class="strava-btn" type="button">
           <img
             src="strava/btn_strava_connect_with_orange.svg"
             alt="Connect with Strava"
+            i18n-alt
             width="237"
             height="48"
           />
@@ -171,22 +200,25 @@
       </div>
 
       @if (devLoginEnabled) {
-        <button (click)="devLogin()" class="dev-login-btn" type="button">Dev-Login (Mock)</button>
+        <button (click)="devLogin()" class="dev-login-btn" type="button" i18n>
+          Dev-Login (Mock)
+        </button>
       }
     }
 
     <p class="landing-hint">
-      <a [routerLink]="nav.to.radcomputer()">Ohne Konto losfahren</a>
+      <a [routerLink]="nav.to.radcomputer()" i18n>Ohne Konto losfahren</a>
       @if (registering) {
-        <a [routerLink]="nav.to.login()">Ich habe schon ein Konto</a>
+        <a [routerLink]="nav.to.login()" i18n>Ich habe schon ein Konto</a>
       } @else {
-        <span>Neu hier? <a [routerLink]="nav.to.register()">Konto anlegen</a></span>
+        <span i18n>Neu hier? <a [routerLink]="nav.to.register()">Konto anlegen</a></span>
       }
       <a
         [href]="landingUrl"
         (pointerenter)="preloadLanding()"
         (focus)="preloadLanding()"
         (click)="openLanding($event, card)"
+        i18n
         >Was ist Kudos Care?</a
       >
     </p>

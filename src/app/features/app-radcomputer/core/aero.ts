@@ -455,8 +455,13 @@ export class AeroLive {
     if (!this.announced && this.calmTicks >= 15) {
       this.announced = true;
       const value = Math.round(this.pct()!);
-      const word = value <= 0 ? 'minus' : 'plus';
-      this.audio.say(`${this.current().name} ${word} ${Math.abs(value)} Prozent`);
+      const name = this.current().name;
+      const percent = Math.abs(value);
+      this.audio.say(
+        value <= 0
+          ? $localize`${name}:position: minus ${percent}:percent: Prozent`
+          : $localize`${name}:position: plus ${percent}:percent: Prozent`,
+      );
     }
   }
 }

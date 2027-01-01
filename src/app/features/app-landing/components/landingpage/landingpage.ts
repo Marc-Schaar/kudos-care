@@ -101,25 +101,29 @@ const METERS_ON = 6.25;
 const CONTROL_WEATHER_FROM = 5.9;
 
 const CATEGORY_LABELS: readonly { label: string; category: WearCategory }[] = [
-  { label: 'Kette', category: 'drivetrain' },
-  { label: 'Federung', category: 'suspension' },
-  { label: 'Bremsen', category: 'brakes' },
-  { label: 'Reifen', category: 'wheels' },
-  { label: 'Griffe', category: 'cockpit' },
+  { label: $localize`Kette`, category: 'drivetrain' },
+  { label: $localize`Federung`, category: 'suspension' },
+  { label: $localize`Bremsen`, category: 'brakes' },
+  { label: $localize`Reifen`, category: 'wheels' },
+  { label: $localize`Griffe`, category: 'cockpit' },
 ];
 
 const DRIVER_LABELS: Record<WeatherDriver, string> = {
-  rain: 'Regen',
-  heat: 'Hitze',
-  cold: 'Kälte',
-  wind: 'Wind',
+  rain: $localize`Regen`,
+  heat: $localize`Hitze`,
+  cold: $localize`Kälte`,
+  wind: $localize`Wind`,
 };
 
 /** Die Regenstufen der Formel in Worten: mm/h sagt kaum jemandem etwas. */
 const RAIN_WORDS = {
-  1: { bare: 'leicht', ride: 'leichter Regen', at: 'Bei leichtem Regen' },
-  1.5: { bare: 'mäßig', ride: 'mäßiger Regen', at: 'Bei mäßigem Regen' },
-  2: { bare: 'stark', ride: 'starker Regen', at: 'Bei starkem Regen' },
+  1: {
+    bare: $localize`leicht`,
+    ride: $localize`leichter Regen`,
+    at: $localize`Bei leichtem Regen`,
+  },
+  1.5: { bare: $localize`mäßig`, ride: $localize`mäßiger Regen`, at: $localize`Bei mäßigem Regen` },
+  2: { bare: $localize`stark`, ride: $localize`starker Regen`, at: $localize`Bei starkem Regen` },
 } as const;
 const rainWords = (precipitation: number) => {
   const tier = rainTier(precipitation);
@@ -133,7 +137,11 @@ const rainWords = (precipitation: number) => {
 };
 
 /** Dieselben Wörter wie `WarnLabelPipe` in der App. */
-const STATUS_LABELS = { ok: 'In Ordnung', warn: 'Bald fällig', critical: 'Überfällig' } as const;
+const STATUS_LABELS = {
+  ok: $localize`In Ordnung`,
+  warn: $localize`Bald fällig`,
+  critical: $localize`Überfällig`,
+} as const;
 const STATUS_COLORS = { ok: '#c8f060', warn: '#f59e0b', critical: '#f43f5e' } as const;
 
 /** Dieselbe Breite wie in `landingpage.responsive.css`: dieselben zwei Spalten, nur schmal. */
@@ -303,7 +311,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   private readonly pan = inject(CameraPan);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  readonly ctaLabel = 'Kostenlos starten';
+  readonly ctaLabel = $localize`Kostenlos starten`;
   readonly registerUrl = this.router.serializeUrl(
     this.router.createUrlTree(this.nav.to.register()),
   );
@@ -326,30 +334,29 @@ export class Landingpage implements AfterViewInit, OnDestroy {
 
   readonly comparisons = [
     {
-      head: 'Kennt jedes Teil einzeln.',
-      detail: 'Jedes zählt ab dem Tag, an dem du es einbaust.',
-      right: 'Eine Zahl fürs ganze Rad.',
+      head: $localize`Kennt jedes Teil einzeln.`,
+      detail: $localize`Jedes zählt ab dem Tag, an dem du es einbaust.`,
+      right: $localize`Eine Zahl fürs ganze Rad.`,
     },
     {
-      head: 'Zählt auch die Zeit.',
-      detail:
-        'Dichtmilch im Reifen trocknet in etwa vier Monaten ein, auch wenn das Rad nur steht.',
-      right: 'Steht das Rad, steht der Tacho.',
+      head: $localize`Zählt auch die Zeit.`,
+      detail: $localize`Dichtmilch im Reifen trocknet in etwa vier Monaten ein, auch wenn das Rad nur steht.`,
+      right: $localize`Steht das Rad, steht der Tacho.`,
     },
     {
-      head: 'Kennt deine Laufräder.',
-      detail: 'Zwei Laufradsätze? Nur der am Rad sammelt Kilometer.',
-      right: 'Weiß nicht, welche dran sind.',
+      head: $localize`Kennt deine Laufräder.`,
+      detail: $localize`Zwei Laufradsätze? Nur der am Rad sammelt Kilometer.`,
+      right: $localize`Weiß nicht, welche dran sind.`,
     },
     {
-      head: 'Schreibt dir rechtzeitig.',
-      detail: 'Per E-Mail, bevor ein Teil fällig wird.',
-      right: 'Schweigt.',
+      head: $localize`Schreibt dir rechtzeitig.`,
+      detail: $localize`Per E-Mail, bevor ein Teil fällig wird.`,
+      right: $localize`Schweigt.`,
     },
     {
-      head: 'Denkt an deine nächste Fahrt.',
-      detail: 'Und sagt dir, was du vorher prüfen solltest.',
-      right: 'Weiß nicht, wann du wieder fährst.',
+      head: $localize`Denkt an deine nächste Fahrt.`,
+      detail: $localize`Und sagt dir, was du vorher prüfen solltest.`,
+      right: $localize`Weiß nicht, wann du wieder fährst.`,
     },
   ].map((row, i, all) => {
     const start = COMPARE_START + 0.08 + (i * (COMPARE_END - COMPARE_START - 0.2)) / all.length;
@@ -371,14 +378,16 @@ export class Landingpage implements AfterViewInit, OnDestroy {
       ratio,
       percent: formatNumber(ratio * 100),
       lamps: Math.min(PART_LAMPS, Math.round(ratio * PART_LAMPS)),
-      left: `noch ${exampleDistance(left)}`,
+      left: $localize`noch ${exampleDistance(left)}:left:`,
     };
   });
 
   readonly weather = signal<Weather>({ precipitation: 4, temperature: 9, windSpeed: 18 });
   private readonly weatherTouched = signal(false);
 
-  readonly rainLabel = computed(() => rainWords(this.weather().precipitation)?.bare ?? 'keiner');
+  readonly rainLabel = computed(
+    () => rainWords(this.weather().precipitation)?.bare ?? $localize`keiner`,
+  );
   readonly tempLabel = computed(() => measure(this.weather().temperature, 'temperature'));
   readonly windLabel = computed(() => measure(this.weather().windSpeed, 'speed'));
 
@@ -399,10 +408,10 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     const weather = this.weather();
     const { multiplier } = rideMultiplier(weather, 'drivetrain');
     const lead = this.weatherTouched()
-      ? 'Bei deinem Wetter'
-      : (rainWords(weather.precipitation)?.at ?? 'Bei Trockenheit');
-    if (multiplier <= 1) return `${lead} zählt jeder Kilometer nur einmal.`;
-    return `${lead} zählen ${exampleDistance(100)} für die Kette wie ${exampleDistance(100 * multiplier)}.`;
+      ? $localize`Bei deinem Wetter`
+      : (rainWords(weather.precipitation)?.at ?? $localize`Bei Trockenheit`);
+    if (multiplier <= 1) return $localize`${lead}:lead: zählt jeder Kilometer nur einmal.`;
+    return $localize`${lead}:lead: zählen ${exampleDistance(100)}:x: für die Kette wie ${exampleDistance(100 * multiplier)}:multiplier:.`;
   });
 
   private stage!: HTMLElement;
@@ -1205,8 +1214,8 @@ export class Landingpage implements AfterViewInit, OnDestroy {
       t < ROLL_START
         ? ''
         : ride.precipitation > 0
-          ? `Fahrt ${point.ride + 1}: ${exampleDistance(ride.km)}, ${rainWords(ride.precipitation)?.ride}`
-          : `Fahrt ${point.ride + 1}: ${exampleDistance(ride.km)}, trocken`;
+          ? $localize`Fahrt ${point.ride + 1}:ride:: ${exampleDistance(ride.km)}:km:, ${rainWords(ride.precipitation)?.ride}:ride2:`
+          : $localize`Fahrt ${point.ride + 1}:ride:: ${exampleDistance(ride.km)}:km:, trocken`;
     this.write('ride', label);
 
     const seen = t < ROLL_START ? -1 : point.ride;
@@ -1343,7 +1352,8 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     const lastRide = SAMPLE_RIDES[SAMPLE_RIDES.length - 1];
     this.out['factor'].textContent =
       `×${formatNumber(rideMultiplier(lastRide, 'drivetrain').multiplier, 1, 1)}`;
-    this.out['ride'].textContent = `${SAMPLE_RIDES.length} Beispielfahrten`;
+    this.out['ride'].textContent =
+      $localize`${SAMPLE_RIDES.length}:SAMPLE_RIDESCount: Beispielfahrten`;
     this.fillBars(this.seasonEnd.wear.drivetrain, SEASON_KM);
     this.phoneNow = this.phoneQuery.matches;
     this.runMeters(Infinity, true);

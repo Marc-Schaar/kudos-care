@@ -1,12 +1,14 @@
 <header>
-  <h1 class="sr-only">Radcomputer</h1>
+  <h1 class="sr-only" i18n>Radcomputer</h1>
   @if (settings.value().showStatusBar) {
     <div class="status">
       @if (ride.indoor()) {
         <a
           class="chip"
           [routerLink]="rc.trainer"
-          [attr.aria-label]="'Rolle ' + trainerText() + ' – Rollentrainer'"
+          attr.aria-label="Rolle {{ trainerText() }} – Rollentrainer"
+          i18n-attr.aria-label
+          i18n
         >
           <span class="sense" [attr.data-state]="trainer.state()"></span>
           Rolle <small>{{ trainerText() }}</small>
@@ -15,8 +17,10 @@
         <button
           type="button"
           class="chip"
-          [attr.aria-label]="'GPS ' + gpsText() + ' – Standort'"
+          attr.aria-label="GPS {{ gpsText() }} – Standort"
+          i18n-attr.aria-label
           (click)="onGps()"
+          i18n
         >
           <span class="sense" [attr.data-state]="gps.state()"></span>
           GPS <small>{{ gpsText() }}</small>
@@ -25,8 +29,10 @@
       <button
         type="button"
         class="chip"
-        [attr.aria-label]="'PWR ' + pwrText() + ' – Powermeter'"
+        attr.aria-label="PWR {{ pwrText() }} – Powermeter"
+        i18n-attr.aria-label
         (click)="sensors.connect('pwr')"
+        i18n
       >
         <span class="sense" [attr.data-state]="pwrState()"></span>
         PWR <small>{{ pwrText() }}</small>
@@ -34,8 +40,10 @@
       <button
         type="button"
         class="chip"
-        [attr.aria-label]="'HF ' + hrText() + ' – Pulsgurt'"
+        attr.aria-label="HF {{ hrText() }} – Pulsgurt"
+        i18n-attr.aria-label
         (click)="sensors.connect('hr')"
+        i18n
       >
         <span class="sense" [attr.data-state]="hrState()"></span>
         HF <small>{{ hrText() }}</small>
@@ -44,6 +52,7 @@
         type="button"
         class="chip lock"
         aria-label="Bildschirm sperren, gegen Regen"
+        i18n-aria-label
         (click)="lock.lock()"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -51,12 +60,12 @@
           <path d="M8 11V8a4 4 0 0 1 8 0v3" />
         </svg>
       </button>
-      <span class="clock digits"><span class="sr-only">Uhrzeit </span>{{ clock() }}</span>
+      <span class="clock digits"><span class="sr-only" i18n>Uhrzeit </span>{{ clock() }}</span>
     </div>
   }
 
   @if (ride.trainerMissing()) {
-    <button type="button" class="btn primary reconnect" (click)="trainer.connect()">
+    <button type="button" class="btn primary reconnect" (click)="trainer.connect()" i18n>
       Rolle verbinden
     </button>
   }
@@ -80,9 +89,10 @@
       class="strip"
       (click)="aeroTest.stop()"
       aria-label="Positionstest beenden"
+      i18n-aria-label
     >
       <span class="wo-remaining digits">{{ at.remaining }}</span>
-      <span class="strip-text">{{ at.text }} · Tippen beendet</span>
+      <span class="strip-text" i18n>{{ at.text }} · Tippen beendet</span>
     </button>
   }
   @if (workoutStrip(); as wo) {
@@ -118,21 +128,21 @@
 >
   <footer class="controls" [class.with-bell]="bellKey()" (click)="onControlsClick()">
     @if (onRide()) {
-      <a class="btn icon" [routerLink]="rc.menu" aria-label="Menü">
+      <a class="btn icon" [routerLink]="rc.menu" aria-label="Menü" i18n-aria-label>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
       </a>
       @if (bellKey()) {
         <rc-bell variant="key" />
       }
     } @else {
-      <a class="btn icon" [routerLink]="rc.ride" aria-label="Zur Fahrt">
+      <a class="btn icon" [routerLink]="rc.ride" aria-label="Zur Fahrt" i18n-aria-label>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
       </a>
     }
     <!-- Pausiert: Runde geht ohnehin nicht, die Taste wird zu „Weiter“, die Hauptaste zu „Stop“,
          auf der Speichern-Seite zu „Speichern“. -->
     @if (ride.status() === 'paused') {
-      <button type="button" class="btn" (click)="onMain()">Weiter</button>
+      <button type="button" class="btn" (click)="onMain()" i18n>Weiter</button>
       @if (onSave()) {
         <!-- Auf der Speichern-Seite wäre „Stop“ ohne Wirkung: die Hauptaste schickt ihr Formular ab. -->
         <button
@@ -141,10 +151,14 @@
           class="btn primary"
           [disabled]="!ride.hasData() || sync.saving()"
         >
-          {{ sync.saving() ? 'Speichert …' : 'Speichern' }}
+          @if (sync.saving()) {
+            <ng-container i18n>Speichert …</ng-container>
+          } @else {
+            <ng-container i18n>Speichern</ng-container>
+          }
         </button>
       } @else {
-        <button type="button" class="btn primary stop" (click)="stop()">Stop</button>
+        <button type="button" class="btn primary stop" (click)="stop()" i18n>Stop</button>
       }
     } @else {
       <button
@@ -152,6 +166,7 @@
         class="btn"
         [disabled]="ride.status() !== 'running'"
         (click)="ride.lap()"
+        i18n
       >
         Runde
       </button>

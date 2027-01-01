@@ -1,28 +1,30 @@
 <div class="auth-page g-dark g-photo">
   <app-workshop class="auth-room" />
   <div class="auth-card">
-    <div class="header-eyebrow">Kudos Care</div>
+    <div class="header-eyebrow" i18n>Kudos Care</div>
 
     @switch (status()) {
       @case ('loading') {
         <app-skeleton variant="bar" />
-        <h1 class="auth-title">Wird verbunden</h1>
-        <p class="auth-sub">Wir verbinden dich mit Strava …</p>
+        <h1 class="auth-title" i18n>Wird verbunden</h1>
+        <p class="auth-sub" i18n>Wir verbinden dich mit Strava …</p>
       }
       @case ('error') {
-        <h1 class="auth-title">Das hat nicht geklappt</h1>
+        <h1 class="auth-title" i18n>Das hat nicht geklappt</h1>
         <p class="lead" role="alert">{{ errorMessage }}</p>
-        <button (click)="retry()" class="btn" type="button">Zurück</button>
+        <button (click)="retry()" class="btn" type="button" i18n>Zurück</button>
       }
       @case ('success') {
         <div class="status-icon" aria-hidden="true">✓</div>
-        <h1 class="auth-title">Das hat geklappt</h1>
+        <h1 class="auth-title" i18n>Das hat geklappt</h1>
         <p class="auth-sub">
-          {{
-            connected()
-              ? 'Strava ist mit deinem Konto verbunden. Gleich geht es weiter …'
-              : 'Du bist angemeldet. Gleich geht es weiter …'
-          }}
+          @if (connected()) {
+            <ng-container i18n
+              >Strava ist mit deinem Konto verbunden. Gleich geht es weiter …</ng-container
+            >
+          } @else {
+            <ng-container i18n>Du bist angemeldet. Gleich geht es weiter …</ng-container>
+          }
         </p>
       }
     }

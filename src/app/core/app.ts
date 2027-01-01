@@ -75,7 +75,9 @@ export class App {
     effect(() => {
       const [last] = outbox.sent();
       if (!last || untracked(() => isFullscreenRoute(this.path()))) return;
-      untracked(() => notifications.show(`„${last.name}“ ist jetzt in deinem Konto.`, 'success'));
+      untracked(() =>
+        notifications.show($localize`„${last.name}:name:“ ist jetzt in deinem Konto.`, 'success'),
+      );
     });
   }
 }

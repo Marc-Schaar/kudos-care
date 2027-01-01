@@ -36,7 +36,11 @@ import { buildCallouts } from '../../shared/utils/blueprint';
     @if (quietCount() > 0) {
       <div class="legend-toggle">
         <button type="button" class="g-link-btn quiet" (click)="showAll.set(!showAll())">
-          {{ showAll() ? 'Nur Auffälliges zeigen' : quietCount() + ' weitere in Ordnung' }}
+          @if (showAll()) {
+            <ng-container i18n>Nur Auffälliges zeigen</ng-container>
+          } @else {
+            <ng-container i18n>{{ quietCount() }} weitere in Ordnung</ng-container>
+          }
         </button>
       </div>
     }

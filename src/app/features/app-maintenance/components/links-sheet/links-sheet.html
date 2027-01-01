@@ -1,15 +1,15 @@
 <app-bottom-sheet [title]="title()" (closed)="closed.emit()">
   <form class="g-form" (ngSubmit)="save()">
-    <p class="g-hint">
+    <p class="g-hint" i18n>
       Was auf dem Laufrad sitzt, wechselt von selbst mit. Hier legst du für jedes Laufrad fest,
       welcher Belag oder welche Scheibe beim Wechsel aufgezogen wird.
     </p>
 
     @if (partnerOptions().length > 0) {
       <label class="g-field">
-        <span class="g-label">Gehört zusammen mit</span>
+        <span class="g-label" i18n>Gehört zusammen mit</span>
         <select class="g-input" name="partner" [(ngModel)]="partnerId">
-          <option [ngValue]="null">Wechselt allein</option>
+          <option [ngValue]="null" i18n>Wechselt allein</option>
           @for (option of partnerOptions(); track option.id) {
             <option [ngValue]="option.id">{{ option.display_name }}</option>
           }
@@ -27,7 +27,7 @@
         </h3>
 
         @if (nothingMounted(board)) {
-          <p class="board-alert">
+          <p class="board-alert" i18n>
             <span class="g-dot status-warn" aria-hidden="true"></span>
             Gerade ist hier nichts montiert. Öffne das passende Teil und zieh es auf.
           </p>
@@ -42,7 +42,11 @@
                   <th scope="col" class="wheel" [class.opened]="isOpened(wheel)">
                     <span class="wheel-name">{{ wheel.display_name }}</span>
                     <span class="wheel-state" [class.on]="wheel.is_active">
-                      {{ wheel.is_active ? 'am Rad' : 'im Keller' }}
+                      @if (wheel.is_active) {
+                        <ng-container i18n>am Rad</ng-container>
+                      } @else {
+                        <ng-container i18n>im Keller</ng-container>
+                      }
                     </span>
                   </th>
                 }
@@ -56,7 +60,7 @@
                     <span class="part-meta">
                       <span class="g-num">{{ km(part) }}</span>
                       @if (part.is_mounted) {
-                        <span class="part-on">drauf</span>
+                        <span class="part-on" i18n>drauf</span>
                       }
                     </span>
                   </th>
@@ -76,7 +80,7 @@
                 <tr>
                   <th scope="row" class="part">
                     <span class="part-name">{{ draftLabel(board) }}</span>
-                    <span class="part-meta">wird beim Speichern angelegt</span>
+                    <span class="part-meta" i18n>wird beim Speichern angelegt</span>
                   </th>
                   @for (wheel of board.wheels; track wheel.id) {
                     <td class="cell" [class.opened]="isOpened(wheel)">
@@ -92,7 +96,7 @@
               }
               <tr class="none-row">
                 <th scope="row" class="part">
-                  <span class="part-name">Nichts koppeln</span>
+                  <span class="part-name" i18n>Nichts koppeln</span>
                 </th>
                 @for (wheel of board.wheels; track wheel.id) {
                   <td class="cell" [class.opened]="isOpened(wheel)">
@@ -115,8 +119,10 @@
               class="g-input"
               [name]="'brand-' + board.slot.id"
               placeholder="Marke"
+              i18n-placeholder
               autocomplete="off"
-              [attr.aria-label]="'Marke für ' + board.slot.display_name"
+              attr.aria-label="Marke für {{ board.slot.display_name }}"
+              i18n-attr.aria-label
               [ngModel]="draft.brand"
               (ngModelChange)="updateDraft(board, 'brand', $event)"
             />
@@ -124,57 +130,56 @@
               class="g-input"
               [name]="'model-' + board.slot.id"
               placeholder="Modell"
+              i18n-placeholder
               autocomplete="off"
-              [attr.aria-label]="'Modell für ' + board.slot.display_name"
+              attr.aria-label="Modell für {{ board.slot.display_name }}"
+              i18n-attr.aria-label
               [ngModel]="draft.model"
               (ngModelChange)="updateDraft(board, 'model', $event)"
             />
           </div>
-          <button type="button" class="g-link-btn quiet" (click)="dropDraft(board)">
+          <button type="button" class="g-link-btn quiet" (click)="dropDraft(board)" i18n>
             Doch kein neues Teil
           </button>
         } @else {
-          <button type="button" class="g-link-btn" (click)="startDraft(board)">
+          <button type="button" class="g-link-btn" (click)="startDraft(board)" i18n>
             Neues Teil anlegen
           </button>
         }
 
         @for (part of shared(board); track part.id) {
-          <p class="board-note">
+          <p class="board-note" i18n>
             {{ part.label }} hängt an mehreren Laufrädern und bleibt beim Wechsel zwischen ihnen
             einfach drauf.
           </p>
         }
         @if (unpegged(board).length > 0) {
-          <p class="board-note">
-            Ohne Kopplung bleibt beim Wechsel auf
-            @for (wheel of unpegged(board); track wheel.id; let last = $last) {
-              {{ wheel.display_name }}{{ last ? '' : ' und ' }}
-            }
-            montiert, was gerade drauf ist.
+          <p class="board-note" i18n>
+            Ohne Kopplung bleibt beim Wechsel auf {{ unpeggedNames(board) }} montiert, was gerade
+            drauf ist.
           </p>
         }
       </section>
     } @empty {
       @if (partnerOptions().length === 0 && otherRows().length === 0) {
-        <p class="g-empty">An diesem Rad gibt es noch nichts, das mitwechseln könnte.</p>
+        <p class="g-empty" i18n>An diesem Rad gibt es noch nichts, das mitwechseln könnte.</p>
       }
     }
 
     @if (otherRows().length > 0) {
       @if (showOthers()) {
         <hr class="g-divider" />
-        <p class="g-label">Weitere Teile, zum Beispiel die Kette</p>
+        <p class="g-label" i18n>Weitere Teile, zum Beispiel die Kette</p>
         @for (row of otherRows(); track row.slot.id) {
           <div class="g-field">
             <label class="g-field">
               <span class="g-label">{{ row.slot.display_name }}</span>
               <select class="g-input" [name]="'link-' + row.slot.id" [(ngModel)]="row.choice">
-                <option [ngValue]="NONE">Bleibt, wie es ist</option>
+                <option [ngValue]="NONE" i18n>Bleibt, wie es ist</option>
                 @for (part of row.parts; track part.id) {
                   <option [ngValue]="part.id">{{ partLabel(part) }}</option>
                 }
-                <option [ngValue]="NEW">Neues Teil anlegen</option>
+                <option [ngValue]="NEW" i18n>Neues Teil anlegen</option>
               </select>
             </label>
             @if (row.choice() === NEW) {
@@ -183,16 +188,20 @@
                   class="g-input"
                   [name]="'brand-o-' + row.slot.id"
                   placeholder="Marke"
+                  i18n-placeholder
                   autocomplete="off"
-                  [attr.aria-label]="'Marke für ' + row.slot.display_name"
+                  attr.aria-label="Marke für {{ row.slot.display_name }}"
+                  i18n-attr.aria-label
                   [(ngModel)]="row.newBrand"
                 />
                 <input
                   class="g-input"
                   [name]="'model-o-' + row.slot.id"
                   placeholder="Modell"
+                  i18n-placeholder
                   autocomplete="off"
-                  [attr.aria-label]="'Modell für ' + row.slot.display_name"
+                  attr.aria-label="Modell für {{ row.slot.display_name }}"
+                  i18n-attr.aria-label
                   [(ngModel)]="row.newModel"
                 />
               </div>
@@ -200,16 +209,20 @@
           </div>
         }
       } @else {
-        <button type="button" class="g-link-btn" (click)="showOthers.set(true)">
+        <button type="button" class="g-link-btn" (click)="showOthers.set(true)" i18n>
           Weitere Teile koppeln
         </button>
       }
     }
 
     <div class="g-actions">
-      <button type="button" class="g-btn ghost" (click)="closed.emit()">Abbrechen</button>
+      <button type="button" class="g-btn ghost" (click)="closed.emit()" i18n>Abbrechen</button>
       <button type="submit" class="g-btn primary" [disabled]="busy()">
-        {{ busy() ? 'Speichert …' : 'Speichern' }}
+        @if (busy()) {
+          <ng-container i18n>Speichert …</ng-container>
+        } @else {
+          <ng-container i18n>Speichern</ng-container>
+        }
       </button>
     </div>
   </form>
@@ -223,7 +236,8 @@
       [name]="'peg-' + board.slot.id + '-' + wheel.id"
       [checked]="board.pegs()[wheel.id] === value"
       (change)="setPeg(board, wheel, value)"
-      [attr.aria-label]="label + ' für ' + wheel.display_name"
+      attr.aria-label="{{ label }} für {{ wheel.display_name }}"
+      i18n-attr.aria-label
     />
     <span class="peg-mark" aria-hidden="true"></span>
   </label>

@@ -39,8 +39,8 @@ import { StatusLamps } from '../status-lamps/status-lamps';
       @if (label(); as text) {
         <span class="g-pill" [class]="status() | warnClass">{{ text }}</span>
       } @else {
-        <span class="g-sub">Noch keine Teile eingetragen</span>
-        <span class="g-btn small setup">Einrichten</span>
+        <span class="g-sub" i18n>Noch keine Teile eingetragen</span>
+        <span class="g-btn small setup" i18n>Einrichten</span>
       }
     </a>
   `,

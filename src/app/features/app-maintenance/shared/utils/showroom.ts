@@ -1,16 +1,12 @@
+import { listOf } from '../../../../core/i18n/list-of';
 import { measure } from '../../../../shared/units/units';
 import { BikeYearStats, WarnStatus, WeatherDriver } from '../../models/maintenance.models';
-import { DueItem, sortByUrgency } from './utils';
+import { describeDue, DueItem, sortByUrgency } from './utils';
 
 export interface BikeVerdict {
   headline: string;
   lead: string;
   tone: WarnStatus;
-}
-
-/** "Kette, 150 km drüber" oder nur "Kette", wenn es keine Grenze gibt, gegen die man misst. */
-function describe(item: DueItem): string {
-  return item.remaining ? `${item.title}, ${item.remaining}` : item.title;
 }
 
 /** Mehr Namen passen nicht in den Satz; der Rest steht in der Werkstatt. */
@@ -24,11 +20,9 @@ function soonSentence(warn: DueItem[]): string {
   if (warn.length === 0) return '';
   const names = warn.slice(0, NAMED_SOON).map((item) => item.title);
   const rest = warn.length - names.length;
-  const list =
-    rest > 0
-      ? `${names.join(', ')} und ${rest} ${rest === 1 ? 'weiteres' : 'weitere'}`
-      : names.join(' und ');
-  return ` Dazu bald fällig: ${list}.`;
+  if (rest === 1) names.push($localize`ein weiteres`);
+  else if (rest > 1) names.push($localize`${rest}:count: weitere`);
+  return ' ' + $localize`Dazu bald fällig: ${listOf(names)}:parts:.`;
 }
 
 /**
@@ -41,8 +35,8 @@ function soonSentence(warn: DueItem[]): string {
 export function bikeVerdict(allDue: DueItem[], kmPerDay = 0): BikeVerdict {
   if (allDue.length === 0) {
     return {
-      headline: 'Noch nichts eingetragen.',
-      lead: 'Trag in der Werkstatt die Teile ein, dann rechnet Kudos Care mit.',
+      headline: $localize`Noch nichts eingetragen.`,
+      lead: $localize`Trag in der Werkstatt die Teile ein, dann rechnet Kudos Care mit.`,
       tone: 'unknown',
     };
   }
@@ -56,14 +50,14 @@ export function bikeVerdict(allDue: DueItem[], kmPerDay = 0): BikeVerdict {
     const more = soonSentence(warn);
     if (critical.length === 1) {
       return {
-        headline: `${critical[0].title} ist überfällig.`,
-        lead: `${capitalize(critical[0].remaining || 'Über der Grenze')}.${more}`,
+        headline: $localize`${critical[0].title}:title: ist überfällig.`,
+        lead: `${capitalize(critical[0].remaining || $localize`Über der Grenze`)}.${more}`,
         tone: 'critical',
       };
     }
     return {
-      headline: `${critical.length} Dinge sind überfällig.`,
-      lead: `Zuerst: ${describe(critical[0])}.${more}`,
+      headline: $localize`${critical.length}:criticalCount: Dinge sind überfällig.`,
+      lead: $localize`Zuerst: ${describeDue(critical[0])}:critical:.${more}:more:`,
       tone: 'critical',
     };
   }
@@ -71,18 +65,20 @@ export function bikeVerdict(allDue: DueItem[], kmPerDay = 0): BikeVerdict {
   if (warn.length > 0) {
     return {
       headline:
-        warn.length === 1 ? 'Bald wird etwas fällig.' : `Bald werden ${warn.length} Dinge fällig.`,
-      lead: `Zuerst: ${describe(warn[0])}.`,
+        warn.length === 1
+          ? $localize`Bald wird etwas fällig.`
+          : $localize`Bald werden ${warn.length}:warnCount: Dinge fällig.`,
+      lead: $localize`Zuerst: ${describeDue(warn[0])}:warn:.`,
       tone: 'warn',
     };
   }
 
   const next = sorted.find((item) => item.ratio !== null);
   return {
-    headline: 'Alles in Ordnung.',
+    headline: $localize`Alles in Ordnung.`,
     lead: next
-      ? `Als Nächstes: ${describe(next)}.`
-      : 'Für die eingetragenen Teile ist noch keine Lebensdauer hinterlegt.',
+      ? $localize`Als Nächstes: ${describeDue(next)}:next:.`
+      : $localize`Für die eingetragenen Teile ist noch keine Lebensdauer hinterlegt.`,
     tone: 'ok',
   };
 }
@@ -93,22 +89,22 @@ function capitalize(text: string): string {
 
 /** Wen das Wetter getroffen hat, im Akkusativ: "traf das Wetter den Antrieb". */
 const CATEGORY_ACCUSATIVE: Record<string, string> = {
-  drivetrain: 'den Antrieb',
-  brakes: 'die Bremsen',
-  wheels: 'die Laufräder',
-  suspension: 'die Federung',
-  cockpit: 'das Cockpit',
-  frame: 'Rahmen und Lager',
-  electric: 'den E-Antrieb',
-  lighting: 'die Beleuchtung',
-  accessories: 'das Zubehör',
+  drivetrain: $localize`den Antrieb`,
+  brakes: $localize`die Bremsen`,
+  wheels: $localize`die Laufräder`,
+  suspension: $localize`die Federung`,
+  cockpit: $localize`das Cockpit`,
+  frame: $localize`Rahmen und Lager`,
+  electric: $localize`den E-Antrieb`,
+  lighting: $localize`die Beleuchtung`,
+  accessories: $localize`das Zubehör`,
 };
 
 const DRIVER_LABEL: Record<WeatherDriver, string> = {
-  rain: 'Regen',
-  cold: 'Kälte',
-  heat: 'Hitze',
-  wind: 'Wind',
+  rain: $localize`Regen`,
+  cold: $localize`Kälte`,
+  heat: $localize`Hitze`,
+  wind: $localize`Wind`,
 };
 
 export interface WeatherBar {

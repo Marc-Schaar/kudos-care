@@ -103,17 +103,17 @@ export class RideEditSheet implements OnInit {
   private report(id: number, changes: RideEdit, strava: StravaUpdate) {
     switch (strava) {
       case 'done':
-        this.notifications.show('Gespeichert, auch auf Strava.', 'success');
+        this.notifications.show($localize`Gespeichert, auch auf Strava.`, 'success');
         break;
       case 'bike_unknown':
         this.notifications.show(
-          'Gespeichert. Das Rad gibt es auf Strava nicht, dort bleibt das alte stehen.',
+          $localize`Gespeichert. Das Rad gibt es auf Strava nicht, dort bleibt das alte stehen.`,
           'info',
         );
         break;
       case 'failed':
-        this.notifications.show('Hier gespeichert, auf Strava nicht.', 'warning', {
-          label: 'Nochmal versuchen',
+        this.notifications.show($localize`Hier gespeichert, auf Strava nicht.`, 'warning', {
+          label: $localize`Nochmal versuchen`,
           // Derselbe Request noch einmal: der Server überträgt, was er bekommt.
           run: () =>
             this.activities.updateRide(id, changes).subscribe({
@@ -123,7 +123,7 @@ export class RideEditSheet implements OnInit {
         });
         break;
       default:
-        this.notifications.show('Gespeichert.', 'success');
+        this.notifications.show($localize`Gespeichert.`, 'success');
     }
   }
 
@@ -134,8 +134,8 @@ export class RideEditSheet implements OnInit {
         this.busy.set(false);
         this.notifications.show(
           res.still_on_strava
-            ? 'Fahrt gelöscht. Auf Strava liegt sie noch und käme beim nächsten Abgleich zurück.'
-            : 'Fahrt gelöscht.',
+            ? $localize`Fahrt gelöscht. Auf Strava liegt sie noch und käme beim nächsten Abgleich zurück.`
+            : $localize`Fahrt gelöscht.`,
           'success',
         );
         this.deleted.emit();

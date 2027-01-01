@@ -8,10 +8,16 @@
 >
   @if (gap(); as measured) {
     <div class="dim" [style.left.%]="dim.left" [style.width.%]="dim.width" [style.top.%]="tachoTop">
-      <span class="dim-text g-num"
-        >{{ measured.partName }}{{ compact ? '' : ' laut Tacho' }}
-        {{ measured.km | measure: 'distance' }}</span
-      >
+      <span class="dim-text g-num">
+        @if (compact) {
+          {{ measured.partName }} {{ measured.km | measure: 'distance' }}
+        } @else {
+          <ng-container i18n
+            >{{ measured.partName }} laut Tacho
+            {{ measured.km | measure: 'distance' }}</ng-container
+          >
+        }
+      </span>
     </div>
     <div
       class="dim weather"
@@ -20,7 +26,7 @@
       [style.top.%]="weatherTop"
     >
       <span class="dim-text g-num"
-        >mit Wetter {{ measured.weatherKm | measure: 'distance' }}
+        ><ng-container i18n>mit Wetter {{ measured.weatherKm | measure: 'distance' }}</ng-container>
         @if (!compact) {
           (+{{ (measured.weatherKm / measured.km - 1) * 100 | number: '1.0-0' }}&nbsp;%)
         }

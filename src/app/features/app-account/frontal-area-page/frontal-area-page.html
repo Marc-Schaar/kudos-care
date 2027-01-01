@@ -1,24 +1,25 @@
 <div class="g-page account">
   <a class="g-back" [routerLink]="nav.to.riderSettings()">
     <app-icon name="chevron-left" [size]="16" />
-    Fahrer
+    <ng-container i18n>Fahrer</ng-container>
   </a>
-  <h1 class="g-title">Stirnfläche vergleichen</h1>
-  <p class="g-lead">
+  <h1 class="g-title" i18n>Stirnfläche vergleichen</h1>
+  <p class="g-lead" i18n>
     Fotos von vorn zeigen, in welcher Sitzposition du dem Wind weniger Fläche bietest.
   </p>
 
   @if (comparison(); as c) {
     <section class="g-section result" aria-labelledby="result-title">
-      <h2 class="group" id="result-title">Vergleich</h2>
+      <h2 class="group" id="result-title" i18n>Vergleich</h2>
       <app-silhouette-overlay
         [base]="c.baseOutline"
         [other]="c.otherOutline"
-        [label]="'Silhouetten übereinander. ' + c.verdict"
+        label="Silhouetten übereinander. {{ c.verdict }}"
+        i18n-label
       />
       <div class="pair">
         <label class="g-field">
-          <span class="g-label">Bisher</span>
+          <span class="g-label" i18n>Bisher</span>
           <select class="g-input" (change)="chooseBase(valueOf($event))">
             @for (g of groups(); track g.name) {
               <option [value]="g.name" [selected]="g.name === baseName()">{{ g.name }}</option>
@@ -26,7 +27,7 @@
           </select>
         </label>
         <label class="g-field">
-          <span class="g-label">Neu</span>
+          <span class="g-label" i18n>Neu</span>
           <select class="g-input" (change)="chooseOther(valueOf($event))">
             @for (g of groups(); track g.name) {
               <option [value]="g.name" [selected]="g.name === otherName()">{{ g.name }}</option>
@@ -49,7 +50,7 @@
       </div>
       <div class="pair">
         <label class="g-field">
-          <span class="g-label">Tempo ({{ 'speed' | unit }})</span>
+          <span class="g-label" i18n>Tempo ({{ 'speed' | unit }})</span>
           <input
             class="g-input"
             inputmode="decimal"
@@ -59,7 +60,7 @@
           />
         </label>
         <label class="g-field">
-          <span class="g-label">CdA bisher (m²)</span>
+          <span class="g-label" i18n>CdA bisher (m²)</span>
           <input
             class="g-input"
             inputmode="decimal"
@@ -70,18 +71,20 @@
         </label>
       </div>
       <p class="g-hint">
-        Die Watt sind geschätzt: 0,30 m² ist eine Annahme, deinen CdA zeigt die Aerodynamik einer
-        Fahrt mit Leistungsmesser. Ob die kleinere Fläche wirklich schneller ist, misst erst der
-        Positionstest im Radcomputer.
+        <ng-container i18n
+          >Die Watt sind geschätzt: 0,30 m² ist eine Annahme, deinen CdA zeigt die Aerodynamik einer
+          Fahrt mit Leistungsmesser. Ob die kleinere Fläche wirklich schneller ist, misst erst der
+          Positionstest im Radcomputer.</ng-container
+        >
         @if (c.fewShots) {
-          Ab drei Fotos je Position wird der Vergleich genauer.
+          <ng-container i18n>Ab drei Fotos je Position wird der Vergleich genauer.</ng-container>
         }
       </p>
     </section>
   }
 
   <section class="g-section" aria-labelledby="photo-title">
-    <h2 class="group" id="photo-title">Foto</h2>
+    <h2 class="group" id="photo-title" i18n>Foto</h2>
     @if (file(); as f) {
       <app-photo-measure
         [file]="f"
@@ -92,16 +95,16 @@
     } @else {
       <label class="g-btn primary pick">
         <input type="file" accept="image/*" (change)="pick($event)" />
-        Foto wählen
+        <ng-container i18n>Foto wählen</ng-container>
       </label>
-      <p class="g-hint">
+      <p class="g-hint" i18n>
         Das Foto bleibt auf diesem Gerät. Gemerkt werden nur Umriss und Fläche, auch die nur hier.
       </p>
     }
   </section>
 
   <section class="g-section" aria-labelledby="positions-title">
-    <h2 class="group" id="positions-title">Gemessen</h2>
+    <h2 class="group" id="positions-title" i18n>Gemessen</h2>
     @if (groups().length) {
       <div class="g-card g-rows">
         @for (g of groups(); track g.name) {
@@ -115,7 +118,8 @@
                     <button
                       type="button"
                       class="g-link-btn"
-                      [attr.aria-label]="'Messung ' + area(shot.areaM2) + ' m² löschen'"
+                      attr.aria-label="Messung {{ area(shot.areaM2) }} m² löschen"
+                      i18n-attr.aria-label
                       (click)="remove(shot)"
                     >
                       {{ area(shot.areaM2) }}
@@ -130,26 +134,28 @@
         }
       </div>
       @if (groups().length === 1) {
-        <p class="g-hint">Miss eine zweite Position, dann steht hier der Vergleich.</p>
+        <p class="g-hint" i18n>Miss eine zweite Position, dann steht hier der Vergleich.</p>
       }
     } @else {
-      <p class="g-empty">Noch nichts gemessen. Fang mit der Position an, die du heute fährst.</p>
+      <p class="g-empty" i18n>
+        Noch nichts gemessen. Fang mit der Position an, die du heute fährst.
+      </p>
     }
   </section>
 
   <section class="g-section" aria-labelledby="how-title">
-    <h2 class="group" id="how-title">So gelingen die Fotos</h2>
+    <h2 class="group" id="how-title" i18n>So gelingen die Fotos</h2>
     <ol class="how">
-      <li>Rad auf die Rolle, Vorderrad gerade, Kleidung wie im Rennen.</li>
-      <li>
+      <li i18n>Rad auf die Rolle, Vorderrad gerade, Kleidung wie im Rennen.</li>
+      <li i18n>
         Handy fest aufstellen, genau vor dem Rad, 6 m entfernt, auf Höhe des Lenkers. Zoom auf 1×.
         Danach nichts mehr umstellen, sonst passen die Fotos nicht zusammen.
       </li>
-      <li>
+      <li i18n>
         Mindestens drei Fotos je Position, Kurbeln waagerecht. Setz dich dazwischen neu hin und
         ändere immer nur eine Sache.
       </li>
-      <li>
+      <li i18n>
         Auf dem iPhone das Foto öffnen, den Finger auf dir halten, bis der Rand leuchtet, dann über
         „Teilen“ sichern. Klappt das nicht, nimm das normale Foto und umfahre dich hier.
       </li>

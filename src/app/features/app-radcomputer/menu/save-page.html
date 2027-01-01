@@ -17,6 +17,7 @@
           [attr.viewBox]="viewBox"
           role="img"
           aria-label="Gefahrene Strecke, Ring ist der Start, Punkt das Ziel"
+          i18n-aria-label
         >
           <path class="line" [attr.d]="r.d" pathLength="1" />
           <circle class="end" [attr.cx]="r.end[0]" [attr.cy]="r.end[1]" r="13" />
@@ -25,18 +26,18 @@
       }
       <dl class="facts">
         <div>
-          <dt>Fahrzeit</dt>
+          <dt i18n>Fahrzeit</dt>
           <dd class="digits">{{ d.facts.time }}</dd>
         </div>
         <div>
-          <dt>
+          <dt i18n>
             Distanz <span>{{ 'distance' | unit }}</span>
           </dt>
           <dd class="digits">{{ d.facts.km }}</dd>
         </div>
         @if (d.facts.ascent != null) {
           <div>
-            <dt>
+            <dt i18n>
               Anstieg <span>{{ 'height' | unit }}</span>
             </dt>
             <dd class="digits">{{ d.facts.ascent }}</dd>
@@ -47,7 +48,7 @@
         <p class="extra">{{ d.facts.extra }}</p>
       }
       @if (d.tags.length) {
-        <p class="done-tags" aria-label="Gesetzt">
+        <p class="done-tags" aria-label="Gesetzt" i18n-aria-label="Tags|Tags">
           @for (tag of d.tags; track tag) {
             <span>{{ tag }}</span>
           }
@@ -59,14 +60,14 @@
 
       @if (keptWhy() === 'guest') {
         @if (outbox.busy()) {
-          <p class="hint" role="status">Kommt gerade in dein Konto …</p>
+          <p class="hint" role="status" i18n>Kommt gerade in dein Konto …</p>
         } @else if (strava.guest()) {
           <rc-save-account [count]="outbox.count()" />
         } @else {
           <rc-kept-rides />
         }
       } @else if (keptWhy() === 'offline') {
-        <p class="hint" role="status">
+        <p class="hint" role="status" i18n>
           Gerade kein Netz. Die Fahrt geht von selbst in dein Konto, sobald du wieder Empfang hast
           und Kudos Care offen ist.
         </p>
@@ -78,37 +79,45 @@
             @case ('pending') {
               <span class="sense" data-state="busy" aria-hidden="true"></span>
               <p>
-                <strong>Strava: wird hochgeladen</strong>
-                <span class="hint"
+                <strong i18n>Strava: wird hochgeladen</strong>
+                <span class="hint" i18n
                   >Läuft im Hintergrund weiter, du kannst die Seite verlassen.</span
                 >
               </p>
             }
             @case ('done') {
               <span class="sense" data-state="on" aria-hidden="true"></span>
-              <p><strong>Auch auf Strava</strong></p>
+              <p><strong i18n>Auch auf Strava</strong></p>
             }
             @case ('failed') {
               <span class="sense" data-state="err" aria-hidden="true"></span>
               <p>
-                <strong>Strava-Upload fehlgeschlagen</strong>
+                <strong i18n>Strava-Upload fehlgeschlagen</strong>
                 <span class="hint">
-                  {{ upload().error || 'Die Fahrt ist trotzdem in Kudos Care.' }}
+                  @if (upload().error) {
+                    {{ upload().error }}
+                  } @else {
+                    <ng-container i18n>Die Fahrt ist trotzdem in Kudos Care.</ng-container>
+                  }
                 </span>
               </p>
-              <button type="button" class="btn" (click)="retryUpload()">Erneut</button>
+              <button type="button" class="btn" (click)="retryUpload()" i18n>Erneut</button>
             }
             @case ('scope_missing') {
               <span class="sense" aria-hidden="true"></span>
               <p>
-                <strong>Nur in Kudos Care</strong>
-                <span class="hint">Für Strava fehlt die Erlaubnis „Aktivitäten hochladen“.</span>
+                <strong i18n>Nur in Kudos Care</strong>
+                <span class="hint" i18n
+                  >Für Strava fehlt die Erlaubnis „Aktivitäten hochladen“.</span
+                >
               </p>
-              <button type="button" class="btn" (click)="strava.grantUpload()">Freischalten</button>
+              <button type="button" class="btn" (click)="strava.grantUpload()" i18n>
+                Freischalten
+              </button>
             }
             @default {
               <span class="sense" aria-hidden="true"></span>
-              <p><strong>Nur in Kudos Care</strong></p>
+              <p><strong i18n>Nur in Kudos Care</strong></p>
             }
           }
         </div>
@@ -117,10 +126,10 @@
       <div class="done-actions">
         @if (rideId(); as id) {
           @if (needsBike()) {
-            <a class="btn primary" [routerLink]="kudos.to.bikes()">Rad anlegen</a>
-            <p class="hint">Dann zählt Kudos Care mit, was deine Teile schon gefahren sind.</p>
+            <a class="btn primary" [routerLink]="kudos.to.bikes()" i18n>Rad anlegen</a>
+            <p class="hint" i18n>Dann zählt Kudos Care mit, was deine Teile schon gefahren sind.</p>
           }
-          <a class="btn" [class.primary]="!needsBike()" [routerLink]="kudos.to.activity(id)"
+          <a class="btn" [class.primary]="!needsBike()" [routerLink]="kudos.to.activity(id)" i18n
             >Fahrt ansehen</a
           >
           @if (upload().stravaId; as stravaId) {
@@ -129,16 +138,19 @@
               [href]="'https://www.strava.com/activities/' + stravaId"
               target="_blank"
               rel="noopener"
+              i18n
             >
               View on Strava
             </a>
           }
           <p class="hint">
-            {{
-              d.facts.ascent == null
-                ? 'Der Verschleiß ist in der nächsten Minute da.'
-                : 'Wetter und Verschleiß sind in der nächsten Minute da.'
-            }}
+            @if (d.facts.ascent == null) {
+              <ng-container i18n>Der Verschleiß ist in der nächsten Minute da.</ng-container>
+            } @else {
+              <ng-container i18n
+                >Wetter und Verschleiß sind in der nächsten Minute da.</ng-container
+              >
+            }
           </p>
         }
         <button
@@ -146,13 +158,14 @@
           class="btn"
           [class.primary]="!rideId() && keptWhy() !== 'guest'"
           (click)="newRide()"
+          i18n
         >
           Zur Fahrtseite
         </button>
       </div>
     </div>
   } @else {
-    <rc-sub-header [title]="ride.status() === 'idle' ? 'Fahrt speichern' : 'Fahrt abschließen'" />
+    <rc-sub-header [title]="title()" />
 
     @if (ride.hasData()) {
       <!-- Die einzige Frage, die offen sein kann. Sie steht ganz oben, sonst speichert man daran vorbei. -->
@@ -167,6 +180,7 @@
           [attr.viewBox]="viewBox"
           role="img"
           aria-label="Gefahrene Strecke, Ring ist der Start, Punkt das Ziel"
+          i18n-aria-label
         >
           <path class="line" [attr.d]="r.d" pathLength="1" />
           <circle class="end" [attr.cx]="r.end[0]" [attr.cy]="r.end[1]" r="13" />
@@ -175,18 +189,18 @@
       }
       <dl class="facts">
         <div>
-          <dt>Fahrzeit</dt>
+          <dt i18n>Fahrzeit</dt>
           <dd class="digits">{{ facts().time }}</dd>
         </div>
         <div>
-          <dt>
+          <dt i18n>
             Distanz <span>{{ 'distance' | unit }}</span>
           </dt>
           <dd class="digits">{{ facts().km }}</dd>
         </div>
         @if (facts().ascent != null) {
           <div>
-            <dt>
+            <dt i18n>
               Anstieg <span>{{ 'height' | unit }}</span>
             </dt>
             <dd class="digits">{{ facts().ascent }}</dd>
@@ -197,10 +211,10 @@
         <p class="extra">{{ facts().extra }}</p>
       }
       @if (!route() && !ride.indoor()) {
-        <p class="hint">Ohne GPS-Strecke aufgezeichnet, deshalb gibt es keine Karte.</p>
+        <p class="hint" i18n>Ohne GPS-Strecke aufgezeichnet, deshalb gibt es keine Karte.</p>
       }
     } @else if (!outbox.count() && !outbox.sent().length) {
-      <p class="hint empty">
+      <p class="hint empty" i18n>
         Noch nichts aufgezeichnet. Starte die Aufnahme auf der Fahrtseite, dann landet die Fahrt
         hier.
       </p>
@@ -222,7 +236,11 @@
             [attr.aria-expanded]="editing()"
             (click)="editing.set(!editing())"
           >
-            {{ editing() ? 'Fertig' : 'Ändern' }}
+            @if (editing()) {
+              <ng-container i18n>Fertig</ng-container>
+            } @else {
+              <ng-container i18n>Ändern</ng-container>
+            }
           </button>
         </div>
       }
@@ -231,7 +249,7 @@
           <span class="sense" data-state="err" aria-hidden="true"></span>
           <div>
             <p class="problem-title">{{ err }}</p>
-            <p class="hint">
+            <p class="hint" i18n>
               Die Fahrt bleibt auf dem Gerät. Versuch es noch einmal oder exportiere sie unten als
               Datei.
             </p>
@@ -241,7 +259,7 @@
 
       @if (editing()) {
         <div class="stack" role="group" aria-labelledby="up-profile">
-          <span class="group-label" id="up-profile">Profil</span>
+          <span class="group-label" id="up-profile" i18n>Profil</span>
           <div class="tags">
             @for (profile of profiles; track profile.key) {
               <button
@@ -255,13 +273,13 @@
               </button>
             }
           </div>
-          <span class="hint"
+          <span class="hint" i18n
             >Setzt Titel, Tags und eine Beschreibung für Strava. Alles änderbar.</span
           >
         </div>
 
         <div class="form-row">
-          <label for="up-name">Titel</label>
+          <label for="up-name" i18n>Titel</label>
           <input
             id="up-name"
             type="text"
@@ -279,7 +297,7 @@
         }
 
         <div class="form-row">
-          <label for="up-type">Art der Fahrt</label>
+          <label for="up-type" i18n>Art der Fahrt</label>
           <select id="up-type" (change)="setSportType($event)">
             @for (option of sportTypes; track option.value) {
               <option [value]="option.value" [selected]="option.value === dr.sportType">
@@ -290,7 +308,7 @@
         </div>
 
         <div class="stack" role="group" aria-labelledby="up-tags">
-          <span class="group-label" id="up-tags">Tags</span>
+          <span class="group-label" id="up-tags" i18n>Tags</span>
           <div class="tags">
             @for (tag of tagOptions; track tag.key) {
               <button
@@ -307,7 +325,7 @@
         </div>
 
         <div class="form-row">
-          <label for="up-desc">Beschreibung <span class="muted">(optional)</span></label>
+          <label for="up-desc" i18n>Beschreibung <span class="muted">(optional)</span></label>
           <textarea
             id="up-desc"
             class="description"
@@ -316,18 +334,21 @@
             [value]="dr.description"
             (input)="setText('description', $event)"
             placeholder="Wie war's? Geht mit zu Strava, wenn du dort hochlädst."
+            i18n-placeholder
           ></textarea>
         </div>
 
         @if (strava.stravaConnected()) {
           <div class="toggle-row">
             <p>
-              <strong>Auch zu Strava hochladen</strong>
+              <strong i18n>Auch zu Strava hochladen</strong>
               <span class="hint">
                 @if (strava.canUpload()) {
-                  Ist sie dort schon, verknüpfen wir sie nur.
+                  <ng-container i18n>Ist sie dort schon, verknüpfen wir sie nur.</ng-container>
                 } @else {
-                  Dafür fehlt die Strava-Erlaubnis „Aktivitäten hochladen“.
+                  <ng-container i18n
+                    >Dafür fehlt die Strava-Erlaubnis „Aktivitäten hochladen“.</ng-container
+                  >
                 }
               </span>
             </p>
@@ -339,7 +360,7 @@
                 (click)="toggleUpload()"
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
-                Strava
+                <ng-container i18n>Strava</ng-container>
               </button>
             } @else {
               <button
@@ -347,6 +368,7 @@
                 class="btn"
                 (click)="strava.grantUpload()"
                 [disabled]="strava.busy()"
+                i18n
               >
                 Freischalten
               </button>
@@ -358,7 +380,7 @@
       <!-- Pausiert speichert die Hauptaste der Leiste. Läuft die Aufnahme noch, steht dort „Pause“. -->
       @if (ride.hasData() && ride.status() !== 'paused') {
         @if (ride.status() === 'running') {
-          <p class="hint">Die Aufnahme läuft noch. Speichern beendet sie.</p>
+          <p class="hint" i18n>Die Aufnahme läuft noch. Speichern beendet sie.</p>
         }
         <button
           type="submit"
@@ -378,7 +400,13 @@
           <!-- Wenige Räder: alle sichtbar, gewählt = gefüllt. Die Wahl entscheidet, welche
                Teile die Kilometer bekommen, deshalb nicht hinter einem Dropdown. -->
           <fieldset class="bikes">
-            <legend>{{ askBike() ? 'Mit welchem Rad?' : 'Rad' }}</legend>
+            <legend>
+              @if (askBike()) {
+                <ng-container i18n>Mit welchem Rad?</ng-container>
+              } @else {
+                <ng-container i18n>Rad</ng-container>
+              }
+            </legend>
             <label class="bike" [class.on]="noBike()">
               <input
                 type="radio"
@@ -387,7 +415,7 @@
                 [checked]="noBike()"
                 (change)="pickBike(null)"
               />
-              <span class="bike-name">Kein Rad</span>
+              <span class="bike-name" i18n>Kein Rad</span>
             </label>
             @for (bike of bikes(); track bike.id) {
               <label class="bike" [class.on]="bike.id === dr.bikeId">
@@ -401,25 +429,31 @@
                 <span class="bike-name">{{ bike.name }}</span>
               </label>
             }
-            <span class="hint">Bestimmt, für welches Rad Kudos Care die Fahrt zählt.</span>
+            <span class="hint" i18n>Bestimmt, für welches Rad Kudos Care die Fahrt zählt.</span>
           </fieldset>
         } @else {
           <div class="form-row">
-            <label for="up-bike">{{ askBike() ? 'Mit welchem Rad?' : 'Rad' }}</label>
+            <label for="up-bike">
+              @if (askBike()) {
+                <ng-container i18n>Mit welchem Rad?</ng-container>
+              } @else {
+                <ng-container i18n>Rad</ng-container>
+              }
+            </label>
             <!-- [selected] je Option statt [value] am select: die Optionen entstehen erst
                  nach der Bindung, ein früh gesetzter Wert ginge sonst verloren. -->
             <select id="up-bike" (change)="setBike($event)">
               @if (askBike() && !noBike() && dr.bikeId === null) {
-                <option value="" selected disabled>Bitte wählen</option>
+                <option value="" selected disabled i18n>Bitte wählen</option>
               }
-              <option value="" [selected]="noBike()">Kein Rad</option>
+              <option value="" [selected]="noBike()" i18n>Kein Rad</option>
               @for (bike of bikes(); track bike.id) {
                 <option [value]="bike.id" [selected]="bike.id === dr.bikeId">
                   {{ bike.name }}
                 </option>
               }
             </select>
-            <span class="hint">Bestimmt, für welches Rad Kudos Care die Fahrt zählt.</span>
+            <span class="hint" i18n>Bestimmt, für welches Rad Kudos Care die Fahrt zählt.</span>
           </div>
         }
       }
@@ -430,26 +464,32 @@
     }
 
     @if (ride.hasData() || (!outbox.count() && !outbox.sent().length)) {
-      <h3 class="section-title">Als Datei sichern</h3>
+      <h3 class="section-title" i18n>Als Datei sichern</h3>
       <div class="stack">
         @if (exported()) {
-          <p class="saved">
+          <p class="saved" i18n>
             <span class="sense" data-state="on" aria-hidden="true"></span>
             TCX-Datei gesichert
           </p>
           @if (ride.status() !== 'idle') {
-            <button type="button" class="btn" (click)="finishLocal()">Fahrt abschließen</button>
-            <p class="hint">
+            <button type="button" class="btn" (click)="finishLocal()" i18n>
+              Fahrt abschließen
+            </button>
+            <p class="hint" i18n>
               Danach ist der Radcomputer bereit für die nächste Fahrt. Zu Strava senden kannst du
               sie vorher trotzdem noch.
             </p>
           }
         }
         <button type="button" class="btn" (click)="exportFile()" [disabled]="!ride.hasData()">
-          {{ exported() ? 'Noch einmal exportieren' : 'Als TCX-Datei exportieren' }}
+          @if (exported()) {
+            <ng-container i18n>Noch einmal exportieren</ng-container>
+          } @else {
+            <ng-container i18n>Als TCX-Datei exportieren</ng-container>
+          }
         </button>
         @if (!exported()) {
-          <p class="hint">
+          <p class="hint" i18n>
             Für Garmin Connect: Datei exportieren und dort im Browser über „Importieren“ hochladen.
             Direkt nimmt Garmin keine Fahrten fremder Apps an.
           </p>
@@ -466,9 +506,13 @@
           [style.--arm-ms]="armMs + 'ms'"
           (click)="discard()"
         >
-          {{ discardArmed() ? 'Noch einmal tippen zum Verwerfen' : 'Fahrt verwerfen' }}
+          @if (discardArmed()) {
+            <ng-container i18n>Noch einmal tippen zum Verwerfen</ng-container>
+          } @else {
+            <ng-container i18n>Fahrt verwerfen</ng-container>
+          }
         </button>
-        <p class="hint">
+        <p class="hint" i18n>
           Löscht die Aufnahme von diesem Gerät. Das lässt sich nicht rückgängig machen.
         </p>
       </div>

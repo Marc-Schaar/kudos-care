@@ -19,9 +19,9 @@ import { WearMeter } from '../wear-meter/wear-meter';
       @if (figure(); as f) {
         <span class="figure g-figure" [class]="item().status">
           @if (f.over) {
-            {{ f.value }} <small>{{ f.unit }}&ngsp;</small><small class="word">drüber</small>
+            {{ f.value }} <small>{{ f.unit }}&ngsp;</small><small class="word" i18n>drüber</small>
           } @else {
-            <small class="word">noch&ngsp;</small>{{ f.value }} <small>{{ f.unit }}</small>
+            <small class="word" i18n>noch&ngsp;</small>{{ f.value }} <small>{{ f.unit }}</small>
           }
         </span>
       } @else if (item().remaining) {
@@ -218,7 +218,7 @@ export class DueRow {
   opened = output<void>();
   acted = output<void>();
 
-  action = computed(() => (this.item().interval ? 'Erledigt' : 'Prüfen'));
+  action = computed(() => (this.item().interval ? $localize`Erledigt` : $localize`Prüfen`));
 
   /** Die Zahl, nach der man handelt, zerlegt für die Anzeige. Genau an der Grenze steht ein Wort. */
   figure = computed(() => {
@@ -227,7 +227,8 @@ export class DueRow {
     if (!left || value === 0) return null;
     return {
       value: left.unit === 'km' ? figure(value, 'distance') : formatNumber(value),
-      unit: left.unit === 'km' ? unitOf('distance') : value === 1 ? 'Tag' : 'Tage',
+      unit:
+        left.unit === 'km' ? unitOf('distance') : value === 1 ? $localize`:Einheit|Einheit:Tag` : $localize`:Einheit|Einheit:Tage`,
       over: left.value < 0,
     };
   });
@@ -244,7 +245,7 @@ export class DueRow {
     const like = figure(basis.used, 'distance');
     const lasts = measure(basis.limit, 'distance');
     return basis.since_check
-      ? `${ridden} gefahren seit der Prüfung, mit Wetter wie ${like} · hält ${lasts}`
-      : `${ridden} gefahren, mit Wetter wie ${like} · hält ${lasts}`;
+      ? $localize`${ridden}:ridden: gefahren seit der Prüfung, mit Wetter wie ${like}:like: · hält ${lasts}:lasts:`
+      : $localize`${ridden}:ridden: gefahren, mit Wetter wie ${like}:like: · hält ${lasts}:lasts:`;
   });
 }

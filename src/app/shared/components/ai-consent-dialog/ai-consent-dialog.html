@@ -1,19 +1,25 @@
 @if (consent.asking()) {
-  <app-bottom-sheet title="KI-Texte einschalten?" (closed)="decline()">
+  <app-bottom-sheet title="KI-Texte einschalten?" i18n-title (closed)="decline()">
     <div class="g-form">
-      <p class="g-text">
+      <p class="g-text" i18n>
         Für diesen Text senden wir Angaben wie Name und Datum einer Fahrt, Distanz, Dauer, Wetter
         sowie Rad- und Teilenamen an Google Gemini oder Groq in den USA. GPS-Strecken und deine
         E-Mail-Adresse bleiben hier. Du kannst das jederzeit im Konto widerrufen.
         <a class="g-link-btn" [routerLink]="nav.to.privacy()" (click)="decline()">Mehr dazu</a>
       </p>
       @if (error()) {
-        <p class="g-note" role="alert">Speichern fehlgeschlagen. Bitte später erneut versuchen.</p>
+        <p class="g-note" role="alert" i18n>
+          Speichern fehlgeschlagen. Bitte später erneut versuchen.
+        </p>
       }
       <div class="g-actions">
-        <button type="button" class="g-btn ghost" (click)="decline()">Nicht jetzt</button>
+        <button type="button" class="g-btn ghost" (click)="decline()" i18n>Nicht jetzt</button>
         <button type="button" class="g-btn primary" [disabled]="saving()" (click)="accept()">
-          {{ saving() ? 'Speichert …' : 'Einwilligen' }}
+          @if (saving()) {
+            <ng-container i18n>Speichert …</ng-container>
+          } @else {
+            <ng-container i18n>Einwilligen</ng-container>
+          }
         </button>
       </div>
     </div>

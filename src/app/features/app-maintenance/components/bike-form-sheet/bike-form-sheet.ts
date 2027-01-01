@@ -50,7 +50,7 @@ export class BikeFormSheet implements OnInit {
   installedAt = signal(this.today);
   busy = signal(false);
 
-  title = computed(() => (this.bike() ? 'Rad bearbeiten' : 'Neues Rad'));
+  title = computed(() => (this.bike() ? $localize`Rad bearbeiten` : $localize`Neues Rad`));
   /** Ein Strava-Rad taucht beim nächsten Sync wieder auf, nur leer. */
   fromStrava = computed(() => !!this.bike()?.strava_bike_id);
 
@@ -98,7 +98,7 @@ export class BikeFormSheet implements OnInit {
       const weight = parseWeight(this.weight());
       if (weight === undefined) {
         this.notifications.show(
-          `Das Gewicht bitte als Zahl zwischen ${figure(3, 'weight')} und ${measure(40, 'weight')}.`,
+          $localize`Das Gewicht bitte als Zahl zwischen ${figure(3, 'weight')}:x: und ${measure(40, 'weight')}:x2:.`,
           'error',
         );
         return;
@@ -110,7 +110,7 @@ export class BikeFormSheet implements OnInit {
           retired: this.retired(),
           weight_kg: weight,
         }),
-        'Gespeichert.',
+        $localize`Gespeichert.`,
         () => this.saved.emit(null),
       );
       return;
@@ -128,13 +128,13 @@ export class BikeFormSheet implements OnInit {
   setInstalledAt() {
     this.run(
       this.bikeService.setInstalledAtForAll(this.bike()!.id, this.installedAt()),
-      'Einbaudatum gesetzt. Ab diesem Tag zählen die Fahrten.',
+      $localize`Einbaudatum gesetzt. Ab diesem Tag zählen die Fahrten.`,
       () => this.saved.emit(null),
     );
   }
 
   delete() {
-    this.run(this.bikeService.deleteBike(this.bike()!.id), 'Rad gelöscht.', () =>
+    this.run(this.bikeService.deleteBike(this.bike()!.id), $localize`Rad gelöscht.`, () =>
       this.deleted.emit(),
     );
   }

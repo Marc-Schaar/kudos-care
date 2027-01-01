@@ -4,8 +4,7 @@ import { Meta } from '@angular/platform-browser';
 /** Die öffentliche Adresse; dieselbe steht in `index.html` und `public/sitemap.xml`. */
 export const SITE_URL = 'https://kudoscare.marc-schaar.com';
 
-const DEFAULT_DESCRIPTION =
-  'Kudos Care rechnet das Wetter jeder Fahrt mit und sagt dir, wann Kette, Reifen und Bremsbeläge verschlissen sind. Mit oder ohne Strava.';
+const DEFAULT_DESCRIPTION = $localize`Kudos Care rechnet das Wetter jeder Fahrt mit und sagt dir, wann Kette, Reifen und Bremsbeläge verschlissen sind. Mit oder ohne Strava.`;
 
 interface SeoPage {
   /** Ganzer Tab-Titel, wenn „Seitenname – Kudos Care“ nicht reicht. */
@@ -16,13 +15,12 @@ interface SeoPage {
 /** Nur diese Seiten dürfen in Suchmaschinen. Alles andere liegt hinter dem Login. */
 const PUBLIC_PAGES: Record<string, SeoPage> = {
   '/': {
-    title: 'Kudos Care – Wissen, wann dein Fahrrad Wartung braucht',
+    title: $localize`Kudos Care – Wissen, wann dein Fahrrad Wartung braucht`,
     description: DEFAULT_DESCRIPTION,
   },
-  '/impressum': { description: 'Impressum von Kudos Care.' },
+  '/impressum': { description: $localize`Impressum von Kudos Care.` },
   '/datenschutz': {
-    description:
-      'Welche Daten Kudos Care verarbeitet, wozu, und wie du sie exportierst oder löschst.',
+    description: $localize`Welche Daten Kudos Care verarbeitet, wozu, und wie du sie exportierst oder löschst.`,
   },
 };
 

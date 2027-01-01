@@ -56,8 +56,8 @@ export class ForgotPassword implements OnDestroy {
         this.busy.set(false);
         this.error.set(
           err?.status === 429
-            ? 'Zu viele Versuche. Bitte warte kurz.'
-            : (err?.error?.error ?? 'Der Link konnte nicht verschickt werden.'),
+            ? $localize`Zu viele Versuche. Bitte warte kurz.`
+            : (err?.error?.error ?? $localize`Der Link konnte nicht verschickt werden.`),
         );
       },
     });

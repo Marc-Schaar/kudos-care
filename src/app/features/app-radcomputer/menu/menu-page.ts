@@ -21,23 +21,23 @@ import { RC } from '../core/paths';
 import { NavigationService } from '../../../shared/services/navigation-service/navigation-service';
 
 const SENSOR_TEXT: Record<SensorState, string> = {
-  off: 'Tippen zum Verbinden',
-  busy: 'sucht …',
-  on: 'verbunden',
-  err: 'Fehler, erneut tippen',
+  off: $localize`Tippen zum Verbinden`,
+  busy: $localize`sucht …`,
+  on: $localize`verbunden`,
+  err: $localize`Fehler, erneut tippen`,
 };
 
 const AUDIO_TEXT: Record<AudioMode, string> = {
-  speech: 'Ansagen',
-  beep: 'nur Töne',
-  off: 'Ton aus',
+  speech: $localize`Ansagen`,
+  beep: $localize`nur Töne`,
+  off: $localize`Ton aus`,
 };
 
 const RIDE_STATE_TEXT: Record<RideDisplayState, string> = {
-  idle: 'Bereit',
-  running: 'Aufnahme läuft',
-  auto: 'Auto-Pause',
-  paused: 'Pausiert',
+  idle: $localize`Bereit`,
+  running: $localize`Aufnahme läuft`,
+  auto: $localize`Auto-Pause`,
+  paused: $localize`Pausiert`,
 };
 
 type DisplayToggle = keyof Pick<Settings, 'showStatusBar' | 'showControls'>;
@@ -77,33 +77,40 @@ export class MenuPage {
 
   protected readonly gpsText = computed(() => {
     const acc = this.gps.accuracy();
-    if (this.gps.simulated) return 'Demo';
+    if (this.gps.simulated) return $localize`Demo`;
     return this.gps.state() === 'on' && acc != null
-      ? `verbunden, ±${measure(acc, 'height')}`
+      ? $localize`verbunden, ±${measure(acc, 'height')}:accuracy:`
       : SENSOR_TEXT[this.gps.state()];
   });
   protected readonly routeText = computed(() => {
     const route = this.guide.route();
     return route
       ? `${route.name}, ${fmtDistance(route.lengthM)}`
-      : 'GPX laden, Ziel suchen, Strava-Routen';
+      : $localize`GPX laden, Ziel suchen, Strava-Routen`;
   });
   protected readonly workoutText = computed(() => {
     const workout = this.player.workout();
-    if (!workout) return 'Trainingsdatei laden';
-    return this.player.status() === 'running' ? `${workout.name} läuft` : workout.name;
+    if (!workout) return $localize`Trainingsdatei laden`;
+    return this.player.status() === 'running'
+      ? $localize`${workout.name}:name: läuft`
+      : workout.name;
   });
   protected readonly trainer = inject(Trainer);
   protected readonly trainerOn = computed(() => this.trainer.state() === 'on');
   protected readonly trainerText = computed(() => {
-    if (this.trainerOn()) return `${this.trainer.name() || 'Rolle'} verbunden`;
-    return this.trainer.state() === 'busy' ? 'verbindet …' : 'Verbinden, Watt vorgeben lassen';
+    if (this.trainerOn())
+      return $localize`${this.trainer.name() || $localize`Rolle`}:name: verbunden`;
+    return this.trainer.state() === 'busy'
+      ? $localize`verbindet …`
+      : $localize`Verbinden, Watt vorgeben lassen`;
   });
   protected readonly saveText = computed(() => {
     const kept = this.outbox.count();
     if (!this.ride.hasData()) {
-      if (!kept) return 'Noch nichts aufgezeichnet';
-      return kept === 1 ? '1 Fahrt nur auf diesem Handy' : `${kept} Fahrten nur auf diesem Handy`;
+      if (!kept) return $localize`Noch nichts aufgezeichnet`;
+      return kept === 1
+        ? $localize`1 Fahrt nur auf diesem Handy`
+        : $localize`${kept}:kept: Fahrten nur auf diesem Handy`;
     }
     const stats = this.ride.stats();
     return `${fmtTime(stats.movingMs)}, ${measure(stats.distanceM / 1000, 'distance', 1, 1)}`;
@@ -113,11 +120,12 @@ export class MenuPage {
     const s = this.settings.value();
     const pages = effectivePages(s.dataPages).length;
     const parts = [
-      s.theme === 'night' ? 'Nacht' : 'Tag',
-      `${pages} ${pages === 1 ? 'Datenseite' : 'Datenseiten'}`,
+      s.theme === 'night' ? $localize`Nacht` : $localize`Tag`,
+      `${pages} ${pages === 1 ? $localize`Datenseite` : $localize`Datenseiten`}`,
       AUDIO_TEXT[s.audio],
     ];
-    if (!this.strava.guest() && !this.strava.canUpload()) parts.unshift('Strava-Upload fehlt');
+    if (!this.strava.guest() && !this.strava.canUpload())
+      parts.unshift($localize`Strava-Upload fehlt`);
     return parts.join(', ');
   });
 
@@ -132,7 +140,7 @@ export class MenuPage {
   }
 
   protected onGps(): void {
-    if (this.gps.simulated) this.toasts.show('Demo-Modus: GPS ist simuliert.');
+    if (this.gps.simulated) this.toasts.show($localize`Demo-Modus: GPS ist simuliert.`);
     else this.gps.start();
   }
 }

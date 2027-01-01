@@ -179,8 +179,8 @@ export function climbSegments(e: Elevation, climb: Climb): ClimbSegment[] {
 /** „42 km, 480 m hoch, 3 Anstiege“, ohne Höhen nur, was man weiß. */
 export function terrainWords(terrain: Terrain | null): string[] {
   if (!terrain) return [];
-  const words = [`${measure(terrain.ascentM, 'height')} hoch`];
+  const words = [$localize`${measure(terrain.ascentM, 'height')}:ascentM: hoch`];
   const n = terrain.climbs.length;
-  if (n) words.push(n === 1 ? '1 Anstieg' : `${n} Anstiege`);
+  if (n) words.push(n === 1 ? $localize`1 Anstieg` : $localize`${n}:n: Anstiege`);
   return words;
 }

@@ -17,7 +17,7 @@ import { Routes } from '@angular/router';
 export const MAINTENANCE_ROUTES: Routes = [
   {
     path: '',
-    title: 'Räder',
+    title: $localize`Räder`,
     loadComponent: () =>
       import('../features/app-maintenance/pages/bike-list/bike-list').then((m) => m.BikeListPage),
   },
@@ -30,7 +30,7 @@ export const MAINTENANCE_ROUTES: Routes = [
   },
   {
     path: 'bikes/:id/werkstatt',
-    title: 'Werkstatt',
+    title: $localize`Werkstatt`,
     loadComponent: () =>
       import('../features/app-maintenance/pages/workshop-page/workshop-page').then(
         (m) => m.WorkshopPage,
@@ -38,19 +38,19 @@ export const MAINTENANCE_ROUTES: Routes = [
   },
   {
     path: 'bikes/:id/werkstatt/laufraeder',
-    title: 'Laufräder',
+    title: $localize`Laufräder`,
     loadComponent: () =>
       import('../features/app-maintenance/pages/wheels-page/wheels-page').then((m) => m.WheelsPage),
   },
   {
     path: 'bikes/:id/werkstatt/keller',
-    title: 'Keller',
+    title: $localize`Keller`,
     loadComponent: () =>
       import('../features/app-maintenance/pages/cellar-page/cellar-page').then((m) => m.CellarPage),
   },
   {
     path: 'bikes/:id/werkstatt/verlauf',
-    title: 'Verlauf',
+    title: $localize`Verlauf`,
     loadComponent: () =>
       import('../features/app-maintenance/pages/history-page/history-page').then(
         (m) => m.HistoryPage,
@@ -58,7 +58,7 @@ export const MAINTENANCE_ROUTES: Routes = [
   },
   {
     path: 'bikes/:id/baugruppen/:assemblyId',
-    title: 'Baugruppe',
+    title: $localize`Baugruppe`,
     loadComponent: () =>
       import('../features/app-maintenance/pages/assembly-page/assembly-page').then(
         (m) => m.AssemblyPage,

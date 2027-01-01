@@ -1,15 +1,21 @@
 @let s = settings.value();
 
 <div class="scroll">
-  <h2 class="sr-only">Menü</h2>
+  <h2 class="sr-only" i18n>Menü</h2>
 
   <!-- Stand der Fahrt, zugleich das größte Ziel zurück: im Menü soll man nicht vergessen,
        dass die Aufnahme weiterläuft. -->
-  <a class="ride" [routerLink]="rc.ride" [attr.data-s]="rideState()" aria-label="Zurück zur Fahrt">
+  <a
+    class="ride"
+    [routerLink]="rc.ride"
+    [attr.data-s]="rideState()"
+    aria-label="Zurück zur Fahrt"
+    i18n-aria-label
+  >
     <span class="ride-state">{{ rideStateText() }}</span>
     <span class="ride-num">
       <span class="digits">{{ rideTime() }}</span>
-      <span class="ride-unit">Fahrzeit</span>
+      <span class="ride-unit" i18n>Fahrzeit</span>
     </span>
     <span class="ride-num">
       <span class="digits">{{ rideKm() }}</span>
@@ -18,17 +24,17 @@
   </a>
 
   <!-- Sensoren zuerst: vor dem Losfahren ist das die erste Frage. -->
-  <div class="sensors" role="group" aria-label="Sensoren">
+  <div class="sensors" role="group" aria-label="Sensoren" i18n-aria-label>
     @if (ride.indoor()) {
       <a class="sensor" [attr.data-state]="trainer.state()" [routerLink]="rc.trainer">
-        <span class="sensor-head"
+        <span class="sensor-head" i18n
           ><span class="sense" [attr.data-state]="trainer.state()"></span>Rolle</span
         >
         <span class="sensor-sub">{{ sensorText[trainer.state()] }}</span>
       </a>
     } @else {
       <button type="button" class="sensor" [attr.data-state]="gps.state()" (click)="onGps()">
-        <span class="sensor-head"
+        <span class="sensor-head" i18n
           ><span class="sense" [attr.data-state]="gps.state()"></span>GPS</span
         >
         <span class="sensor-sub">{{ gpsText() }}</span>
@@ -40,7 +46,7 @@
       [attr.data-state]="pwrState()"
       (click)="sensors.connect('pwr')"
     >
-      <span class="sensor-head"
+      <span class="sensor-head" i18n
         ><span class="sense" [attr.data-state]="pwrState()"></span>Leistung</span
       >
       <span class="sensor-sub">{{ sensorText[pwrState()] }}</span>
@@ -51,19 +57,21 @@
       [attr.data-state]="hrState()"
       (click)="sensors.connect('hr')"
     >
-      <span class="sensor-head"><span class="sense" [attr.data-state]="hrState()"></span>Puls</span>
+      <span class="sensor-head" i18n
+        ><span class="sense" [attr.data-state]="hrState()"></span>Puls</span
+      >
       <span class="sensor-sub">{{ sensorText[hrState()] }}</span>
     </button>
   </div>
 
-  <nav class="list" aria-label="Menü">
+  <nav class="list" aria-label="Menü" i18n-aria-label>
     @if (!ride.indoor()) {
       <a class="item" [class.set]="guide.route()" [routerLink]="rc.route">
         <span class="plate" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M7 21V11a3 3 0 0 1 3-3h9M15 4l4 4-4 4" /></svg>
         </span>
         <span class="text">
-          <span class="name">Routenplanung</span>
+          <span class="name" i18n>Routenplanung</span>
           <span class="sub">{{ routeText() }}</span>
         </span>
       </a>
@@ -73,7 +81,7 @@
         <svg viewBox="0 0 24 24"><path d="M3 20h18M5 20v-5h4v5M10 20V7h4v13M15 20v-9h4v9" /></svg>
       </span>
       <span class="text">
-        <span class="name">Training</span>
+        <span class="name" i18n>Training</span>
         <span class="sub">{{ workoutText() }}</span>
       </span>
     </a>
@@ -84,7 +92,7 @@
         </svg>
       </span>
       <span class="text">
-        <span class="name">Rollentrainer (Beta)</span>
+        <span class="name" i18n>Rollentrainer (Beta)</span>
         <span class="sub">{{ trainerText() }}</span>
       </span>
     </a>
@@ -93,7 +101,7 @@
         <svg viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M4 14v6h16v-6" /></svg>
       </span>
       <span class="text">
-        <span class="name">Fahrt speichern</span>
+        <span class="name" i18n>Fahrt speichern</span>
         <span class="sub">{{ saveText() }}</span>
       </span>
     </a>
@@ -102,17 +110,17 @@
         <svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M15 4v6M4 17h3M11 17h9M9 14v6" /></svg>
       </span>
       <span class="text">
-        <span class="name">Einstellungen</span>
+        <span class="name" i18n>Einstellungen</span>
         <span class="sub">{{ settingsText() }}</span>
       </span>
     </a>
   </nav>
 
-  <h3 class="section-title">Anzeige</h3>
+  <h3 class="section-title" i18n>Anzeige</h3>
   <div class="stack">
     <div>
       <label class="check-row">
-        GPS, Leistung und Puls oben zeigen
+        <ng-container i18n>GPS, Leistung und Puls oben zeigen</ng-container>
         <input
           type="checkbox"
           [checked]="s.showStatusBar"
@@ -120,7 +128,7 @@
         />
       </label>
       <label class="check-row">
-        Bedienleiste unten zeigen
+        <ng-container i18n>Bedienleiste unten zeigen</ng-container>
         <input
           type="checkbox"
           [checked]="s.showControls"
@@ -129,7 +137,7 @@
       </label>
     </div>
     @if (!s.showControls) {
-      <p class="hint">
+      <p class="hint" i18n>
         Tippe auf die Fahrtseite, um die Leiste für 3 Sekunden einzublenden; ein zweiter Tipp
         blendet sie sofort aus.
       </p>
@@ -142,9 +150,9 @@
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 11h12v10H6zM9 11V7a3 3 0 0 1 6 0v4" />
           </svg>
-          Sperren
+          <ng-container i18n>Sperren</ng-container>
         </span>
-        <span class="tool-sub">Für Regen. Lösen: Schloss 1 s halten</span>
+        <span class="tool-sub" i18n>Für Regen. Lösen: Schloss 1 s halten</span>
       </button>
       @if (lock.fullscreenSupported) {
         <button
@@ -157,11 +165,15 @@
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
             </svg>
-            Vollbild
+            <ng-container i18n>Vollbild</ng-container>
           </span>
-          <span class="tool-sub">{{
-            lock.fullscreen() ? 'An, tippen zum Beenden' : 'Ohne Browserleisten'
-          }}</span>
+          <span class="tool-sub">
+            @if (lock.fullscreen()) {
+              <ng-container i18n>An, tippen zum Beenden</ng-container>
+            } @else {
+              <ng-container i18n>Ohne Browserleisten</ng-container>
+            }
+          </span>
         </button>
       } @else {
         <div class="tool off">
@@ -169,9 +181,9 @@
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
             </svg>
-            Vollbild
+            <ng-container i18n>Vollbild</ng-container>
           </span>
-          <span class="tool-sub">Gibt dieser Browser nicht frei</span>
+          <span class="tool-sub" i18n>Gibt dieser Browser nicht frei</span>
         </div>
       }
     </div>
@@ -181,10 +193,20 @@
   <a class="exit" [routerLink]="strava.guest() ? kudos.to.register() : kudos.to.dashboard()">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" /></svg>
     <span class="text">
-      <span class="name">{{ strava.guest() ? 'Konto anlegen' : 'Zu Kudos Care' }}</span>
-      <span class="sub">{{
-        strava.guest() ? 'Fahrten behalten, Verschleiß mitzählen' : 'Fahrten, Räder, Wartung'
-      }}</span>
+      <span class="name">
+        @if (strava.guest()) {
+          <ng-container i18n>Konto anlegen</ng-container>
+        } @else {
+          <ng-container i18n>Zu Kudos Care</ng-container>
+        }
+      </span>
+      <span class="sub">
+        @if (strava.guest()) {
+          <ng-container i18n>Fahrten behalten, Verschleiß mitzählen</ng-container>
+        } @else {
+          <ng-container i18n>Fahrten, Räder, Wartung</ng-container>
+        }
+      </span>
     </span>
   </a>
 </div>

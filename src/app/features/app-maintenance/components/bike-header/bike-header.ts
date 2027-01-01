@@ -28,17 +28,18 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
     <div class="g-top">
       <a class="g-back" [routerLink]="nav.to.bikes()">
         <app-icon name="chevron-left" [size]="16" />
-        Räder
+        <ng-container i18n>Räder</ng-container>
       </a>
       @if (g.bike()) {
         <button
           type="button"
           class="g-btn small edit"
           aria-label="Rad bearbeiten"
+          i18n-aria-label
           (click)="g.editingBike.set(true)"
         >
           <app-icon name="pencil" [size]="16" />
-          Bearbeiten
+          <ng-container i18n>Bearbeiten</ng-container>
         </button>
       }
     </div>
@@ -51,16 +52,18 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
           @if (current.total_distance_km != null) {
             · <span class="g-num">{{ current.total_distance_km | measure: 'distance' }}</span>
             @if ((current.indoor_distance_km ?? 0) >= 1) {
-              , davon
-              <span class="g-num">{{ current.indoor_distance_km | measure: 'distance' }}</span>
-              auf der Rolle
+              <ng-container i18n
+                >, davon
+                <span class="g-num">{{ current.indoor_distance_km | measure: 'distance' }}</span>
+                auf der Rolle</ng-container
+              >
             }
           }
           @if (current.retired) {
-            · im Ruhestand
+            <ng-container i18n>· im Ruhestand</ng-container>
           }
           @if (g.mountedSets().length > 0) {
-            · <span class="on-bike">Am Rad: {{ g.mountedSets().join(', ') }}</span>
+            · <span class="on-bike" i18n>Am Rad: {{ g.mountedSets().join(', ') }}</span>
           }
         </p>
       </header>
@@ -74,12 +77,14 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
       [style.--i]="side"
       [style.--from]="1 - side"
       aria-label="Ansicht des Rads"
+      i18n-aria-label
     >
       <a
         [routerLink]="nav.to.bike(g.bikeId())"
         routerLinkActive="active"
         ariaCurrentWhenActive="page"
         [routerLinkActiveOptions]="{ exact: true }"
+        i18n
         >Showroom</a
       >
       <a
@@ -87,13 +92,17 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
         routerLinkActive="active"
         ariaCurrentWhenActive="page"
       >
-        Werkstatt
+        <ng-container i18n>Werkstatt</ng-container>
         @if (openCount() > 0) {
           <span class="g-count" [class.critical]="g.criticalCount() > 0">
             <span class="g-num">{{ openCount() }}</span>
-            <span class="g-visually-hidden">{{
-              g.criticalCount() > 0 ? 'überfällig' : 'bald fällig'
-            }}</span>
+            <span class="g-visually-hidden">
+              @if (g.criticalCount() > 0) {
+                <ng-container i18n>überfällig</ng-container>
+              } @else {
+                <ng-container i18n>bald fällig</ng-container>
+              }
+            </span>
           </span>
         }
       </a>

@@ -115,8 +115,8 @@ export class Login implements OnInit {
         this.busy.set(false);
         this.error.set(
           err?.status === 429
-            ? 'Zu viele Versuche. Bitte warte kurz.'
-            : (err?.error?.error ?? 'Der Link konnte nicht verschickt werden.'),
+            ? $localize`Zu viele Versuche. Bitte warte kurz.`
+            : (err?.error?.error ?? $localize`Der Link konnte nicht verschickt werden.`),
         );
       },
     });
@@ -151,8 +151,9 @@ export class Login implements OnInit {
         this.code.set('');
         this.error.set(
           err?.status === 429
-            ? 'Zu viele Versuche. Bitte warte eine Minute.'
-            : (err?.error?.error ?? 'Der Code ließ sich nicht prüfen. Versuch es noch einmal.'),
+            ? $localize`Zu viele Versuche. Bitte warte eine Minute.`
+            : (err?.error?.error ??
+                $localize`Der Code ließ sich nicht prüfen. Versuch es noch einmal.`),
         );
       },
     });
@@ -176,9 +177,9 @@ export class Login implements OnInit {
         this.password = '';
         this.error.set(
           err?.status === 429
-            ? 'Zu viele Versuche. Bitte warte eine Minute.'
+            ? $localize`Zu viele Versuche. Bitte warte eine Minute.`
             : (err?.error?.error ??
-                'Die Anmeldung hat nicht geklappt. Bitte versuch es noch einmal.'),
+                $localize`Die Anmeldung hat nicht geklappt. Bitte versuch es noch einmal.`),
         );
       },
     });

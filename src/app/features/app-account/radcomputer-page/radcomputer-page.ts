@@ -12,27 +12,59 @@ import { SettingSwitch } from '../components/setting-switch/setting-switch';
 
 const BELLS: { label: string; sounds: { value: BellSound; label: string; hint: string }[] }[] = [
   {
-    label: 'Klingeln',
+    label: $localize`Klingeln`,
     sounds: [
-      { value: 'classic', label: 'Klassisch', hint: 'Die Fahrradklingel mit Daumenhebel.' },
-      { value: 'single', label: 'Einmal', hint: 'Ein kräftiger Anschlag, dezent.' },
-      { value: 'ding_dong', label: 'Ding-Dong', hint: 'Hoch, dann tief.' },
-      { value: 'triple', label: 'Dreifach', hint: 'Drei schnelle Anschläge, wenn es eilig ist.' },
-      { value: 'brass', label: 'Messing', hint: 'Tiefe Glocke, die lange nachklingt.' },
-      { value: 'rattle', label: 'Drehklingel', hint: 'Schnelles Rasseln wie am Hollandrad.' },
+      {
+        value: 'classic',
+        label: $localize`Klassisch`,
+        hint: $localize`Die Fahrradklingel mit Daumenhebel.`,
+      },
+      {
+        value: 'single',
+        label: $localize`Einmal`,
+        hint: $localize`Ein kräftiger Anschlag, dezent.`,
+      },
+      { value: 'ding_dong', label: $localize`Ding-Dong`, hint: $localize`Hoch, dann tief.` },
+      {
+        value: 'triple',
+        label: $localize`Dreifach`,
+        hint: $localize`Drei schnelle Anschläge, wenn es eilig ist.`,
+      },
+      {
+        value: 'brass',
+        label: $localize`Messing`,
+        hint: $localize`Tiefe Glocke, die lange nachklingt.`,
+      },
+      {
+        value: 'rattle',
+        label: $localize`Drehklingel`,
+        hint: $localize`Schnelles Rasseln wie am Hollandrad.`,
+      },
     ],
   },
   {
-    label: 'Hupen und Spaß',
+    label: $localize`Hupen und Spaß`,
     sounds: [
-      { value: 'ice_cream', label: 'Eiswagen', hint: 'Die ganze Melodie, nochmal tippen stoppt.' },
-      { value: 'horn', label: 'Ballhupe', hint: 'Zweimal kräftig gedrückt.' },
-      { value: 'tram', label: 'Straßenbahn', hint: 'Vier Schläge auf die Fußglocke.' },
-      { value: 'truck', label: 'Lkw-Horn', hint: 'Tief und breit, für die ganz Tauben.' },
-      { value: 'steam', label: 'Dampflok', hint: 'Ein langer Pfiff.' },
-      { value: 'cowbell', label: 'Kuhglocke', hint: 'Wie am Streckenrand.' },
-      { value: 'duck', label: 'Quietscheente', hint: 'Vier Quietscher.' },
-      { value: 'laser', label: 'Laser', hint: 'Aus der Spielhalle.' },
+      {
+        value: 'ice_cream',
+        label: $localize`Eiswagen`,
+        hint: $localize`Die ganze Melodie, nochmal tippen stoppt.`,
+      },
+      { value: 'horn', label: $localize`Ballhupe`, hint: $localize`Zweimal kräftig gedrückt.` },
+      {
+        value: 'tram',
+        label: $localize`Straßenbahn`,
+        hint: $localize`Vier Schläge auf die Fußglocke.`,
+      },
+      {
+        value: 'truck',
+        label: $localize`Lkw-Horn`,
+        hint: $localize`Tief und breit, für die ganz Tauben.`,
+      },
+      { value: 'steam', label: $localize`Dampflok`, hint: $localize`Ein langer Pfiff.` },
+      { value: 'cowbell', label: $localize`Kuhglocke`, hint: $localize`Wie am Streckenrand.` },
+      { value: 'duck', label: $localize`Quietscheente`, hint: $localize`Vier Quietscher.` },
+      { value: 'laser', label: $localize`Laser`, hint: $localize`Aus der Spielhalle.` },
     ],
   },
 ];

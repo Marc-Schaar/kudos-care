@@ -3,16 +3,22 @@
        Seitenleiste: Wortmarke oben, Benutzermenü unten, die Links liegen darüber. Dasselbe
        Element, damit es das Benutzermenü nur einmal gibt. -->
   <header class="chrome" [class.g-dark]="headerOnDark()" [class.g-photo]="headerOnDark()">
-    <a class="wordmark" [routerLink]="nav.to.dashboard()" aria-label="Kudos Care, zur Übersicht">
+    <a
+      class="wordmark"
+      [routerLink]="nav.to.dashboard()"
+      aria-label="Kudos Care, zur Übersicht"
+      i18n-aria-label
+      i18n
+    >
       KUDOS<span class="wordmark-rule" aria-hidden="true"></span>CARE
     </a>
     <app-user-menu />
   </header>
 
-  <nav class="nav g-dark g-photo" aria-label="Hauptnavigation">
+  <nav class="nav g-dark g-photo" aria-label="Hauptnavigation" i18n-aria-label>
     <a class="nav-item" [routerLink]="nav.to.dashboard()" routerLinkActive="active">
       <app-icon name="gauge" [size]="22" />
-      <span class="nav-label">Start</span>
+      <span class="nav-label" i18n>Start</span>
     </a>
 
     <!-- Fahrt und Rad liegen unter eigenen Adressen, routerLinkActive erkennt sie nicht. -->
@@ -23,7 +29,7 @@
       [attr.aria-current]="area() === 'rides' ? 'page' : null"
     >
       <app-icon name="route" [size]="22" />
-      <span class="nav-label">Fahrten</span>
+      <span class="nav-label" i18n>Fahrten</span>
     </a>
 
     <a
@@ -33,12 +39,12 @@
       [attr.aria-current]="area() === 'bikes' ? 'page' : null"
     >
       <app-icon name="bike" [size]="22" />
-      <span class="nav-label">Räder</span>
+      <span class="nav-label" i18n>Räder</span>
     </a>
 
     <a class="nav-item" [routerLink]="nav.to.radcomputer()" routerLinkActive="active">
       <app-icon name="compass" [size]="22" />
-      <span class="nav-label">Radcomputer</span>
+      <span class="nav-label" i18n>Radcomputer</span>
     </a>
   </nav>
 }

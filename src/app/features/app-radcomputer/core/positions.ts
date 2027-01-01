@@ -1,10 +1,10 @@
 import { AeroPosition, AeroPositionKey } from './models';
 
 export const POSITION_NAMES: Record<AeroPositionKey, string> = {
-  hoods: 'Bremsgriffe',
-  drops: 'Unterlenker',
-  tops: 'Oberlenker',
-  aerobars: 'Aufleger',
+  hoods: $localize`Bremsgriffe`,
+  drops: $localize`Unterlenker`,
+  tops: $localize`Oberlenker`,
+  aerobars: $localize`Aufleger`,
 };
 export const POSITION_KEYS = Object.keys(POSITION_NAMES) as AeroPositionKey[];
 export const DEFAULT_POSITIONS: AeroPosition[] = [

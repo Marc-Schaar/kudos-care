@@ -66,11 +66,11 @@ export function routeShape(track: readonly TrackPoint[], maxPoints = 400): Route
 
 /** Vorschlag für den Strava-Titel nach der Startzeit, wie ihn Strava selbst vergibt. */
 export function defaultRideName(startedAt: number | null): string {
-  if (startedAt == null) return 'Radfahrt';
+  if (startedAt == null) return $localize`Radfahrt`;
   const h = new Date(startedAt).getHours();
-  if (h >= 5 && h < 11) return 'Morgenfahrt';
-  if (h >= 11 && h < 14) return 'Mittagsfahrt';
-  if (h >= 14 && h < 18) return 'Nachmittagsfahrt';
-  if (h >= 18 && h < 22) return 'Abendfahrt';
-  return 'Nachtfahrt';
+  if (h >= 5 && h < 11) return $localize`Morgenfahrt`;
+  if (h >= 11 && h < 14) return $localize`Mittagsfahrt`;
+  if (h >= 14 && h < 18) return $localize`Nachmittagsfahrt`;
+  if (h >= 18 && h < 22) return $localize`Abendfahrt`;
+  return $localize`Nachtfahrt`;
 }

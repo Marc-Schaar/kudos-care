@@ -42,25 +42,25 @@ export function buildWeather(weather: RideDayWeather | undefined): WeatherView {
 
   const figures: WeatherFigure[] = [
     {
-      label: 'Temperatur',
-      value: low === high ? low : `${low} bis ${high}`,
+      label: $localize`Temperatur`,
+      value: low === high ? low : $localize`${low}:low: bis ${high}:high:`,
       unit: unitOf('temperature'),
       note: null,
     },
   ];
   if (r.precipitation_probability !== null) {
     figures.push({
-      label: 'Regenrisiko',
+      label: $localize`Regenrisiko`,
       value: formatNumber(r.precipitation_probability),
       unit: '%',
       note: r.precipitation_mm >= 0.5 ? measureRain(r.precipitation_mm) : null,
     });
   }
   figures.push({
-    label: r.wind_from ? `Wind aus ${r.wind_from}` : 'Wind',
+    label: r.wind_from ? $localize`Wind aus ${r.wind_from}:wind_from:` : $localize`Wind`,
     value: figure(r.wind_kmh, 'speed'),
     unit: unitOf('speed'),
-    note: r.gusts_kmh ? `Böen ${figure(r.gusts_kmh, 'speed')}` : null,
+    note: r.gusts_kmh ? $localize`Böen ${figure(r.gusts_kmh, 'speed')}:gusts_kmh:` : null,
   });
 
   return {

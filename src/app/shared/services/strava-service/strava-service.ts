@@ -187,7 +187,7 @@ export class StravaService {
   public triggerSync() {
     return this.http.post<{ status: string }>(`${this.baseUrl}/strava/sync/`, {}).pipe(
       tap(() => {
-        this.notificationService.show('Abgleich mit Strava gestartet.', 'info');
+        this.notificationService.show($localize`Abgleich mit Strava gestartet.`, 'info');
         this.startPolling();
       }),
     );
@@ -203,7 +203,10 @@ export class StravaService {
     return this.fetchSyncStatus().pipe(
       tap((res) => {
         if (res.sync_status === 'running') {
-          this.notificationService.show('Der Abgleich mit Strava läuft im Hintergrund.', 'info');
+          this.notificationService.show(
+            $localize`Der Abgleich mit Strava läuft im Hintergrund.`,
+            'info',
+          );
           this.startPolling();
         }
       }),
@@ -239,23 +242,23 @@ export class StravaService {
 
         if (res.sync_status === 'success') {
           this.notificationService.show(
-            `Synchronisierung abgeschlossen (${res.last_sync_count ?? 0} Aktivitäten)`,
+            $localize`Synchronisierung abgeschlossen (${res.last_sync_count ?? 0}:last_sync_count: Aktivitäten)`,
             'success',
           );
           this.fetchActivities().subscribe({
             error: () =>
               this.notificationService.show(
-                'Abgeglichen, aber die Fahrten ließen sich nicht neu laden.',
+                $localize`Abgeglichen, aber die Fahrten ließen sich nicht neu laden.`,
                 'error',
               ),
           });
         } else if (res.sync_status === 'error') {
           this.notificationService.show(
-            res.sync_error || 'Synchronisierung fehlgeschlagen',
+            res.sync_error || $localize`Synchronisierung fehlgeschlagen`,
             'error',
           );
         } else if (res.sync_status === 'cancelled') {
-          this.notificationService.show('Synchronisierung abgebrochen', 'info');
+          this.notificationService.show($localize`Synchronisierung abgebrochen`, 'info');
         }
       });
   }

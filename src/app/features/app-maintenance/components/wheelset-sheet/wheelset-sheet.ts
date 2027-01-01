@@ -1,3 +1,4 @@
+import { listOf } from '../../../../core/i18n/list-of';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -62,9 +63,13 @@ export class WheelsetSheet {
   /** Erst animieren, wenn jemand "Gleich aufziehen" angefasst hat, nicht beim Öffnen. */
   moved = signal(false);
 
-  previewName = computed(() => this.name().trim() || 'Neuer Satz');
+  previewName = computed(() => this.name().trim() || $localize`Neuer Satz`);
   previewSides = computed(() =>
-    [this.front() && 'Vorderrad', this.rear() && 'Hinterrad'].filter(Boolean).join(' und '),
+    listOf(
+      [this.front() && $localize`Vorderrad`, this.rear() && $localize`Hinterrad`].filter(
+        (side) => side !== false,
+      ),
+    ),
   );
 
   /** Der Satz, der gerade am Rad ist — er wandert beim Aufziehen in den Keller. */
@@ -106,7 +111,7 @@ export class WheelsetSheet {
     const rear = this.rear() ? this.group('rear') : undefined;
 
     const createFront: Observable<BikeAssembly | null> = front
-      ? this.bikeService.createAssembly(this.bikeId(), this.payload(front, 'vorne'))
+      ? this.bikeService.createAssembly(this.bikeId(), this.payload(front, $localize`vorne`))
       : of(null);
 
     createFront
@@ -115,7 +120,7 @@ export class WheelsetSheet {
           rear
             ? this.bikeService
                 .createAssembly(this.bikeId(), {
-                  ...this.payload(rear, 'hinten'),
+                  ...this.payload(rear, $localize`hinten`),
                   ...(frontWheel ? { linked_assembly_ids: [frontWheel.id] } : {}),
                 })
                 .pipe(switchMap((rearWheel) => of([frontWheel, rearWheel])))
@@ -132,7 +137,7 @@ export class WheelsetSheet {
       .subscribe({
         next: (created) => {
           this.busy.set(false);
-          this.notifications.show(`${this.name().trim()} ist angelegt.`, 'success');
+          this.notifications.show($localize`${this.name().trim()}:name: ist angelegt.`, 'success');
           this.created.emit(created);
         },
         error: () => this.busy.set(false),
