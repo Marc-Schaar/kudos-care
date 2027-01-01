@@ -1,0 +1,363 @@
+<div class="g-page account">
+  <a class="g-back" [routerLink]="nav.to.connections()">
+    <app-icon name="chevron-left" [size]="16" />
+    <ng-container i18n>Verbindungen</ng-container>
+  </a>
+  <h1 class="g-title">Wahoo</h1>
+
+  @if (state(); as s) {
+    @if (!s.connected) {
+      @if (s.available) {
+        <section class="g-section">
+          <div class="g-card pad stack">
+            <span class="g-row-title" i18n>Deine Fahrten kommen von selbst</span>
+            <p class="g-hint" i18n>
+              Was du mit einem ELEMNT oder der Wahoo-App aufzeichnest, steht kurz danach auch hier,
+              samt Strecke und Verschleiß. Die alten Fahrten holst du auf einmal nach. Doppelt wird
+              dabei nichts.
+            </p>
+            <p class="g-hint" i18n>
+              Dafür liest Kudos Care deine Trainings bei Wahoo und speichert die Radfahrten. Sie
+              bleiben hier, auch wenn die Verbindung einmal endet, bis du sie löschst.
+            </p>
+            <button
+              type="button"
+              class="g-btn primary start"
+              [disabled]="busy()"
+              (click)="connect()"
+              i18n
+            >
+              Mit Wahoo verbinden
+            </button>
+            @if (problem() === 'connect') {
+              <p class="error" role="alert" i18n>
+                Wahoo antwortet gerade nicht. Versuch es gleich noch einmal.
+              </p>
+            }
+          </div>
+        </section>
+      } @else {
+        <section class="g-section">
+          <p class="g-hint" i18n>Wahoo lässt sich gerade nicht verbinden.</p>
+        </section>
+      }
+      @if (s.rides > 0) {
+        <section class="g-section">
+          <h2 class="group" i18n>Geblieben</h2>
+          <div class="g-card pad stack">
+            <p class="g-text">
+              @if (s.rides === 1) {
+                <ng-container i18n>1 Fahrt von Wahoo ist noch hier.</ng-container>
+              } @else {
+                <ng-container i18n>{{ s.rides }} Fahrten von Wahoo sind noch hier.</ng-container>
+              }
+            </p>
+            <app-confirm-action
+              label="Fahrten von Wahoo löschen"
+              i18n-label
+              [busy]="busy()"
+              (confirmed)="disconnect('delete')"
+              i18n
+            >
+              Karte, Wetter und Verlauf dieser Fahrten sind dann weg. Der Verschleiß deiner Teile
+              bleibt, wo er ist.
+            </app-confirm-action>
+            @if (problem() === 'disconnect') {
+              <p class="error" role="alert" i18n>
+                Das hat nicht geklappt, es ist alles noch da. Versuch es gleich noch einmal.
+              </p>
+            }
+          </div>
+        </section>
+      }
+    } @else {
+      <section class="g-section">
+        <div class="g-card g-rows">
+          @if (s.needs_reconnect) {
+            <div class="g-row choice">
+              <div class="g-row-main">
+                <span class="g-row-title" i18n>Die Verbindung ist abgelaufen</span>
+                <span class="g-row-sub" i18n>
+                  Wahoo lässt uns nichts mehr lesen. Neue Fahrten kommen erst wieder, wenn du neu
+                  verbindest. Was schon hier ist, bleibt.
+                </span>
+              </div>
+              <button
+                type="button"
+                class="g-btn primary"
+                [disabled]="busy()"
+                (click)="connect()"
+                i18n
+              >
+                Neu verbinden
+              </button>
+            </div>
+          } @else {
+            <div class="g-row">
+              <div class="g-row-main">
+                <span class="g-row-title" i18n>Verbunden</span>
+                <span class="g-row-sub">
+                  @if (s.last_ride_at) {
+                    <ng-container i18n
+                      >Letzte neue Fahrt am {{ s.last_ride_at | day: 'longTime' }}</ng-container
+                    >
+                  } @else {
+                    <ng-container i18n
+                      >Die nächste Fahrt kommt, sobald dein Gerät sie zu Wahoo
+                      hochlädt.</ng-container
+                    >
+                  }
+                </span>
+              </div>
+            </div>
+          }
+          @if (problem() === 'connect') {
+            <p class="error pad" role="alert" i18n>
+              Wahoo antwortet gerade nicht. Versuch es gleich noch einmal.
+            </p>
+          }
+
+          @if (bikes().length) {
+            <div class="g-row choice">
+              <label class="g-row-main" for="wahoo-bike">
+                <span class="g-row-title" i18n>Auf welches Rad?</span>
+                <span class="g-row-sub" i18n>Bei einer einzelnen Fahrt kannst du es ändern.</span>
+              </label>
+              <select
+                class="g-input"
+                id="wahoo-bike"
+                name="wahoo-bike"
+                [disabled]="busy()"
+                [ngModel]="s.bike"
+                (ngModelChange)="setBike($event)"
+              >
+                @for (bike of bikes(); track bike.id) {
+                  <option [ngValue]="bike.id">{{ bike.name }}</option>
+                }
+                <option [ngValue]="null" i18n>Kein Rad</option>
+              </select>
+            </div>
+            @if (problem() === 'bike') {
+              <p class="error pad" role="alert" i18n>
+                Das Rad ließ sich nicht speichern. Versuch es noch einmal.
+              </p>
+            }
+          }
+
+          @if (!s.needs_reconnect && s.history; as history) {
+            <div class="g-row choice">
+              <div class="g-row-main">
+                <span class="g-row-title" i18n>Alte Fahrten</span>
+                <span class="g-row-sub" role="status">
+                  @switch (history.status) {
+                    @case ('running') {
+                      @if (!history.total) {
+                        <ng-container i18n>Ich sehe bei Wahoo nach …</ng-container>
+                      } @else {
+                        <ng-container i18n
+                          >{{ history.seen }} von {{ history.total }} Trainings durchgesehen,
+                          {{ history.added }} davon neu hier.</ng-container
+                        >
+                      }
+                      @if (resumesAt()) {
+                        &ngsp;<ng-container i18n
+                          >Wahoo braucht eine Pause, um {{ resumesAt() }} geht es von selbst
+                          weiter.</ng-container
+                        >
+                      } @else {
+                        &ngsp;<ng-container i18n>Du kannst die Seite verlassen.</ng-container>
+                      }
+                    }
+                    @case ('done') {
+                      @if (history.added === 0) {
+                        <ng-container i18n>Durchgesehen: alles war schon da.</ng-container>
+                      } @else if (history.added === 1) {
+                        <ng-container i18n>Durchgesehen: 1 Fahrt übernommen.</ng-container>
+                      } @else {
+                        <ng-container i18n
+                          >Durchgesehen: {{ history.added }} Fahrten übernommen.</ng-container
+                        >
+                      }
+                    }
+                    @case ('failed') {
+                      <ng-container i18n
+                        >Das ist abgebrochen. Was schon hier ist, bleibt, und doppelt wird beim
+                        nächsten Mal nichts.</ng-container
+                      >
+                    }
+                    @default {
+                      @if (bikeMissing()) {
+                        <ng-container i18n
+                          >Wähl erst oben das Rad, sonst liegen sie alle auf keinem.</ng-container
+                        >
+                      } @else {
+                        <ng-container i18n
+                          >Alle Radfahrten, die schon bei Wahoo liegen. Bei vielen dauert
+                          das.</ng-container
+                        >
+                      }
+                    }
+                  }
+                </span>
+                @if (history.status === 'running' && history.total) {
+                  <progress
+                    class="seen"
+                    [value]="history.seen"
+                    [max]="history.total"
+                    aria-label="Durchgesehene Trainings"
+                    i18n-aria-label
+                  ></progress>
+                }
+              </div>
+              @switch (history.status) {
+                @case ('running') {}
+                @case ('done') {
+                  <button
+                    type="button"
+                    class="g-btn"
+                    [disabled]="busy()"
+                    (click)="fetchHistory()"
+                    i18n
+                  >
+                    Noch einmal nachsehen
+                  </button>
+                }
+                @case ('failed') {
+                  <button
+                    type="button"
+                    class="g-btn primary"
+                    [disabled]="busy()"
+                    (click)="fetchHistory()"
+                    i18n
+                  >
+                    Noch einmal holen
+                  </button>
+                }
+                @default {
+                  <button
+                    type="button"
+                    class="g-btn"
+                    [class.primary]="!bikeMissing()"
+                    [disabled]="busy()"
+                    (click)="fetchHistory()"
+                  >
+                    @if (bikeMissing()) {
+                      <ng-container i18n>Ohne Rad holen</ng-container>
+                    } @else {
+                      <ng-container i18n>Alte Fahrten holen</ng-container>
+                    }
+                  </button>
+                }
+              }
+            </div>
+            @if (problem() === 'history') {
+              <p class="error pad" role="alert" i18n>
+                Das ließ sich nicht starten. Versuch es gleich noch einmal.
+              </p>
+            }
+          }
+        </div>
+      </section>
+
+      <section class="g-section">
+        <div class="g-card g-rows">
+          @if (confirming()) {
+            <div class="pad stack" role="alertdialog" aria-labelledby="wahoo-question">
+              <h2 class="confirm-title" id="wahoo-question" tabindex="-1" #question i18n>
+                Wahoo trennen?
+              </h2>
+              <p class="g-text">
+                <ng-container i18n>Neue Fahrten kommen dann nicht mehr von selbst.</ng-container>
+                @if (s.rides === 1) {
+                  &ngsp;<ng-container i18n>1 Fahrt von dort ist hier.</ng-container>
+                } @else if (s.rides > 1) {
+                  &ngsp;<ng-container i18n>{{ s.rides }} Fahrten von dort sind hier.</ng-container>
+                }
+              </p>
+              @if (s.rides > 0) {
+                <p class="g-hint" i18n>
+                  Behältst du sie, ändert sich an ihnen nichts. Löschst du sie, sind Karte, Wetter
+                  und Verlauf weg. Der Verschleiß deiner Teile bleibt in beiden Fällen, wo er ist.
+                </p>
+              }
+              @if (problem() === 'disconnect') {
+                <p class="error" role="alert" i18n>
+                  Das hat nicht geklappt, es ist alles noch da. Versuch es gleich noch einmal.
+                </p>
+              }
+              <div class="choices">
+                <button
+                  type="button"
+                  class="g-btn"
+                  [disabled]="busy()"
+                  (click)="disconnect('keep')"
+                >
+                  @if (s.rides > 0) {
+                    <ng-container i18n>Trennen und behalten</ng-container>
+                  } @else {
+                    <ng-container i18n>Trennen</ng-container>
+                  }
+                </button>
+                @if (s.rides > 0) {
+                  <button
+                    type="button"
+                    class="g-btn danger"
+                    [disabled]="busy()"
+                    (click)="disconnect('delete')"
+                    i18n
+                  >
+                    Trennen und löschen
+                  </button>
+                }
+                <button type="button" class="g-btn ghost" (click)="confirming.set(false)" i18n>
+                  Abbrechen
+                </button>
+              </div>
+            </div>
+          } @else {
+            <div class="g-row">
+              <span class="g-row-main g-row-sub" i18n>
+                Trennst du Wahoo, entscheidest du, ob die Fahrten von dort bleiben.
+              </span>
+              <button type="button" class="g-link-btn danger-text" (click)="ask()" i18n>
+                Trennen
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <ul class="at-wahoo">
+      <li>
+        <a
+          href="https://support.wahoofitness.com/hc/en-us/articles/14467471126802-Authorized-Apps-Wahoo-app"
+          target="_blank"
+          rel="noopener"
+          i18n
+          >Freigaben in der Wahoo-App</a
+        >
+      </li>
+      <li>
+        <a href="https://support.wahoofitness.com/hc/en-us" target="_blank" rel="noopener" i18n
+          >Hilfe von Wahoo</a
+        >
+      </li>
+      <li>
+        <a href="https://eu.wahoofitness.com/privacy-policy" target="_blank" rel="noopener" i18n
+          >Datenschutz bei Wahoo</a
+        >
+      </li>
+    </ul>
+  } @else if (loadFailed()) {
+    <app-load-error
+      title="Der Stand bei Wahoo ließ sich nicht laden."
+      i18n-title
+      (retry)="reload()"
+    />
+  } @else {
+    <section class="g-section">
+      <app-skeleton variant="row" [count]="3" />
+    </section>
+  }
+</div>

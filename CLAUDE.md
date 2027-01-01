@@ -175,9 +175,9 @@ features/
     Anfrage; KI-Aufrufstellen wissen davon nichts. Beides auf der Konto-Seite widerrufbar.
     `calibration_consent` (Prüfungen für die Verschleiß-Rechnung aller auswerten) gibt nichts an
     Dritte und steht dort deshalb in einem eigenen Abschnitt, Vorgabe aus.
-    **Keine KI auf Strava-Daten** (Stravas API Policy §5.3, auch nicht mit Einwilligung):
-    Fahrten mit `source: 'strava'` zeigen statt „Schreiben lassen“ einen Hinweis
-    (`ActivityDetail.stravaNoAi`), `wear-impact` meldet `strava_data: true`, die übrigen
+    **Keine KI auf Daten von Strava und Wahoo** (Stravas API Policy §5.3, Wahoos API Agreement §6, auch
+    nicht mit Einwilligung): Fahrten mit `source: 'strava'` oder `'wahoo'` zeigen statt „Schreiben
+    lassen“ einen Hinweis (`ActivityDetail.noAiText()`), `wear-impact` meldet `strava_data: true`, die übrigen
     KI-Endpoints antworten 403 `strava_data_no_ai` (Meldung kommt vom Backend). Links zu
     Strava heißen **„View on Strava“** (Brand Guidelines schreiben den Wortlaut vor), Fahrten
     von Garmin-Geräten nennen das Gerät (`device_name`, Policy §4.4).
@@ -239,13 +239,20 @@ features/
     Benutzermenü. `account-page` (`/app/konto`): Adresse, Passwort, Benachrichtigungen, Konto
     löschen. `rider-page` (`fahrer`): Gewicht, FTP, Sitzpositionen. `radcomputer-page`
     (`radcomputer`): Klingel, Pausenschwelle, Routendienst. `connections-page`
-    (`verbindungen`): woher Fahrten von selbst kommen, je Quelle ein Abschnitt. `strava-page` (`strava`),
+    (`verbindungen`): woher Fahrten von selbst kommen, je Quelle ein Abschnitt. `wahoo-page` (`wahoo`),
+    von dort aus, siehe unten. `strava-page` (`strava`),
     von dort aus: verbinden/trennen (Rückfrage nennt die Zahl der Strava-Fahrten, die gelöscht werden, und
     dass der Verschleiß bleibt), Auto-Upload. `data-page` (`daten`): Einwilligungen,
     Kalibrierung, Datenexport (Art. 20, `GET auth/export/` als Blob gespeichert).
     **Wohin eine Einstellung gehört:** Was man für eine Fahrt umstellt (Farben, Datenseiten,
     Ton, Karte, Auto-Pause, Training), bleibt im Radcomputer und geht dort ohne Netz. Was man
     einmal festlegt, liegt hier. Jeder Wert hat einen Ort, nur die FTP steht an beiden.
+    **Wahoo** (`wahoo.ts`, `wahoo-page`, Einrichtung `docs/einrichtung/wahoo.md`): den Zugang hält nur der
+    Server, die App kennt den Stand aus `GET wahoo/`. `available: false` heißt, dort fehlen die Schlüssel,
+    dann steht Wahoo nirgends, außer es sind noch Fahrten von früher da. Verbunden wird über
+    `/app/wahoo-callback` mit `authGuard`, nur in der Sitzung, die angefangen hat. Solange alte Fahrten
+    kommen, fragt die Seite alle 4 s nach, in Wahoos Pausen (`resume_at`) alle 30 s. Beim Trennen entscheidet
+    der Nutzer über seine Fahrten (`rides=keep|delete`), dazu gibt es keine Vorgabe. Immer frei, nie Pro.
     **Stirnfläche** (`frontal-area-page`, `fahrer/stirnflaeche`): vergleicht Sitzpositionen aus
     Fotos von vorn, ergänzt den Positionstest (dort zählt der Luftwiderstand, hier nur die Fläche).
     Rechnung in `frontal-area.ts` (getestet, ohne Canvas), Ausmessen in `photo-measure`. Läuft ganz
@@ -1012,7 +1019,7 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
 - Die eigentliche App liegt komplett unter **`app/`** (eigene Zeile in
   `app.routes.ts`, `children:`): `''` → redirect `login`, `login`/`strava-callback` → eager,
   `login/link` → lazy, alle drei ungeschützt, `dashboard` → eager, `authGuard`, `activities`/`activities/neu`/`activities/mitbringen`/`activity/:id`/`konto`
-  samt `konto/fahrer|fahrer/stirnflaeche|radcomputer|verbindungen|strava|daten` →
+  samt `konto/fahrer|fahrer/stirnflaeche|radcomputer|verbindungen|strava|wahoo|daten` →
   lazy (`loadComponent`), `authGuard`, `maintenance` → `loadChildren` →
   `MAINTENANCE_ROUTES`, `radcomputer` → `loadChildren` → `RADCOMPUTER_ROUTES`, `sessionGuard`
   (Unterseiten `fahrt`, `menue`, `menue/route|training|rolle|teilen|speichern|einstellungen`). Kein Template/keine Komponente baut diese Pfade selbst

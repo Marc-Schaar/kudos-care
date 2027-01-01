@@ -20,6 +20,25 @@
           </span>
           <app-icon name="chevron-right" [size]="16" />
         </a>
+        @if (wahoo(); as w) {
+          <a class="g-row link-row" [routerLink]="nav.to.wahooSettings()">
+            <span class="g-row-main">
+              <span class="g-row-title">Wahoo</span>
+              <span class="g-row-sub">
+                @if (!w.connected) {
+                  <ng-container i18n>Nicht verbunden</ng-container>
+                } @else if (w.needs_reconnect) {
+                  <ng-container i18n>Abgelaufen, bitte neu verbinden</ng-container>
+                } @else if (w.history?.status === 'running') {
+                  <ng-container i18n>Verbunden, holt alte Fahrten</ng-container>
+                } @else {
+                  <ng-container i18n>Verbunden</ng-container>
+                }
+              </span>
+            </span>
+            <app-icon name="chevron-right" [size]="16" />
+          </a>
+        }
       </div>
     </section>
 

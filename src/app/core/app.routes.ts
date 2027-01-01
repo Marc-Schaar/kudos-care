@@ -160,6 +160,23 @@ export const routes: Routes = [
           import('../features/app-account/strava-page/strava-page').then((m) => m.StravaPage),
       },
       {
+        path: 'konto/wahoo',
+        title: 'Wahoo',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('../features/app-account/wahoo-page/wahoo-page').then((m) => m.WahooPage),
+      },
+      {
+        // Rückweg von Wahoo. Verbunden wird nur, wer hier angemeldet ist und selbst angefangen hat.
+        path: 'wahoo-callback',
+        title: $localize`Wahoo verbinden`,
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('../features/app-account/wahoo-callback/wahoo-callback').then(
+            (m) => m.WahooCallback,
+          ),
+      },
+      {
         path: 'konto/daten',
         title: $localize`Daten`,
         canActivate: [authGuard],

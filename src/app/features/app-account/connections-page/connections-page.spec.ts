@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -10,6 +10,7 @@ import { HEALTH } from '../../../core/native/health';
 import { CurrentUser, StravaService } from '../../../shared/services/strava-service/strava-service';
 import { HealthRides } from '../../app-activity/services/health-rides/health-rides';
 import { BikeService } from '../../app-maintenance/services/bike-service/bike-service';
+import { Wahoo, WahooState } from '../wahoo';
 import { ConnectionsPage } from './connections-page';
 
 const STATE = { available: 'yes', allowed: true, history: true };
@@ -55,7 +56,15 @@ describe('ConnectionsPage', () => {
     };
     await settle();
     await settle();
-    return { el, click };
+    const answer = async (state: WahooState) => {
+      TestBed.inject(Wahoo).load().subscribe();
+      const requests = TestBed.inject(HttpTestingController).match((r) =>
+        r.url.endsWith('/wahoo/'),
+      );
+      requests.forEach((request) => request.flush(state));
+      await settle();
+    };
+    return { el, click, answer };
   };
 
   it('zeigt im Browser nur, was es dort gibt', async () => {
@@ -65,6 +74,17 @@ describe('ConnectionsPage', () => {
       '/app/activities/mitbringen',
     ]);
     expect(el.querySelector('[role=switch]')).toBeNull();
+  });
+
+  it('nennt Wahoo nur, wenn der Server Zugang hat oder noch Fahrten von dort da sind', async () => {
+    const { el, answer } = await open(false);
+    const wahoo = { connected: false, needs_reconnect: false, bike: null, last_ride_at: null };
+    await answer({ ...wahoo, available: false, rides: 0, history: null });
+    expect(el.textContent).not.toContain('Wahoo');
+    await answer({ ...wahoo, available: false, rides: 4, history: null });
+    expect(el.querySelector('a[href="/app/konto/wahoo"]')?.textContent).toContain(
+      'Nicht verbunden',
+    );
   });
 
   it('schaltet Health Connect ein und fragt nach dem Rad, statt zu raten', async () => {

@@ -302,7 +302,7 @@ export function trustNotes(sheet: PassSheet): string[] {
   }
   if (sheet.incomplete) {
     notes.push(
-      $localize`Manche Fahrten kamen von Strava und dürfen Fremden nicht gezeigt werden. Deshalb fehlt bei einigen Teilen, wie weit sie gefahren sind.`,
+      $localize`Manche Fahrten kamen von Strava oder Wahoo und dürfen Fremden nicht gezeigt werden. Deshalb fehlt bei einigen Teilen, wie weit sie gefahren sind.`,
     );
   } else if (sheet.recorded) {
     notes.push($localize`Die gefahrenen Kilometer stammen aus aufgezeichneten Fahrten.`);

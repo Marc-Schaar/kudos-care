@@ -26,7 +26,8 @@ export type RideSource =
   | 'file'
   | 'manual'
   | 'apple_health'
-  | 'health_connect';
+  | 'health_connect'
+  | 'wahoo';
 
 /** Stand des Uploads einer selbst erfassten Fahrt zu Strava. */
 export type StravaUploadStatus = 'pending' | 'processing' | 'done' | 'failed';
