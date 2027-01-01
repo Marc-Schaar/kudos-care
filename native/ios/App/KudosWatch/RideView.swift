@@ -91,7 +91,7 @@ struct RideView: View {
                 Spacer(minLength: 4)
                 Text(verbatim: "\(face.distance) \(face.distanceUnit)")
             }
-            .font(.digits(height * 0.17))
+            .font(.digits(height * 0.152))
             .monospacedDigit()
             .frame(maxHeight: .infinity)
             HStack(spacing: 6) {
@@ -99,11 +99,11 @@ struct RideView: View {
                     .monospacedDigit()
                 Spacer(minLength: 4)
                 if let sign = face.sign, !lost {
-                    CueArrow(kind: sign.kind).frame(width: height * 0.13, height: height * 0.13)
+                    CueArrow(kind: sign.kind).frame(width: height * 0.12, height: height * 0.12)
                     Text(sign.distance)
                 }
             }
-            .font(.digits(height * 0.17))
+            .font(.digits(height * 0.152))
             .frame(maxHeight: .infinity)
             note(height * 0.11)
         }
