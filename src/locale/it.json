@@ -645,6 +645,7 @@
  "1709971391028930715": "{$START_BOLD_TEXT}sessionid{$CLOSE_BOLD_TEXT}: mantiene l’accesso, fino a 90 giorni.",
  "8252500606632485010": "{$START_BOLD_TEXT}csrftoken{$CLOSE_BOLD_TEXT}: protegge i moduli dagli abusi.",
  "7457538493927224055": "{$START_BOLD_TEXT}Local storage{$CLOSE_BOLD_TEXT}: il tuo nome per il saluto. Resta nel tuo browser.",
+ "8262655776122311195": "{$START_BOLD_TEXT}Local Storage{$CLOSE_BOLD_TEXT}: se cambi lingua o unità, la scelta resta su questo dispositivo. Con un account le salviamo anche lì, così le email sono coerenti. ",
  "980311724406623238": "{$START_BOLD_TEXT}Local storage{$CLOSE_BOLD_TEXT}: se confronti la tua area frontale con le foto, contorno e superficie di ogni misura restano su questo dispositivo. La foto non viene né salvata né trasmessa. ",
  "6238562510976300548": "{$START_BOLD_TEXT}Local storage e IndexedDB{$CLOSE_BOLD_TEXT}: il ciclocomputer conserva su questo dispositivo l’uscita in corso, le sue impostazioni e le uscite concluse non ancora nell’account. Arrivano al nostro server solo quando accedi. ",
  "972535927536665023": "{$START_BOLD_TEXT}Session storage{$CLOSE_BOLD_TEXT}: ricorda che hai rimandato la domanda sull’indirizzo email. ",

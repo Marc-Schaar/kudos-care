@@ -15,6 +15,8 @@
   .kc-legal {
     bottom: 0;
     font-size: 0.66rem;
+    /* Die Zeile reicht über die Trennlinie: hell auf dunkel, auf dem Papier von selbst dunkel. */
+    mix-blend-mode: difference;
   }
 }
 

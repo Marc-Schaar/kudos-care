@@ -3190,6 +3190,11 @@
   "it": "<b>Local storage</b>: il tuo nome per il saluto. Resta nel tuo browser."
  },
  {
+  "de": "<b>Local Storage</b>: stellst du Sprache oder Einheiten um, bleibt deine Wahl auf diesem Gerät. Mit Konto speichern wir beides auch dort, damit Mails dazu passen.",
+  "en": "<b>Local Storage</b>: if you change language or units, your choice stays on this device. With an account we store both there too, so that emails match.",
+  "it": "<b>Local Storage</b>: se cambi lingua o unità, la scelta resta su questo dispositivo. Con un account le salviamo anche lì, così le email sono coerenti."
+ },
+ {
   "de": "<b>Local Storage</b>: vergleichst du deine Stirnfläche mit Fotos, bleiben Umriss und Fläche jeder Messung auf diesem Gerät. Das Foto wird weder gespeichert noch übertragen.",
   "en": "<b>Local storage</b>: if you compare your frontal area with photos, the outline and area of every measurement stay on this device. The photo is neither stored nor transmitted.",
   "it": "<b>Local storage</b>: se confronti la tua area frontale con le foto, contorno e superficie di ogni misura restano su questo dispositivo. La foto non viene né salvata né trasmessa."

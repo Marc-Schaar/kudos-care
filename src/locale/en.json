@@ -645,6 +645,7 @@
  "1709971391028930715": "{$START_BOLD_TEXT}sessionid{$CLOSE_BOLD_TEXT}: keeps you signed in, for up to 90 days.",
  "8252500606632485010": "{$START_BOLD_TEXT}csrftoken{$CLOSE_BOLD_TEXT}: protects forms against misuse.",
  "7457538493927224055": "{$START_BOLD_TEXT}Local storage{$CLOSE_BOLD_TEXT}: your first name for the greeting. It stays in your browser.",
+ "8262655776122311195": "{$START_BOLD_TEXT}Local Storage{$CLOSE_BOLD_TEXT}: if you change language or units, your choice stays on this device. With an account we store both there too, so that emails match. ",
  "980311724406623238": "{$START_BOLD_TEXT}Local storage{$CLOSE_BOLD_TEXT}: if you compare your frontal area with photos, the outline and area of every measurement stay on this device. The photo is neither stored nor transmitted. ",
  "6238562510976300548": "{$START_BOLD_TEXT}Local storage and IndexedDB{$CLOSE_BOLD_TEXT}: the bike computer keeps the current ride, its settings and finished rides that are not in the account yet on this device. They only go to our server once you sign in. ",
  "972535927536665023": "{$START_BOLD_TEXT}Session storage{$CLOSE_BOLD_TEXT}: remembers that you postponed the question about your email address. ",

@@ -121,7 +121,8 @@ type Translations = Record<string, string>;
 export async function loadLanguage(): Promise<void> {
   document.documentElement.lang = LANGUAGE;
   const [texts, locale] = await Promise.all([
-    LANGUAGE === 'de' ? null : TRANSLATIONS[LANGUAGE](),
+    // Lieber deutsch als eine leere Seite, falls die Datei nicht kommt.
+    LANGUAGE === 'de' ? null : TRANSLATIONS[LANGUAGE]().catch(() => null),
     LOCALE_DATA[ANGULAR_LOCALE]?.(),
   ]);
   if (locale) registerLocaleData(locale.default, ANGULAR_LOCALE);
