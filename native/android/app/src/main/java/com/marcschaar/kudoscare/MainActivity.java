@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(HealthPlugin.class);
         // Nach einem Neuaufbau der Ansicht (Drehen, wenig Speicher) ist die Datei schon angekommen.
         setIntent(savedInstanceState == null ? asOpened(getIntent()) : new Intent(Intent.ACTION_MAIN));
         super.onCreate(savedInstanceState);

@@ -55,6 +55,8 @@
 	<string>Damit die Aufzeichnung weiterläuft, wenn der Bildschirm aus ist oder du eine andere App öffnest.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Für Leistungsmesser, Pulsgurt und Rollentrainer während der Fahrt.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Liest deine Radfahrten mit Datum, Strecke und Kilometern, damit sie beim Verschleiß deiner Teile mitzählen. Puls und andere Gesundheitswerte bleiben, wo sie sind.</string>
 	<!-- Ohne diesen Satz beendet iOS die App, sobald jemand in der Fotoauswahl „Foto aufnehmen“ tippt. -->
 	<key>NSCameraUsageDescription</key>
 	<string>Für Fotos, die du selbst aufnimmst: für das Bild deiner Fahrt oder um die Stirnfläche deiner Sitzpositionen zu vergleichen.</string>
