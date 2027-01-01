@@ -29,6 +29,15 @@ describe('bikeVerdict', () => {
     expect(verdict.tone).toBe('critical');
   });
 
+  it('sagt nicht „alles in Ordnung“, wenn vom Vorbesitzer Kilometer fehlen', () => {
+    const open = { ...item('unknown', null), component: { km_gap: true } } as DueItem;
+    const verdict = bikeVerdict([item('ok', 0.2), open]);
+    expect(verdict.tone).toBe('unknown');
+    expect(verdict.headline).toBe('Nichts ist überfällig, aber nicht alles ist bekannt.');
+    // Ein Teil ohne Grenze ist auch „unbekannt“, daran ist aber nichts offen.
+    expect(bikeVerdict([item('ok', 0.2), item('unknown', null)]).tone).toBe('ok');
+  });
+
   it('zählt mehrere überfällige Dinge und nennt das am weitesten drüber zuerst', () => {
     const verdict = bikeVerdict([
       item('critical', 1.1, 'Kette', '5 km drüber'),

@@ -1,5 +1,4 @@
 import { listOf } from '../../../../core/i18n/list-of';
-import { measure } from '../../../../shared/units/units';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
@@ -21,7 +20,7 @@ import {
   ComponentSlot,
 } from '../../models/maintenance.models';
 import { BikeService } from '../../services/bike-service/bike-service';
-import { liveAssemblies } from '../../shared/utils/utils';
+import { liveAssemblies, partMileage } from '../../shared/utils/utils';
 import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-sheet';
 
 const NONE = 'none';
@@ -251,7 +250,7 @@ export class LinksSheet implements OnInit {
   }
 
   km(part: BikeComponent): string {
-    return measure(part.wear_km, 'distance');
+    return partMileage(part);
   }
 
   partLabel(part: BikeComponent): string {

@@ -29,7 +29,7 @@
           eingetragene Teile bleiben, wie sie sind.
         </p>
       }
-      @if (bike()) {
+      @if (bike(); as current) {
         <label class="g-field">
           <span class="g-label" i18n>Gewicht ({{ 'weight' | unit }}, optional)</span>
           <input
@@ -52,6 +52,9 @@
             <span class="g-row-sub">Keine Warnungen mehr, die Geschichte bleibt.</span>
           </span>
         </label>
+        <a class="g-link-btn" [routerLink]="nav.to.bikePass(current.id)" i18n>
+          Verkauft? Gib dem Käufer den Rad-Pass mit
+        </a>
       }
       <button type="submit" class="g-btn primary" [disabled]="busy() || !name().trim()">
         @if (bike()) {

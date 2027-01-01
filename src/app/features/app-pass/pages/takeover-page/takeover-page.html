@@ -1,0 +1,71 @@
+<app-stage class="stage" scene="wall">
+  <div class="g-page on-stage">
+    <div aria-live="polite">
+      @if (!pending) {
+        <h1 class="g-stage-title" i18n>Hier ist gerade nichts zu übernehmen</h1>
+      } @else if (claimed()) {
+        <h1 class="g-stage-title" i18n>{{ pending.title }} gehört jetzt dir</h1>
+      } @else if (problem()) {
+        <h1 class="g-stage-title" i18n>Das hat nicht geklappt</h1>
+      } @else {
+        <h1 class="g-stage-title" i18n>{{ pending.title }} zieht um</h1>
+      }
+    </div>
+    <!-- Der Platz des Rads steht von Anfang an, hineinrollen darf es erst, wenn es dir gehört. -->
+    <div class="floor">
+      @if (claimed() && pending) {
+        <app-bike-art
+          class="bike"
+          [type]="pending.bike_type"
+          [brakes]="pending.brakes"
+          [grounded]="true"
+        />
+      }
+    </div>
+  </div>
+</app-stage>
+
+<div class="g-page below-stage">
+  <div class="text">
+    @if (claimed(); as bike) {
+      <p class="g-lead" i18n>
+        Alle Teile, Prüfungen und die Pflege sind mit umgezogen. Ab jetzt zählen deine Fahrten.
+      </p>
+      @if (pending?.incomplete) {
+        <p class="g-text" i18n>
+          Bei manchen Teilen ist nicht bekannt, wie weit sie schon gefahren sind. Prüf sie in der
+          Werkstatt einmal, dann rechnet Kudos Care ab da richtig weiter.
+        </p>
+        <div class="g-actions">
+          <a class="g-btn primary" [routerLink]="nav.to.workshop(bike.bike_id)" i18n
+            >In die Werkstatt</a
+          >
+        </div>
+      } @else {
+        <div class="g-actions">
+          <a class="g-btn primary" [routerLink]="nav.to.bike(bike.bike_id)" i18n>Rad ansehen</a>
+        </div>
+      }
+    } @else if (problem(); as text) {
+      <p class="g-lead">{{ text }}</p>
+      <div class="g-actions">
+        @if (canRetry()) {
+          <button type="button" class="g-btn primary" (click)="claim()" i18n>
+            Nochmal versuchen
+          </button>
+        } @else {
+          <a class="g-btn" [routerLink]="nav.to.dashboard()" i18n>Zur Startseite</a>
+        }
+      </div>
+    } @else if (!pending) {
+      <p class="g-lead" i18n>
+        Öffne den Link, den du vom Verkäufer bekommen hast, oder scanne seinen Code noch einmal.
+      </p>
+      <div class="g-actions">
+        <a class="g-btn" [routerLink]="nav.to.dashboard()" i18n>Zur Startseite</a>
+      </div>
+    } @else {
+      <p class="g-lead" i18n>Einen Moment, die Geschichte wird eingepackt.</p>
+    }
+  </div>
+</div>

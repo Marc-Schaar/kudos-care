@@ -391,7 +391,8 @@ export function largestWeatherGap(assemblies: BikeAssembly[]): WearDimension | n
   for (const assembly of assemblies) {
     for (const slot of assembly.slots) {
       const part = slot.mounted_component;
-      if (!part) continue;
+      // Vom Vorbesitzer fehlen die km: eine Maßlinie darüber wäre zu kurz.
+      if (!part || part.km_gap) continue;
       const surplus = weatherSurplusKm(part);
       if (surplus !== null && surplus > bestSurplus) {
         bestSurplus = surplus;

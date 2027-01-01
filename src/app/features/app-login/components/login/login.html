@@ -88,6 +88,11 @@
           <ng-container i18n>Anmelden</ng-container>
         }
       </h1>
+      @if (waitingBike) {
+        <p class="lead" i18n>
+          Danach übernimmst du: <strong>{{ waitingBike }}</strong>
+        </p>
+      }
 
       @if (mode() === 'password') {
         <form class="stack" (ngSubmit)="loginWithPassword()">

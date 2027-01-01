@@ -16,7 +16,9 @@ import {
   garageDue,
   kmPerDay,
   moveTargets,
+  needsFirstCheck,
   partDetail,
+  partMileage,
   partRemaining,
   partsLabel,
   ratioPercent,
@@ -262,6 +264,35 @@ describe('Restwert und Herleitung', () => {
     );
     expect(partRemaining(worn(null))).toBe('');
     expect(partDetail(worn(null))).toBe('5.863\u00a0km');
+  });
+});
+
+describe('Stand unbekannt (Rad-Pass)', () => {
+  const taken = (overrides: Partial<BikeComponent> = {}): BikeComponent => ({
+    ...part(1, null),
+    wear_km: 0,
+    km_gap: true,
+    warn_status_overall: 'unknown',
+    ...overrides,
+  });
+
+  it('behauptet an einer alten Kette keine 0 km', () => {
+    expect(partMileage(taken())).toBe('Kilometer unbekannt');
+    expect(partMileage(taken({ wear_km: 120 }))).toBe('120\u00a0km seit der Übernahme');
+    expect(partMileage(taken({ wear_km: 120, km_gap: false }))).toBe('120\u00a0km');
+  });
+
+  it('will nach der ersten Prüfung nichts mehr', () => {
+    expect(needsFirstCheck({ status: 'unknown', component: taken() })).toBe(true);
+    expect(needsFirstCheck({ status: 'ok', component: taken() })).toBe(false);
+    expect(needsFirstCheck({ status: 'unknown', component: taken({ km_gap: false }) })).toBe(false);
+  });
+
+  it('sagt in der Liste, was zu tun ist, statt einer Zahl', () => {
+    const [item] = buildDueList([wheel(1, { slots: [slot(1, taken())] })]);
+    expect(item.remaining).toBe('Stand unbekannt');
+    expect(item.detail).toBe('einmal prüfen, dann zählt es ab da');
+    expect(item.left).toBeNull();
   });
 });
 

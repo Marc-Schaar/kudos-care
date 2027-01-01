@@ -175,6 +175,8 @@ export interface BikeComponent {
   created_at: string;
   updated_at: string;
   wear_km: number;
+  /** Die km davor sind unbekannt: das Rad wurde übernommen und fuhr mit Strava. */
+  km_gap?: boolean;
   wear_days: number | null;
   /** Verbrauchter Anteil der Lebensdauer auf der schlechtesten Achse. */
   wear_ratio: number | null;
@@ -322,6 +324,8 @@ export interface MaintenanceInterval {
   notes: string;
   status: WarnStatus;
   km_since: number;
+  /** Wie bei `BikeComponent.km_gap`: die km seit der letzten Pflege kennt niemand. */
+  km_gap?: boolean;
   days_since: number | null;
   /** Verbrauchter Anteil des Intervalls, schlechteste Achse. */
   usage_ratio: number | null;
@@ -586,12 +590,15 @@ export type HistoryEventKind =
   | 'done'
   | 'mounted'
   | 'parked'
-  | 'assembly_retired';
+  | 'assembly_retired'
+  /** Das Rad wechselte den Besitzer (Rad-Pass). */
+  | 'handed_over';
 
 /** Beim Tausch: das alte Teil und was es geschafft hat, samt der km von vor der Erfassung. */
 export interface ReplacedPart {
   label: string;
-  km: number;
+  /** Null, wenn unbekannt ist, wie weit es fuhr (übernommenes Rad mit Strava-Fahrten). */
+  km: number | null;
   /** Dasselbe für das Teil davor im selben Platz. */
   previous_km: number | null;
 }

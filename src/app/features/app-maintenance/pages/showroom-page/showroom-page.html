@@ -30,7 +30,12 @@
             [brakes]="g.bike()?.brakes"
             [assemblies]="data.assemblies"
           />
-          <app-status-lamps class="lamps" [statuses]="statuses()" [labels]="true" />
+          <app-status-lamps
+            class="lamps"
+            [statuses]="statuses()"
+            [labels]="true"
+            [unknownLabel]="unknownLabel()"
+          />
         }
         <div class="verdict">
           <div class="verdict-text">
@@ -254,6 +259,24 @@
             }
           </button>
         }
+      </section>
+
+      <section class="g-section" aria-labelledby="pass-title">
+        <div class="g-section-head">
+          <h2 class="g-section-title" id="pass-title" i18n>Rad-Pass</h2>
+        </div>
+        <div class="g-card g-rows">
+          <a class="g-row" [routerLink]="nav.to.bikePass(g.bikeId())">
+            <span class="g-row-main">
+              <span class="g-row-title" i18n>Die Geschichte dieses Rads herzeigen</span>
+              <span class="g-row-sub" i18n>
+                Mit einem Link, zum Beispiel in der Anzeige. Beim Verkauf bekommt der Käufer alles
+                in sein Konto.
+              </span>
+            </span>
+            <app-icon class="g-chevron" name="chevron-right" [size]="20" />
+          </a>
+        </div>
       </section>
     }
   }

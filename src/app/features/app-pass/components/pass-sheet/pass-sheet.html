@@ -1,0 +1,133 @@
+<header class="top">
+  <h1 class="title" [attr.aria-level]="embedded() ? 3 : null">{{ sheet().title }}</h1>
+  <p class="kind">
+    <ng-container i18n
+      >{{ sheet().bike_type_display }}, dokumentiert seit
+      {{ sheet().since | day: 'long' }}</ng-container
+    >
+  </p>
+  <ul class="verdict">
+    @for (line of verdict(); track line.status) {
+      <li>
+        <span class="g-dot" [class]="line.status | warnClass"></span>
+        {{ line.text }}
+      </li>
+    }
+  </ul>
+  <ng-content select="[passAction]" />
+</header>
+
+<app-life-drawing [sheet]="sheet()" (show)="show($event)" />
+
+@if (sheet().places.length) {
+  <section class="block" aria-labelledby="pass-parts">
+    <h2 id="pass-parts" class="heading" [attr.aria-level]="embedded() ? 4 : null" i18n>
+      Stückliste
+    </h2>
+    <app-parts-list [sheet]="sheet()" [embedded]="embedded()" />
+  </section>
+}
+
+@if (months().length) {
+  <section class="block" aria-labelledby="pass-history">
+    <h2 id="pass-history" class="heading" [attr.aria-level]="embedded() ? 4 : null" i18n>
+      Verlauf
+    </h2>
+    <details class="g-more history">
+      <summary>
+        <ng-container i18n>Alles, was am Rad geschah, als Liste</ng-container>
+      </summary>
+      @for (month of months(); track month.key) {
+        <section class="month">
+          <h3 class="month-title" [attr.aria-level]="embedded() ? 5 : null">{{ month.label }}</h3>
+          <ul>
+            @for (entry of month.entries; track $index) {
+              <li>
+                <span class="entry-number" aria-hidden="true">{{
+                  entry.place ? numbers().get(entry.place) : ''
+                }}</span>
+                <span>
+                  <b>{{ entry.text }}</b>
+                  @if (entry.detail) {
+                    <span class="detail g-num"> {{ entry.detail }}</span>
+                  }
+                  @if (entry.late) {
+                    <span class="detail" i18n> (nachgetragen)</span>
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </details>
+  </section>
+}
+
+<footer class="foot">
+  <section class="trust" aria-labelledby="pass-trust">
+    <h2 id="pass-trust" class="heading" [attr.aria-level]="embedded() ? 4 : null" i18n>
+      Wie sicher ist das?
+    </h2>
+    @for (note of notes(); track note) {
+      <p>{{ note }}</p>
+    }
+  </section>
+
+  <dl class="plate">
+    <div class="wide name">
+      <dt i18n>Rad</dt>
+      <dd>{{ sheet().title }}</dd>
+    </div>
+    <div>
+      <dt i18n>Art</dt>
+      <dd>{{ sheet().bike_type_display }}</dd>
+    </div>
+    <div>
+      <dt i18n>Rahmennummer</dt>
+      <dd class="g-num">
+        @if (sheet().frame_number_end) {
+          <ng-container i18n>endet auf {{ sheet().frame_number_end }}</ng-container>
+        } @else {
+          <ng-container i18n>nicht eingetragen</ng-container>
+        }
+      </dd>
+    </div>
+    @if (sheet().declared_km; as km) {
+      <div>
+        <dt i18n>Laut Besitzer</dt>
+        <dd class="g-num">{{ km | measure: 'distance' }}</dd>
+      </div>
+    }
+    @if (sheet().recorded; as recorded) {
+      <div>
+        <dt i18n>Aufgezeichnet</dt>
+        <dd class="g-num">{{ recorded.km | measure: 'distance' }}</dd>
+      </div>
+      @if (recorded.wet_km !== null) {
+        <div>
+          <dt i18n>Davon bei Nässe</dt>
+          <dd class="g-num">{{ recorded.wet_km | measure: 'distance' }}</dd>
+        </div>
+      }
+    }
+    <div>
+      <dt i18n>Geführt seit</dt>
+      <dd class="g-num">{{ sheet().kept_since | day: 'medium' }}</dd>
+    </div>
+    @for (day of sheet().handovers; track $index) {
+      <div>
+        <dt i18n="Schriftfeld|Schriftfeld">Übergeben</dt>
+        <dd class="g-num">{{ day | day: 'medium' }}</dd>
+      </div>
+    }
+    <div>
+      <dt i18n>Stand</dt>
+      <dd class="g-num">{{ sheet().as_of | day: 'medium' }}</dd>
+    </div>
+    <div class="wide maker">
+      <dt class="g-visually-hidden" i18n>Ausgestellt von</dt>
+      <dd>Kudos <span>Care</span></dd>
+    </div>
+  </dl>
+</footer>

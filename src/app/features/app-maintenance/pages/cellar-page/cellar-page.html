@@ -85,7 +85,7 @@
                     @if (part.product) {
                       {{ part.product }} ·
                     }
-                    <span class="g-num">{{ part.component.wear_km | measure: 'distance' }}</span
+                    <span class="g-num">{{ mileage(part.component) }}</span
                     >&ngsp;
                   </span>
                   @if (part.homeless) {
@@ -157,7 +157,7 @@
                       @if (part.product) {
                         {{ part.product }} ·
                       }
-                      <span class="g-num">{{ part.component.wear_km | measure: 'distance' }}</span>
+                      <span class="g-num">{{ mileage(part.component) }}</span>
                       @if (part.component.retired_at; as day) {
                         <ng-container i18n>· ausgemustert {{ day | day: 'medium' }}</ng-container>
                       }

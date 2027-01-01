@@ -1,0 +1,153 @@
+/* Die Werkbank rechts neben der Überschrift, wie im Verlauf. */
+.stage {
+  --u: 0.5px;
+  --lamp: 78%;
+  --lamp-top: 5.5rem;
+  --shade: 0.9;
+  padding-bottom: 1.75rem;
+}
+
+/* Auf Italienisch heißt die Seite „Passaporto della bici“: in zwei Zeilen neben der Lampe. */
+.head .g-stage-title {
+  max-width: 7.5em;
+}
+
+.head .g-lead {
+  max-width: 16.5rem;
+  margin-top: 0.4rem;
+}
+
+@media (min-width: 640px) {
+  .head .g-lead {
+    max-width: 26rem;
+  }
+}
+
+@media (min-width: 960px) {
+  .stage {
+    --u: 0.72px;
+    --lamp: 66%;
+    --lamp-top: 3.5rem;
+    padding-bottom: 2.5rem;
+  }
+}
+
+.first {
+  display: block;
+  margin-top: 1.75rem;
+}
+
+.loading {
+  display: grid;
+  gap: 1.5rem;
+  padding-top: 2rem;
+}
+
+.g-text {
+  max-width: 60ch;
+}
+
+.start {
+  justify-content: flex-start;
+  max-width: 28rem;
+  margin-top: 1rem;
+}
+
+/* Im Formular so breit wie die Felder. */
+.g-form .start {
+  max-width: none;
+}
+
+.link {
+  margin-top: 1rem;
+  text-overflow: ellipsis;
+}
+
+.missing {
+  color: var(--critical);
+}
+
+.sold .g-lead {
+  max-width: 34rem;
+  margin-top: 0.75rem;
+}
+
+.sold .g-actions {
+  justify-content: flex-start;
+  margin-top: 1.25rem;
+}
+
+/* ── Übergabe ──────────────────────────────────────────────────────────────────
+   Der Code liegt wie ein Anhänger am Blatt: eine Kontur, links das Weiß, das die Kamera braucht. */
+
+.ticket {
+  display: grid;
+  max-width: 26rem;
+  border: 2px solid var(--text);
+}
+
+.code {
+  border-bottom: 2px solid var(--text);
+}
+
+.ticket-text {
+  padding: 1.1rem 1.1rem 1.25rem;
+}
+
+.ticket-title {
+  margin-bottom: 0.4rem;
+  font-family: var(--font-display);
+  font-size: var(--t-xl);
+  font-weight: 700;
+  line-height: 1.05;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.ticket + .g-link-btn {
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 720px) {
+  .ticket {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    max-width: 44rem;
+  }
+
+  .code {
+    align-self: center;
+    border: 0;
+  }
+
+  .ticket-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-left: 2px solid var(--text);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ticket {
+    animation: hang 0.25s var(--ease-out);
+  }
+}
+
+@keyframes hang {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+
+/* ── Vorschau ──────────────────────────────────────────────────────────────── */
+
+.preview {
+  /* Die Zeichnung hält am Telefon über der Navigation an. */
+  --dock: var(--nav-height);
+  --dock-inset: 0px;
+}
+
+.end {
+  max-width: 26rem;
+}

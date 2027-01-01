@@ -57,6 +57,12 @@ export const MAINTENANCE_ROUTES: Routes = [
       ),
   },
   {
+    path: 'bikes/:id/pass',
+    title: $localize`Rad-Pass`,
+    loadComponent: () =>
+      import('../features/app-pass/pages/seller-page/seller-page').then((m) => m.SellerPage),
+  },
+  {
     path: 'bikes/:id/baugruppen/:assemblyId',
     title: $localize`Baugruppe`,
     loadComponent: () =>

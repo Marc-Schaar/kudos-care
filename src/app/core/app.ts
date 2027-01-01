@@ -43,6 +43,7 @@ export class App {
   protected readonly showFooter = computed(
     () => !isLandingRoute(this.path()) && !isFullscreenRoute(this.path()),
   );
+  protected readonly onPass = computed(() => this.path().startsWith('/pass/'));
   /** Vor der Werkstatt (`app-workshop`) steht die Fußzeile im Bild. */
   protected readonly atLogin = computed(() => /^\/app\/(login|strava-callback)/.test(this.path()));
   /** Die Kamera schwenkt: die Fußzeile kommt erst, wenn das Bild steht, und geht vorher. */
@@ -51,9 +52,11 @@ export class App {
 
   /**
    * Nach der E-Mail fragen? Nie über dem Radcomputer: dort steht jemand mit dem Rad vor der Tür und
-   * will los. Hängt am Ziel, nicht an der fertigen Seite, sonst blitzt der Dialog beim Laden auf.
+   * will los. Auch nicht über einem Rad-Pass: dort liest jemand etwas Fremdes. Hängt am Ziel, nicht an der fertigen Seite, sonst blitzt der Dialog beim Laden auf.
    */
-  protected readonly mayAskForEmail = computed(() => !isFullscreenRoute(this.target()));
+  protected readonly mayAskForEmail = computed(
+    () => !isFullscreenRoute(this.target()) && !this.target().startsWith('/pass/'),
+  );
 
   constructor() {
     inject(RegionSync);

@@ -251,6 +251,21 @@ features/
     nicht im Backend: es sind Körperumrisse. Aussage ist der Vergleich, nie der absolute Wert, und
     unter zwei Standardfehlern heißt es „zu knapp“.
     Gemeinsam: `account.css`, `AccountSettings` (`PATCH me/`), `app-setting-switch`.
+  app-pass/                     — **Rad-Pass**: die Geschichte eines Rads für den Verkauf. Öffentliche
+    Seite `/pass/<token>` ohne Konto (`pages/pass-page`, `noindex`, ohne Strava-Logo in der
+    Fußzeile), Seite des Verkäufers `bikes/:id/pass` (`pages/seller-page`: herzeigen, übergeben,
+    eigene Angaben, Vorschau) und `/app/rad-uebernehmen` (`pages/takeover-page`).
+    **Zwei Schlüssel:** der Link steht in der Anzeige, übernehmen kann nur, wer den Schlüssel hinter
+    `#` hat (QR-Code des Verkäufers). Der Teil hinter `#` geht an keinen Server, also nie in
+    Query oder Pfad legen. `services/takeover` hält das Rad über Anmeldung und neues Fenster
+    (localStorage, 24 h). Die Seite des Verkäufers fragt alle 5 s nach, ob das Rad schon weg ist.
+    **Zeichnung** (`components/life-drawing`, Rechnung in `utils/timeline.ts`, Sätze in
+    `utils/pass-text.ts`, beide getestet): das Rad klebt oben auf dem heutigen Tag, darunter läuft
+    je Baugruppe eine Spur in die Vergangenheit; der Monat an der Linie steht daneben (schmal: unten).
+    Sie ist `aria-hidden`, alles steht auch in Stückliste und Verlauf. **Nichts aus Strava** kommt
+    hinein (API Policy §5.10, auch nicht mit Einwilligung): der Server lässt die Zahlen weg und
+    meldet `incomplete`. Nach der Übergabe sind sie beim Käufer `km_gap`, siehe
+    `needsFirstCheck()`/`partMileage()` in `app-maintenance/shared/utils/utils.ts`.
   app-dashboard/                — Startseite nach Login. Oben **ein Befund-Satz**
     (`verdict.ts::buildVerdict`, getestet): zählt überfällige *Dinge*, nicht Räder (vorher
     "1 überfällig" neben "6 überfällig" auf der Rad-Seite). Darunter die **Tafel „Zu tun"
@@ -928,6 +943,8 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   Startseite von `kudoscare.marc-schaar.com`. `landingpage` bleibt als reiner
   Redirect auf `''` bestehen (alte Url). `/de`, `/en` und `/it` zeigen dieselbe Seite in dieser
   Sprache (`isLandingRoute()`).
+- `pass/:token` → der öffentliche Rad-Pass (lazy, ungeschützt, ohne App-Leiste);
+  `app/rad-uebernehmen` mit `authGuard`.
 - Die eigentliche App liegt komplett unter **`app/`** (eigene Zeile in
   `app.routes.ts`, `children:`): `''` → redirect `login`, `login`/`strava-callback` → eager,
   `login/link` → lazy, alle drei ungeschützt, `dashboard` → eager, `authGuard`, `activities`/`activities/neu`/`activity/:id`/`konto`
@@ -942,6 +959,7 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
 - `maintenance` → `loadChildren` → `MAINTENANCE_ROUTES`, flach (Pfade relativ zu
   `app/maintenance/`): `''` = Bike-Liste, `bikes/:id` = **Showroom**,
   `bikes/:id/werkstatt` = **Werkstatt**, `bikes/:id/werkstatt/laufraeder` = **Laufräder**,
+  `bikes/:id/pass` = **Rad-Pass** (Verkäufer),
   `bikes/:id/werkstatt/keller` = **Keller**, `bikes/:id/werkstatt/verlauf` = **Verlauf**,
   `bikes/:id/baugruppen/:assemblyId` = **Baugruppe**. Die alte Adresse
   `werkstatt/:assemblyId` leitet auf `baugruppen/` um und muss **hinter**

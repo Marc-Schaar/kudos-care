@@ -84,6 +84,12 @@ export class NavigationService {
       'werkstatt',
       'verlauf',
     ],
+    /** Rad-Pass: die Geschichte des Rads zum Zeigen und Übergeben. */
+    bikePass: (bikeId: number): RouteCommands => ['/app/maintenance', 'bikes', bikeId, 'pass'],
+    /** Derselbe Pass, wie ihn jeder mit dem Link sieht. */
+    pass: (token: string): RouteCommands => ['/pass', token],
+    /** Ein Rad mit seiner Geschichte ins eigene Konto holen. */
+    takeOver: (): RouteCommands => ['/app/rad-uebernehmen'],
     /** Was gerade nicht am Rad ist: geparkte Sätze, einzelne Teile, Ausgemustertes. */
     cellar: (bikeId: number): RouteCommands => [
       '/app/maintenance',

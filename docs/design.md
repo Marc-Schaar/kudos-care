@@ -203,6 +203,8 @@ Aktionen sind `<button type="button">`, Wege sind `<a [routerLink]>`. Nie ein `d
 | `app-garage-sheets` | – | alle Blätter zu Teilen und Baugruppen eines Rads |
 | `app-load-error` | `title`, `failure`, `busy`, `(retry)` | etwas ließ sich nicht laden; bei `failure="missing"` (404) ohne Knopf |
 | `app-todo-list` | `todo` aus `buildTodo()`, `(opened)`, `(acted)` | die Glastafel „Zu tun“ auf Start und in der Werkstatt |
+| `app-pass-sheet` | `sheet`, `embedded` | der Rad-Pass als Zeichnungsblatt, für Käufer und in der Vorschau. Was man damit tun kann, kommt als `[passAction]` unter den Titel |
+| `app-qr-code` | `text`, `label` | ein Link zum Abscannen, in jedem Farbmodus schwarz auf weiß, sonst lesen ihn viele Kameras nicht |
 | `app-next-ride` | `forecast`, `due`, `bikeName`, `explain` | die Prognose vor der Straße, in wenigen Zeilen, ohne Liste |
 
 Dazu `NotificationService.show(text, 'success', { label: 'Rückgängig', run })` für Toasts und
@@ -333,6 +335,10 @@ Lieber „Rückgängig“ anbieten als vorher fragen. Gefragt wird nur, wenn es 
 | Teil in Ordnung | keine | Prüfen, Ersetzen |
 | Teil im Keller | Aufziehen | – |
 
+- **„Stand unbekannt“** heißt: das Rad kam mit dem Rad-Pass, und die Kilometer des Vorbesitzers fehlen
+  (`km_gap`). Solche Teile stehen am Ende von „Zu tun“ und wollen einmal geprüft werden
+  (`needsFirstCheck()`). Kein Satz sagt dann „alles in Ordnung“. Kilometer eines Teils schreibt
+  `partMileage()`, das „seit der Übernahme“ selbst ergänzt.
 - Seltenes liegt im Teil-Blatt unter „Mehr“ (`.g-more`). Den Tag fragt der jeweilige Schritt.
 
 - Reihenfolge überall gleich: erst Überfälliges, dann bald Fälliges, darin das Eiligste zuerst
@@ -375,6 +381,9 @@ Deutsch, Du, aktiv, kurze Sätze. Beschreibe, was passiert, nicht wie das System
 | überfällig / bald fällig / in Ordnung / keine Daten | kritisch, Warnung, ok, unbekannt |
 | Mit Strava abgleichen | Sync, synchronisieren |
 | Konto | Benutzermenü, Profil |
+| Rad-Pass: die Geschichte eines Rads für andere | Zertifikat, Historie, Bericht |
+| übergeben (Verkäufer) / übernehmen (Käufer) | transferieren, Inhaberwechsel, importieren |
+| Stand unbekannt | keine Daten, fehlerhaft |
 | Kudo (der KI-Assistent) | KI, Assistent |
 
 Fachwörter, die am Rad üblich sind, bleiben: Kassette, Umwerfer, Tubeless.
@@ -450,6 +459,11 @@ auch der Regen auf der Bühne steht wie auf einem Foto.
   Wortliste gelten.
 - **Landing-Page**: eigene Stylesheets. Die App teilt ihre Welt (Werkstatt, Straße, Limettenschild,
   Versalien), aber nicht das Scrollen als Erzählung, den laufenden Regen und Text in DM Mono.
+- **Rad-Pass** (`app-pass`): liegt beim Käufer, nicht in der App. Deshalb ein eigenes Blatt: Rahmen,
+  Positionsnummern, Maßlinie, Stückliste und Schriftfeld wie auf einer Werkstattzeichnung, flach und
+  ohne Foto. Das eine Ungewöhnliche ist die Zeichnung selbst: Das Rad bleibt stehen, und wer
+  scrollt, fährt an ihm entlang zurück in der Zeit. Alles andere bleibt still. Lime nur für
+  „Rad übernehmen“ bzw. „Kostenlos starten“, nie beides.
 - **E-Mails**: im Backend, tabellenbasiert, helle Tokens.
 
 ## 15. Abweichungen im Bestand

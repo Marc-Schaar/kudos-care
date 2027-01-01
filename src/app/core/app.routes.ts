@@ -34,6 +34,13 @@ export const routes: Routes = [
       import('../features/app-legal/components/privacy/privacy').then((m) => m.Privacy),
   },
   {
+    // Der Rad-Pass: wer den Link hat, liest ihn ohne Konto.
+    path: 'pass/:token',
+    title: $localize`Rad-Pass`,
+    loadComponent: () =>
+      import('../features/app-pass/pages/pass-page/pass-page').then((m) => m.PassPage),
+  },
+  {
     path: 'app',
     children: [
       { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -133,6 +140,15 @@ export const routes: Routes = [
         canActivate: [authGuard],
         loadComponent: () =>
           import('../features/app-account/data-page/data-page').then((m) => m.DataPage),
+      },
+      {
+        path: 'rad-uebernehmen',
+        title: $localize`Rad übernehmen`,
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('../features/app-pass/pages/takeover-page/takeover-page').then(
+            (m) => m.TakeoverPage,
+          ),
       },
       {
         path: 'activity/:id',

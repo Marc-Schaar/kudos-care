@@ -1,6 +1,12 @@
 import { buildForecast } from '../../../app-dashboard/components/next-ride/forecast';
 import { NextRideForecast } from '../../models/maintenance.models';
-import { compareUrgency, daysUntilDue, DueItem, needsAttention } from '../../shared/utils/utils';
+import {
+  compareUrgency,
+  daysUntilDue,
+  DueItem,
+  needsAttention,
+  needsFirstCheck,
+} from '../../shared/utils/utils';
 
 /** Ein Rad mit allem, woraus seine Aufgaben entstehen. */
 export interface TodoSource {
@@ -49,7 +55,8 @@ function rideNotes(source: TodoSource): Map<string, string> {
 
 /**
  * Die eine Liste "Zu tun", auf der Startseite über alle Räder, in der Werkstatt für eins: was
- * überfällig oder bald fällig ist, dazu Grünes, das die nächste Fahrt nicht hält.
+ * überfällig oder bald fällig ist, dazu Grünes, das die nächste Fahrt nicht hält. Ganz hinten, was mit
+ * einem gebrauchten Rad ohne km kam und einmal geprüft werden muss.
  */
 export function buildTodo(sources: TodoSource[]): Todo {
   const all = sources.flatMap((source) => {
@@ -66,7 +73,9 @@ export function buildTodo(sources: TodoSource[]): Todo {
   });
   all.sort(compareUrgency);
 
-  const entries = all.filter((entry) => needsAttention(entry.item) || entry.note !== null);
+  const entries = all.filter(
+    (entry) => needsAttention(entry.item) || entry.note !== null || needsFirstCheck(entry.item),
+  );
   const bikes = new Set(entries.map((entry) => entry.bike.id));
 
   return {

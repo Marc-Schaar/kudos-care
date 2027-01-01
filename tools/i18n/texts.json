@@ -10,6 +10,11 @@
   "it": "Privacy"
  },
  {
+  "de": "Rad-Pass",
+  "en": "Bike passport",
+  "it": "Passaporto della bici"
+ },
+ {
   "de": "Anmelden",
   "en": "Sign in",
   "it": "Accedi"
@@ -73,6 +78,11 @@
   "de": "Daten",
   "en": "Data",
   "it": "Dati"
+ },
+ {
+  "de": "Rad übernehmen",
+  "en": "Take over the bike",
+  "it": "Prendi in carico la bici"
  },
  {
   "de": "Fahrt",
@@ -2410,6 +2420,11 @@
   "it": "{warn} quasi al limite"
  },
  {
+  "de": "einmal prüfen",
+  "en": "needs one check",
+  "it": "da controllare una volta"
+ },
+ {
   "de": "in Ordnung",
   "en": "all good",
   "it": "a posto"
@@ -2503,6 +2518,16 @@
   "de": "An deinen Rädern wird bald etwas fällig.",
   "en": "Something on your bikes is due soon.",
   "it": "Sulle tue bici qualcosa è quasi al limite."
+ },
+ {
+  "de": "Prüf {bikes} einmal durch.",
+  "en": "Give {bikes} a once-over.",
+  "it": "Fai un controllo iniziale: {bikes}."
+ },
+ {
+  "de": "Vom Vorbesitzer fehlen Kilometer. Ab der Prüfung rechnet Kudos Care mit.",
+  "en": "Some of the previous owner’s distance is missing. Once you have checked, Kudos Care keeps count.",
+  "it": "Manca una parte della distanza del proprietario precedente. Dal controllo in poi Kudos Care tiene il conto."
  },
  {
   "de": "Am {name} ist alles in Ordnung.",
@@ -3435,6 +3460,11 @@
   "it": "<b>Local Storage</b>: se cambi lingua o unità, la scelta resta su questo dispositivo. Con un account le salviamo anche lì, così le email sono coerenti."
  },
  {
+  "de": "<b>Local Storage</b>: übernimmst du ein Rad mit dem Rad-Pass, merkt sich dein Browser höchstens einen Tag lang, welches, damit es die Anmeldung übersteht.",
+  "en": "<b>Local Storage</b>: if you take over a bike with its bike passport, your browser remembers which one for at most a day, so that it survives signing in.",
+  "it": "<b>Local Storage</b>: se prendi in carico una bici con il suo passaporto, il browser ricorda quale per un giorno al massimo, così resta anche dopo l’accesso."
+ },
+ {
   "de": "<b>Local Storage</b>: vergleichst du deine Stirnfläche mit Fotos, bleiben Umriss und Fläche jeder Messung auf diesem Gerät. Das Foto wird weder gespeichert noch übertragen.",
   "en": "<b>Local storage</b>: if you compare your frontal area with photos, the outline and area of every measurement stay on this device. The photo is neither stored nor transmitted.",
   "it": "<b>Local storage</b>: se confronti la tua area frontale con le foto, contorno e superficie di ogni misura restano su questo dispositivo. La foto non viene né salvata né trasmessa."
@@ -3488,6 +3518,16 @@
   "de": "Wir speichern, was du anlegst: Baugruppen, Teile, Einbaudaten, Prüfungen und erledigte Wartungen. Daraus berechnen wir den Verschleiß (Art. 6 Abs. 1 lit. b DSGVO).",
   "en": "We store what you create: part groups, parts, fitting dates, checks and completed maintenance. From this we calculate the wear (Art. 6(1)(b) GDPR).",
   "it": "Salviamo ciò che inserisci: gruppi, componenti, date di montaggio, controlli e manutenzioni eseguite. Da qui calcoliamo l’usura (art. 6, par. 1, lett. b GDPR)."
+ },
+ {
+  "de": "Erstellst du für ein Rad einen Link zum Rad-Pass, kann jeder mit dem Link ihn ansehen: Marke und Modell, Teile, Prüfungen und Pflege mit Datum, Kilometer aus selbst aufgezeichneten Fahrten oder nach deiner Angabe und die letzten vier Zeichen der Rahmennummer, wenn du sie einträgst. Dein Name, deine Strecken, Notizen und alles, was von Strava kommt, stehen nicht darin. Den Link kannst du jederzeit zurückziehen.",
+  "en": "If you create a link to a bike’s passport, anyone with the link can view it: make and model, parts, checks and care with dates, distance from rides you recorded yourself or as stated by you, and the last four characters of the frame number if you enter it. Your name, your routes, notes and anything that comes from Strava are not in it. You can withdraw the link at any time.",
+  "it": "Se crei un link al passaporto di una bici, chiunque abbia il link può vederlo: marca e modello, componenti, controlli e cura con data, chilometri dalle uscite registrate da te o indicati da te e gli ultimi quattro caratteri del numero di telaio, se lo inserisci. Il tuo nome, i tuoi percorsi, le note e tutto ciò che viene da Strava non ci sono. Puoi ritirare il link in qualsiasi momento."
+ },
+ {
+  "de": "Übergibst du das Rad, kopieren wir seine Geschichte und die ganze Rahmennummer in das Konto des Käufers. Deine Fahrten, Notizen und dein Name gehen nicht mit. Löschst du später dein Konto, behält der Käufer, was er übernommen hat (Art. 6 Abs. 1 lit. b DSGVO).",
+  "en": "If you hand the bike over, we copy its history and the full frame number to the buyer’s account. Your rides, notes and name do not go with it. If you later delete your account, the buyer keeps what they took over (Art. 6(1)(b) GDPR).",
+  "it": "Se consegni la bici, copiamo la sua storia e il numero di telaio completo nell’account di chi compra. Le tue uscite, le note e il tuo nome non vengono trasmessi. Se in seguito elimini il tuo account, chi compra conserva ciò che ha preso in carico (art. 6, par. 1, lett. b GDPR)."
  },
  {
   "de": "E-Mail",
@@ -3773,6 +3813,11 @@
   "de": "gilt der Link, wenn er ein neues Konto anlegt.",
   "en": "is how long the link is valid when it creates a new account.",
   "it": "vale il link quando crea un nuovo account."
+ },
+ {
+  "de": "Danach übernimmst du: <strong>{0}</strong>",
+  "en": "Then you take over: <strong>{0}</strong>",
+  "it": "Poi prendi in carico: <strong>{0}</strong>"
  },
  {
   "de": "Vergessen?",
@@ -4195,6 +4240,11 @@
   "it": "A riposo <span>Niente più avvisi, lo storico resta.</span>"
  },
  {
+  "de": "Verkauft? Gib dem Käufer den Rad-Pass mit",
+  "en": "Sold? Hand the bike passport to the buyer",
+  "it": "Venduta? Dai il passaporto della bici a chi la compra"
+ },
+ {
   "de": "Beim Speichern einer Fahrt wählst du dieses Rad aus. Fahrten von Strava landen hier, wenn das Rad dort genauso heißt.",
   "en": "You choose this bike when saving a ride. Rides from Strava end up here if the bike has exactly the same name there.",
   "it": "Scegli questa bici quando salvi un’uscita. Le uscite di Strava arrivano qui se lì la bici ha lo stesso nome."
@@ -4328,6 +4378,11 @@
   "de": "Nur Auffälliges zeigen",
   "en": "Show only what stands out",
   "it": "Mostra solo ciò che richiede attenzione"
+ },
+ {
+  "de": "{0} weitere, dort ist nichts fällig",
+  "en": "{0} more, nothing due there",
+  "it": "Altri {0}, lì niente in scadenza"
  },
  {
   "de": "{0} weitere in Ordnung",
@@ -4843,6 +4898,11 @@
   "de": "{0} gefahren + {1} Wetter",
   "en": "{0} ridden + {1} weather",
   "it": "{0} percorsi + {1} meteo"
+ },
+ {
+  "de": "Das Teil kam vom Vorbesitzer, und wie weit es gefahren ist, weiß niemand. Prüf es einmal, dann zählen die Kilometer ab da.",
+  "en": "This part came from the previous owner, and nobody knows how far it has been ridden. Check it once and the distance counts from there.",
+  "it": "Questo componente arriva dal proprietario precedente e nessuno sa quanta strada ha fatto. Controllalo una volta, poi la distanza conta da lì."
  },
  {
   "de": "Aufziehen",
@@ -5650,6 +5710,11 @@
   "it": "{display_name}: recuperato."
  },
  {
+  "de": "Stand unbekannt. Einmal erledigen, dann zählt es ab da.",
+  "en": "State unknown. Do it once and it counts from there.",
+  "it": "Stato sconosciuto. Falla una volta, poi il conto parte da lì."
+ },
+ {
   "de": "{days_since} von {interval_days} Tagen",
   "en": "{days_since} of {interval_days} days",
   "it": "{days_since} di {interval_days} giorni"
@@ -5860,6 +5925,21 @@
   "it": "Kudo riassume lo stato di tutti i componenti in poche frasi."
  },
  {
+  "de": "Die Geschichte dieses Rads herzeigen",
+  "en": "Show this bike’s history",
+  "it": "Mostra la storia di questa bici"
+ },
+ {
+  "de": "Mit einem Link, zum Beispiel in der Anzeige. Beim Verkauf bekommt der Käufer alles in sein Konto.",
+  "en": "With a link, for example in your ad. When you sell, the buyer gets everything in their account.",
+  "it": "Con un link, per esempio nell’annuncio. Alla vendita chi compra riceve tutto nel proprio account."
+ },
+ {
+  "de": "Stand unbekannt",
+  "en": "state unknown",
+  "it": "stato sconosciuto"
+ },
+ {
   "de": "Ein Satz ist am Rad. Was im Keller liegt, sammelt keine Kilometer.",
   "en": "One set is on the bike. What’s on the shelf collects no distance.",
   "it": "Un set è sulla bici. Ciò che è in cantina non accumula chilometri."
@@ -6005,6 +6085,11 @@
   "it": "{title}: in cantina"
  },
  {
+  "de": "Rad übergeben, mit seiner ganzen Geschichte",
+  "en": "Bike handed over, with its whole history",
+  "it": "Bici consegnata, con tutta la sua storia"
+ },
+ {
   "de": "Hielt {km}.",
   "en": "Lasted {km}.",
   "it": "È durato {km}."
@@ -6088,6 +6173,16 @@
   "de": "Zuerst: {warn}.",
   "en": "First: {warn}.",
   "it": "Per prima cosa: {warn}."
+ },
+ {
+  "de": "Nichts ist überfällig, aber nicht alles ist bekannt.",
+  "en": "Nothing is overdue, but not everything is known.",
+  "it": "Niente è oltre il limite, ma non tutto è noto."
+ },
+ {
+  "de": "Vom Vorbesitzer fehlen Kilometer. Was in der Werkstatt steht, prüfst du einmal, dann zählt es ab da.",
+  "en": "Some of the previous owner’s distance is missing. Check what the workshop lists once, and it counts from there.",
+  "it": "Manca una parte della distanza del proprietario precedente. Controlla una volta ciò che trovi in officina, poi il conto parte da lì."
  },
  {
   "de": "Alles in Ordnung.",
@@ -6185,6 +6280,16 @@
   "it": "{used} di {limit} giorni"
  },
  {
+  "de": "Kilometer unbekannt",
+  "en": "distance unknown",
+  "it": "distanza sconosciuta"
+ },
+ {
+  "de": "{km} seit der Übernahme",
+  "en": "{km} since you took over",
+  "it": "{km} da quando è tua"
+ },
+ {
   "de": "{text} mit Wetter seit der Prüfung",
   "en": "{text} with weather since the check",
   "it": "{text} con meteo dal controllo"
@@ -6198,6 +6303,636 @@
   "de": "{text} seit der Prüfung",
   "en": "{text} since the check",
   "it": "{text} dal controllo"
+ },
+ {
+  "de": "einmal erledigen, dann zählt es ab da",
+  "en": "do it once and it counts from there",
+  "it": "falla una volta, poi il conto parte da lì"
+ },
+ {
+  "de": "einmal prüfen, dann zählt es ab da",
+  "en": "check it once and it counts from there",
+  "it": "controllalo una volta, poi il conto parte da lì"
+ },
+ {
+  "de": "Scroll, und das Rad fährt zurück in der Zeit.",
+  "en": "Scroll and the bike rides back in time.",
+  "it": "Scorri e la bici torna indietro nel tempo."
+ },
+ {
+  "de": "In diesem Monat steht nichts im Pass.",
+  "en": "Nothing on record this month.",
+  "it": "Questo mese non c’è nulla nel passaporto."
+ },
+ {
+  "de": "jetzt am Rad",
+  "en": "on the bike now",
+  "it": "ora sulla bici"
+ },
+ {
+  "de": "war vorher dran",
+  "en": "was on before",
+  "it": "c’era prima"
+ },
+ {
+  "de": "gepflegt",
+  "en": "maintained",
+  "it": "manutenzione"
+ },
+ {
+  "de": "geprüft",
+  "en": "checked",
+  "it": "controllo"
+ },
+ {
+  "de": "nachgetragen",
+  "en": "added later",
+  "it": "inserito dopo"
+ },
+ {
+  "de": "Weitere Teile",
+  "en": "Other parts",
+  "it": "Altri componenti"
+ },
+ {
+  "de": "Heute",
+  "en": "Today",
+  "it": "Oggi"
+ },
+ {
+  "de": "Zeichnung: {title} und darunter seine Geschichte seit {since}. Alles darin steht auch in der Stückliste und im Verlauf.",
+  "en": "Drawing: {title} with its history since {since} below. Everything in it is also in the parts list and the history.",
+  "it": "Disegno: {title} e sotto la sua storia da {since}. Tutto ciò che mostra è anche nella distinta dei pezzi e nello storico."
+ },
+ {
+  "de": "{start} bis {end}",
+  "en": "{start} to {end}",
+  "it": "da {start} a {end}"
+ },
+ {
+  "de": "seit {start}",
+  "en": "since {start}",
+  "it": "da {start}"
+ },
+ {
+  "de": "Gehört dazu, liegt im Keller",
+  "en": "Included, on the shelf",
+  "it": "Incluso, in cantina"
+ },
+ {
+  "de": "Zurzeit ist keins dran",
+  "en": "None on the bike right now",
+  "it": "Al momento non c’è"
+ },
+ {
+  "de": "Davor: {0}",
+  "en": "Before: {0}",
+  "it": "Prima: {0}"
+ },
+ {
+  "de": "Dazu im Keller: {0}",
+  "en": "Also on the shelf: {0}",
+  "it": "Anche in cantina: {0}"
+ },
+ {
+  "de": "Ohne Angabe",
+  "en": "No data",
+  "it": "Nessun dato"
+ },
+ {
+  "de": "Geprüft am {date}, {reading}",
+  "en": "Checked on {date}, {reading}",
+  "it": "Controllo del {date}, {reading}"
+ },
+ {
+  "de": "Geprüft am {date}",
+  "en": "Checked on {date}",
+  "it": "Controllo del {date}"
+ },
+ {
+  "de": "{0}, dokumentiert seit {1}",
+  "en": "{0}, documented since {1}",
+  "it": "{0}, documentata dal {1}"
+ },
+ {
+  "de": "Stückliste",
+  "en": "Parts list",
+  "it": "Distinta dei pezzi"
+ },
+ {
+  "de": "Alles, was am Rad geschah, als Liste",
+  "en": "Everything that happened to the bike, as a list",
+  "it": "Tutto ciò che è successo alla bici, in elenco"
+ },
+ {
+  "de": "(nachgetragen)",
+  "en": "(added later)",
+  "it": "(inserito dopo)"
+ },
+ {
+  "de": "Wie sicher ist das?",
+  "en": "How reliable is this?",
+  "it": "Quanto è affidabile?"
+ },
+ {
+  "de": "Rahmennummer",
+  "en": "Frame number",
+  "it": "Numero di telaio"
+ },
+ {
+  "de": "endet auf {0}",
+  "en": "ends in {0}",
+  "it": "termina con {0}"
+ },
+ {
+  "de": "nicht eingetragen",
+  "en": "not entered",
+  "it": "non inserito"
+ },
+ {
+  "de": "Laut Besitzer",
+  "en": "According to the owner",
+  "it": "Secondo chi vende"
+ },
+ {
+  "de": "Aufgezeichnet",
+  "en": "Recorded",
+  "it": "Registrati"
+ },
+ {
+  "de": "Davon bei Nässe",
+  "en": "Of that in the wet",
+  "it": "Di cui sul bagnato"
+ },
+ {
+  "de": "Geführt seit",
+  "en": "Kept since",
+  "it": "Tenuto dal"
+ },
+ {
+  "de": "Übergeben [Schriftfeld]",
+  "en": "Handed over",
+  "it": "Consegnata"
+ },
+ {
+  "de": "Ausgestellt von",
+  "en": "Issued by",
+  "it": "Rilasciato da"
+ },
+ {
+  "de": "Diesen Pass gibt es nicht mehr",
+  "en": "This passport no longer exists",
+  "it": "Questo passaporto non esiste più"
+ },
+ {
+  "de": "Der Besitzer hat den Link zurückgezogen, oder ein Stück davon fehlt. Frag ihn nach einem neuen.",
+  "en": "The owner has withdrawn the link, or part of it is missing. Ask them for a new one.",
+  "it": "Chi vende ha ritirato il link, oppure ne manca un pezzo. Chiedine uno nuovo."
+ },
+ {
+  "de": "Der Rad-Pass ließ sich nicht laden.",
+  "en": "The bike passport could not be loaded.",
+  "it": "Impossibile caricare il passaporto della bici."
+ },
+ {
+  "de": "Dein neues Rad? Übernimm es mit allen Teilen und seiner ganzen Geschichte in dein Konto.",
+  "en": "Your new bike? Take it into your account with all its parts and its whole history.",
+  "it": "La tua nuova bici? Portala nel tuo account con tutti i componenti e tutta la sua storia."
+ },
+ {
+  "de": "Übernehmen geht mit diesem Link nicht mehr. Bitte den Besitzer, die Übergabe in seinem Rad-Pass noch einmal zu öffnen.",
+  "en": "This link can no longer be used to take over the bike. Ask the owner to open the handover again in their bike passport.",
+  "it": "Con questo link non puoi più prendere in carico la bici. Chiedi a chi vende di riaprire la consegna nel passaporto della bici."
+ },
+ {
+  "de": "Auch dein Rad schreibt gerade seine Geschichte",
+  "en": "Your bike is writing its history too",
+  "it": "Anche la tua bici sta scrivendo la sua storia"
+ },
+ {
+  "de": "Kudos Care merkt sich Teile, Prüfungen und Pflege und sagt dir, wann etwas fällig ist.",
+  "en": "Kudos Care remembers parts, checks and maintenance and tells you when something is due.",
+  "it": "Kudos Care ricorda componenti, controlli e manutenzione e ti dice quando qualcosa è in scadenza."
+ },
+ {
+  "de": "Dieses Rad hat einen neuen Besitzer",
+  "en": "This bike has a new owner",
+  "it": "Questa bici ha cambiato proprietario"
+ },
+ {
+  "de": "Seit {0} geht seine Geschichte dort weiter. Diese Seite gibt es deshalb nicht mehr.",
+  "en": "Its history has continued there since {0}, so this page is no longer available.",
+  "it": "Dal {0} la sua storia continua lì. Per questo questa pagina non c’è più."
+ },
+ {
+  "de": "Was an deinem Rad gemacht wurde, zum Herzeigen und beim Verkauf zum Mitgeben.",
+  "en": "What has been done to your bike, to show around and to pass on when you sell it.",
+  "it": "Cosa è stato fatto alla tua bici, da mostrare e da dare a chi la compra."
+ },
+ {
+  "de": "Übergeben am {0}",
+  "en": "Handed over on {0}",
+  "it": "Consegnata il {0}"
+ },
+ {
+  "de": "Das Rad und seine Geschichte gehören jetzt dem Käufer. Bei dir steht es im Ruhestand, und deine Fahrten bleiben bei dir.",
+  "en": "The bike and its history now belong to the buyer. In your account it is retired, and your rides stay with you.",
+  "it": "La bici e la sua storia ora sono di chi l’ha comprata. Da te resta a riposo, e le tue uscite rimangono tue."
+ },
+ {
+  "de": "Zu meinen Rädern",
+  "en": "To my bikes",
+  "it": "Alle mie bici"
+ },
+ {
+  "de": "Herzeigen",
+  "en": "Show",
+  "it": "Mostrare"
+ },
+ {
+  "de": "Diesen Link kannst du in die Anzeige setzen. Er zeigt immer den heutigen Stand.",
+  "en": "You can put this link in your ad. It always shows today’s state.",
+  "it": "Puoi mettere questo link nell’annuncio. Mostra sempre la situazione di oggi."
+ },
+ {
+  "de": "Link zum Rad-Pass",
+  "en": "Link to the bike passport",
+  "it": "Link al passaporto della bici"
+ },
+ {
+  "de": "Link teilen",
+  "en": "Share link",
+  "it": "Condividi link"
+ },
+ {
+  "de": "Link kopieren",
+  "en": "Copy link",
+  "it": "Copia link"
+ },
+ {
+  "de": "Ansehen",
+  "en": "View",
+  "it": "Vedi"
+ },
+ {
+  "de": "Mit einem Link sieht jeder diesen Pass, auch ohne App und ohne Konto. Dein Name, deine Strecken und alles, was von Strava kommt, stehen nicht darin.",
+  "en": "With a link anyone can see this passport, without the app and without an account. Your name, your routes and anything from Strava are not in it.",
+  "it": "Con un link chiunque può vedere questo passaporto, anche senza app e senza account. Il tuo nome, i tuoi percorsi e tutto ciò che viene da Strava non ci sono."
+ },
+ {
+  "de": "Link erstellen",
+  "en": "Create link",
+  "it": "Crea link"
+ },
+ {
+  "de": "Übergeben",
+  "en": "Hand over",
+  "it": "Consegna"
+ },
+ {
+  "de": "Code für die Übergabe an den Käufer",
+  "en": "Code for handing over to the buyer",
+  "it": "Codice per la consegna a chi compra"
+ },
+ {
+  "de": "Der Käufer scannt diesen Code",
+  "en": "The buyer scans this code",
+  "it": "Chi compra scansiona questo codice"
+ },
+ {
+  "de": "Dann steht das Rad in seinem Konto. Zeig ihn nur dem Käufer: Der Code gilt ein einziges Mal, bis {0}.",
+  "en": "Then the bike is in their account. Show it only to the buyer: the code works just once, until {0}.",
+  "it": "Poi la bici è nel suo account. Mostralo solo a chi compra: il codice vale una sola volta, fino al {0}."
+ },
+ {
+  "de": "An den Käufer schicken",
+  "en": "Send to the buyer",
+  "it": "Invia a chi compra"
+ },
+ {
+  "de": "Link für den Käufer kopieren",
+  "en": "Copy link for the buyer",
+  "it": "Copia link per chi compra"
+ },
+ {
+  "de": "Übergabe abbrechen",
+  "en": "Cancel handover",
+  "it": "Annulla consegna"
+ },
+ {
+  "de": "Ist das Rad verkauft, bekommt der Käufer es mit allen Teilen, Prüfungen und Terminen in sein Konto. Du zeigst ihm dafür einen Code. Bei dir geht das Rad in den Ruhestand, deine Fahrten bleiben dir.",
+  "en": "Once the bike is sold, the buyer gets it in their account with all parts, checks and due dates. You show them a code for that. In your account the bike is retired, and your rides stay yours.",
+  "it": "Quando la bici è venduta, chi la compra la riceve nel proprio account con tutti i componenti, i controlli e le scadenze. Per questo gli mostri un codice. Da te la bici va a riposo, e le tue uscite restano tue."
+ },
+ {
+  "de": "Code für den Käufer zeigen",
+  "en": "Show code for the buyer",
+  "it": "Mostra codice per chi compra"
+ },
+ {
+  "de": "Deine Angaben",
+  "en": "Your details",
+  "it": "I tuoi dati"
+ },
+ {
+  "de": "Marke und Modell",
+  "en": "Brand and model",
+  "it": "Marca e modello"
+ },
+ {
+  "de": "z. B. Canyon Grizl CF 7",
+  "en": "e.g. Canyon Grizl CF 7",
+  "it": "ad es. Canyon Grizl CF 7"
+ },
+ {
+  "de": "Trag das zuerst ein, es ist die Überschrift.",
+  "en": "Enter this first, it is the heading.",
+  "it": "Inserisci prima questo, è il titolo."
+ },
+ {
+  "de": "Die Überschrift des Passes.",
+  "en": "The heading of the passport.",
+  "it": "Il titolo del passaporto."
+ },
+ {
+  "de": "Kilometerstand ({0}, optional)",
+  "en": "Total distance ({0}, optional)",
+  "it": "Distanza totale ({0}, facoltativo)"
+ },
+ {
+  "de": "Was das Rad insgesamt gefahren ist. Steht im Pass als deine Angabe neben dem, was aufgezeichnet ist.",
+  "en": "How far the bike has been ridden in total. The passport shows it as your statement next to what was recorded.",
+  "it": "Quanta strada ha fatto la bici in tutto. Nel passaporto appare come tua dichiarazione accanto a ciò che è registrato."
+ },
+ {
+  "de": "Rahmennummer (optional)",
+  "en": "Frame number (optional)",
+  "it": "Numero di telaio (facoltativo)"
+ },
+ {
+  "de": "Jeder sieht nur die letzten vier Zeichen. Damit kann der Käufer prüfen, ob der Pass zum Rad gehört.",
+  "en": "People only see the last four characters. They let the buyer check that the passport belongs to the bike.",
+  "it": "Si vedono solo le ultime quattro cifre. Così chi compra può verificare che il passaporto sia di questa bici."
+ },
+ {
+  "de": "Teile aus dem Keller gehören dazu",
+  "en": "Parts on the shelf are included",
+  "it": "I componenti in cantina sono inclusi"
+ },
+ {
+  "de": "Laufräder und Einzelteile, die gerade nicht am Rad sind.",
+  "en": "Wheels and parts that are not on the bike right now.",
+  "it": "Ruote e componenti che ora non sono sulla bici."
+ },
+ {
+  "de": "Angaben speichern",
+  "en": "Save details",
+  "it": "Salva i dati"
+ },
+ {
+  "de": "So sehen ihn andere",
+  "en": "What others see",
+  "it": "Come lo vedono gli altri"
+ },
+ {
+  "de": "Link zurückziehen",
+  "en": "Withdraw link",
+  "it": "Ritira link"
+ },
+ {
+  "de": "Zurückziehen",
+  "en": "Withdraw",
+  "it": "Ritira"
+ },
+ {
+  "de": "Wer den Link schon hat, sieht den Pass dann nicht mehr. Erstellst du später einen neuen, hat er eine andere Adresse.",
+  "en": "Anyone who already has the link will no longer see the passport. If you create a new one later, it will have a different address.",
+  "it": "Chi ha già il link non vedrà più il passaporto. Se più avanti ne crei uno nuovo, avrà un altro indirizzo."
+ },
+ {
+  "de": "Angaben gespeichert.",
+  "en": "Details saved.",
+  "it": "Dati salvati."
+ },
+ {
+  "de": "Link zurückgezogen.",
+  "en": "Link withdrawn.",
+  "it": "Link ritirato."
+ },
+ {
+  "de": "Übergabe abgebrochen.",
+  "en": "Handover cancelled.",
+  "it": "Consegna annullata."
+ },
+ {
+  "de": "Link kopiert.",
+  "en": "Link copied.",
+  "it": "Link copiato."
+ },
+ {
+  "de": "Kopieren geht hier nicht. Halte den Link gedrückt und kopiere ihn von Hand.",
+  "en": "Copying doesn’t work here. Press and hold the link and copy it by hand.",
+  "it": "Qui non si può copiare. Tieni premuto il link e copialo a mano."
+ },
+ {
+  "de": "Rad-Pass: {title}",
+  "en": "Bike passport: {title}",
+  "it": "Passaporto della bici: {title}"
+ },
+ {
+  "de": "Das hat nicht geklappt. Versuch es gleich nochmal.",
+  "en": "That didn’t work. Please try again in a moment.",
+  "it": "Non ha funzionato. Riprova tra poco."
+ },
+ {
+  "de": "Hier ist gerade nichts zu übernehmen",
+  "en": "There is nothing to take over right now",
+  "it": "Al momento non c’è nulla da prendere in carico"
+ },
+ {
+  "de": "{0} gehört jetzt dir",
+  "en": "{0} is yours now",
+  "it": "{0} ora è tua"
+ },
+ {
+  "de": "{0} zieht um",
+  "en": "{0} is moving",
+  "it": "{0} sta traslocando"
+ },
+ {
+  "de": "Alle Teile, Prüfungen und die Pflege sind mit umgezogen. Ab jetzt zählen deine Fahrten.",
+  "en": "All parts, checks and maintenance have moved with it. From now on your rides count.",
+  "it": "Sono arrivati anche tutti i componenti, i controlli e la manutenzione. Da ora contano le tue uscite."
+ },
+ {
+  "de": "Bei manchen Teilen ist nicht bekannt, wie weit sie schon gefahren sind. Prüf sie in der Werkstatt einmal, dann rechnet Kudos Care ab da richtig weiter.",
+  "en": "For some parts nobody knows how far they have been ridden. Check them once in the workshop and Kudos Care keeps count from there.",
+  "it": "Di alcuni componenti non si sa quanta strada hanno fatto. Controllali una volta in officina, poi Kudos Care tiene il conto da lì."
+ },
+ {
+  "de": "Rad ansehen",
+  "en": "View bike",
+  "it": "Vedi la bici"
+ },
+ {
+  "de": "Zur Startseite",
+  "en": "To the home page",
+  "it": "Alla pagina iniziale"
+ },
+ {
+  "de": "Öffne den Link, den du vom Verkäufer bekommen hast, oder scanne seinen Code noch einmal.",
+  "en": "Open the link you got from the seller, or scan their code again.",
+  "it": "Apri il link che hai ricevuto da chi vende, o scansiona di nuovo il suo codice."
+ },
+ {
+  "de": "Einen Moment, die Geschichte wird eingepackt.",
+  "en": "One moment, packing up its history.",
+  "it": "Un attimo, stiamo impacchettando la storia."
+ },
+ {
+  "de": "Der Server antwortet gerade nicht. Das Rad ist noch beim Vorbesitzer, versuch es gleich nochmal.",
+  "en": "The server is not responding right now. The bike is still with the previous owner, please try again in a moment.",
+  "it": "Il server non risponde. La bici è ancora del proprietario precedente, riprova tra poco."
+ },
+ {
+  "de": "Kettenlehre unter {limit}",
+  "en": "Chain gauge below {limit}",
+  "it": "Calibro catena sotto {limit}"
+ },
+ {
+  "de": "Kettenlehre bei {value}",
+  "en": "Chain gauge at {value}",
+  "it": "Calibro catena a {value}"
+ },
+ {
+  "de": "{value} mm Belag",
+  "en": "{value} mm of pad",
+  "it": "{value} mm di pastiglia"
+ },
+ {
+  "de": "noch {percent}",
+  "en": "{percent} left",
+  "it": "resta il {percent}"
+ },
+ {
+  "de": "{count} Teile eingetragen",
+  "en": "{count} parts entered",
+  "it": "{count} componenti inseriti"
+ },
+ {
+  "de": "{name} geprüft",
+  "en": "{name} checked",
+  "it": "{name}: controllo"
+ },
+ {
+  "de": "{count}-mal erledigt",
+  "en": "done {count} times",
+  "it": "fatta {count} volte"
+ },
+ {
+  "de": "{names} und {count} weitere",
+  "en": "{names} and {count} more",
+  "it": "{names} e altri {count}"
+ },
+ {
+  "de": "Überfällig: {names}",
+  "en": "Overdue: {names}",
+  "it": "Oltre il limite: {names}"
+ },
+ {
+  "de": "Bald fällig: {names}",
+  "en": "Due soon: {names}",
+  "it": "Quasi al limite: {names}"
+ },
+ {
+  "de": "In Ordnung: {names}",
+  "en": "All good: {names}",
+  "it": "A posto: {names}"
+ },
+ {
+  "de": "Alles andere ist in Ordnung",
+  "en": "Everything else is all good",
+  "it": "Tutto il resto è a posto"
+ },
+ {
+  "de": "Zurzeit ist nichts fällig",
+  "en": "Nothing is due right now",
+  "it": "Al momento niente in scadenza"
+ },
+ {
+  "de": "Ohne Angabe: {names}",
+  "en": "No data: {names}",
+  "it": "Nessun dato: {names}"
+ },
+ {
+  "de": "Wie weit die Teile verschlissen sind, steht hier nicht",
+  "en": "How worn the parts are is not shown here",
+  "it": "Qui non è indicato quanto sono usurati i componenti"
+ },
+ {
+  "de": "davon {wet} bei Nässe",
+  "en": "incl. {wet} in the wet",
+  "it": "di cui {wet} sul bagnato"
+ },
+ {
+  "de": "laut Verkäufer, {recorded} aufgezeichnet",
+  "en": "according to the seller, {recorded} recorded",
+  "it": "secondo chi vende, {recorded} registrati"
+ },
+ {
+  "de": "laut Verkäufer",
+  "en": "according to the seller",
+  "it": "secondo chi vende"
+ },
+ {
+  "de": "aufgezeichnet",
+  "en": "recorded",
+  "it": "registrati"
+ },
+ {
+  "de": "Noch nicht gemacht",
+  "en": "Not done yet",
+  "it": "Non ancora fatta"
+ },
+ {
+  "de": "{count}-mal, zuletzt am {date}",
+  "en": "{count} times, last on {date}",
+  "it": "{count} volte, l’ultima il {date}"
+ },
+ {
+  "de": "Zuletzt am {date}",
+  "en": "Last on {date}",
+  "it": "L’ultima volta il {date}"
+ },
+ {
+  "de": "Alle {total} Einträge entstanden am Tag selbst oder kurz danach.",
+  "en": "All {total} entries were made on the day itself or shortly after.",
+  "it": "Tutte le {total} voci sono state inserite il giorno stesso o poco dopo."
+ },
+ {
+  "de": "{onTime} von {total} Einträgen entstanden am Tag selbst oder kurz danach, die übrigen wurden später nachgetragen.",
+  "en": "{onTime} of {total} entries were made on the day itself or shortly after, the rest were added later.",
+  "it": "{onTime} voci su {total} sono state inserite il giorno stesso o poco dopo, le altre sono state aggiunte in seguito."
+ },
+ {
+  "de": "Den Kilometerstand hat der Besitzer am {date} angegeben.",
+  "en": "The owner stated the total distance on {date}.",
+  "it": "La distanza totale è stata dichiarata dal proprietario il {date}."
+ },
+ {
+  "de": "Manche Fahrten kamen von Strava und dürfen Fremden nicht gezeigt werden. Deshalb fehlt bei einigen Teilen, wie weit sie gefahren sind.",
+  "en": "Some rides came from Strava and must not be shown to others. That is why the distance is missing for some parts.",
+  "it": "Alcune uscite vengono da Strava e non possono essere mostrate ad altri. Per questo di alcuni componenti manca la distanza percorsa."
+ },
+ {
+  "de": "Die gefahrenen Kilometer stammen aus aufgezeichneten Fahrten.",
+  "en": "The distances come from recorded rides.",
+  "it": "Le distanze vengono da uscite registrate."
+ },
+ {
+  "de": "Kudos Care hat das Rad nicht gesehen, die Angaben kommen vom Besitzer. Schau es dir an und fahr es Probe, bevor du es kaufst.",
+  "en": "Kudos Care has not seen the bike, the details come from the owner. Look at it and take it for a test ride before you buy.",
+  "it": "Kudos Care non ha visto la bici, i dati vengono da chi vende. Guardala e provala prima di comprarla."
  },
  {
   "de": "Antrieb",
@@ -7278,11 +8013,6 @@
   "de": "Jetzt im Konto",
   "en": "Now in your account",
   "it": "Ora nel tuo account"
- },
- {
-  "de": "Ansehen",
-  "en": "View",
-  "it": "Vedi"
  },
  {
   "de": "Nur auf diesem Handy",

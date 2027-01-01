@@ -1,0 +1,653 @@
+/* Das Blatt: links die Zeichnung, rechts (schmal: unten am Bildschirm) was in dem Monat geschah,
+   der gerade am Rad anliegt. */
+:host {
+  --bar: calc(var(--pitch, 12px) * 0.62);
+  --ink: var(--text);
+  --paper: var(--surface);
+  /* Was nicht mehr dran ist. Muss sich als Fläche noch vom Grund abheben (3:1). */
+  --past: color-mix(in srgb, var(--text) 62%, var(--paper));
+  display: block;
+  position: relative;
+}
+
+.sheet-column {
+  position: relative;
+  min-width: 0;
+}
+
+/* ── Das Rad ───────────────────────────────────────────────────────────────── */
+
+.head {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  padding-top: 0.5rem;
+  background: var(--paper);
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.bike {
+  position: relative;
+  width: min(100%, 76dvh, 44rem);
+  margin-inline: auto;
+}
+
+.leaders {
+  position: absolute;
+  z-index: 1;
+  top: 0.5rem;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.leaders path {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  transition:
+    stroke 0.2s var(--ease-out),
+    stroke-width 0.2s var(--ease-out);
+}
+
+.leaders circle {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.25;
+}
+
+.leaders path.hot {
+  stroke: var(--ink);
+  stroke-width: 1.75;
+}
+
+.leaders circle.hot {
+  fill: var(--ink);
+}
+
+/* Das Maß unter den Rädern: von Reifen zu Reifen so weit, wie das Rad gefahren ist. */
+.dimension {
+  position: relative;
+  z-index: 2;
+  width: 79%;
+  height: 34px;
+  margin-inline: auto;
+}
+
+.line {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--ink);
+}
+
+.line::before,
+.line::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  width: 1px;
+  height: 13px;
+  background: var(--ink);
+}
+
+.line::before {
+  left: 0;
+}
+
+.line::after {
+  right: 0;
+}
+
+.recorded,
+.wet {
+  position: absolute;
+  left: 0;
+  height: 5px;
+}
+
+.recorded {
+  top: -2px;
+  background: var(--ink);
+}
+
+.wet {
+  top: -2px;
+  background: repeating-linear-gradient(-60deg, var(--rain) 0 2px, var(--paper) 2px 4px);
+}
+
+.dimension-text {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding-inline: 0.5rem;
+  background: var(--paper);
+  font-size: var(--t-sm);
+  line-height: 1.25;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.dimension-text b {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* ── Nummern ───────────────────────────────────────────────────────────────── */
+
+.marks {
+  display: grid;
+  margin-left: var(--axis);
+  padding-bottom: 0.45rem;
+  list-style: none;
+}
+
+:host(.roomy) .marks {
+  min-height: 4.4rem;
+}
+
+.marks li {
+  display: flex;
+}
+
+.marks button {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  width: 100%;
+  /* Der Finger trifft die ganze Spaltenbreite, nicht nur den Kreis. */
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.number {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1.25px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 0.2s var(--ease-out),
+    color 0.2s var(--ease-out);
+}
+
+.hot > .number {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.name {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+:host(.roomy) .name {
+  position: static;
+  clip-path: none;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  padding-inline: 0.3rem;
+  font-size: var(--t-sm);
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  hyphens: auto;
+  hyphenate-limit-chars: 10 5 4;
+}
+
+.marks button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .marks button:hover .number {
+    background: var(--ink);
+    color: var(--paper);
+  }
+}
+
+/* ── Die Zeit ──────────────────────────────────────────────────────────────── */
+
+.tape {
+  position: relative;
+  z-index: 0;
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.tick {
+  position: absolute;
+  left: 0;
+  width: 6px;
+  height: 1px;
+  background: var(--border-strong);
+}
+
+.year {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--border-strong);
+}
+
+/* Über der Linie steht das Jahr, das mit ihr beginnt. */
+.year > span {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
+  background: var(--paper);
+  padding: 2px 4px 2px 0;
+}
+
+:host(.roomy) .year > span {
+  font-size: var(--t-lg);
+}
+
+.lanes {
+  position: absolute;
+  inset: 0 0 0 var(--axis);
+}
+
+.lane {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--pitch) - var(--bar));
+}
+
+.thread {
+  position: relative;
+  width: var(--bar);
+  height: 100%;
+}
+
+/* Steht an dem Teil etwas an, hängt es an seinem Zeichen statt direkt am Rad. */
+.thread > .g-dot {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: min(0.75rem, var(--pitch));
+  height: min(0.75rem, var(--pitch));
+  transform: translateX(-50%);
+}
+
+.thread.flagged::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 19px;
+  background: var(--paper);
+}
+
+.thread.flagged > .g-dot {
+  z-index: 2;
+}
+
+.bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  /* Die Fuge zwischen dem alten und dem neuen Teil. */
+  border-bottom: 3px solid var(--paper);
+  background: var(--past);
+  background-clip: padding-box;
+  cursor: pointer;
+}
+
+.bar.current {
+  background-color: var(--ink);
+}
+
+.bar.picked {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.bar-text {
+  position: absolute;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: var(--t-xs);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--paper);
+}
+
+/* Unverändert seit dem ersten Tag: eine dünne Linie, mehr gibt es dazu nicht zu sagen. */
+.quiet .bar {
+  left: calc(50% - 0.5px);
+  right: auto;
+  width: 1px;
+  border: 0;
+  background: var(--ink);
+  cursor: default;
+}
+
+.quiet .bar-text {
+  /* Der Text unterbricht die Linie, wie ein Maß in einer Zeichnung. */
+  padding: 0.35rem 0;
+  background: var(--paper);
+  color: var(--muted);
+}
+
+/* Gepflegt: ein Strich je Mal. Der Abstand ist der Rhythmus. */
+.care .mark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--ink);
+}
+
+/* Geprüft: eine Kerbe quer über das Teil. */
+.part .mark {
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  height: 5px;
+  margin-top: -2px;
+  border-block: 1.5px solid var(--paper);
+  background: var(--ink);
+}
+
+.care .mark.late,
+.part .mark.late {
+  background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px);
+}
+
+/* ── Was die Zeichen heißen ────────────────────────────────────────────────── */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  padding-block: 0.9rem 1.5rem;
+  list-style: none;
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sample {
+  position: relative;
+  flex: none;
+  width: 9px;
+  height: 15px;
+  background: var(--ink);
+}
+
+.sample.past {
+  background: var(--past);
+}
+
+.sample.care,
+.sample.late {
+  width: 14px;
+  height: 2px;
+}
+
+.sample.late {
+  background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px);
+}
+
+.sample.check {
+  background: var(--past);
+}
+
+.sample.check::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: -3px;
+  right: -3px;
+  height: 5px;
+  border-block: 1.5px solid var(--paper);
+  background: var(--ink);
+}
+
+.readout .legend {
+  display: none;
+}
+
+/* ── Was in diesem Monat geschah ───────────────────────────────────────────── */
+
+.readout {
+  position: sticky;
+  z-index: 3;
+  /* `--dock`: was am unteren Rand schon steht, in der Vorschau die Navigation. */
+  bottom: var(--dock, 0px);
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 0.7rem var(--gutter) calc(0.7rem + var(--dock-inset, env(safe-area-inset-bottom, 0px)));
+  background: var(--paper);
+  border-top: 1px solid var(--border-strong);
+}
+
+.readout-body {
+  display: grid;
+  grid-template-columns: 6.2rem minmax(0, 1fr);
+  gap: 0.25rem 0.9rem;
+  height: 3.6rem;
+  overflow: hidden;
+}
+
+.month {
+  font-family: var(--font-display);
+  font-size: var(--t-lg);
+  font-weight: 700;
+  line-height: 1.05;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.entries {
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+}
+
+.entry {
+  font-size: var(--t-sm);
+  line-height: 1.25;
+}
+
+.entry .number {
+  display: none;
+}
+
+.entry-text {
+  font-weight: 500;
+}
+
+.entry-detail,
+.nothing {
+  color: var(--muted);
+}
+
+.entry-detail::before {
+  content: ' ';
+}
+
+@media (min-width: 1000px) {
+  :host:has(.readout) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17.5rem;
+    gap: 0 3rem;
+  }
+
+  .readout {
+    bottom: auto;
+    top: 0;
+    align-self: start;
+    margin: 0;
+    padding: 1.5rem 0 0;
+    border: 0;
+    background: none;
+  }
+
+  .readout-body {
+    display: block;
+    height: auto;
+  }
+
+  .month {
+    font-size: var(--t-2xl);
+    line-height: 1;
+    min-height: 2em;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .entries {
+    margin-top: 0.9rem;
+    gap: 0;
+  }
+
+  .entry {
+    display: grid;
+    grid-template-columns: 1.6rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    padding-block: 0.7rem;
+    border-top: 1px solid var(--border);
+    font-size: var(--t-md);
+    line-height: 1.3;
+  }
+
+  .entry .number {
+    display: inline-grid;
+    grid-row: span 2;
+  }
+
+  .entry > :not(.number) {
+    grid-column: 2;
+  }
+
+  .entry.nothing {
+    display: block;
+    text-wrap: balance;
+  }
+
+  /* Neben dem Band, solange man es liest. */
+  .sheet-column .legend {
+    display: none;
+  }
+
+  .readout .legend {
+    display: grid;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .tape {
+    margin-bottom: 2.5rem;
+  }
+
+  .entry-detail {
+    font-size: var(--t-sm);
+  }
+}
+
+/* Gedreht oder sehr flach: das Rad bliebe stehen und ließe keinen Platz für die Zeit. */
+@media (max-height: 520px) {
+  .head,
+  .readout {
+    position: static;
+  }
+
+  .readout {
+    display: none;
+  }
+}
+
+@media print {
+  .head {
+    position: static;
+  }
+
+  .readout {
+    display: none;
+  }
+
+  .bar,
+  .recorded,
+  .mark {
+    print-color-adjust: exact;
+  }
+}
+
+/* ── Der eine Auftritt ─────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  :host(.drawn) .leaders path {
+    stroke-dasharray: 1;
+    animation: draw 0.7s var(--ease-out) calc(0.15s + var(--i) * 0.05s) backwards;
+  }
+
+  :host(.drawn) .tape {
+    animation: unroll 1s var(--ease-out) 0.55s backwards;
+  }
+
+  :host(.drawn) .marks {
+    animation: appear 0.3s var(--ease-out) 0.5s backwards;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes unroll {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

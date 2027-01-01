@@ -97,6 +97,8 @@ export function describeEvent(event: HistoryEntry): string {
         : $localize`${event.title}:title: aufgezogen`;
     case 'parked':
       return $localize`${event.title}:title: in den Keller`;
+    case 'handed_over':
+      return $localize`Rad übergeben, mit seiner ganzen Geschichte`;
   }
 }
 
@@ -120,7 +122,7 @@ export function eventLifetime(event: HistoryEntry): string {
     return event.km && event.km >= 1 ? $localize`Hielt ${km(event.km)}:km:.` : '';
   }
   const old = event.replaces;
-  if (!old || old.km < 1) return '';
+  if (!old?.km || old.km < 1) return '';
   const lasted = km(old.km);
   if (!old.previous_km || old.previous_km < 1) {
     return $localize`Das alte Teil hielt ${lasted}:lasted:.`;
