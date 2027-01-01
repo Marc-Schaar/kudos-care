@@ -479,9 +479,9 @@ export class StravaService {
       .pipe(tap(() => this.fetchActivities().subscribe({ error: () => undefined })));
   }
 
-  public addManualRide(ride: ManualRide) {
+  public addManualRide(ride: ManualRide, context?: HttpContext) {
     return this.http
-      .post<RideCreated>(`${this.baseUrl}/activities/manual/`, ride)
+      .post<RideCreated>(`${this.baseUrl}/activities/manual/`, ride, { context })
       .pipe(tap(() => this.fetchActivities().subscribe({ error: () => undefined })));
   }
 

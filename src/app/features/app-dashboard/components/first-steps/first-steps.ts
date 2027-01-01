@@ -14,6 +14,8 @@ interface Step {
   done: boolean;
   /** Dieser Schritt lässt sich auch mit einem Abgleich erledigen. */
   viaStrava: boolean;
+  /** Ein zweiter Weg zum selben Ziel. */
+  or?: { action: string; link: RouteCommands };
 }
 
 /**
@@ -50,7 +52,7 @@ export class FirstSteps {
       },
       {
         title: $localize`Teile eintragen`,
-        hint: 'Kudo schlägt vor, was an deinem Modell verbaut ist.',
+        hint: $localize`Kudo schlägt vor, was an deinem Modell verbaut ist.`,
         action: $localize`Teile eintragen`,
         link: bikeId === null ? this.nav.to.bikes() : this.nav.to.workshop(bikeId),
         done: this.hasParts(),
@@ -63,6 +65,7 @@ export class FirstSteps {
         link: this.nav.to.addRide(),
         done: this.hasRides(),
         viaStrava: true,
+        or: { action: $localize`Alte Fahrten mitbringen`, link: this.nav.to.bringRides() },
       },
     ];
   });

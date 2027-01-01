@@ -55,6 +55,11 @@
   "it": "Aggiungi uscita"
  },
  {
+  "de": "Alte Fahrten mitbringen",
+  "en": "Bring your old rides",
+  "it": "Porta le tue vecchie uscite"
+ },
+ {
   "de": "Kudos Pro",
   "en": "Kudos Pro",
   "it": "Kudos Pro"
@@ -93,6 +98,11 @@
   "de": "Fahrt",
   "en": "Ride",
   "it": "Uscita"
+ },
+ {
+  "de": "Die Datei ließ sich nicht öffnen.",
+  "en": "The file couldn’t be opened.",
+  "it": "Impossibile aprire il file."
  },
  {
   "de": "„{name}“ ist jetzt in deinem Konto.",
@@ -1655,6 +1665,21 @@
   "it": "Il file viene conservato ed eliminato insieme all’uscita. Orario, percorso e luogo vengono dal file."
  },
  {
+  "de": "Noch nicht gefahren?",
+  "en": "Not ridden yet?",
+  "it": "Non ancora percorso?"
+ },
+ {
+  "de": "Als Route im Radcomputer öffnen",
+  "en": "Open as a route in the bike computer",
+  "it": "Apri come percorso nel ciclocomputer"
+ },
+ {
+  "de": "Du hast schon viele Fahrten bei Garmin oder Strava?",
+  "en": "Already have lots of rides on Garmin or Strava?",
+  "it": "Hai già tante uscite su Garmin o Strava?"
+ },
+ {
   "de": "Datum",
   "en": "Date",
   "it": "Data"
@@ -1710,6 +1735,11 @@
   "it": "Vai all’uscita esistente"
  },
  {
+  "de": "Trotzdem als Radfahrt speichern",
+  "en": "Save as a bike ride anyway",
+  "it": "Salva comunque come uscita in bici"
+ },
+ {
   "de": "Speichert …",
   "en": "Saving…",
   "it": "Salvataggio…"
@@ -1718,6 +1748,26 @@
   "de": "Fahrt speichern",
   "en": "Save ride",
   "it": "Salva uscita"
+ },
+ {
+  "de": "Die Datei ist größer als 25 MB.",
+  "en": "The file is larger than 25 MB.",
+  "it": "Il file supera i 25 MB."
+ },
+ {
+  "de": "Bitte eine GPX-, FIT- oder TCX-Datei wählen.",
+  "en": "Please choose a GPX, FIT or TCX file.",
+  "it": "Scegli un file GPX, FIT o TCX."
+ },
+ {
+  "de": "Bitte Datum, Startzeit, Strecke und Dauer (z. B. 0:45) angeben.",
+  "en": "Please enter date, start time, distance and duration (e.g. 0:45).",
+  "it": "Inserisci data, ora di partenza, distanza e durata (ad es. 0:45)."
+ },
+ {
+  "de": "Diese Fahrt ist schon da, etwa weil dein Gerät sie zu Strava geschickt hat.",
+  "en": "This ride is already here, perhaps because your device sent it to Strava.",
+  "it": "Questa uscita c’è già, forse perché il tuo dispositivo l’ha inviata a Strava."
  },
  {
   "de": "Die Fahrt konnte nicht gespeichert werden.",
@@ -1905,9 +1955,309 @@
   "it": "tutta l’uscita così: circa {time_s} min più lento"
  },
  {
+  "de": "Garmin, Strava und andere geben dir auf Wunsch ein Archiv mit allem, was du je aufgezeichnet hast. Hier kommen alle Radfahrten daraus auf einmal an.",
+  "en": "On request, Garmin, Strava and others give you an archive of everything you have ever recorded. Here, all the bike rides in it arrive at once.",
+  "it": "Su richiesta, Garmin, Strava e altri ti danno un archivio con tutto ciò che hai registrato. Qui arrivano in una volta sola tutte le uscite in bici che contiene."
+ },
+ {
+  "de": "1 Radfahrt gefunden",
+  "en": "1 ride found",
+  "it": "1 uscita in bici trovata"
+ },
+ {
+  "de": "{0} Radfahrten gefunden",
+  "en": "{0} rides found",
+  "it": "{0} uscite in bici trovate"
+ },
+ {
+  "de": "Keine Radfahrt gefunden",
+  "en": "No rides found",
+  "it": "Nessuna uscita trovata"
+ },
+ {
+  "de": "1 Radfahrt",
+  "en": "1 ride",
+  "it": "1 uscita in bici"
+ },
+ {
+  "de": "{0} Radfahrten seit {1}",
+  "en": "{0} rides since {1}",
+  "it": "{0} uscite in bici da {1}"
+ },
+ {
+  "de": "1 Fahrt ist da",
+  "en": "1 ride is here",
+  "it": "1 uscita è qui"
+ },
+ {
+  "de": "{0} Fahrten sind da",
+  "en": "{0} rides are here",
+  "it": "{0} uscite sono qui"
+ },
+ {
+  "de": "{0} von {1} Fahrten sind da",
+  "en": "{0} of {1} rides are here",
+  "it": "{0} uscite su {1} sono qui"
+ },
+ {
+  "de": "{0} von {1} Dateien gelesen",
+  "en": "{0} of {1} files read",
+  "it": "{0} file letti su {1}"
+ },
+ {
+  "de": "Gesucht habe ich nach Aufzeichnungen als FIT, GPX oder TCX.",
+  "en": "I looked for recordings in FIT, GPX or TCX format.",
+  "it": "Ho cercato registrazioni in formato FIT, GPX o TCX."
+ },
+ {
+  "de": "Zusammen {0}.",
+  "en": "{0} in total.",
+  "it": "In totale {0}."
+ },
+ {
+  "de": "Alle sind schon hier.",
+  "en": "All of them are already here.",
+  "it": "Sono già tutte qui."
+ },
+ {
+  "de": "Eine davon ist schon hier.",
+  "en": "One of them is already here.",
+  "it": "Una è già qui."
+ },
+ {
+  "de": "{0} davon sind schon hier.",
+  "en": "{0} of them are already here.",
+  "it": "{0} sono già qui."
+ },
+ {
+  "de": "Du kannst dich solange in der App umsehen. Lass sie nur offen.",
+  "en": "Feel free to look around the app meanwhile. Just keep it open.",
+  "it": "Intanto puoi dare un’occhiata all’app. Basta che la lasci aperta."
+ },
+ {
+  "de": "Kein Netz. Sobald es wieder da ist, geht es von selbst weiter.",
+  "en": "No connection. It continues by itself as soon as you are back online.",
+  "it": "Nessuna connessione. Appena torna, riprende da solo."
+ },
+ {
+  "de": "Kudos Care antwortet gerade nicht. Versuch es in ein paar Minuten noch einmal.",
+  "en": "Kudos Care isn’t responding right now. Try again in a few minutes.",
+  "it": "Kudos Care al momento non risponde. Riprova tra qualche minuto."
+ },
+ {
+  "de": "Deine Anmeldung ist abgelaufen. Melde dich neu an und wähl dasselbe Archiv noch einmal, dann geht es hier weiter.",
+  "en": "Your session has expired. Sign in again and choose the same archive once more, and it continues from here.",
+  "it": "La sessione è scaduta. Accedi di nuovo e scegli ancora lo stesso archivio: si riprende da qui."
+ },
+ {
+  "de": "Angehalten. Auch später geht es mit demselben Archiv hier weiter.",
+  "en": "Paused. You can also continue later with the same archive.",
+  "it": "In pausa. Puoi continuare anche più tardi con lo stesso archivio."
+ },
+ {
+  "de": "Der Verschleiß ist in etwa einer Minute nachgerechnet.",
+  "en": "Wear will be recalculated in about a minute.",
+  "it": "L’usura sarà ricalcolata tra circa un minuto."
+ },
+ {
+  "de": "Das Wetter von damals kommt nach und nach dazu.",
+  "en": "The weather from back then follows bit by bit.",
+  "it": "Il meteo di allora arriva poco a poco."
+ },
+ {
+  "de": "Fertig",
+  "en": "Done",
+  "it": "Fatto"
+ },
+ {
+  "de": "Archiv oder Dateien wählen",
+  "en": "Choose an archive or files",
+  "it": "Scegli un archivio o dei file"
+ },
+ {
+  "de": "ZIP, FIT, GPX oder TCX, auch viele zugleich.",
+  "en": "ZIP, FIT, GPX or TCX, many at once if you like.",
+  "it": "ZIP, FIT, GPX o TCX, anche molti insieme."
+ },
+ {
+  "de": "Gelesen wird auf deinem Gerät. Hochgeladen werden nur Radfahrten, die hier noch fehlen.",
+  "en": "It is read on your device. Only bike rides that are still missing here get uploaded.",
+  "it": "La lettura avviene sul tuo dispositivo. Vengono caricate solo le uscite in bici che qui mancano ancora."
+ },
+ {
+  "de": "Dieser Browser kann keine Archive öffnen. Entpack das Archiv vorher und wähl die Dateien darin aus.",
+  "en": "This browser can’t open archives. Unpack the archive first and choose the files inside it.",
+  "it": "Questo browser non può aprire archivi. Estrai prima l’archivio e scegli i file al suo interno."
+ },
+ {
+  "de": "So kommst du an dein Archiv",
+  "en": "How to get your archive",
+  "it": "Come ottenere il tuo archivio"
+ },
+ {
+  "de": "Öffne bei Garmin die Verwaltung deiner Daten:",
+  "en": "Open the data management page at Garmin:",
+  "it": "Apri la gestione dei dati su Garmin:"
+ },
+ {
+  "de": "Fordere dort den Export deiner Daten an.",
+  "en": "Request the export of your data there.",
+  "it": "Richiedi lì l’esportazione dei tuoi dati."
+ },
+ {
+  "de": "Nach ein bis zwei Tagen kommt eine Mail mit einem Link. Lade das ZIP herunter und wähl es hier aus, so wie es ist.",
+  "en": "After a day or two you get an email with a link. Download the ZIP and choose it here, just as it is.",
+  "it": "Dopo uno o due giorni arriva un’e-mail con un link. Scarica lo ZIP e sceglilo qui, così com’è."
+ },
+ {
+  "de": "Öffne bei Strava in den Einstellungen dein Konto:",
+  "en": "Open your account in the Strava settings:",
+  "it": "Apri il tuo account nelle impostazioni di Strava:"
+ },
+ {
+  "de": "Fordere dort den Download deines Kontos an. Auf derselben Seite lässt sich das Konto auch löschen, das brauchst du dafür nicht.",
+  "en": "Request the download of your account there. The same page also lets you delete the account, which you don’t need for this.",
+  "it": "Richiedi lì il download del tuo account. Nella stessa pagina si può anche eliminare l’account: per questo non serve."
+ },
+ {
+  "de": "Nach ein paar Stunden kommt eine Mail mit einem Link. Lade das ZIP herunter und wähl es hier aus, so wie es ist. Namen der Fahrten und Räder kommen mit.",
+  "en": "After a few hours you get an email with a link. Download the ZIP and choose it here, just as it is. Names of rides and bikes come along.",
+  "it": "Dopo qualche ora arriva un’e-mail con un link. Scarica lo ZIP e sceglilo qui, così com’è. Arrivano anche i nomi delle uscite e delle bici."
+ },
+ {
+  "de": "Anderes Gerät oder andere App",
+  "en": "Another device or app",
+  "it": "Un altro dispositivo o un’altra app"
+ },
+ {
+  "de": "Hängt dein Gerät am Kabel, liegen die Fahrten dort als FIT-Dateien. Wähl alle auf einmal aus.",
+  "en": "With your device plugged in, the rides are stored on it as FIT files. Choose them all at once.",
+  "it": "Con il dispositivo collegato via cavo, le uscite sono lì come file FIT. Selezionali tutti insieme."
+ },
+ {
+  "de": "Viele Apps geben einzelne Fahrten als GPX, TCX oder FIT her. Auch die kannst du zusammen auswählen.",
+  "en": "Many apps hand out single rides as GPX, TCX or FIT. You can choose those together, too.",
+  "it": "Molte app esportano le singole uscite come GPX, TCX o FIT. Puoi selezionare insieme anche quelle."
+ },
+ {
+  "de": "Auf welches Rad?",
+  "en": "Onto which bike?",
+  "it": "Su quale bici?"
+ },
+ {
+  "de": "Dessen Teile bekommen die Kilometer, ab ihrem Einbaudatum.",
+  "en": "Its parts get the distance, from the day they were fitted.",
+  "it": "I suoi componenti ricevono la distanza, dal giorno del montaggio."
+ },
+ {
+  "de": "Ohne Angabe im Archiv",
+  "en": "Not named in the archive",
+  "it": "Non indicata nell’archivio"
+ },
+ {
+  "de": "Bitte wählen",
+  "en": "Please choose",
+  "it": "Scegli"
+ },
+ {
+  "de": "Neues Rad anlegen",
+  "en": "Add a new bike",
+  "it": "Aggiungi una nuova bici"
+ },
+ {
   "de": "Name",
   "en": "Name",
   "it": "Nome"
+ },
+ {
+  "de": "Art",
+  "en": "Type",
+  "it": "Tipo"
+ },
+ {
+  "de": "1 Fahrt mitbringen",
+  "en": "Bring 1 ride",
+  "it": "Porta 1 uscita"
+ },
+ {
+  "de": "{0} Fahrten mitbringen",
+  "en": "Bring {0} rides",
+  "it": "Porta {0} uscite"
+ },
+ {
+  "de": "Andere Dateien wählen",
+  "en": "Choose other files",
+  "it": "Scegli altri file"
+ },
+ {
+  "de": "1 andere Aktivität (Laufen, Wandern und so weiter) bleibt auf deinem Gerät.",
+  "en": "1 other activity (running, hiking and so on) stays on your device.",
+  "it": "1 altra attività (corsa, escursioni e così via) resta sul tuo dispositivo."
+ },
+ {
+  "de": "{0} andere Aktivitäten (Laufen, Wandern und so weiter) bleiben auf deinem Gerät.",
+  "en": "{0} other activities (running, hiking and so on) stay on your device.",
+  "it": "{0} altre attività (corsa, escursioni e così via) restano sul tuo dispositivo."
+ },
+ {
+  "de": "1 Datei ließ sich nicht öffnen.",
+  "en": "1 file couldn’t be opened.",
+  "it": "Impossibile aprire 1 file."
+ },
+ {
+  "de": "{0} Dateien ließen sich nicht öffnen.",
+  "en": "{0} files couldn’t be opened.",
+  "it": "Impossibile aprire {0} file."
+ },
+ {
+  "de": "Anhalten",
+  "en": "Pause",
+  "it": "Metti in pausa"
+ },
+ {
+  "de": "Weiter",
+  "en": "Resume",
+  "it": "Riprendi"
+ },
+ {
+  "de": "Beenden",
+  "en": "Stop",
+  "it": "Termina"
+ },
+ {
+  "de": "Seit wann sind die Teile am Rad?",
+  "en": "Since when have the parts been on the bike?",
+  "it": "Da quando i componenti sono sulla bici?"
+ },
+ {
+  "de": "Jedes Teil zählt nur Fahrten ab seinem Einbaudatum. Steht dort der Tag, an dem du das Rad hier angelegt hast, trag in der Werkstatt ein, seit wann es wirklich dran ist.",
+  "en": "Each part only counts rides from the day it was fitted. If that is the day you added the bike here, enter in the workshop when it was really fitted.",
+  "it": "Ogni componente conta solo le uscite dal giorno del montaggio. Se è il giorno in cui hai aggiunto la bici qui, inserisci in officina da quando è davvero montato."
+ },
+ {
+  "de": "In die Werkstatt",
+  "en": "To the workshop",
+  "it": "In officina"
+ },
+ {
+  "de": "Nicht übernommen",
+  "en": "Not brought over",
+  "it": "Non importate"
+ },
+ {
+  "de": "Wähl zuerst ein Rad, oder „Kein Rad“.",
+  "en": "Choose a bike first, or “No bike”.",
+  "it": "Scegli prima una bici, oppure «Nessuna bici»."
+ },
+ {
+  "de": "Gib dem neuen Rad einen Namen.",
+  "en": "Give the new bike a name.",
+  "it": "Dai un nome alla nuova bici."
+ },
+ {
+  "de": "Das Rad ließ sich nicht anlegen. Versuch es noch einmal.",
+  "en": "The bike couldn’t be added. Please try again.",
+  "it": "Impossibile aggiungere la bici. Riprova."
  },
  {
   "de": "Bei „Kein Rad“ zählt die Fahrt bei keinem Teil.",
@@ -2365,6 +2715,11 @@
   "it": "Vento contrario più forte da {startKm}: {speed}."
  },
  {
+  "de": "{count} Fahrten mitgebracht.",
+  "en": "{count} rides brought over.",
+  "it": "{count} uscite importate."
+ },
+ {
   "de": "Hallo {0},",
   "en": "Hi {0},",
   "it": "Ciao {0},"
@@ -2598,6 +2953,11 @@
   "de": "Teile eintragen",
   "en": "Add parts",
   "it": "Aggiungi componenti"
+ },
+ {
+  "de": "Kudo schlägt vor, was an deinem Modell verbaut ist.",
+  "en": "Kudo suggests what your model is fitted with.",
+  "it": "Kudo propone cosa monta il tuo modello."
  },
  {
   "de": "Erste Fahrt",
@@ -3540,6 +3900,11 @@
   "it": "Salviamo ciò che inserisci: gruppi, componenti, date di montaggio, controlli e manutenzioni eseguite. Da qui calcoliamo l’usura (art. 6, par. 1, lett. b GDPR)."
  },
  {
+  "de": "Dazu kommen die Fahrten, die du mit dem Radcomputer aufzeichnest, von Hand einträgst oder als Datei hochlädst, samt GPS-Strecke, Messwerten wie Puls und Leistung und der Originaldatei. Ein Archiv von Garmin oder Strava liest die App auf deinem Gerät: zu uns kommen nur die Radfahrten daraus.",
+  "en": "We also store the rides you record with the bike computer, enter by hand or upload as a file, including the GPS track, readings such as heart rate and power, and the original file. The app reads an archive from Garmin or Strava on your device: only the bike rides in it reach us.",
+  "it": "Si aggiungono le uscite che registri con il ciclocomputer, inserisci a mano o carichi come file, con il tracciato GPS, i valori misurati come frequenza cardiaca e potenza e il file originale. L’app legge un archivio di Garmin o Strava sul tuo dispositivo: a noi arrivano solo le uscite in bici che contiene."
+ },
+ {
   "de": "Erstellst du für ein Rad einen Link zum Rad-Pass, kann jeder mit dem Link ihn ansehen: Marke und Modell, Teile, Prüfungen und Pflege mit Datum, Kilometer aus selbst aufgezeichneten Fahrten oder nach deiner Angabe und die letzten vier Zeichen der Rahmennummer, wenn du sie einträgst. Dein Name, deine Strecken, Notizen und alles, was von Strava kommt, stehen nicht darin. Den Link kannst du jederzeit zurückziehen.",
   "en": "If you create a link to a bike’s passport, anyone with the link can view it: make and model, parts, checks and care with dates, distance from rides you recorded yourself or as stated by you, and the last four characters of the frame number if you enter it. Your name, your routes, notes and anything that comes from Strava are not in it. You can withdraw the link at any time.",
   "it": "Se crei un link al passaporto di una bici, chiunque abbia il link può vederlo: marca e modello, componenti, controlli e cura con data, chilometri dalle uscite registrate da te o indicati da te e gli ultimi quattro caratteri del numero di telaio, se lo inserisci. Il tuo nome, i tuoi percorsi, le note e tutto ciò che viene da Strava non ci sono. Puoi ritirare il link in qualsiasi momento."
@@ -4223,11 +4588,6 @@
   "de": "Was fehlt noch?",
   "en": "What’s still missing?",
   "it": "Cosa manca ancora?"
- },
- {
-  "de": "Art",
-  "en": "Type",
-  "it": "Tipo"
  },
  {
   "de": "Teil, das getauscht wird",
@@ -6078,11 +6438,6 @@
   "de": "In der Werkstatt einrichten",
   "en": "Set up in the workshop",
   "it": "Configura in officina"
- },
- {
-  "de": "In die Werkstatt",
-  "en": "To the workshop",
-  "it": "In officina"
  },
  {
   "de": "Bilanz des Jahres",
@@ -8050,11 +8405,6 @@
   "it": "In pausa"
  },
  {
-  "de": "Weiter",
-  "en": "Resume",
-  "it": "Riprendi"
- },
- {
   "de": ", {watts} Watt",
   "en": ", {watts} watts",
   "it": ", {watts} watt"
@@ -8273,11 +8623,6 @@
   "de": "{0} Felder",
   "en": "{0} fields",
   "it": "{0} campi"
- },
- {
-  "de": "Fertig",
-  "en": "Done",
-  "it": "Fatto"
  },
  {
   "de": "Name der Seite",
@@ -9138,11 +9483,6 @@
   "de": "Bestimmt, für welches Rad Kudos Care die Fahrt zählt.",
   "en": "Decides which bike Kudos Care counts the ride for.",
   "it": "Stabilisce per quale bici Kudos Care conta l’uscita."
- },
- {
-  "de": "Bitte wählen",
-  "en": "Please choose",
-  "it": "Scegli"
  },
  {
   "de": "Als Datei sichern",

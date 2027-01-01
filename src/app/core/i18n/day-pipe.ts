@@ -27,6 +27,8 @@ const STYLES = {
   short: { day: 'numeric', month: 'short' },
   /** 1. Jan. 2027 */
   medium: { day: 'numeric', month: 'short', year: 'numeric' },
+  /** Januar 2027 */
+  monthYear: { month: 'long', year: 'numeric' },
 } satisfies Record<string, Intl.DateTimeFormatOptions>;
 
 export type DayStyle = keyof typeof STYLES;

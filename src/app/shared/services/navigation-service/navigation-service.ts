@@ -58,8 +58,12 @@ export class NavigationService {
     activities: (): RouteCommands => ['/app/activities'],
     /** Fahrt ohne Strava: Datei (GPX/FIT/TCX) oder von Hand. */
     addRide: (): RouteCommands => ['/app/activities', 'neu'],
+    /** Alte Fahrten mitbringen: ein ganzes Archiv oder viele Dateien auf einmal. */
+    bringRides: (): RouteCommands => ['/app/activities', 'mitbringen'],
     /** Radcomputer am Lenker: eigener Vollbild-Bereich, seine Unterseiten führt er selbst. */
     radcomputer: (): RouteCommands => ['/app/radcomputer'],
+    /** Routen im Radcomputer, dort steht auch die Vorschau einer neuen Strecke. */
+    radcomputerRoute: (): RouteCommands => ['/app/radcomputer', 'menue', 'route'],
     activity: (activityId: number): RouteCommands => ['/app/activity', activityId],
 
     /** Bike-Liste im Wartungsbereich. */

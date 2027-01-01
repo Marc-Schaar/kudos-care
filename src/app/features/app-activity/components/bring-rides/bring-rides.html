@@ -1,0 +1,399 @@
+@let phase = archive.phase();
+@let total = archive.total();
+
+<app-stage class="stage" scene="road">
+  <div class="g-page on-stage bring">
+    <a class="g-back" [routerLink]="nav.to.activities()">
+      <app-icon name="chevron-left" [size]="16" />
+      <ng-container i18n>Alle Fahrten</ng-container>
+    </a>
+
+    @if (phase === 'empty') {
+      <h1 class="g-stage-title" i18n>Alte Fahrten mitbringen</h1>
+      <p class="g-lead" i18n>
+        Garmin, Strava und andere geben dir auf Wunsch ein Archiv mit allem, was du je aufgezeichnet
+        hast. Hier kommen alle Radfahrten daraus auf einmal an.
+      </p>
+    } @else {
+      <h1 #headline class="g-stage-title" tabindex="-1">
+        @switch (phase) {
+          @case ('reading') {
+            @if (total === 1) {
+              <ng-container i18n>1 Radfahrt gefunden</ng-container>
+            } @else {
+              <ng-container i18n>{{ total | count }} Radfahrten gefunden</ng-container>
+            }
+          }
+          @case ('ready') {
+            @if (total === 0) {
+              <ng-container i18n>Keine Radfahrt gefunden</ng-container>
+            } @else if (total === 1) {
+              <ng-container i18n>1 Radfahrt</ng-container>
+            } @else {
+              <ng-container i18n
+                >{{ total | count }} Radfahrten seit {{ since() | day: 'monthYear' }}</ng-container
+              >
+            }
+          }
+          @case ('done') {
+            @if (archive.brought() === 1) {
+              <ng-container i18n>1 Fahrt ist da</ng-container>
+            } @else {
+              <ng-container i18n>{{ archive.brought() | count }} Fahrten sind da</ng-container>
+            }
+          }
+          @default {
+            <ng-container i18n
+              >{{ archive.brought() | count }} von
+              {{ archive.brought() + toBring() | count }} Fahrten sind da</ng-container
+            >
+          }
+        }
+      </h1>
+      <p class="g-lead">
+        @switch (phase) {
+          @case ('reading') {
+            <ng-container i18n
+              >{{ archive.filesRead() | count }} von {{ archive.filesFound() | count }} Dateien
+              gelesen</ng-container
+            >
+          }
+          @case ('ready') {
+            @if (total === 0) {
+              <ng-container i18n
+                >Gesucht habe ich nach Aufzeichnungen als FIT, GPX oder TCX.</ng-container
+              >
+            } @else {
+              <ng-container i18n>Zusammen {{ archive.km() | measure: 'distance' }}.</ng-container>
+              &ngsp;
+              @if (archive.here() === total) {
+                <ng-container i18n>Alle sind schon hier.</ng-container>
+              } @else if (archive.here() === 1) {
+                <ng-container i18n>Eine davon ist schon hier.</ng-container>
+              } @else if (archive.here() > 0) {
+                <ng-container i18n
+                  >{{ archive.here() | count }} davon sind schon hier.</ng-container
+                >
+              }
+            }
+          }
+          @case ('bringing') {
+            <ng-container i18n
+              >Du kannst dich solange in der App umsehen. Lass sie nur offen.</ng-container
+            >
+          }
+          @case ('paused') {
+            @switch (archive.pause()) {
+              @case ('offline') {
+                <ng-container i18n
+                  >Kein Netz. Sobald es wieder da ist, geht es von selbst weiter.</ng-container
+                >
+              }
+              @case ('server') {
+                <ng-container i18n
+                  >Kudos Care antwortet gerade nicht. Versuch es in ein paar Minuten noch
+                  einmal.</ng-container
+                >
+              }
+              @case ('signed-out') {
+                <ng-container i18n
+                  >Deine Anmeldung ist abgelaufen. Melde dich neu an und wähl dasselbe Archiv noch
+                  einmal, dann geht es hier weiter.</ng-container
+                >
+              }
+              @default {
+                <ng-container i18n
+                  >Angehalten. Auch später geht es mit demselben Archiv hier weiter.</ng-container
+                >
+              }
+            }
+          }
+          @case ('done') {
+            @if (mainBike()) {
+              <ng-container i18n
+                >Der Verschleiß ist in etwa einer Minute nachgerechnet.</ng-container
+              >
+              &ngsp;
+            }
+            @if (withWeather()) {
+              <ng-container i18n>Das Wetter von damals kommt nach und nach dazu.</ng-container>
+            }
+          }
+        }
+      </p>
+      @if (total > 0) {
+        <app-ride-years class="years" [rides]="pictured()" />
+      }
+    }
+  </div>
+</app-stage>
+
+<div class="g-page below-stage bring">
+  <p class="g-visually-hidden" role="status">
+    @if (phase === 'done') {
+      <ng-container i18n>Fertig</ng-container>
+    }
+  </p>
+  @switch (phase) {
+    @case ('empty') {
+      <section class="first">
+        <app-ride-drop describedBy="on-device" (picked)="open($event)">
+          <span class="drop-title" i18n>Archiv oder Dateien wählen</span>
+          <span class="g-hint" i18n>ZIP, FIT, GPX oder TCX, auch viele zugleich.</span>
+        </app-ride-drop>
+        <p id="on-device" class="g-hint" i18n>
+          Gelesen wird auf deinem Gerät. Hochgeladen werden nur Radfahrten, die hier noch fehlen.
+        </p>
+        @if (!canUnpack) {
+          <p class="g-note" i18n>
+            Dieser Browser kann keine Archive öffnen. Entpack das Archiv vorher und wähl die Dateien
+            darin aus.
+          </p>
+        }
+      </section>
+
+      <section class="g-section">
+        <div class="g-section-head">
+          <h2 class="g-section-title" i18n>So kommst du an dein Archiv</h2>
+        </div>
+        <details class="g-more">
+          <summary>Garmin</summary>
+          <ol class="how">
+            <li>
+              <ng-container i18n>Öffne bei Garmin die Verwaltung deiner Daten:</ng-container>&ngsp;
+              <a
+                class="g-link-btn"
+                href="https://www.garmin.com/account/datamanagement/"
+                target="_blank"
+                rel="noopener"
+                >garmin.com/account/datamanagement</a
+              >
+            </li>
+            <li i18n>Fordere dort den Export deiner Daten an.</li>
+            <li i18n>
+              Nach ein bis zwei Tagen kommt eine Mail mit einem Link. Lade das ZIP herunter und wähl
+              es hier aus, so wie es ist.
+            </li>
+          </ol>
+        </details>
+        <details class="g-more">
+          <summary>Strava</summary>
+          <ol class="how">
+            <li>
+              <ng-container i18n>Öffne bei Strava in den Einstellungen dein Konto:</ng-container
+              >&ngsp;
+              <a
+                class="g-link-btn"
+                href="https://www.strava.com/account"
+                target="_blank"
+                rel="noopener"
+                >strava.com/account</a
+              >
+            </li>
+            <li i18n>
+              Fordere dort den Download deines Kontos an. Auf derselben Seite lässt sich das Konto
+              auch löschen, das brauchst du dafür nicht.
+            </li>
+            <li i18n>
+              Nach ein paar Stunden kommt eine Mail mit einem Link. Lade das ZIP herunter und wähl
+              es hier aus, so wie es ist. Namen der Fahrten und Räder kommen mit.
+            </li>
+          </ol>
+        </details>
+        <details class="g-more last">
+          <summary i18n>Anderes Gerät oder andere App</summary>
+          <ol class="how plain">
+            <li i18n>
+              Hängt dein Gerät am Kabel, liegen die Fahrten dort als FIT-Dateien. Wähl alle auf
+              einmal aus.
+            </li>
+            <li i18n>
+              Viele Apps geben einzelne Fahrten als GPX, TCX oder FIT her. Auch die kannst du
+              zusammen auswählen.
+            </li>
+          </ol>
+        </details>
+      </section>
+    }
+
+    @case ('reading') {
+      <div class="first g-actions start">
+        <button type="button" class="g-btn" (click)="archive.reset()" i18n>Abbrechen</button>
+      </div>
+    }
+
+    @case ('ready') {
+      @if (toBring() > 0) {
+        <section class="first">
+          <h2 class="g-section-title" i18n>Auf welches Rad?</h2>
+          <p class="g-hint" i18n>Dessen Teile bekommen die Kilometer, ab ihrem Einbaudatum.</p>
+          @if (bikesLoaded()) {
+            <ul class="gears">
+              @for (group of groups(); track group.gear; let i = $index) {
+                @let pick = choice(group);
+                <li class="gear">
+                  <label class="gear-name" [for]="'gear-' + i">
+                    @if (group.gear) {
+                      <span class="g-row-title">{{ group.gear }}</span>
+                    } @else if (groups().length > 1) {
+                      <span class="g-row-title" i18n>Ohne Angabe im Archiv</span>
+                    } @else {
+                      <span class="g-row-title" i18n>Alle Fahrten</span>
+                    }
+                    <span class="g-row-sub g-num">
+                      @if (group.rides === 1) {
+                        <ng-container i18n>1 Fahrt</ng-container>
+                      } @else {
+                        <ng-container i18n>{{ group.rides | count }} Fahrten</ng-container>
+                      }
+                      · {{ group.km | measure: 'distance' }}
+                    </span>
+                  </label>
+                  <select
+                    class="g-input"
+                    [id]="'gear-' + i"
+                    [name]="'gear-' + i"
+                    [ngModel]="pick.bike"
+                    (ngModelChange)="choose(group, { bike: $event })"
+                  >
+                    @if (pick.bike === '') {
+                      <option ngValue="" i18n>Bitte wählen</option>
+                    }
+                    @for (bike of bikes(); track bike.id) {
+                      <option [ngValue]="bike.id">{{ bike.name }}</option>
+                    }
+                    <option ngValue="new" i18n>Neues Rad anlegen</option>
+                    <option ngValue="none" i18n>Kein Rad</option>
+                  </select>
+                  @if (pick.bike === 'new') {
+                    <div class="g-two new">
+                      <div class="g-field">
+                        <label class="g-label" [for]="'new-name-' + i" i18n>Name</label>
+                        <input
+                          class="g-input"
+                          type="text"
+                          maxlength="255"
+                          [id]="'new-name-' + i"
+                          [name]="'new-name-' + i"
+                          [ngModel]="pick.name"
+                          (ngModelChange)="choose(group, { name: $event })"
+                        />
+                      </div>
+                      <div class="g-field">
+                        <label class="g-label" [for]="'new-type-' + i" i18n>Art</label>
+                        <select
+                          class="g-input"
+                          [id]="'new-type-' + i"
+                          [name]="'new-type-' + i"
+                          [ngModel]="pick.type"
+                          (ngModelChange)="choose(group, { type: $event })"
+                        >
+                          @for (type of types; track type[0]) {
+                            <option [ngValue]="type[0]">{{ type[1] }}</option>
+                          }
+                        </select>
+                      </div>
+                    </div>
+                  }
+                </li>
+              }
+            </ul>
+          }
+          @if (error(); as message) {
+            <p class="error" role="alert">{{ message }}</p>
+          }
+          <button
+            type="button"
+            class="g-btn primary go"
+            [disabled]="preparing() || !bikesLoaded()"
+            (click)="start()"
+          >
+            @if (toBring() === 1) {
+              <ng-container i18n>1 Fahrt mitbringen</ng-container>
+            } @else {
+              <ng-container i18n>{{ toBring() | count }} Fahrten mitbringen</ng-container>
+            }
+          </button>
+        </section>
+      } @else {
+        <div class="first g-actions start">
+          @if (total > 0) {
+            <a class="g-btn primary" [routerLink]="nav.to.activities()" i18n>Alle Fahrten</a>
+          }
+          <button type="button" class="g-btn" (click)="archive.reset()" i18n>
+            Andere Dateien wählen
+          </button>
+        </div>
+      }
+      @if (archive.otherSports() > 0 || archive.broken() > 0) {
+        <ul class="g-hint left">
+          @if (archive.otherSports() === 1) {
+            <li i18n>
+              1 andere Aktivität (Laufen, Wandern und so weiter) bleibt auf deinem Gerät.
+            </li>
+          } @else if (archive.otherSports() > 1) {
+            <li i18n>
+              {{ archive.otherSports() | count }} andere Aktivitäten (Laufen, Wandern und so weiter)
+              bleiben auf deinem Gerät.
+            </li>
+          }
+          @if (archive.broken() === 1) {
+            <li i18n>1 Datei ließ sich nicht öffnen.</li>
+          } @else if (archive.broken() > 1) {
+            <li i18n>{{ archive.broken() | count }} Dateien ließen sich nicht öffnen.</li>
+          }
+        </ul>
+      }
+    }
+
+    @case ('bringing') {
+      <div class="first g-actions start">
+        <button type="button" class="g-btn" (click)="archive.halt()" i18n>Anhalten</button>
+      </div>
+    }
+
+    @case ('paused') {
+      <div class="first g-actions start">
+        @if (archive.pause() !== 'signed-out') {
+          <button type="button" class="g-btn primary" (click)="resume()" i18n>Weiter</button>
+        }
+        <button type="button" class="g-btn" (click)="archive.reset()" i18n>Beenden</button>
+      </div>
+    }
+
+    @case ('done') {
+      @if (mainBike(); as bike) {
+        <section class="first">
+          <h2 class="g-section-title" i18n>Seit wann sind die Teile am Rad?</h2>
+          <p class="g-text" i18n>
+            Jedes Teil zählt nur Fahrten ab seinem Einbaudatum. Steht dort der Tag, an dem du das
+            Rad hier angelegt hast, trag in der Werkstatt ein, seit wann es wirklich dran ist.
+          </p>
+          <div class="g-actions start">
+            <a class="g-btn primary" [routerLink]="nav.to.workshop(bike)" i18n>In die Werkstatt</a>
+            <a class="g-btn" [routerLink]="nav.to.activities()" i18n>Alle Fahrten</a>
+          </div>
+        </section>
+      } @else {
+        <div class="first g-actions start">
+          <a class="g-btn primary" [routerLink]="nav.to.activities()" i18n>Alle Fahrten</a>
+        </div>
+      }
+      @if (refused().length > 0) {
+        <section class="g-section">
+          <h2 class="g-section-title" i18n>Nicht übernommen</h2>
+          <ul class="g-card g-rows refused">
+            @for (ride of refused(); track ride.file) {
+              <li class="g-row">
+                <span class="g-row-main">
+                  <span class="g-row-title">{{ ride.file }}</span>
+                  <span class="g-row-sub wrap">{{ ride.why }}</span>
+                </span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  }
+</div>

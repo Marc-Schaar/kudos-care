@@ -25,29 +25,33 @@
 <div class="g-page below-stage add">
   <form class="g-form form" (ngSubmit)="save()">
     @if (tab() === 'file') {
-      <label class="drop g-card" for="ride-file">
-        <app-icon name="file" [size]="26" />
-        <span class="drop-text">
-          @if (file(); as f) {
-            <span class="g-num">{{ f.name }}</span>
-            <span class="g-hint" i18n>Andere Datei wählen</span>
-          } @else {
-            <span class="drop-title" i18n>GPX, FIT oder TCX wählen</span>
-            <span class="g-hint" i18n>Vom Garmin, Wahoo oder einer anderen App, bis 25 MB.</span>
-          }
-        </span>
-        <input
-          id="ride-file"
-          class="g-visually-hidden"
-          type="file"
-          accept=".gpx,.fit,.tcx,application/gpx+xml,application/vnd.garmin.tcx+xml"
-          (change)="pickFile($event)"
-        />
-      </label>
+      <app-ride-drop (picked)="pick($event)">
+        @if (file(); as f) {
+          <span class="g-num">{{ f.name }}</span>
+          <span class="g-hint" i18n>Andere Datei wählen</span>
+        } @else {
+          <span class="drop-title" i18n>GPX, FIT oder TCX wählen</span>
+          <span class="g-hint" i18n>Vom Garmin, Wahoo oder einer anderen App, bis 25 MB.</span>
+        }
+      </app-ride-drop>
       <p class="g-hint" i18n>
         Die Datei wird aufbewahrt und mit der Fahrt gelöscht. Zeit, Strecke und Ort kommen aus der
         Datei.
       </p>
+      @if (maybeRoute()) {
+        <p class="g-hint">
+          <ng-container i18n>Noch nicht gefahren?</ng-container>&ngsp;
+          <button type="button" class="g-link-btn" (click)="openAsRoute()" i18n>
+            Als Route im Radcomputer öffnen
+          </button>
+        </p>
+      } @else if (!file()) {
+        <p class="g-hint">
+          <ng-container i18n>Du hast schon viele Fahrten bei Garmin oder Strava?</ng-container
+          >&ngsp;
+          <a class="g-link-btn" [routerLink]="nav.to.bringRides()" i18n>Alte Fahrten mitbringen</a>
+        </p>
+      }
     } @else {
       <div class="grid">
         <div class="g-field">
@@ -164,6 +168,11 @@
         {{ message }}
         @if (duplicateId(); as id) {
           <a class="g-link-btn" [routerLink]="nav.to.activity(id)" i18n>Zur vorhandenen Fahrt</a>
+        }
+        @if (otherSport()) {
+          <button type="button" class="g-link-btn" (click)="saveAnyway()" i18n>
+            Trotzdem als Radfahrt speichern
+          </button>
         }
       </p>
     }

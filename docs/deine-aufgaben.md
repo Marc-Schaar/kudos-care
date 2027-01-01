@@ -4,7 +4,7 @@ Alles, was nur du erledigen kannst: Konten, Schlüssel, Server-Einstellungen, Re
 Der Code dafür ist fertig und deployt. Hakst du etwas ab, sag mir Bescheid, falls danach
 etwas für mich zu tun ist.
 
-Stand: 1. Dezember 2026.
+Stand: 1. Januar 2027.
 
 ## 1. Jetzt gleich (je ein paar Minuten)
 
@@ -85,6 +85,16 @@ Anleitung: [`einrichtung/pro-paddle.md`](einrichtung/pro-paddle.md)
   - Universal Links (iOS)
   - Kauf in der App über Play Billing bzw. StoreKit (RevenueCat)
   - signierter Release-Build
+
+## 6. Fahrten direkt von Geräten
+
+Bis dahin kommen sie über „Alte Fahrten mitbringen“, über „Teilen“ aus anderen Apps und über Strava.
+
+- [ ] **Garmin:** Direkt geht es nur als Partner im
+      [Garmin Connect Developer Program](https://developer.garmin.com/gc-developer-program/). Den Antrag
+      kannst nur du stellen (2026 war das Programm zeitweise geschlossen), am besten nach dem Launch: Garmin will eine öffentliche Website und eine
+      Datenschutzerklärung sehen. Nimm nicht die „Personal API“, die ist für Apps mit mehreren Nutzern
+      ausdrücklich nicht erlaubt. Antwortet Garmin, schick mir die Zusage und ich baue die Verbindung.
 
 ## Nebenbei
 

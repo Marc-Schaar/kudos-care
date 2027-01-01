@@ -4,6 +4,7 @@ import { NavigationEnd, NavigationStart, Router, RouterOutlet } from '@angular/r
 import { filter } from 'rxjs';
 import { RegionSync } from './i18n/region-sync';
 import { listenForAppLinks } from './native/app-links';
+import { IncomingFiles } from '../shared/services/incoming-files/incoming-files';
 import { AiConsentDialog } from '../shared/components/ai-consent-dialog/ai-consent-dialog';
 import { EmailPromptDialog } from '../shared/components/email-prompt-dialog/email-prompt-dialog';
 import { LegalLinks } from '../shared/components/legal-links/legal-links';
@@ -66,7 +67,12 @@ export class App {
     inject(RegionSync);
     inject(DeviceNotices);
     this.announceSentRides();
-    listenForAppLinks(this.router, inject(NgZone));
+    const incoming = inject(IncomingFiles);
+    const notifications = inject(NotificationService);
+    listenForAppLinks(this.router, inject(NgZone), (file) => {
+      if (file) void incoming.offer([file]);
+      else notifications.show($localize`Die Datei ließ sich nicht öffnen.`, 'error');
+    });
     this.router.events
       .pipe(
         filter((event): event is NavigationStart => event instanceof NavigationStart),

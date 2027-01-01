@@ -216,7 +216,8 @@ features/
     der Landing-Page. **Store-Apps (Capacitor, `native/android`, `native/ios`, `capacitor.config.ts`)**:
     `isNativeApp()`/`IS_NATIVE_APP` (Token, damit Interceptor-Tests es setzen können),
     `app-session.ts` (Sitzungsschlüssel im localStorage), `app-links.ts` (App Links →
-    Route). In der App ersetzt `appSessionInterceptor` Cookie und CSRF durch den Header
+    Route, dazu Dateien, die jemand in einer anderen App mit Kudos Care öffnet: `opened-file.ts`, Typen in
+    `AndroidManifest.xml` und `Info.plist`, aus „Teilen“ macht `MainActivity` ein Öffnen). In der App ersetzt `appSessionInterceptor` Cookie und CSRF durch den Header
     `X-Kudos-Session` (Backend `app_auth/app_session.py`); `Gps` nutzt
     background-geolocation, `Sensors` das native Bluetooth-Plugin, der Strava-Login
     `oauth/mobile/authorize`. Build `npm run build:app` (Konfiguration `app`, absolute
@@ -375,6 +376,18 @@ features/
     **Bearbeiten** (`components/ride-edit-sheet`): Name, Rad samt „Kein Rad“, draußen/Rolle,
     löschen (nur nicht aus Strava). Schickt nur Geändertes; liegt die Fahrt auf Strava, ändert der
     Server sie dort mit und meldet in `strava_update`, was daraus wurde.
+    **Alte Fahrten mitbringen** (`components/bring-rides`, `/app/activities/mitbringen`): ganze Archive von
+    Garmin und Strava oder viele Dateien auf einmal. `services/ride-archive` (root, läuft weiter, während man
+    sich umsieht) liest sie **auf dem Gerät** (`shared/utils/read-zip.ts` holt je Datei nur ihr Stück,
+    `models/archive-files.ts` geht in Archive im Archiv), sucht mit `models/ride-scan.ts` die Radfahrten heraus
+    und schickt nur die, die fehlen, einzeln mit `bulk=true`. Läufe, Schlaf und Fotos sieht der Server nie. Die
+    `external_id` kommt aus dem Inhalt: dasselbe Archiv noch einmal geht dort weiter, wo es aufhörte. Name und
+    Rad stehen bei Strava nur in `activities.csv` (`models/archive-notes.ts`, Überschriften in der Sprache des
+    Kontos). `components/ride-years` zeigt jede Woche als Säule aus Lampen: gefunden ist matt, da ist hell.
+    Ohne Angabe zum Rad wählt man selbst, „Kein Rad“ ist nie Vorgabe: ändern ginge nur Fahrt für Fahrt.
+    **Eine Datei kommt herein** (`shared/services/incoming-files`), aus dem Formular oder aus einer anderen App:
+    GPX ohne Uhrzeiten ist geplant und geht in die Vorschau des Radcomputers, eine Fahrt auf „Fahrt
+    hinzufügen“, alles andere auf „Alte Fahrten mitbringen“. Testdateien baut `models/archive-samples.ts`.
     **Windfarben:** Gegenwind `--rain`, Rückenwind `--border-strong`, auf Karte und Profil gleich.
     Der **Verschleiß-Verlauf** (`components/wear-trace`, Logik in `models/wear-trace.ts`,
     getestet): gefahrene km gegen Verschleiß über die Distanz, schraffiert der Aufschlag
@@ -986,7 +999,7 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   zu Besuch ist, sagt `isVisit()` in `core/app.ts` (keine E-Mail-Frage, kein Strava-Logo).
 - Die eigentliche App liegt komplett unter **`app/`** (eigene Zeile in
   `app.routes.ts`, `children:`): `''` → redirect `login`, `login`/`strava-callback` → eager,
-  `login/link` → lazy, alle drei ungeschützt, `dashboard` → eager, `authGuard`, `activities`/`activities/neu`/`activity/:id`/`konto`
+  `login/link` → lazy, alle drei ungeschützt, `dashboard` → eager, `authGuard`, `activities`/`activities/neu`/`activities/mitbringen`/`activity/:id`/`konto`
   samt `konto/fahrer|fahrer/stirnflaeche|radcomputer|strava|daten` →
   lazy (`loadComponent`), `authGuard`, `maintenance` → `loadChildren` →
   `MAINTENANCE_ROUTES`, `radcomputer` → `loadChildren` → `RADCOMPUTER_ROUTES`, `sessionGuard`
@@ -1060,7 +1073,8 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   sie in 403 `strava_not_connected`.
 - Fahrten ohne Strava: `AddRide` (`/app/activities/neu`) importiert eine Datei oder legt
   eine Fahrt von Hand an, mit einer UUID je Seite gegen Doppelanlagen; 409
-  `duplicate_ride` verlinkt die vorhandene Fahrt. Fahrtenliste und Detailseite zeigen die
+  `duplicate_ride` verlinkt die vorhandene Fahrt, 400 `not_cycling` bietet „Trotzdem als Radfahrt
+  speichern“ an (`any_sport`). Fahrtenliste und Detailseite zeigen die
   Herkunft (`source`) und den Upload-Stand; auf der Detailseite „Erneut hochladen“ und
   „Fahrt löschen“ (nur selbst erfasste).
 - `authGuard` (`features/app-login/guard/auth-guard.ts`): wenn `stravaService.user()`

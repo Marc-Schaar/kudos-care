@@ -1,5 +1,15 @@
+import { IncomingFiles } from '../../../shared/services/incoming-files/incoming-files';
 import { MeasurePipe } from '../../../shared/units/measure-pipe';
-import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 
@@ -71,6 +81,7 @@ export class RoutePlanPage {
   private readonly view = inject(RideView);
   protected readonly settings = inject(SettingsStore);
   private readonly packs = inject(MapPacks);
+  private readonly incoming = inject(IncomingFiles);
   protected readonly heading = inject(Heading);
 
   protected readonly fmtDistance = fmtDistance;
@@ -155,6 +166,14 @@ export class RoutePlanPage {
     this.gps.start();
     if (!this.strava.guest()) void this.loadStravaList();
     effect(() => this.placeInput()?.nativeElement.focus());
+    // Strecke aus einer anderen App oder von „Fahrt hinzufügen“: gleich in die Vorschau.
+    effect(() => {
+      if (!this.incoming.route()) return;
+      untracked(() => {
+        const file = this.incoming.takeRoute();
+        if (file) void this.offer(() => this.guide.routeFromFile(file));
+      });
+    });
   }
 
   /** Auf die Kartenseite der Fahrt, mit der Karte wieder am Standort. */

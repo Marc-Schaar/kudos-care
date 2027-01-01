@@ -1,0 +1,51 @@
+:host {
+  --row: 2.25rem;
+
+  display: grid;
+  gap: 0.35rem;
+}
+
+:host(.many) {
+  --row: 1.5rem;
+}
+
+.year {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 4.5rem;
+  gap: 0.6rem;
+  align-items: end;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: var(--row);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Gefunden, aber noch nicht hier: die Lampe ist da, brennt aber nicht. */
+.found {
+  fill: color-mix(in srgb, var(--text) 26%, transparent);
+}
+
+.lit {
+  fill: var(--text);
+}
+
+.label,
+.km {
+  font: 600 var(--t-md) / 1 var(--font-display);
+}
+
+.km {
+  color: var(--muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 479px) {
+  .year {
+    grid-template-columns: 2.25rem minmax(0, 1fr) 4rem;
+    gap: 0.5rem;
+  }
+}
