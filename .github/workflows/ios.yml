@@ -1,7 +1,8 @@
 name: iOS App
 
 # Baut die Store-App für das iPhone auf einem macOS-Runner (lokal gibt es keinen Mac).
-# - Bei PRs: nur ein Simulator-Build ohne Signatur, prüft, ob alles kompiliert.
+# - Bei PRs: nur ein Simulator-Build ohne Signatur, prüft, ob alles kompiliert, samt der App für die
+#   Apple Watch. Von ihr macht der Lauf Bilder (Artefakt „watch-pictures“).
 # - Von Hand („Run workflow“, upload = true): signierter Build und Upload zu TestFlight.
 #   Braucht die Secrets aus docs/einrichtung/ios-app.md.
 
@@ -19,6 +20,7 @@ on:
       - 'src/app/core/native/**'
       - 'src/app/features/app-radcomputer/core/gps.ts'
       - 'src/app/features/app-radcomputer/core/sensors.ts'
+      - 'src/app/features/app-radcomputer/core/watch-face.ts'
       - '.github/workflows/ios.yml'
 
 jobs:
@@ -45,11 +47,51 @@ jobs:
 
       - name: Simulator build (unsigned)
         if: ${{ github.event_name != 'workflow_dispatch' || !inputs.upload }}
+        # Ohne -sdk: das gälte auch für die Uhr-App, und die braucht ihr eigenes.
         run: |
+          set -euo pipefail
           xcodebuild -project native/ios/App/App.xcodeproj -scheme App \
-            -configuration Debug -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build | tail -n 40
+            -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/build" \
+            CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/build.log" \
+            || { grep -E 'error:|FAILED' "$RUNNER_TEMP/build.log" | sort -u; exit 1; }
+          grep -E 'KudosWatch.*warning:|BUILD' "$RUNNER_TEMP/build.log" | sort -u
+
+      - name: Pictures of the watch app
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.upload }}
+        # Gestellte Zustände aus KudosWatch/Demo.swift, auf der kleinsten und der üblichen Größe.
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/build/Build/Products/Debug-watchsimulator/KudosWatch.app"
+          mkdir -p "$RUNNER_TEMP/watch"
+          for size in 40mm 46mm; do
+            WATCH=$(xcrun simctl list devices available -j \
+              | jq -r --arg size "$size" '[.devices[][] | select(.name | test("Apple Watch.*" + $size))][0].udid // empty')
+            if [ -z "$WATCH" ]; then echo "Kein Simulator mit $size"; continue; fi
+            xcrun simctl bootstatus "$WATCH" -b > /dev/null
+            xcrun simctl install "$WATCH" "$APP"
+            for state in ride turn off paused keys lost ready phone; do
+              xcrun simctl launch --terminate-running-process "$WATCH" \
+                com.marcschaar.kudoscare.watchkitapp -demo "$state" -AppleLanguages '(de)'
+              sleep 4
+              xcrun simctl io "$WATCH" screenshot "$RUNNER_TEMP/watch/$size-$state.png"
+            done
+            xcrun simctl shutdown "$WATCH"
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.upload }}
+        with:
+          name: watch-pictures
+          path: ${{ runner.temp }}/watch
+
+      - name: Pictures into the log
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.upload }}
+        run: |
+          for f in "$RUNNER_TEMP"/watch/*.png; do
+            sips -s format jpeg -s formatOptions 70 "$f" --out "${f%.png}.jpg" > /dev/null
+            echo "PICTURE $(basename "${f%.png}") $(base64 -i "${f%.png}.jpg" | tr -d '\n')"
+          done
 
       - name: Archive and upload to TestFlight
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload }}

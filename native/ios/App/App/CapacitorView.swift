@@ -13,5 +13,6 @@ public struct CapacitorView: UIViewControllerRepresentable {
 final class KudosViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(HealthPlugin())
+        bridge?.registerPluginInstance(WatchPlugin())
     }
 }

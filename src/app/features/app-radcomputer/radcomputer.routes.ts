@@ -5,6 +5,7 @@ import { LivePage } from './menu/live-page';
 import { MenuPage } from './menu/menu-page';
 import { SavePage } from './menu/save-page';
 import { SettingsPage } from './menu/settings-page';
+import { WatchPage } from './menu/watch-page';
 import { RoutePlanPage } from './nav/route-plan-page';
 import { RadcomputerShell } from './radcomputer-shell';
 import { RidePage } from './ride/ride-page';
@@ -44,6 +45,7 @@ export const RADCOMPUTER_ROUTES: Routes = [
         title: $localize`Standort teilen – Radcomputer`,
         component: LivePage,
       },
+      { path: 'menue/uhr', title: $localize`Apple Watch – Radcomputer`, component: WatchPage },
       {
         path: 'menue/einstellungen',
         title: $localize`Einstellungen – Radcomputer`,

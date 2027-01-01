@@ -19,7 +19,50 @@
 		5A1E0D112F06A3C000B7C101 /* HealthPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E0D122F06A3C000B7C101 /* HealthPlugin.swift */; };
 		9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E846302683BC004C1ED7 /* CapacitorView.swift */; };
 		9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E848302683D5004C1ED7 /* SceneDelegate.swift */; };
+		5A1E29C5732ADC329BA42D41 /* WatchPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E2D36C76AC21F01075903 /* WatchPlugin.swift */; };
+		5A1E492ACBA6D492E3F225B4 /* KudosWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 5A1EC95986DC7BEA05B4083A /* KudosWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		5A1EC4825326360B2A7A112B /* Demo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1ED93B742921A2AA58C344 /* Demo.swift */; };
+		5A1E97F93B0B22688D891A3D /* Face.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1EE3D1FC64AA64C8751709 /* Face.swift */; };
+		5A1E931E205C485DB8E7FB91 /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E76698F518CF88B4460F0 /* Haptics.swift */; };
+		5A1ED037A9391B522C54069A /* KeysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E43CBB6CFE29A7EC7E855 /* KeysView.swift */; };
+		5A1E7C5909D451491090369C /* KudosWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E580FB24A50DD9322C8CD /* KudosWatchApp.swift */; };
+		5A1E57B6DDB908D3C4FD0C85 /* Phone.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E7161EB194922DA19EAA9 /* Phone.swift */; };
+		5A1E6E7E3930FD8E85BB4DB0 /* Pulse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1EE3776D475F3717639F7A /* Pulse.swift */; };
+		5A1EFA1E255CBA71AE9249F2 /* ReadyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E7BDD6C54F24931780DF3 /* ReadyView.swift */; };
+		5A1E47BE25E5AD23441CCCDE /* Ride.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1EA52C4C6DE790AFC6732A /* Ride.swift */; };
+		5A1EA634E60C5B457B3CA708 /* RideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E84FA1512F10B6F5163D0 /* RideView.swift */; };
+		5A1EA11A18067BDBC3212AEB /* SignView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E9D2FC381D675E8F288B8 /* SignView.swift */; };
+		5A1E59908AFB888658F1E909 /* Style.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1EB938B1CE80EB304DC094 /* Style.swift */; };
+		5A1E9737D909E0467A623571 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5A1E0C5EB66E0273525D5A0A /* Assets.xcassets */; };
+		5A1EB1957B9D082C05C8B61D /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 5A1EBE17BC7B0FC0A06496EE /* InfoPlist.xcstrings */; };
+		5A1EBADDCDEB4E7B71E5BE41 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 5A1ED65E110AB82D94492423 /* Localizable.xcstrings */; };
+		5A1ECF0A15ACBCE0A9EC3F7D /* BarlowCondensed-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5A1EF5278EA33A2C6FCE6F27 /* BarlowCondensed-Bold.ttf */; };
+		5A1E64A79D292CE254FA25D6 /* BarlowCondensed-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5A1E1C84D5D92C001A7F5AC2 /* BarlowCondensed-SemiBold.ttf */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		5A1E235824E2BE032EFC2317 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5A1EA8DA2DB5B2AB2A2A95A3;
+			remoteInfo = KudosWatch;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		5A1E72EE5623C6675721514C /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				5A1E492ACBA6D492E3F225B4 /* KudosWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
@@ -36,6 +79,28 @@
 		5A1E0D132F06A3C000B7C101 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		9575E846302683BC004C1ED7 /* CapacitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapacitorView.swift; sourceTree = "<group>"; };
 		9575E848302683D5004C1ED7 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		5A1E2D36C76AC21F01075903 /* WatchPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPlugin.swift; sourceTree = "<group>"; };
+		5A1EC95986DC7BEA05B4083A /* KudosWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KudosWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A1ED93B742921A2AA58C344 /* Demo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Demo.swift; sourceTree = "<group>"; };
+		5A1EE3D1FC64AA64C8751709 /* Face.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Face.swift; sourceTree = "<group>"; };
+		5A1E76698F518CF88B4460F0 /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
+		5A1E43CBB6CFE29A7EC7E855 /* KeysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeysView.swift; sourceTree = "<group>"; };
+		5A1E580FB24A50DD9322C8CD /* KudosWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KudosWatchApp.swift; sourceTree = "<group>"; };
+		5A1E7161EB194922DA19EAA9 /* Phone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Phone.swift; sourceTree = "<group>"; };
+		5A1EE3776D475F3717639F7A /* Pulse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pulse.swift; sourceTree = "<group>"; };
+		5A1E7BDD6C54F24931780DF3 /* ReadyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadyView.swift; sourceTree = "<group>"; };
+		5A1EA52C4C6DE790AFC6732A /* Ride.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ride.swift; sourceTree = "<group>"; };
+		5A1E84FA1512F10B6F5163D0 /* RideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideView.swift; sourceTree = "<group>"; };
+		5A1E9D2FC381D675E8F288B8 /* SignView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignView.swift; sourceTree = "<group>"; };
+		5A1EB938B1CE80EB304DC094 /* Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Style.swift; sourceTree = "<group>"; };
+		5A1E0C5EB66E0273525D5A0A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5A1EBE17BC7B0FC0A06496EE /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		5A1ED65E110AB82D94492423 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		5A1EF5278EA33A2C6FCE6F27 /* BarlowCondensed-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "BarlowCondensed-Bold.ttf"; sourceTree = "<group>"; };
+		5A1E1C84D5D92C001A7F5AC2 /* BarlowCondensed-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "BarlowCondensed-SemiBold.ttf"; sourceTree = "<group>"; };
+		5A1E0A36381CA150AC1AC65D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		5A1E3BF60EB94090A9018CEB /* KudosWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = KudosWatch.entitlements; sourceTree = "<group>"; };
+		5A1E316E1CD106B05D6378C0 /* OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = OFL.txt; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -47,6 +112,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5A1EE083ADD30AB682CAF9E4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -54,6 +126,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3061FED79650016851F /* App */,
+				5A1E6A8408851F2E8917AFBA /* KudosWatch */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -62,6 +135,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				5A1EC95986DC7BEA05B4083A /* KudosWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -71,6 +145,7 @@
 			children = (
 				9575E846302683BC004C1ED7 /* CapacitorView.swift */,
 				5A1E0D122F06A3C000B7C101 /* HealthPlugin.swift */,
+				5A1E2D36C76AC21F01075903 /* WatchPlugin.swift */,
 				5A1E0D132F06A3C000B7C101 /* App.entitlements */,
 				9575E844302683A6004C1ED7 /* App.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
@@ -86,6 +161,41 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		5A1E6A8408851F2E8917AFBA /* KudosWatch */ = {
+			isa = PBXGroup;
+			children = (
+				5A1ED93B742921A2AA58C344 /* Demo.swift */,
+				5A1EE3D1FC64AA64C8751709 /* Face.swift */,
+				5A1E76698F518CF88B4460F0 /* Haptics.swift */,
+				5A1E43CBB6CFE29A7EC7E855 /* KeysView.swift */,
+				5A1E580FB24A50DD9322C8CD /* KudosWatchApp.swift */,
+				5A1E7161EB194922DA19EAA9 /* Phone.swift */,
+				5A1EE3776D475F3717639F7A /* Pulse.swift */,
+				5A1E7BDD6C54F24931780DF3 /* ReadyView.swift */,
+				5A1EA52C4C6DE790AFC6732A /* Ride.swift */,
+				5A1E84FA1512F10B6F5163D0 /* RideView.swift */,
+				5A1E9D2FC381D675E8F288B8 /* SignView.swift */,
+				5A1EB938B1CE80EB304DC094 /* Style.swift */,
+				5A1E0C5EB66E0273525D5A0A /* Assets.xcassets */,
+				5A1EBE17BC7B0FC0A06496EE /* InfoPlist.xcstrings */,
+				5A1ED65E110AB82D94492423 /* Localizable.xcstrings */,
+				5A1EA1062675A045120DAC1E /* Fonts */,
+				5A1E0A36381CA150AC1AC65D /* Info.plist */,
+				5A1E3BF60EB94090A9018CEB /* KudosWatch.entitlements */,
+			);
+			path = KudosWatch;
+			sourceTree = "<group>";
+		};
+		5A1EA1062675A045120DAC1E /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				5A1EF5278EA33A2C6FCE6F27 /* BarlowCondensed-Bold.ttf */,
+				5A1E1C84D5D92C001A7F5AC2 /* BarlowCondensed-SemiBold.ttf */,
+				5A1E316E1CD106B05D6378C0 /* OFL.txt */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -96,10 +206,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				5A1E72EE5623C6675721514C /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				5A1E8B2B95737AAD50E9B986 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -107,6 +219,23 @@
 			);
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
+			productType = "com.apple.product-type.application";
+		};
+		5A1EA8DA2DB5B2AB2A2A95A3 /* KudosWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A1E922F2870CB0F75DD3DCB /* Build configuration list for PBXNativeTarget "KudosWatch" */;
+			buildPhases = (
+				5A1EE713D1AF52993BAAEC4D /* Sources */,
+				5A1EE083ADD30AB682CAF9E4 /* Frameworks */,
+				5A1E17513A2FAF563CAE5363 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KudosWatch;
+			productName = KudosWatch;
+			productReference = 5A1EC95986DC7BEA05B4083A /* KudosWatch.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -123,6 +252,10 @@
 						LastSwiftMigration = 1100;
 						ProvisioningStyle = Automatic;
 					};
+					5A1EA8DA2DB5B2AB2A2A95A3 = {
+						CreatedOnToolsVersion = 26.0;
+						ProvisioningStyle = Automatic;
+					};
 				};
 			};
 			buildConfigurationList = 504EC2FF1FED79650016851F /* Build configuration list for PBXProject "App" */;
@@ -132,6 +265,8 @@
 			knownRegions = (
 				en,
 				Base,
+				de,
+				it,
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
 			packageReferences = (
@@ -142,6 +277,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				5A1EA8DA2DB5B2AB2A2A95A3 /* KudosWatch */,
 			);
 		};
 /* End PBXProject section */
@@ -160,6 +296,18 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5A1E17513A2FAF563CAE5363 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5A1E9737D909E0467A623571 /* Assets.xcassets in Resources */,
+				5A1EB1957B9D082C05C8B61D /* InfoPlist.xcstrings in Resources */,
+				5A1EBADDCDEB4E7B71E5BE41 /* Localizable.xcstrings in Resources */,
+				5A1ECF0A15ACBCE0A9EC3F7D /* BarlowCondensed-Bold.ttf in Resources */,
+				5A1E64A79D292CE254FA25D6 /* BarlowCondensed-SemiBold.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -171,11 +319,39 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */,
 				5A1E0D112F06A3C000B7C101 /* HealthPlugin.swift in Sources */,
+				5A1E29C5732ADC329BA42D41 /* WatchPlugin.swift in Sources */,
 				9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5A1EE713D1AF52993BAAEC4D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5A1EC4825326360B2A7A112B /* Demo.swift in Sources */,
+				5A1E97F93B0B22688D891A3D /* Face.swift in Sources */,
+				5A1E931E205C485DB8E7FB91 /* Haptics.swift in Sources */,
+				5A1ED037A9391B522C54069A /* KeysView.swift in Sources */,
+				5A1E7C5909D451491090369C /* KudosWatchApp.swift in Sources */,
+				5A1E57B6DDB908D3C4FD0C85 /* Phone.swift in Sources */,
+				5A1E6E7E3930FD8E85BB4DB0 /* Pulse.swift in Sources */,
+				5A1EFA1E255CBA71AE9249F2 /* ReadyView.swift in Sources */,
+				5A1E47BE25E5AD23441CCCDE /* Ride.swift in Sources */,
+				5A1EA634E60C5B457B3CA708 /* RideView.swift in Sources */,
+				5A1EA11A18067BDBC3212AEB /* SignView.swift in Sources */,
+				5A1E59908AFB888658F1E909 /* Style.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		5A1E8B2B95737AAD50E9B986 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5A1EA8DA2DB5B2AB2A2A95A3 /* KudosWatch */;
+			targetProxy = 5A1E235824E2BE032EFC2317 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC3101FED79650016851F /* LaunchScreen.storyboard */ = {
@@ -342,6 +518,58 @@
 			};
 			name = Release;
 		};
+		5A1EBFE091BA0777D581CD95 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = KudosWatch/KudosWatch.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = KudosWatch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.marcschaar.kudoscare.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 9.0;
+			};
+			name = Debug;
+		};
+		5A1E27668BC40D9F3A239C4D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = KudosWatch/KudosWatch.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = KudosWatch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.marcschaar.kudoscare.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 9.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -359,6 +587,15 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A1E922F2870CB0F75DD3DCB /* Build configuration list for PBXNativeTarget "KudosWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A1EBFE091BA0777D581CD95 /* Debug */,
+				5A1E27668BC40D9F3A239C4D /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

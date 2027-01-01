@@ -1,0 +1,91 @@
+<div class="scroll">
+  <rc-sub-header title="Apple Watch" />
+
+  <section class="now" aria-live="polite">
+    <p class="headline">{{ headline() }}</p>
+    <p class="lead">{{ lead() }}</p>
+  </section>
+
+  @if (watch.installed() && !watch.connected()) {
+    <div class="stack open">
+      <button type="button" class="btn primary" [disabled]="opening()" (click)="open()" i18n>
+        Auf der Uhr öffnen
+      </button>
+    </div>
+  }
+
+  <h3 class="section-title" i18n>So spürst du das Abbiegen</h3>
+  <ul class="rhythms">
+    @for (rhythm of rhythms; track rhythm.buzz) {
+      <li>
+        <rc-cue-arrow [kind]="rhythm.kind" />
+        <span class="words">
+          <span class="name">{{ rhythm.name }}</span>
+          <span class="sub">{{ rhythm.text }}</span>
+        </span>
+        <span class="taps" aria-hidden="true">
+          @for (group of rhythm.taps; track $index) {
+            <span class="group">
+              <i></i>
+              @if (group === 2) {
+                <i></i>
+              }
+            </span>
+          }
+        </span>
+        @if (watch.connected()) {
+          <button
+            type="button"
+            class="btn try"
+            [attr.aria-label]="tryLabel(rhythm.name)"
+            (click)="watch.preview(rhythm.buzz)"
+            i18n
+          >
+            Spüren
+          </button>
+        }
+      </li>
+    }
+  </ul>
+  <p class="hint" i18n>
+    Ein einzelner Tipp kommt schon vorher: Gleich wird abgebogen. Welche Straße, steht auf der Uhr.
+  </p>
+
+  @if (watch.installed()) {
+    <h3 class="section-title" i18n>Beim Fahren</h3>
+    <div class="stack">
+      <div>
+        <label class="check-row">
+          <ng-container i18n>Uhr beim Losfahren öffnen</ng-container>
+          <input type="checkbox" [checked]="watch.wakes()" (change)="setWake($event)" />
+        </label>
+        <p class="hint" i18n>
+          Eine Apple Watch zeichnet immer nur ein Training auf. Nimmst du die Fahrt auch mit ihrer
+          Trainings-App auf, lass das hier aus.
+        </p>
+      </div>
+      <div>
+        <label class="check-row">
+          <ng-container i18n>Fahrt auch in Apple Health sichern</ng-container>
+          <input type="checkbox" [checked]="watch.keep()" (change)="setKeep($event)" />
+        </label>
+        <p class="hint" i18n>
+          Dann zählt sie in deinen Ringen. Holt sich Strava deine Trainings aus Apple Health, stünde
+          sie dort doppelt: Dann schalte es aus.
+        </p>
+      </div>
+    </div>
+  }
+
+  <h3 class="section-title" i18n>Was die Uhr übernimmt</h3>
+  <dl class="facts">
+    <dt i18n>Den Puls</dt>
+    <dd i18n>
+      Er steht im Radcomputer und in deiner Fahrt, ohne Brustgurt. Trägst du einen Gurt, gilt der.
+    </dd>
+    <dt i18n>Die Tasten</dt>
+    <dd i18n>Start, Pause und Runde gehen auch am Handgelenk.</dd>
+    <dt i18n>Nicht die Aufzeichnung</dt>
+    <dd i18n>Die macht dein iPhone. Es kann in der Trikottasche stecken, muss aber mitfahren.</dd>
+  </dl>
+</div>

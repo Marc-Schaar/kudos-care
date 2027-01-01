@@ -82,7 +82,7 @@ public class HealthPlugin: CAPPlugin, CAPBridgedPlugin {
             sortDescriptors: [SortDescriptor(\.startDate)]
         ).result(for: store)
 
-        return workouts.map { workout in
+        return workouts.filter { !isOurs($0) }.map { workout in
             [
                 "id": workout.uuid.uuidString,
                 "start": workout.startDate.timeIntervalSince1970 * 1000,
@@ -99,6 +99,12 @@ public class HealthPlugin: CAPPlugin, CAPBridgedPlugin {
                 }
             ]
         }
+    }
+
+    /// Was die eigene Uhr-App gesichert hat, liegt als Fahrt aus dem Radcomputer schon in Kudos Care.
+    private func isOurs(_ workout: HKWorkout) -> Bool {
+        guard let id = Bundle.main.bundleIdentifier else { return false }
+        return workout.sourceRevision.source.bundleIdentifier.hasPrefix(id)
     }
 
     private func meters(of workout: HKWorkout) -> Double {

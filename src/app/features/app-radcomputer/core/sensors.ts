@@ -35,6 +35,8 @@ export const SENSOR_DEFS: Record<SensorKey, SensorDef> = {
 
 /** Ein Sensorwert gilt nach dieser Zeit ohne neue Daten als veraltet. */
 const STALE_MS = 4000;
+/** Die Uhr misst in größeren Abständen, und der Wert braucht einen Umweg über Funk. */
+const WATCH_STALE_MS = 15_000;
 /** Unter dieser Leistung und ohne Kadenz tritt niemand (Schwungmasse läuft nach). */
 const PEDALLING_W = 30;
 /** So viele Sekunden ohne Tritt gelten erst als Aufhören: einzelne Aussetzer nicht. */
@@ -93,6 +95,7 @@ export class Sensors {
 
   private readonly powerSample = signal<Sample | null>(null);
   private readonly hrSample = signal<Sample | null>(null);
+  private readonly watchSample = signal<Sample | null>(null);
   private readonly cadenceValue = signal<number | null>(null);
   private readonly power3sValue = signal<number | null>(null);
   private window: Sample[] = [];
@@ -100,7 +103,11 @@ export class Sensors {
   private crankAt = 0;
 
   readonly power = computed(() => this.fresh(this.powerSample()));
-  readonly hr = computed(() => this.fresh(this.hrSample()));
+  private readonly strapHr = computed(() => this.fresh(this.hrSample()));
+  private readonly watchHr = computed(() => this.fresh(this.watchSample(), WATCH_STALE_MS));
+  /** Ein Gurt hat Vorrang vor der Uhr: er misst am Herzen, und beide zeigen dann dieselbe Zahl. */
+  readonly hr = computed(() => this.strapHr() ?? this.watchHr());
+  readonly hrFromWatch = computed(() => this.strapHr() == null && this.watchHr() != null);
   readonly cadence = this.cadenceValue.asReadonly();
   /** Mittel der letzten drei Sekunden */
   readonly power3s = this.power3sValue.asReadonly();
@@ -120,8 +127,11 @@ export class Sensors {
     });
   }
 
+  /** Mit der Uhr am Arm ist der Puls da, auch wenn der Gurt zu Hause liegt. */
   state(key: SensorKey): Signal<SensorState> {
-    return this.stateSignals[key].asReadonly();
+    const state = this.stateSignals[key];
+    if (key !== 'hr') return state.asReadonly();
+    return computed(() => (this.hrFromWatch() ? 'on' : state()));
   }
 
   setState(key: SensorKey, state: SensorState): void {
@@ -184,6 +194,11 @@ export class Sensors {
 
   handleHeartRate(dv: DataView): void {
     this.hrSample.set({ value: parseHeartRate(dv), at: Date.now() });
+  }
+
+  /** Puls von der Apple Watch (`watch-link.ts`), gemessen um `at`. */
+  feedWatch(bpm: number, at: number): void {
+    this.watchSample.set({ value: bpm, at: Math.min(at, Date.now()) });
   }
 
   /**
@@ -338,8 +353,8 @@ export class Sensors {
     store.set(KNOWN_KEY, { ...known, [key]: [{ id, name }, ...others].slice(0, MAX_KNOWN) });
   }
 
-  private fresh(sample: Sample | null): number | null {
-    return sample && this.ticker.now() - sample.at < STALE_MS ? sample.value : null;
+  private fresh(sample: Sample | null, staleMs = STALE_MS): number | null {
+    return sample && this.ticker.now() - sample.at < staleMs ? sample.value : null;
   }
 
   private updateWindow(now: number): void {

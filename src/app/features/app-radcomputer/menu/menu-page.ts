@@ -15,6 +15,7 @@ import { Strava } from '../core/strava';
 import { Toasts } from '../core/toasts';
 import { TouchLock } from '../core/touch-lock';
 import { Trainer } from '../core/trainer';
+import { WatchLink } from '../core/watch-link';
 import { RouteGuide } from '../nav/route-guide';
 import { effectivePages } from '../ride/fields';
 import { WorkoutPlayer } from '../workout/workout-player';
@@ -65,9 +66,13 @@ export class MenuPage {
   protected readonly lock = inject(TouchLock);
   protected readonly outbox = inject(RideOutbox);
   protected readonly live = inject(LiveShare);
+  protected readonly watch = inject(WatchLink);
 
   protected readonly pwrState = this.sensors.state('pwr');
   protected readonly hrState = this.sensors.state('hr');
+  protected readonly hrText = computed(() =>
+    this.sensors.hrFromWatch() ? $localize`von der Apple Watch` : SENSOR_TEXT[this.hrState()],
+  );
   protected readonly sensorText = SENSOR_TEXT;
 
   protected readonly rideState = this.ride.displayState;
@@ -95,6 +100,12 @@ export class MenuPage {
     return this.live.active()
       ? $localize`Wer den Link hat, sieht dich gerade`
       : $localize`Ab dem Start, für alle mit dem Link`;
+  });
+  protected readonly watchText = computed(() => {
+    if (!this.watch.installed()) return $localize`Noch nicht auf deiner Uhr`;
+    return this.watch.connected()
+      ? $localize`verbunden`
+      : $localize`Puls, Abbiegen und Tasten am Handgelenk`;
   });
   protected readonly workoutText = computed(() => {
     const workout = this.player.workout();

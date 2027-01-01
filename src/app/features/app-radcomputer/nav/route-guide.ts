@@ -15,6 +15,15 @@ const OFF_ROUTE_M = 40;
 const OFF_ROUTE_FIXES = 5;
 /** Frühestens so oft wird neu geroutet (ms). */
 const REROUTE_EVERY_MS = 30000;
+/** Näher ist ein Abbiegehinweis das Wichtigste auf der Anzeige (bei 30 km/h gut eine halbe Minute). */
+export const TURN_SOON_M = 300;
+
+/** Was die Führung ansagt, für alle, die es nicht hören, sondern spüren (die Uhr). */
+export type GuideCall =
+  | { kind: 'soon'; cue: Cue }
+  | { kind: 'now'; cue: Cue }
+  | { kind: 'off' }
+  | { kind: 'back' };
 
 const lowerFirst = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
 /** Ansage ohne Straßennamen: die kann das Sprachpaket nicht sprechen. Beim Kreisverkehr steht keiner. */
@@ -38,6 +47,7 @@ export class RouteGuide {
   private lastRerouteAt = 0;
   /** Zählt Routenwechsel, damit eine verspätete Antwort keine neuere Wahl überschreibt. */
   private generation = 0;
+  private readonly callListeners: ((call: GuideCall) => void)[] = [];
 
   readonly route = signal<NavRoute | null>(null);
   readonly progress = signal<NavProgress | null>(null);
@@ -62,6 +72,15 @@ export class RouteGuide {
 
   clear(): void {
     this.setRoute(null);
+  }
+
+  /** Läuft zugleich mit jeder Ansage unterwegs, auch wenn der Ton aus ist. */
+  onCall(listener: (call: GuideCall) => void): void {
+    this.callListeners.push(listener);
+  }
+
+  private call(call: GuideCall): void {
+    for (const listener of this.callListeners) listener(call);
   }
 
   /*
@@ -164,6 +183,7 @@ export class RouteGuide {
     if (p.offRoute) {
       if (!this.offAnnounced) {
         this.offAnnounced = true;
+        this.call({ kind: 'off' });
         this.audio.say($localize`Route verlassen`, { tone: 'alert', urgent: true });
       }
       void this.maybeReroute(route);
@@ -171,6 +191,7 @@ export class RouteGuide {
     }
     if (this.offAnnounced && p.offM < OFF_ROUTE_M / 2) {
       this.offAnnounced = false;
+      this.call({ kind: 'back' });
       this.audio.say($localize`Wieder auf der Route`);
     }
 
@@ -182,6 +203,7 @@ export class RouteGuide {
     const state = this.said.get(cue.index) ?? 0;
     if (state < 2 && p.cueDistM <= near) {
       this.said.set(cue.index, 2);
+      this.call({ kind: 'now', cue });
       this.audio.say(
         cue.kind === 'arrive'
           ? $localize`Ziel erreicht`
@@ -194,6 +216,7 @@ export class RouteGuide {
       );
     } else if (state < 1 && p.cueDistM <= far && p.cueDistM > near * 1.5) {
       this.said.set(cue.index, 1);
+      this.call({ kind: 'soon', cue });
       const dist = speakDistance(p.cueDistM);
       this.audio.say(
         cue.kind === 'arrive'
