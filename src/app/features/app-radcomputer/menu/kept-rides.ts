@@ -7,7 +7,7 @@ import { NavigationService } from '../../../shared/services/navigation-service/n
 import { RideOutbox } from '../../../shared/services/ride-outbox/ride-outbox';
 import { KeptRide } from '../../../shared/services/ride-outbox/ride-store';
 import { fmtTime, num } from '../core/format';
-import { shareFile } from '../core/ride-sync';
+import { shareFile } from '../../../shared/utils/share-file';
 import { Strava } from '../core/strava';
 import { Toasts } from '../core/toasts';
 import { SaveAccount } from './save-account';
@@ -172,8 +172,10 @@ export class KeptRides {
   }
 
   protected async share(ride: KeptRide): Promise<void> {
-    if ((await shareFile(this.outbox.file(ride))) === 'downloaded') {
-      this.toasts.show($localize`Fahrt als TCX-Datei gespeichert.`);
+    const result = await shareFile(this.outbox.file(ride));
+    if (result === 'downloaded') this.toasts.show($localize`Fahrt als TCX-Datei gespeichert.`);
+    if (result === 'failed') {
+      this.toasts.show($localize`Das hat nicht geklappt. Versuch es noch einmal.`);
     }
   }
 

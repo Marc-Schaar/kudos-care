@@ -14,7 +14,9 @@ let package = Package(
         .package(name: "capacitor-ios", path: "../../../../node_modules/@capacitor/ios"),
         .package(name: "CapacitorCommunityBackgroundGeolocation", path: "../../../../node_modules/@capacitor-community/background-geolocation"),
         .package(name: "CapacitorCommunityBluetoothLe", path: "../../../../node_modules/@capacitor-community/bluetooth-le"),
-        .package(name: "CapacitorApp", path: "../../../../node_modules/@capacitor/app")
+        .package(name: "CapacitorApp", path: "../../../../node_modules/@capacitor/app"),
+        .package(name: "CapacitorFilesystem", path: "../../../../node_modules/@capacitor/filesystem"),
+        .package(name: "CapacitorShare", path: "../../../../node_modules/@capacitor/share")
     ],
     targets: [
         .target(
@@ -23,7 +25,9 @@ let package = Package(
                 .product(name: "Capacitor", package: "capacitor-ios"),
                 .product(name: "CapacitorCommunityBackgroundGeolocation", package: "CapacitorCommunityBackgroundGeolocation"),
                 .product(name: "CapacitorCommunityBluetoothLe", package: "CapacitorCommunityBluetoothLe"),
-                .product(name: "CapacitorApp", package: "CapacitorApp")
+                .product(name: "CapacitorApp", package: "CapacitorApp"),
+                .product(name: "CapacitorFilesystem", package: "CapacitorFilesystem"),
+                .product(name: "CapacitorShare", package: "CapacitorShare")
             ]
         )
     ]

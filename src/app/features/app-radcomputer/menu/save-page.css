@@ -303,15 +303,30 @@ textarea.description:focus {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* Links das fertige Bild, rechts Name und Zeit. Angetippt wird beides, der Knopf sagt, wofür. */
+.done-head {
+  display: grid;
+  grid-template: 1fr auto / auto minmax(0, 1fr);
+  gap: 12px 16px;
+}
+.shot {
+  grid-row: 1 / -1;
+  align-self: start;
+  height: clamp(176px, 27dvh, 260px);
+  border-radius: var(--r);
+  cursor: pointer;
+}
 .done-title {
   font-family: var(--digits);
-  font-size: 40px;
+  font-size: var(--d-2xl);
   line-height: 1.05;
   text-transform: uppercase;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 .done-when {
-  margin-top: -8px;
+  margin-top: 6px;
+  line-height: 1.35;
   font-size: var(--t-m);
   color: var(--muted);
 }

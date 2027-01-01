@@ -213,6 +213,11 @@ describe('ActivityDetail', () => {
     expect(text).toContain('View on Strava');
   });
 
+  it('bietet das Bild nur für Fahrten an, die nicht von Strava kommen', () => {
+    expect(start({ source: 'strava', strava_id: 5 }).text()).not.toContain('Teilen');
+    expect(start({ source: 'recorder' }).text()).toContain('Teilen');
+  });
+
   it('behält die Zahlen, wenn Kudo nicht antwortet', () => {
     const t = start();
     t.click('Von Kudo erklären lassen');

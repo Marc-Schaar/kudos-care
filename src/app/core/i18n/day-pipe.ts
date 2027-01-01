@@ -13,6 +13,8 @@ const STYLES = {
   longTime: { dateStyle: 'long', timeStyle: 'short' },
   /** Freitag, 1. Januar 2027, 14:05 */
   full: { dateStyle: 'full', timeStyle: 'short' },
+  /** Freitag, 1. Januar 2027 */
+  fullDay: { dateStyle: 'full' },
   /** Freitag, 1. Januar */
   weekday: { weekday: 'long', day: 'numeric', month: 'long' },
   /** Freitag */

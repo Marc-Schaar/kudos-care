@@ -275,6 +275,21 @@ features/
     nur solange jemand hinsieht, und nur nach dem, was fehlt (`merge()`); gerechnet wird mit der Uhr des
     Servers. Der Ort im Satz kommt aus der Kartenkachel (`models/nearest-place.ts`), damit kein
     weiterer Dienst erfährt, wo jemand fährt. `components/live-map` setzt `rc-map` mit `trail` ein.
+  app-picture/                  — **Bild der Fahrt** zum Teilen (Beitrag 1080 × 1350, Story 1080 × 1920),
+    als Blatt auf der Fahrt-Seite (`components/picture-sheet`) und im Radcomputer nach dem Speichern
+    (`menu/ride-picture`, eigene Bedienung, weil `.rc` andere Tokens hat). Beide benutzen `PictureDesk`
+    (Zustand, je Bedienfläche einer) und `app-picture-canvas`. Gezeichnet wird ganz im Browser
+    (`drawing/`), kein Server und kein Dienst sieht das Bild oder ein eigenes Foto.
+    **Jedes Bild ist aus der Fahrt gemacht:** die Berge sind ihr Höhenprofil, das Licht steht so hoch
+    wie die Sonne zur schönsten Stunde der Fahrt (`bestLight()`), es regnet nur, wenn es geregnet hat,
+    und auf der Straße steht das eigene Rad. `motifsOf()` bietet nur an, wozu die Fahrt etwas hergibt.
+    `PictureRide` ist die gemeinsame Form: vom Konto über `RidePictures` (`activities/<id>/picture/`),
+    vom Gerät über `app-radcomputer/core/ride-picture.ts` (ohne Konto und Netz; die Rechnung für Profil
+    und Gipfel gibt es auch im Backend, `api/ride_picture.py`, beide nachziehen).
+    **Was nicht hinein darf:** Fahrten aus Strava (kein Knopf, der Server antwortet 403
+    `strava_data_private`) und die Umgebung von Start und Ziel (`models/open-route.ts`, derselbe Kreis
+    wie beim geteilten Standort). Kein `ctx.filter`: das iPhone X kennt es nicht. Die Datei entsteht
+    schon vor dem Tipp, sonst gilt er dem Browser nicht mehr als Tipp und er teilt nichts.
   app-dashboard/                — Startseite nach Login. Oben **ein Befund-Satz**
     (`verdict.ts::buildVerdict`, getestet): zählt überfällige *Dinge*, nicht Räder (vorher
     "1 überfällig" neben "6 überfällig" auf der Rad-Seite). Darunter die **Tafel „Zu tun"
@@ -348,7 +363,7 @@ features/
     den Wind") erscheint nur bei `wind_source = stream`.
     `wind_source` steuert den Hinweis darunter: `coarse` = grobe Start-Ziel-Schätzung,
     `none` = keine Winddaten, Route neutral (Normalfall vor dem `recompute_wind`-Backfill).
-    **Aufbau der Fahrt-Seite:** Kopf (Rad als Link, Herkunft, „Bearbeiten“), Kennzahlen,
+    **Aufbau der Fahrt-Seite:** Kopf (Rad als Link, Herkunft, „Teilen“, „Bearbeiten“), Kennzahlen,
     Wetterzeile (`weatherSentence()`), „Verschleiß“, Strecke, Aerodynamik, Temperatur. Was
     fehlt, entfällt samt Abschnitt; ohne `moving_time` heißt der Schnitt „Schnitt mit Pausen“
     (`averageSpeed()`). Watt gibt es nur gemessen, Stravas Schätzung liefert der Server nicht.
@@ -656,7 +671,7 @@ shared/
     es auf den Fahrten und jeder Rad-Seite. Öffnet am Desktop nach oben.
   components/bottom-sheet            — der eine Rahmen für alles, was über einer Seite aufgeht
     (nativer `<dialog>`). Sperrt das Scrollen der Seite dahinter (`scroll-lock.ts`, gezählt für
-    Blatt über Blatt) und läuft nie quer. Keine eigenen Overlays mit `z-index` bauen: sie lägen
+    Blatt über Blatt), läuft nie quer und gibt den Fokus zurück (`utils/return-focus`). Keine eigenen Overlays mit `z-index` bauen: sie lägen
     unter einem offenen Blatt.
   components/confirm-action          — Knopf mit Rückfrage für alles ohne Zurück; die Folgen
     stehen als Inhalt darin.
@@ -678,6 +693,9 @@ shared/
                                        Abmelden geht erst das Gerät, dann das Konto (`forget()`).
                                        Eine angetippte Nachricht wechselt nie aus dem Radcomputer.
   services/notification-service, strava-service
+  utils/share-file                   — Datei ans Teilen-Menü, sonst Download. Immer diesen Weg
+                                       nehmen: in der Store-App kann die Webansicht (Android) beides
+                                       nicht, dort läuft es über die Plugins Filesystem und Share
 ```
 
 Jedes `app-*`-Feature hat eigene `components/`, `models/`, `services/`, `pipes/` —
@@ -889,7 +907,9 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
 - **Nach dem Speichern** (`menu/ride-result.ts`, Sätze in `core/after-ride.ts`, getestet): was die
   Fahrt das am stärksten getroffene Teil gekostet hat und was jetzt ansteht, aus
   `GET activities/<id>/after-ride/`. Das ist frei, die Aufschlüsselung je Teil auf der Fahrt-Seite
-  bleibt Pro. Die Formen `.mark[data-tone]` stehen dafür in `radcomputer.css`.
+  bleibt Pro. Die Formen `.mark[data-tone]` stehen dafür in `radcomputer.css`. Darüber steht das
+  **Bild der Fahrt** (`menu/ride-picture`, siehe `app-picture`), gemacht aus der Aufzeichnung, bevor
+  `clear()` sie leert; ist die Fahrt im Konto, kommt das Wetter nach.
 - **Standort teilen** (`core/live-share.ts`, Seite `menu/live-page`, `menue/teilen`, getestet): schickt die
   laufende Fahrt alle 15 s (im Stehen jede Minute) an Kudos Care, aber nur mit Link, nie auf der Rolle
   und nie für Gäste. Solange jemand zusehen kann, steht die Nadel in der Statuszeile. **Was niemand

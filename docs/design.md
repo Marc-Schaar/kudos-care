@@ -207,6 +207,7 @@ Aktionen sind `<button type="button">`, Wege sind `<a [routerLink]>`. Nie ein `d
 | `app-qr-code` | `text`, `label` | ein Link zum Abscannen, in jedem Farbmodus schwarz auf weiß, sonst lesen ihn viele Kameras nicht |
 | `app-road-line` | `bike`, `done`, `left`, `at` | wie weit jemand ist: das Rad rollt auf der Straße der Bühne, hinter ihm Lime, vor ihm gestrichelt. Nur vor `scene="road"`, die Seite setzt `--bike` |
 | `app-live-map` | `ride`, `label` | die Karte für Zuschauer: erst die ganze Fahrt, dann der Fahrer aus der Nähe |
+| `app-picture-canvas` | `picture` aus `buildPicture()`, `motif`, `format`, `photo`, `(drawn)` | das Bild der Fahrt, genau so, wie es geteilt wird. Als Anreißer klein, Höhe setzt die Seite |
 | `app-next-ride` | `forecast`, `due`, `bikeName`, `explain` | die Prognose vor der Straße, in wenigen Zeilen, ohne Liste |
 
 Dazu `NotificationService.show(text, 'success', { label: 'Rückgängig', run })` für Toasts und
@@ -471,6 +472,11 @@ auch der Regen auf der Bühne steht wie auf einem Foto.
 - **Geteilte Fahrt** (`app-live`): für Menschen, die sich fragen, wo jemand bleibt, oft Ältere, oft am
   Telefon. Ein Satz, ein Rad auf der Straße, eine Karte. Lime ist hier nur die gefahrene Strecke und
   das Schild auf der Karte, die Einladung mit der Hauptaktion kommt erst, wenn die Fahrt vorbei ist.
+- **Bild der Fahrt** (`app-picture`): das Einzige, was ohne die App drumherum gesehen wird, oft neben
+  hundert anderen Bildern. Deshalb ein Motiv, ein Titel, drei Zahlen und sonst nichts: keine Karte,
+  kein Diagramm, keine Platzierung. Lime ist nur die gefahrene Linie. Es zeigt immer die dunkle Welt
+  (Straße, Werkstatt), in jedem Farbmodus. Text im Bild bleibt über dem unteren und unter dem oberen
+  Rand, den Story-Ansichten mit ihren Knöpfen verdecken.
 - **E-Mails**: im Backend, tabellenbasiert, helle Tokens.
 
 ## 15. Abweichungen im Bestand

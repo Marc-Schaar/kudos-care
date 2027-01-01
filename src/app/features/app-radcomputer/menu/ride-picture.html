@@ -1,0 +1,126 @@
+<dialog
+  #dialog
+  class="picture"
+  aria-label="Bild der Fahrt"
+  i18n-aria-label
+  (cancel)="onCancel($event)"
+>
+  <div class="head">
+    <h2 i18n>Bild der Fahrt</h2>
+    <button type="button" class="btn" (click)="closed.emit()" i18n>Fertig</button>
+  </div>
+
+  @if (desk.picture(); as picture) {
+    <app-picture-canvas
+      class="preview"
+      [picture]="picture"
+      [motif]="desk.motif()"
+      [format]="desk.format()"
+      [photo]="desk.photo()"
+      (drawn)="desk.drawn($event)"
+    />
+  }
+
+  <div class="controls">
+    <div class="choice" role="group" aria-label="Motiv" i18n-aria-label>
+      @for (motif of desk.motifs(); track motif) {
+        <button
+          type="button"
+          [attr.aria-pressed]="desk.motif() === motif"
+          (click)="motif === 'photo' && !desk.photo() ? file.click() : desk.motif.set(motif)"
+        >
+          {{ desk.label(motif) }}
+        </button>
+      }
+    </div>
+    <input
+      #file
+      class="file"
+      type="file"
+      accept="image/*"
+      tabindex="-1"
+      aria-hidden="true"
+      (change)="desk.takePhoto($event)"
+    />
+    @if (desk.photoFailed()) {
+      <p class="hint" role="alert" i18n>
+        Dieses Foto lässt sich hier nicht öffnen. Ein JPG oder PNG geht.
+      </p>
+    }
+
+    @switch (desk.motif()) {
+      @case ('photo') {
+        <div class="form-row">
+          <label for="picture-crop" i18n>Ausschnitt</label>
+          <input
+            id="picture-crop"
+            class="range"
+            type="range"
+            min="0"
+            max="100"
+            [value]="(desk.photo()?.at ?? 0.5) * 100"
+            (input)="desk.movePhoto($event)"
+          />
+        </div>
+        <p class="hint" i18n>Das Foto bleibt auf diesem Gerät, bis du das Bild teilst.</p>
+        <button type="button" class="btn" (click)="file.click()" i18n>Anderes Foto</button>
+      }
+      @case ('route') {
+        <p class="hint" i18n>
+          Anfang und Ende der Strecke fehlen im Bild, damit niemand sieht, wo du wohnst.
+        </p>
+      }
+    }
+
+    <div class="form-row">
+      <label for="picture-title" i18n>Überschrift</label>
+      <input
+        id="picture-title"
+        type="text"
+        maxlength="80"
+        autocomplete="off"
+        enterkeyhint="done"
+        [value]="desk.title()"
+        (input)="setTitle($event)"
+        (keydown.enter)="closeKeyboard($event)"
+      />
+    </div>
+
+    <div class="choice" role="group" aria-label="Format" i18n-aria-label>
+      <button
+        type="button"
+        [attr.aria-pressed]="desk.format() === 'post'"
+        (click)="desk.format.set('post')"
+        i18n
+      >
+        Beitrag
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="desk.format() === 'story'"
+        (click)="desk.format.set('story')"
+        i18n
+      >
+        Story
+      </button>
+    </div>
+
+    <button type="button" class="btn primary" [disabled]="desk.busy()" (click)="desk.share()">
+      @if (desk.canShare) {
+        <ng-container i18n>Bild teilen</ng-container>
+      } @else {
+        <ng-container i18n>Bild speichern</ng-container>
+      }
+    </button>
+    <p class="hint outcome" role="status">
+      @switch (desk.result()) {
+        @case ('downloaded') {
+          <ng-container i18n>Das Bild liegt bei deinen Downloads.</ng-container>
+        }
+        @case ('failed') {
+          <ng-container i18n>Das hat nicht geklappt. Versuch es noch einmal.</ng-container>
+        }
+      }
+    </p>
+  </div>
+</dialog>

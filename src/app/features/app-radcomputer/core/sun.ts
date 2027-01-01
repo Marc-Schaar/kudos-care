@@ -40,3 +40,24 @@ export function sunTimes(date: Date, lat: number, lon: number): SunTimes | null 
   const set = transit(J0 + (w + lw) / (2 * Math.PI) + n);
   return { sunrise: fromJulian(noon - (set - noon)), sunset: fromJulian(set) };
 }
+
+export interface SunPosition {
+  /** Grad über dem Horizont, darunter negativ */
+  height: number;
+  /** Vormittag: die Sonne steigt noch und steht im Osten. */
+  rising: boolean;
+}
+
+/** Wo die Sonne gerade steht, nach demselben Verfahren. Auf ein halbes Grad genau. */
+export function sunPosition(date: Date, lat: number, lon: number): SunPosition {
+  const d = toDays(date);
+  const phi = RAD * lat;
+  const m = RAD * (357.5291 + 0.98560028 * d);
+  const c = RAD * (1.9148 * Math.sin(m) + 0.02 * Math.sin(2 * m) + 0.0003 * Math.sin(3 * m));
+  const l = m + c + RAD * 102.9372 + Math.PI;
+  const dec = Math.asin(Math.sin(E) * Math.sin(l));
+  const ascension = Math.atan2(Math.sin(l) * Math.cos(E), Math.cos(l));
+  const hour = RAD * (280.16 + 360.9856235 * d) + RAD * lon - ascension;
+  const sine = Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(hour);
+  return { height: Math.asin(sine) / RAD, rising: Math.sin(hour) < 0 };
+}

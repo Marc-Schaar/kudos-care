@@ -30,20 +30,9 @@ import { WearImpactResponse } from '../../models/wear-impact';
 import { WeatherTimeline } from '../../models/weather-timeline';
 import { Map } from '../map/map';
 import { Icon } from '../../../../shared/components/icon/icon';
-import {
-  averageSpeed,
-  formatDuration,
-  mean,
-  weatherSentence,
-  WET_MM_PER_HOUR,
-} from '../../models/ride-insights';
-import {
-  hasProfileData,
-  profileSegments,
-  RAIN_SCALE_FLOOR_MM,
-  verdictSentence,
-  windVerdict,
-} from '../../models/wind-profile';
+import { averageSpeed, formatDuration } from '../../models/ride-insights';
+import { rideWeatherSentence, wasWet } from '../../models/ride-weather';
+import { hasProfileData, profileSegments, RAIN_SCALE_FLOOR_MM } from '../../models/wind-profile';
 import { WindProfile } from '../wind-profile/wind-profile';
 import { WearImpact } from '../wear-impact/wear-impact';
 import { WearTrace } from '../wear-trace/wear-trace';
@@ -57,6 +46,7 @@ import {
   loadFailure,
 } from '../../../../shared/components/load-error/load-error';
 import { Stage, StageScene } from '../../../../shared/components/stage/stage';
+import { PictureSheet } from '../../../app-picture/components/picture-sheet/picture-sheet';
 import { RideEditSheet } from '../ride-edit-sheet/ride-edit-sheet';
 
 Chart.register(LineController, LineElement, PointElement, LinearScale, CategoryScale, Tooltip);
@@ -78,6 +68,7 @@ type WearProblem = 'pro' | 'no_parts' | 'failed';
   imports: [
     DayPipe,
     RideEditSheet,
+    PictureSheet,
     LoadError,
     Map,
     WindProfile,
@@ -127,16 +118,6 @@ export class ActivityDetail implements OnInit {
 
   public hasProfile = computed(() => hasProfileData(this.profileRows(), this.mapMode()));
 
-  /**
-   * Wie viel der Strecke gegen den Wind ging, für die Wetterzeile. Nur bei abschnittsgenauen Daten: die grobe
-   * Start-Ziel-Schätzung kennt nur eine Richtung und würde "42 von 42 km" behaupten.
-   */
-  private verdict = computed(() => {
-    if (this.windSource() !== 'stream') return null;
-    const verdict = windVerdict(this.profileRows());
-    return verdict ? verdictSentence(verdict) : null;
-  });
-
   public maxAbsHeadwind = computed(() =>
     (this.windSegments()?.features ?? []).reduce(
       (max, f) => Math.max(max, Math.abs(f.properties.headwind ?? 0)),
@@ -151,12 +132,7 @@ export class ActivityDetail implements OnInit {
     ),
   );
 
-  private precipitation = computed(() => {
-    const data = this.activityService.activityData();
-    return data?.ride_precipitation ?? mean(data?.weather_timeline?.precipitation);
-  });
-
-  public wet = computed(() => (this.precipitation() ?? 0) >= WET_MM_PER_HOUR);
+  public wet = computed(() => wasWet(this.activityService.activityData()));
 
   /** Auf der Rolle steht das Rad in der Werkstatt. Solange die Fahrt lädt, ist es dunkel. */
   public scene = computed<StageScene | null>(() => {
@@ -165,17 +141,7 @@ export class ActivityDetail implements OnInit {
     return data.indoor ? 'room' : 'road';
   });
 
-  /** Das Wetter in einem Satz; `null` auf der Rolle und ohne Wetterdaten. */
-  public weather = computed(() => {
-    const data = this.activityService.activityData();
-    if (!data || data.indoor) return null;
-    return weatherSentence({
-      precipitation: this.precipitation(),
-      temperature: mean(data.weather_timeline?.temperature_2m),
-      windSentence: this.verdict(),
-      avgHeadwind: data.weather_timeline?.avg_headwind,
-    });
-  });
+  public weather = computed(() => rideWeatherSentence(this.activityService.activityData()));
 
   public speed = computed(() => {
     const data = this.activityService.activityData();
@@ -203,6 +169,7 @@ export class ActivityDetail implements OnInit {
   public explainFailed = signal(false);
 
   public editing = signal(false);
+  public picturing = signal(false);
 
   private climateChart: Chart | undefined;
 

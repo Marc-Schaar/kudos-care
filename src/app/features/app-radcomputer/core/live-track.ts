@@ -23,6 +23,12 @@ const MIN_ROUTE_STEP_M = 30;
 export const roundDeg = (deg: number): number => Math.round(deg * 1e5) / 1e5;
 const snap = (deg: number): number => Math.round(deg / GRID_DEG) * GRID_DEG;
 
+/** Ob ein Punkt im verborgenen Kreis um diesen Ort liegt. Dasselbe Maß für Karte und Bild. */
+export function hiddenAround(lat: number, lon: number): (lat: number, lon: number) => boolean {
+  const centre: LatLon = [snap(lat), snap(lon)];
+  return (atLat, atLon) => haversine(centre[0], centre[1], atLat, atLon) < HIDE_M;
+}
+
 /**
  * Die Spur, wie Zuschauer sie sehen: ausgedünnt und ohne die Umgebung des Starts. Aus demselben
  * Track entsteht immer dieselbe Spur, auch nach einem Neuladen. Deshalb genügt dem Server eine Zahl
@@ -30,7 +36,7 @@ const snap = (deg: number): number => Math.round(deg / GRID_DEG) * GRID_DEG;
  */
 export class LiveTrack {
   private seen = 0;
-  private hidden: LatLon | null = null;
+  private hidden: ((lat: number, lon: number) => boolean) | null = null;
   readonly points: LatLon[] = [];
 
   /** Liest, was im Track seit dem letzten Mal dazukam. */
@@ -38,7 +44,7 @@ export class LiveTrack {
     for (; this.seen < track.length; this.seen++) {
       const [, lat, lon] = track[this.seen];
       if (lat == null || lon == null) continue;
-      this.hidden ??= [snap(lat), snap(lon)];
+      this.hidden ??= hiddenAround(lat, lon);
       if (this.hides(lat, lon)) continue;
       const last = this.points.at(-1);
       if (last && haversine(last[0], last[1], lat, lon) < TRACK_STEP_M) continue;
@@ -48,7 +54,7 @@ export class LiveTrack {
 
   /** Zu nah am Start, um es zu zeigen. Ohne bekannten Start gilt: lieber nichts zeigen. */
   hides(lat: number, lon: number): boolean {
-    return !this.hidden || haversine(this.hidden[0], this.hidden[1], lat, lon) < HIDE_M;
+    return !this.hidden || this.hidden(lat, lon);
   }
 
   /** Die geplante Strecke, ebenso ohne den Start. */

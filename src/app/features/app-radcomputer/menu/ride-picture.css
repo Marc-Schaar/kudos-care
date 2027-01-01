@@ -1,0 +1,124 @@
+.picture {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: calc(12px + env(safe-area-inset-top, 0px))
+    max(var(--gutter), env(safe-area-inset-right, 0px))
+    calc(24px + env(safe-area-inset-bottom, 0px)) max(var(--gutter), env(safe-area-inset-left, 0px));
+  border: 0;
+  background: var(--bg);
+  color: var(--fg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.head h2 {
+  font-family: var(--digits);
+  font-size: var(--d-2xl);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.head .btn {
+  min-height: 48px;
+}
+
+.preview {
+  display: block;
+  width: fit-content;
+  height: clamp(240px, 48dvh, 560px);
+  margin: 0 auto 16px;
+  border-radius: var(--r);
+}
+
+.controls {
+  display: grid;
+  gap: 12px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* Gewählt ist gefüllt, wie bei Tags und Rädern auf der Seite davor. */
+.choice {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+
+.choice button {
+  min-height: 52px;
+  padding: 0 6px;
+  font-family: var(--digits);
+  font-size: var(--d-l);
+  font-weight: 700;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.choice button + button {
+  border-left: 1.5px solid var(--edge);
+}
+
+.choice button[aria-pressed='true'] {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.choice button:focus-visible {
+  outline-offset: -6px;
+  outline-color: currentColor;
+}
+
+.file {
+  display: none;
+}
+
+.form-row input.range {
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--fg);
+}
+
+.outcome:empty {
+  display: none;
+}
+
+/* Quer und am Tablet steht das Bild daneben. */
+@media (min-width: 700px) {
+  .picture[open] {
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 24px;
+  }
+
+  .head {
+    grid-column: 1 / -1;
+  }
+
+  .preview {
+    position: sticky;
+    top: 0;
+    height: min(560px, calc(100dvh - 96px));
+    margin: 0 0 0 auto;
+  }
+
+  .controls {
+    width: 100%;
+    margin: 0;
+    align-content: start;
+  }
+}

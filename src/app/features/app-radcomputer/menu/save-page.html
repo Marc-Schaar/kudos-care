@@ -6,24 +6,24 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
         {{ headline() }}
       </p>
-      <h2 class="done-title">{{ d.name }}</h2>
-      @if (d.when) {
-        <p class="done-when">{{ d.when }}</p>
-      }
-
-      @if (d.route; as r) {
-        <svg
-          class="route"
-          [attr.viewBox]="viewBox"
-          role="img"
-          aria-label="Gefahrene Strecke, Ring ist der Start, Punkt das Ziel"
-          i18n-aria-label
-        >
-          <path class="line" [attr.d]="r.d" pathLength="1" />
-          <circle class="end" [attr.cx]="r.end[0]" [attr.cy]="r.end[1]" r="13" />
-          <circle class="start" [attr.cx]="r.start[0]" [attr.cy]="r.start[1]" r="22" />
-        </svg>
-      }
+      <div class="done-head">
+        @if (shot(); as shot) {
+          <app-picture-canvas
+            class="shot"
+            aria-hidden="true"
+            [picture]="shot.picture"
+            [motif]="shot.motif"
+            (click)="picturing.set(true)"
+          />
+        }
+        <div>
+          <h2 class="done-title">{{ d.name }}</h2>
+          @if (d.when) {
+            <p class="done-when">{{ d.when }}</p>
+          }
+        </div>
+        <button type="button" class="btn" (click)="picturing.set(true)" i18n>Bild teilen</button>
+      </div>
       <dl class="facts">
         <div>
           <dt i18n>Fahrzeit</dt>
@@ -158,6 +158,9 @@
         </button>
       </div>
     </div>
+    @if (picturing()) {
+      <rc-ride-picture [ride]="d.picture" [rideId]="rideId()" (closed)="picturing.set(false)" />
+    }
   } @else {
     <rc-sub-header [title]="title()" />
 
