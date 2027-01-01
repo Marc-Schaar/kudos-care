@@ -140,7 +140,7 @@ export class BringRides {
     });
 
     // Mit jedem Schritt verschwindet der Knopf, der ihn ausgelöst hat. Die Tastatur stünde sonst
-    // wieder am Anfang der Seite.
+    // wieder am Anfang der Seite, und am Telefon bliebe das Bild oben außer Sicht.
     let last = this.archive.phase();
     afterRenderEffect(() => {
       const phase = this.archive.phase();
@@ -148,7 +148,7 @@ export class BringRides {
       if (phase === last) return;
       last = phase;
       const active = element?.ownerDocument.activeElement;
-      if (!active || active.tagName === 'BODY') element?.focus({ preventScroll: true });
+      if (!active || active.tagName === 'BODY') element?.focus();
     });
   }
 
