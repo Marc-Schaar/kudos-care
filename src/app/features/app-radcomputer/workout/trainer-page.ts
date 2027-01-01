@@ -49,6 +49,10 @@ export class TrainerPage {
     const values = power == null ? '' : `, ${num(power)} W`;
     return $localize`${this.trainer.name() || $localize`Rolle`}:name: verbunden${values}:values:`;
   });
+  constructor() {
+    void this.trainer.resume();
+  }
+
   /** Drinnen/draußen lässt sich nur wechseln, solange noch keine Strecke da ist. */
   protected readonly canSwitch = computed(() => this.ride.canSwitchIndoor());
 

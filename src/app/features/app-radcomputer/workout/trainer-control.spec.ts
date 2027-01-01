@@ -6,7 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BleLink } from '../core/ble-link';
 import { Gps } from '../core/gps';
 import { RideRecorder } from '../core/ride-recorder';
-import { TRAINER_PICKER, Trainer } from '../core/trainer';
+import { SENSOR_LINK } from '../core/sensor-link';
+import { TRAINER_PICKER, TRAINER_RECALL, Trainer } from '../core/trainer';
 import { FTMS } from '../core/trainer-protocols';
 import { TrainerControl } from './trainer-control';
 import { makeWorkout } from './workout-models';
@@ -25,6 +26,7 @@ class FakeTrainer {
   private listeners = new Map<string, (v: DataView) => void>();
 
   readonly device = {
+    id: 'testrolle',
     name: 'Testrolle',
     open: async (onLost: () => void): Promise<BleLink> => {
       if (!this.reachable) throw new Error('außer Reichweite');
@@ -65,13 +67,15 @@ class FakeTrainer {
 
 const FREE = 0x11;
 
-function openTab(fake: FakeTrainer): void {
+function openTab(fake: FakeTrainer, recalls = false): void {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: TRAINER_PICKER, useValue: async () => fake.device },
+      { provide: TRAINER_RECALL, useValue: async () => fake.device },
+      { provide: SENSOR_LINK, useValue: { supported: recalls } },
     ],
   });
 }
@@ -115,6 +119,29 @@ describe('Rolle und Training', () => {
     player.start();
     return player;
   }
+
+  it('findet die Rolle vom letzten Mal, sobald es drinnen losgeht', async () => {
+    await TestBed.inject(Trainer).connect();
+    openTab(fake, true);
+    const trainer = TestBed.inject(Trainer);
+    TestBed.inject(RideRecorder).setIndoor(true);
+    await seconds(1);
+    expect(trainer.state()).toBe('on');
+    expect(fake.opened).toBe(2);
+  });
+
+  it('gibt still auf, wenn sie nicht am Strom ist', async () => {
+    await TestBed.inject(Trainer).connect();
+    openTab(fake, true);
+    fake.reachable = false;
+    const trainer = TestBed.inject(Trainer);
+    void trainer.resume();
+    await seconds(1);
+    expect(trainer.state()).toBe('busy');
+    await seconds(10);
+    expect(trainer.state()).toBe('off');
+    expect(trainer.lost()).toBe(false);
+  });
 
   it('übernimmt die Kontrolle und fährt das Ziel sanft an', async () => {
     await startWorkout();
