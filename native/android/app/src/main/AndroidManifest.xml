@@ -22,7 +22,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- App Links: Strava-Rückleitung und Anmeldelinks aus Mails öffnen die App
+            <!-- App Links: Rückleitung von Strava und Wahoo und Anmeldelinks aus Mails öffnen die App
                  statt des Browsers. Braucht /.well-known/assetlinks.json auf der Domain
                  mit dem Fingerabdruck des Signaturschlüssels (docs/android-app.md). -->
             <intent-filter android:autoVerify="true">
@@ -31,6 +31,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="kudoscare.marc-schaar.com"
                     android:pathPrefix="/app/strava-callback" />
+                <data android:scheme="https" android:host="kudoscare.marc-schaar.com"
+                    android:pathPrefix="/app/wahoo-callback" />
                 <data android:scheme="https" android:host="kudoscare.marc-schaar.com"
                     android:pathPrefix="/app/login/link" />
             </intent-filter>

@@ -225,7 +225,7 @@
             </p>
           }
           @if (impact.strava_data) {
-            <p class="g-hint">{{ stravaNoAi }}</p>
+            <p class="g-hint">{{ noAiText(activityService.activityData()?.source) }}</p>
           } @else if (impact.ai_consent_required) {
             <p class="g-hint" i18n>
               Kudos Erklärungen sind aus.

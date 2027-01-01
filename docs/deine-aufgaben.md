@@ -94,6 +94,9 @@ Anleitung: [`einrichtung/pro-paddle.md`](einrichtung/pro-paddle.md)
 Bis dahin kommen sie über „Alte Fahrten mitbringen“, über „Teilen“ aus anderen Apps, über Strava und in
 den Store-Apps über Apple Health und Health Connect.
 
+- [ ] **Wahoo:** Der Code ist fertig, es fehlen nur die Schlüssel. Anleitung:
+      [`einrichtung/wahoo.md`](einrichtung/wahoo.md), rund 20 Minuten. Erst eine Sandbox-App für dich,
+      vor dem Anbieten für alle die Freigabe beantragen. Lies dort den Abschnitt zum Wettbewerb.
 - [ ] **Garmin:** Direkt geht es nur als Partner im
       [Garmin Connect Developer Program](https://developer.garmin.com/gc-developer-program/). Den Antrag
       kannst nur du stellen (2026 war das Programm zeitweise geschlossen), am besten nach dem Launch: Garmin will eine öffentliche Website und eine

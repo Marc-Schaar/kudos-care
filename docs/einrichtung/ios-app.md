@@ -88,11 +88,11 @@ Dieselbe Liste wie in `android-app.md`, „Auf dem Handy prüfen“. Speziell f�
 - **App-Datenschutz in App Store Connect** (vor dem Eintrag im Store): unter „Gesundheit und
   Fitness“ die Fitnessdaten angeben, verknüpft mit dem Konto, nur für die Funktion der App, kein
   Tracking.
-- **Universal Links** (Strava-Login und Mail-Links öffnen die App). Dafür braucht es die
+- **Universal Links** (Strava-Login, Wahoo und Mail-Links öffnen die App). Dafür braucht es die
   Capability „Associated Domains“ an der Bundle-ID, die Datei
   `/.well-known/apple-app-site-association` auf der Domain (mit Team-ID) und eine
   Entitlements-Datei. Kommt zusammen mit den Android App Links. Bis dahin gilt: mit
-  Passwort anmelden, Strava im Browser verbinden.
+  Passwort anmelden, Strava und Wahoo im Browser verbinden.
 - **Sign in with Apple:** Pflicht vor dem App-Store-Eintrag, weil es einen Strava-Login
   gibt (Guideline 4.8). Für TestFlight intern nicht nötig.
 - **App-Icon und Startbild:** bisher die Vorgaben von Capacitor.

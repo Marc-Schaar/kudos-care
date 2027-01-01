@@ -45,7 +45,7 @@ kommt.
 
 ## App Links (Strava-Login und Mail-Links)
 
-Damit `https://kudoscare.marc-schaar.com/app/strava-callback` und `/app/login/link` die App
+Damit `https://kudoscare.marc-schaar.com/app/strava-callback`, `/app/wahoo-callback` und `/app/login/link` die App
 öffnen statt des Browsers, muss die Domain der App das erlauben:
 
 1. Einen **Signaturschlüssel** anlegen (Upload-Key für Google Play):

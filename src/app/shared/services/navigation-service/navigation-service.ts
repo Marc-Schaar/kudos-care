@@ -48,10 +48,12 @@ export class NavigationService {
     frontalArea: (): RouteCommands => ['/app/konto', 'fahrer', 'stirnflaeche'],
     /** Was man am Radcomputer einmal festlegt: Klingel, Pausenschwelle, Routendienst. */
     radcomputerSettings: (): RouteCommands => ['/app/konto', 'radcomputer'],
-    /** Woher Fahrten von selbst kommen: Strava, Apple Health, Health Connect. */
+    /** Woher Fahrten von selbst kommen: Strava, Wahoo, Apple Health, Health Connect. */
     connections: (): RouteCommands => ['/app/konto', 'verbindungen'],
     /** Strava verbinden, hochladen, trennen. */
     stravaSettings: (): RouteCommands => ['/app/konto', 'strava'],
+    /** Wahoo verbinden, alte Fahrten holen, trennen. */
+    wahooSettings: (): RouteCommands => ['/app/konto', 'wahoo'],
     /** Einwilligungen und Datenexport. */
     dataSettings: (): RouteCommands => ['/app/konto', 'daten'],
     /** Kudos Pro: was es bringt, Preis, Abo verwalten. */
@@ -160,7 +162,8 @@ export class NavigationService {
       url.startsWith('/app/') &&
       !url.startsWith('//') &&
       !url.startsWith('/app/login') &&
-      !url.startsWith('/app/strava-callback')
+      !url.startsWith('/app/strava-callback') &&
+      !url.startsWith('/app/wahoo-callback')
     );
   }
 }

@@ -90,6 +90,11 @@
   "it": "Collegamenti"
  },
  {
+  "de": "Wahoo verbinden",
+  "en": "Connect Wahoo",
+  "it": "Collega Wahoo"
+ },
+ {
   "de": "Daten",
   "en": "Data",
   "it": "Dati"
@@ -490,6 +495,16 @@
   "it": "Collegato, caricamento non consentito"
  },
  {
+  "de": "Abgelaufen, bitte neu verbinden",
+  "en": "Expired, please reconnect",
+  "it": "Scaduto, ricollega l’account"
+ },
+ {
+  "de": "Verbunden, holt alte Fahrten",
+  "en": "Connected, fetching past rides",
+  "it": "Collegato, sto recuperando le uscite passate"
+ },
+ {
   "de": "Dort legen Uhren und andere Apps ab, was sie aufzeichnen. Übernommen werden nur Radfahrten.",
   "en": "Watches and other apps store what they record there. Only bike rides are brought in.",
   "it": "È lì che orologi e altre app salvano ciò che registrano. Si importano solo le uscite in bici."
@@ -620,9 +635,9 @@
   "it": "Migliorala con i miei controlli"
  },
  {
-  "de": "Wir werten deine Prüfungen und das Wetter deiner Fahrten aus, damit die Rechnung für alle genauer wird. Die Daten bleiben bei uns, Strava-Fahrten zählen nicht mit.",
-  "en": "We evaluate your checks and the weather of your rides so the calculation gets more accurate for everyone. The data stays with us, and Strava rides are not included.",
-  "it": "Analizziamo i tuoi controlli e il meteo delle tue uscite per rendere il calcolo più preciso per tutti. I dati restano da noi, le uscite di Strava sono escluse."
+  "de": "Wir werten deine Prüfungen und das Wetter deiner Fahrten aus, damit die Rechnung für alle genauer wird. Die Daten bleiben bei uns, Fahrten von Strava und Wahoo zählen nicht mit.",
+  "en": "We evaluate your checks and the weather of your rides so the calculation gets more accurate for everyone. The data stays with us, and rides from Strava and Wahoo are not included.",
+  "it": "Analizziamo i tuoi controlli e il meteo delle tue uscite per rendere il calcolo più preciso per tutti. I dati restano da noi, le uscite di Strava e Wahoo sono escluse."
  },
  {
   "de": "Deine Daten",
@@ -1395,6 +1410,276 @@
   "it": "Strava scollegato. {deleted_rides} uscite di Strava eliminate, l’usura resta."
  },
  {
+  "de": "Zurück zu Wahoo",
+  "en": "Back to Wahoo",
+  "it": "Torna a Wahoo"
+ },
+ {
+  "de": "Wird verbunden …",
+  "en": "Connecting …",
+  "it": "Collegamento in corso …"
+ },
+ {
+  "de": "Du hast die Freigabe bei Wahoo abgelehnt. Verbinden kannst du jederzeit.",
+  "en": "You declined access at Wahoo. You can connect at any time.",
+  "it": "Hai rifiutato l’accesso su Wahoo. Puoi collegarti in qualsiasi momento."
+ },
+ {
+  "de": "Wahoo hat uns keine Bestätigung geschickt. Fang bitte noch einmal an.",
+  "en": "Wahoo didn’t send us a confirmation. Please start again.",
+  "it": "Wahoo non ci ha inviato una conferma. Ricomincia da capo."
+ },
+ {
+  "de": "Wahoo ist verbunden.",
+  "en": "Wahoo is connected.",
+  "it": "Wahoo è collegato."
+ },
+ {
+  "de": "Die Verbindung mit Wahoo hat nicht geklappt. Versuch es gleich noch einmal.",
+  "en": "Connecting to Wahoo didn’t work. Try again in a moment.",
+  "it": "Il collegamento con Wahoo non è riuscito. Riprova tra poco."
+ },
+ {
+  "de": "Deine Fahrten kommen von selbst",
+  "en": "Your rides arrive on their own",
+  "it": "Le tue uscite arrivano da sole"
+ },
+ {
+  "de": "Was du mit einem ELEMNT oder der Wahoo-App aufzeichnest, steht kurz danach auch hier, samt Strecke und Verschleiß. Die alten Fahrten holst du auf einmal nach. Doppelt wird dabei nichts.",
+  "en": "What you record with an ELEMNT or the Wahoo app shows up here shortly after, with route and wear. You can fetch your past rides in one go. Nothing ends up twice.",
+  "it": "Ciò che registri con un ELEMNT o con l’app Wahoo arriva poco dopo anche qui, con percorso e usura. Le uscite passate le recuperi in una volta sola. Niente viene duplicato."
+ },
+ {
+  "de": "Dafür liest Kudos Care deine Trainings bei Wahoo und speichert die Radfahrten. Sie bleiben hier, auch wenn die Verbindung einmal endet, bis du sie löschst.",
+  "en": "For this, Kudos Care reads your workouts at Wahoo and stores the bike rides. They stay here until you delete them, even if the connection ends one day.",
+  "it": "Per farlo, Kudos Care legge i tuoi allenamenti su Wahoo e salva le uscite in bici. Restano qui finché non le elimini, anche se un giorno il collegamento finisce."
+ },
+ {
+  "de": "Mit Wahoo verbinden",
+  "en": "Connect with Wahoo",
+  "it": "Collega con Wahoo"
+ },
+ {
+  "de": "Wahoo antwortet gerade nicht. Versuch es gleich noch einmal.",
+  "en": "Wahoo isn’t responding right now. Try again in a moment.",
+  "it": "Wahoo non risponde in questo momento. Riprova tra poco."
+ },
+ {
+  "de": "Wahoo lässt sich gerade nicht verbinden.",
+  "en": "Wahoo can’t be connected right now.",
+  "it": "Al momento non è possibile collegare Wahoo."
+ },
+ {
+  "de": "Geblieben",
+  "en": "Still here",
+  "it": "Rimaste qui"
+ },
+ {
+  "de": "1 Fahrt von Wahoo ist noch hier.",
+  "en": "1 ride from Wahoo is still here.",
+  "it": "1 uscita di Wahoo è ancora qui."
+ },
+ {
+  "de": "{0} Fahrten von Wahoo sind noch hier.",
+  "en": "{0} rides from Wahoo are still here.",
+  "it": "{0} uscite di Wahoo sono ancora qui."
+ },
+ {
+  "de": "Fahrten von Wahoo löschen",
+  "en": "Delete rides from Wahoo",
+  "it": "Elimina le uscite di Wahoo"
+ },
+ {
+  "de": "Karte, Wetter und Verlauf dieser Fahrten sind dann weg. Der Verschleiß deiner Teile bleibt, wo er ist.",
+  "en": "The map, weather and history of these rides will be gone. The wear of your parts stays where it is.",
+  "it": "Mappa, meteo e cronologia di queste uscite vanno persi. L’usura dei tuoi componenti resta com’è."
+ },
+ {
+  "de": "Das hat nicht geklappt, es ist alles noch da. Versuch es gleich noch einmal.",
+  "en": "That didn’t work, everything is still there. Try again in a moment.",
+  "it": "Non ha funzionato, è ancora tutto lì. Riprova tra poco."
+ },
+ {
+  "de": "Die Verbindung ist abgelaufen",
+  "en": "The connection has expired",
+  "it": "Il collegamento è scaduto"
+ },
+ {
+  "de": "Wahoo lässt uns nichts mehr lesen. Neue Fahrten kommen erst wieder, wenn du neu verbindest. Was schon hier ist, bleibt.",
+  "en": "Wahoo no longer lets us read anything. New rides only arrive again once you reconnect. What is already here stays.",
+  "it": "Wahoo non ci lascia più leggere nulla. Le nuove uscite arrivano di nuovo solo quando ricolleghi l’account. Ciò che è già qui resta."
+ },
+ {
+  "de": "Neu verbinden",
+  "en": "Reconnect",
+  "it": "Ricollega"
+ },
+ {
+  "de": "Letzte neue Fahrt am {0}",
+  "en": "Last new ride: {0}",
+  "it": "Ultima nuova uscita: {0}"
+ },
+ {
+  "de": "Die nächste Fahrt kommt, sobald dein Gerät sie zu Wahoo hochlädt.",
+  "en": "The next ride arrives as soon as your device uploads it to Wahoo.",
+  "it": "La prossima uscita arriva appena il dispositivo la carica su Wahoo."
+ },
+ {
+  "de": "Das Rad ließ sich nicht speichern. Versuch es noch einmal.",
+  "en": "The bike couldn’t be saved. Try again.",
+  "it": "Non è stato possibile salvare la bici. Riprova."
+ },
+ {
+  "de": "Alte Fahrten",
+  "en": "Past rides",
+  "it": "Uscite passate"
+ },
+ {
+  "de": "Ich sehe bei Wahoo nach …",
+  "en": "Checking at Wahoo …",
+  "it": "Sto controllando su Wahoo …"
+ },
+ {
+  "de": "{0} von {1} Trainings durchgesehen, {2} davon neu hier.",
+  "en": "{0} of {1} workouts checked, {2} of them new here.",
+  "it": "{0} allenamenti su {1} controllati, {2} nuovi qui."
+ },
+ {
+  "de": "Wahoo braucht eine Pause, um {0} geht es von selbst weiter.",
+  "en": "Wahoo needs a break, it continues on its own at {0}.",
+  "it": "Wahoo ha bisogno di una pausa, alle {0} si riprende da soli."
+ },
+ {
+  "de": "Du kannst die Seite verlassen.",
+  "en": "You can leave this page.",
+  "it": "Puoi lasciare questa pagina."
+ },
+ {
+  "de": "Durchgesehen: alles war schon da.",
+  "en": "Checked: everything was already here.",
+  "it": "Controllo finito: c’era già tutto."
+ },
+ {
+  "de": "Durchgesehen: 1 Fahrt übernommen.",
+  "en": "Checked: 1 ride added.",
+  "it": "Controllo finito: 1 uscita aggiunta."
+ },
+ {
+  "de": "Durchgesehen: {0} Fahrten übernommen.",
+  "en": "Checked: {0} rides added.",
+  "it": "Controllo finito: {0} uscite aggiunte."
+ },
+ {
+  "de": "Das ist abgebrochen. Was schon hier ist, bleibt, und doppelt wird beim nächsten Mal nichts.",
+  "en": "This was interrupted. What is already here stays, and nothing ends up twice next time.",
+  "it": "Si è interrotto. Ciò che è già qui resta, e la prossima volta niente viene duplicato."
+ },
+ {
+  "de": "Wähl erst oben das Rad, sonst liegen sie alle auf keinem.",
+  "en": "Choose the bike above first, otherwise they all end up without one.",
+  "it": "Scegli prima la bici qui sopra, altrimenti restano tutte senza bici."
+ },
+ {
+  "de": "Alle Radfahrten, die schon bei Wahoo liegen. Bei vielen dauert das.",
+  "en": "All bike rides already stored at Wahoo. If there are many, it takes a while.",
+  "it": "Tutte le uscite in bici già su Wahoo. Se sono tante, ci vuole un po’."
+ },
+ {
+  "de": "Durchgesehene Trainings",
+  "en": "Workouts checked",
+  "it": "Allenamenti controllati"
+ },
+ {
+  "de": "Noch einmal nachsehen",
+  "en": "Check again",
+  "it": "Controlla di nuovo"
+ },
+ {
+  "de": "Noch einmal holen",
+  "en": "Fetch again",
+  "it": "Recupera di nuovo"
+ },
+ {
+  "de": "Ohne Rad holen",
+  "en": "Fetch without a bike",
+  "it": "Recupera senza bici"
+ },
+ {
+  "de": "Alte Fahrten holen",
+  "en": "Fetch past rides",
+  "it": "Recupera le uscite passate"
+ },
+ {
+  "de": "Das ließ sich nicht starten. Versuch es gleich noch einmal.",
+  "en": "That couldn’t be started. Try again in a moment.",
+  "it": "Non è stato possibile avviarlo. Riprova tra poco."
+ },
+ {
+  "de": "Wahoo trennen?",
+  "en": "Disconnect Wahoo?",
+  "it": "Scollegare Wahoo?"
+ },
+ {
+  "de": "Neue Fahrten kommen dann nicht mehr von selbst.",
+  "en": "New rides will no longer arrive on their own.",
+  "it": "Le nuove uscite non arriveranno più da sole."
+ },
+ {
+  "de": "1 Fahrt von dort ist hier.",
+  "en": "1 ride from there is here.",
+  "it": "Qui c’è 1 uscita arrivata da lì."
+ },
+ {
+  "de": "{0} Fahrten von dort sind hier.",
+  "en": "{0} rides from there are here.",
+  "it": "Qui ci sono {0} uscite arrivate da lì."
+ },
+ {
+  "de": "Behältst du sie, ändert sich an ihnen nichts. Löschst du sie, sind Karte, Wetter und Verlauf weg. Der Verschleiß deiner Teile bleibt in beiden Fällen, wo er ist.",
+  "en": "If you keep them, nothing about them changes. If you delete them, their map, weather and history are gone. Either way, the wear of your parts stays where it is.",
+  "it": "Se le tieni, non cambia nulla. Se le elimini, mappa, meteo e cronologia vanno persi. In entrambi i casi l’usura dei tuoi componenti resta com’è."
+ },
+ {
+  "de": "Trennen und behalten",
+  "en": "Disconnect and keep",
+  "it": "Scollega e conserva"
+ },
+ {
+  "de": "Trennst du Wahoo, entscheidest du, ob die Fahrten von dort bleiben.",
+  "en": "If you disconnect Wahoo, you decide whether the rides from there stay.",
+  "it": "Se scolleghi Wahoo, decidi tu se le uscite arrivate da lì restano."
+ },
+ {
+  "de": "Freigaben in der Wahoo-App",
+  "en": "Authorized apps in the Wahoo app",
+  "it": "App autorizzate nell’app Wahoo"
+ },
+ {
+  "de": "Hilfe von Wahoo",
+  "en": "Wahoo support",
+  "it": "Assistenza Wahoo"
+ },
+ {
+  "de": "Datenschutz bei Wahoo",
+  "en": "Wahoo’s privacy policy",
+  "it": "Privacy di Wahoo"
+ },
+ {
+  "de": "Der Stand bei Wahoo ließ sich nicht laden.",
+  "en": "The Wahoo status couldn’t be loaded.",
+  "it": "Non è stato possibile caricare lo stato di Wahoo."
+ },
+ {
+  "de": "{count} Fahrten von Wahoo gelöscht, der Verschleiß bleibt.",
+  "en": "{count} rides from Wahoo deleted, the wear stays.",
+  "it": "{count} uscite di Wahoo eliminate, l’usura resta."
+ },
+ {
+  "de": "Wahoo getrennt.",
+  "en": "Wahoo disconnected.",
+  "it": "Wahoo scollegato."
+ },
+ {
   "de": "Alle Fahrten",
   "en": "All rides",
   "it": "Tutte le uscite"
@@ -1650,6 +1935,11 @@
   "it": "da Health Connect"
  },
  {
+  "de": "von Wahoo",
+  "en": "from Wahoo",
+  "it": "da Wahoo"
+ },
+ {
   "de": "Diese Fahrt gibt es nicht.",
   "en": "This ride doesn’t exist.",
   "it": "Questa uscita non esiste."
@@ -1658,6 +1948,11 @@
   "de": "Die Fahrt ließ sich nicht laden.",
   "en": "The ride could not be loaded.",
   "it": "Impossibile caricare l’uscita."
+ },
+ {
+  "de": "Für Fahrten von Wahoo schreibt Kudo keine Texte: Wahoos Regeln erlauben nicht, sie an einen KI-Dienst zu geben. Die Zahlen rechnet die App selbst, die bleiben.",
+  "en": "Kudo doesn’t write texts for rides from Wahoo: Wahoo’s rules don’t allow passing them to an AI service. The app calculates the numbers itself, so those stay.",
+  "it": "Per le uscite di Wahoo Kudo non scrive testi: le regole di Wahoo non permettono di passarle a un servizio di IA. I numeri li calcola l’app, quindi restano."
  },
  {
   "de": "Für Fahrten aus Strava schreibt Kudo keine Texte: Stravas Regeln erlauben keine KI auf Strava-Daten. Die Zahlen rechnet die App selbst, die bleiben.",
@@ -4140,9 +4435,29 @@
   "it": "Le nuove uscite arrivano da sole solo se attivi questa funzione. Puoi revocare il permesso in qualsiasi momento nelle impostazioni del telefono. Non usiamo questi dati per la pubblicità. Vengono trasmessi solo se hai acconsentito al meteo o ai testi IA, o se sei tu a condividere un’uscita (art. 6, par. 1, lett. a e art. 9, par. 2, lett. a GDPR)."
  },
  {
-  "de": "Erstellst du für ein Rad einen Link zum Rad-Pass, kann jeder mit dem Link ihn ansehen: Marke und Modell, Teile, Prüfungen und Pflege mit Datum, Kilometer aus selbst aufgezeichneten Fahrten oder nach deiner Angabe und die letzten vier Zeichen der Rahmennummer, wenn du sie einträgst. Dein Name, deine Strecken, Notizen und alles, was von Strava kommt, stehen nicht darin. Den Link kannst du jederzeit zurückziehen.",
-  "en": "If you create a link to a bike’s passport, anyone with the link can view it: make and model, parts, checks and care with dates, distance from rides you recorded yourself or as stated by you, and the last four characters of the frame number if you enter it. Your name, your routes, notes and anything that comes from Strava are not in it. You can withdraw the link at any time.",
-  "it": "Se crei un link al passaporto di una bici, chiunque abbia il link può vederlo: marca e modello, componenti, controlli e cura con data, chilometri dalle uscite registrate da te o indicati da te e gli ultimi quattro caratteri del numero di telaio, se lo inserisci. Il tuo nome, i tuoi percorsi, le note e tutto ciò che viene da Strava non ci sono. Puoi ritirare il link in qualsiasi momento."
+  "de": "Wahoo",
+  "en": "Wahoo",
+  "it": "Wahoo"
+ },
+ {
+  "de": "Verbindest du Wahoo (Wahoo Fitness, USA), speichern wir deine Nutzer-ID dort und verschlüsselte Zugriffsschlüssel. Wahoo meldet uns dann neue Trainings, und auf deinen Wunsch lesen wir die früheren. Gespeichert werden nur die Radfahrten, mit GPS-Strecke, Messwerten wie Puls und Leistung, Gerät und Originaldatei (Art. 6 Abs. 1 lit. b, Art. 9 Abs. 2 lit. a DSGVO).",
+  "en": "If you connect Wahoo (Wahoo Fitness, USA), we store your user ID there and encrypted access keys. Wahoo then notifies us of new workouts, and at your request we read the earlier ones. Only the bike rides are stored, with GPS route, readings such as heart rate and power, device and original file (Art. 6(1)(b), Art. 9(2)(a) GDPR).",
+  "it": "Se colleghi Wahoo (Wahoo Fitness, USA), salviamo il tuo ID utente di Wahoo e le chiavi di accesso cifrate. Wahoo ci segnala poi i nuovi allenamenti e, se lo desideri, leggiamo quelli precedenti. Vengono salvate solo le uscite in bici, con percorso GPS, misurazioni come frequenza cardiaca e potenza, dispositivo e file originale (art. 6, par. 1, lett. b, art. 9, par. 2, lett. a GDPR)."
+ },
+ {
+  "de": "Diese Fahrten gehen nicht an KI-Dienste, nicht in den Rad-Pass und nicht von uns an Strava. Nur wenn du dem Wetter zugestimmt hast, fragen wir dafür bei Open-Meteo nach, wie bei jeder Fahrt. Trennst du die Verbindung, entscheidest du, ob die Fahrten bleiben oder gelöscht werden. Endet sie von selbst, bleiben sie in deinem Konto, bis du sie löschst.",
+  "en": "These rides don’t go to AI services, don’t go into the bike passport and are not sent by us to Strava. Only if you have agreed to the weather do we ask Open-Meteo about them, as with every ride. If you disconnect, you decide whether the rides stay or are deleted. If the connection ends by itself, they stay in your account until you delete them.",
+  "it": "Queste uscite non vanno a servizi di IA, non entrano nel passaporto della bici e non vengono inviate da noi a Strava. Solo se hai dato il consenso al meteo interroghiamo Open-Meteo, come per ogni uscita. Se scolleghi l’account, decidi tu se le uscite restano o vengono eliminate. Se il collegamento finisce da solo, restano nel tuo account finché non le elimini."
+ },
+ {
+  "de": "Wahoo sieht, dass du Kudos Care verbunden hast, und darf nutzen, was über die Verbindung läuft. Dafür gilt die <a>Datenschutzerklärung von Wahoo</a>.",
+  "en": "Wahoo sees that you have connected Kudos Care and may use what passes through the connection. <a>Wahoo’s privacy policy</a> applies to that.",
+  "it": "Wahoo vede che hai collegato Kudos Care e può usare ciò che passa dal collegamento. Vale <a>l’informativa sulla privacy di Wahoo</a>."
+ },
+ {
+  "de": "Erstellst du für ein Rad einen Link zum Rad-Pass, kann jeder mit dem Link ihn ansehen: Marke und Modell, Teile, Prüfungen und Pflege mit Datum, Kilometer aus selbst aufgezeichneten Fahrten oder nach deiner Angabe und die letzten vier Zeichen der Rahmennummer, wenn du sie einträgst. Dein Name, deine Strecken, Notizen und alles, was von Strava oder Wahoo kommt, stehen nicht darin. Den Link kannst du jederzeit zurückziehen.",
+  "en": "If you create a link to a bike’s passport, anyone with the link can view it: make and model, parts, checks and care with dates, distance from rides you recorded yourself or as stated by you, and the last four characters of the frame number if you enter it. Your name, your routes, notes and anything that comes from Strava or Wahoo are not in it. You can withdraw the link at any time.",
+  "it": "Se crei un link al passaporto di una bici, chiunque abbia il link può vederlo: marca e modello, componenti, controlli e cura con data, chilometri dalle uscite registrate da te o indicati da te e gli ultimi quattro caratteri del numero di telaio, se lo inserisci. Il tuo nome, i tuoi percorsi, le note e tutto ciò che viene da Strava o Wahoo non ci sono. Puoi ritirare il link in qualsiasi momento."
  },
  {
   "de": "Übergibst du das Rad, kopieren wir seine Geschichte und die ganze Rahmennummer in das Konto des Käufers. Deine Fahrten, Notizen und dein Name gehen nicht mit. Löschst du später dein Konto, behält der Käufer, was er übernommen hat (Art. 6 Abs. 1 lit. b DSGVO).",
@@ -4190,9 +4505,9 @@
   "it": "Migliorare il calcolo dell’usura"
  },
  {
-  "de": "Nur mit deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) werten wir deine Prüfungen zusammen mit Distanz, Datum und Wetter deiner Fahrten aus, um die Verschleiß-Rechnung für alle Nutzer genauer zu machen. Das geschieht auf unserem Server, nichts davon geht an Dritte. Fahrten von Strava sind ausgenommen. Gespeichert werden als Ergebnis nur Summen über viele Nutzer.",
-  "en": "Only with your consent (Art. 6(1)(a) GDPR) do we evaluate your checks together with the distance, date and weather of your rides to make the wear calculation more accurate for all users. This happens on our server, and nothing goes to third parties. Rides from Strava are excluded. Only totals across many users are stored as a result.",
-  "it": "Solo con il tuo consenso (art. 6, par. 1, lett. a GDPR) analizziamo i tuoi controlli insieme a distanza, data e meteo delle tue uscite per rendere il calcolo dell’usura più preciso per tutti. Avviene sul nostro server, nulla va a terzi. Le uscite di Strava sono escluse. Come risultato vengono salvate solo somme su molti utenti."
+  "de": "Nur mit deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) werten wir deine Prüfungen zusammen mit Distanz, Datum und Wetter deiner Fahrten aus, um die Verschleiß-Rechnung für alle Nutzer genauer zu machen. Das geschieht auf unserem Server, nichts davon geht an Dritte. Fahrten von Strava und Wahoo sind ausgenommen. Gespeichert werden als Ergebnis nur Summen über viele Nutzer.",
+  "en": "Only with your consent (Art. 6(1)(a) GDPR) do we evaluate your checks together with the distance, date and weather of your rides to make the wear calculation more accurate for all users. This happens on our server, and nothing goes to third parties. Rides from Strava and Wahoo are excluded. Only totals across many users are stored as a result.",
+  "it": "Solo con il tuo consenso (art. 6, par. 1, lett. a GDPR) analizziamo i tuoi controlli insieme a distanza, data e meteo delle tue uscite per rendere il calcolo dell’usura più preciso per tutti. Avviene sul nostro server, nulla va a terzi. Le uscite di Strava e Wahoo sono escluse. Come risultato vengono salvate solo somme su molti utenti."
  },
  {
   "de": "Weitere Dienste",
@@ -7380,9 +7695,9 @@
   "it": "Copia link"
  },
  {
-  "de": "Mit einem Link sieht jeder diesen Pass, auch ohne App und ohne Konto. Dein Name, deine Strecken und alles, was von Strava kommt, stehen nicht darin.",
-  "en": "With a link anyone can see this passport, without the app and without an account. Your name, your routes and anything from Strava are not in it.",
-  "it": "Con un link chiunque può vedere questo passaporto, anche senza app e senza account. Il tuo nome, i tuoi percorsi e tutto ciò che viene da Strava non ci sono."
+  "de": "Mit einem Link sieht jeder diesen Pass, auch ohne App und ohne Konto. Dein Name, deine Strecken und alles, was von Strava oder Wahoo kommt, stehen nicht darin.",
+  "en": "With a link anyone can see this passport, without the app and without an account. Your name, your routes and anything from Strava or Wahoo are not in it.",
+  "it": "Con un link chiunque può vedere questo passaporto, anche senza app e senza account. Il tuo nome, i tuoi percorsi e tutto ciò che viene da Strava o Wahoo non ci sono."
  },
  {
   "de": "Link erstellen",
@@ -7725,9 +8040,9 @@
   "it": "La distanza totale è stata dichiarata dal proprietario il {date}."
  },
  {
-  "de": "Manche Fahrten kamen von Strava und dürfen Fremden nicht gezeigt werden. Deshalb fehlt bei einigen Teilen, wie weit sie gefahren sind.",
-  "en": "Some rides came from Strava and must not be shown to others. That is why the distance is missing for some parts.",
-  "it": "Alcune uscite vengono da Strava e non possono essere mostrate ad altri. Per questo di alcuni componenti manca la distanza percorsa."
+  "de": "Manche Fahrten kamen von Strava oder Wahoo und dürfen Fremden nicht gezeigt werden. Deshalb fehlt bei einigen Teilen, wie weit sie gefahren sind.",
+  "en": "Some rides came from Strava or Wahoo and must not be shown to others. That is why the distance is missing for some parts.",
+  "it": "Alcune uscite vengono da Strava o Wahoo e non possono essere mostrate ad altri. Per questo di alcuni componenti manca la distanza percorsa."
  },
  {
   "de": "Die gefahrenen Kilometer stammen aus aufgezeichneten Fahrten.",
@@ -7980,9 +8295,9 @@
   "it": "Vedi quanto è costata la pioggia"
  },
  {
-  "de": "Jede Fahrt bekommt ihre Rechnung: je Bereich, je Teil und entlang der Strecke. Am Rad steht die Bilanz des Jahres. Kudo erklärt die Zahlen in Worten, nur nicht bei Fahrten aus Strava, das untersagt Strava.",
-  "en": "Every ride gets its bill: per area, per part and along the route. The bike shows the summary of the year. Kudo explains the numbers in words, just not for rides from Strava, because Strava forbids it.",
-  "it": "Ogni uscita riceve il suo conto: per area, per componente e lungo il percorso. Sulla bici trovi il bilancio dell’anno. Kudo spiega i numeri a parole, ma non per le uscite di Strava, perché Strava lo vieta."
+  "de": "Jede Fahrt bekommt ihre Rechnung: je Bereich, je Teil und entlang der Strecke. Am Rad steht die Bilanz des Jahres. Kudo erklärt die Zahlen in Worten, nur nicht bei Fahrten von Strava oder Wahoo, das untersagen deren Regeln.",
+  "en": "Every ride gets its bill: per area, per part and along the route. The bike shows the summary of the year. Kudo explains the numbers in words, just not for rides from Strava or Wahoo, because their rules forbid it.",
+  "it": "Ogni uscita riceve il suo conto: per area, per componente e lungo il percorso. Sulla bici trovi il bilancio dell’anno. Kudo spiega i numeri a parole, ma non per le uscite di Strava o Wahoo, perché le loro regole lo vietano."
  },
  {
   "de": "Zu Hause",

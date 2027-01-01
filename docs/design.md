@@ -431,7 +431,7 @@ auch darin ansehen. Strecken, Tempo, Höhe, Temperatur, Regen und Gewicht gehen 
 | ohne Strava | der Normalfall, kein Mangel. Strava-Knöpfe nur bei `strava_connected` |
 | ohne Wetter-Einwilligung | sagen, dass Wetter fehlt, Link ins Konto; nie „kein Aufschlag“ oder „0 nass“ |
 | ohne KI-Einwilligung oder KI-Ausfall | die Zahlen stehen trotzdem; der Text ist die Zugabe |
-| Fahrt von Strava | keine KI-Texte dazu (Stravas Regeln), kurzer Hinweis statt Knopf |
+| Fahrt von Strava oder Wahoo | keine KI-Texte dazu (deren Regeln), kurzer Hinweis statt Knopf |
 | ohne Pro | ein Hinweis an Ort und Stelle, kein Dialog. Warnungen, Ampel und Export sind nie Pro |
 | ein Rad / viele Räder | bei einem Rad keine Auswahl; ab zweien steht dabei, welches gemeint ist |
 | sehr lange Namen | umbrechen oder kürzen, nie aus der Karte laufen |

@@ -9,10 +9,11 @@ import { StravaService } from '../../../shared/services/strava-service/strava-se
 import { HealthRides, LookResult } from '../../app-activity/services/health-rides/health-rides';
 import { BikeService } from '../../app-maintenance/services/bike-service/bike-service';
 import { SettingSwitch } from '../components/setting-switch/setting-switch';
+import { Wahoo } from '../wahoo';
 
 /**
  * Woher Fahrten von selbst kommen. Jede Quelle ist ein Abschnitt; was an ihr einzustellen ist, steht
- * dort. Strava hat wegen Hochladen und Trennen eine eigene Seite.
+ * dort. Strava und Wahoo haben eigene Seiten, weil man sie dort verbindet und trennt.
  */
 @Component({
   selector: 'app-connections-page',
@@ -25,6 +26,12 @@ export class ConnectionsPage {
   readonly nav = inject(NavigationService);
   readonly user = inject(StravaService).user;
   readonly health = inject(HealthRides);
+  private readonly wahooLink = inject(Wahoo);
+  /** Erst zu sehen, wenn der Server Zugang zu Wahoo hat oder von früher Fahrten da sind. */
+  readonly wahoo = computed(() => {
+    const state = this.wahooLink.state();
+    return state && (state.available || state.connected || state.rides > 0) ? state : null;
+  });
 
   /** Nach dem Einschalten: das Telefon hat die Erlaubnis nicht gegeben. */
   readonly denied = signal(false);
@@ -40,6 +47,7 @@ export class ConnectionsPage {
   );
 
   constructor() {
+    this.wahooLink.load().subscribe({ error: () => undefined });
     if (!this.health.kind) return;
     void this.health.check();
     this.bikeService.fetchBikes().subscribe({ error: () => undefined });

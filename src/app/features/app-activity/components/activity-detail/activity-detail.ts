@@ -60,6 +60,7 @@ const SOURCE_TEXT: Record<string, string> = {
   manual: $localize`von Hand eingetragen`,
   apple_health: $localize`aus Apple Health`,
   health_connect: $localize`aus Health Connect`,
+  wahoo: $localize`von Wahoo`,
 };
 
 /** Warum statt der Zahlen zum Verschleiß etwas anderes dasteht. */
@@ -221,18 +222,25 @@ export class ActivityDetail implements OnInit {
     return SOURCE_TEXT[source ?? 'strava'] ?? $localize`von Strava`;
   }
 
-  /** Stravas API Policy §5.3: keine KI auf Strava-Daten, auch nicht mit Einwilligung. */
-  public readonly stravaNoAi = $localize`Für Fahrten aus Strava schreibt Kudo keine Texte: Stravas Regeln erlauben keine KI auf Strava-Daten. Die Zahlen rechnet die App selbst, die bleiben.`;
+  /**
+   * Keine KI auf Daten von Strava (API Policy §5.3) und Wahoo (keine Weitergabe an Dritte, API
+   * Agreement §6), auch nicht mit Einwilligung.
+   */
+  public noAiText(source: string | undefined): string {
+    return source === 'wahoo'
+      ? $localize`Für Fahrten von Wahoo schreibt Kudo keine Texte: Wahoos Regeln erlauben nicht, sie an einen KI-Dienst zu geben. Die Zahlen rechnet die App selbst, die bleiben.`
+      : $localize`Für Fahrten aus Strava schreibt Kudo keine Texte: Stravas Regeln erlauben keine KI auf Strava-Daten. Die Zahlen rechnet die App selbst, die bleiben.`;
+  }
 
   /**
-   * Womit aufgezeichnet wurde. Aus Strava nur Garmin, das verlangt deren API Policy §4.4; aus den
-   * Gesundheitsdaten immer, denn dort landet vieles.
+   * Womit aufgezeichnet wurde. Aus Strava nur Garmin, das verlangt deren API Policy §4.4; was sonst
+   * von selbst kommt, nennt es immer, denn dahinter stehen viele Geräte.
    */
   public recordedWith(data: ActivityDetailModel): string | null {
     const device = data.device_name?.trim();
     if (!device) return null;
-    const fromHealth = data.source === 'apple_health' || data.source === 'health_connect';
-    return fromHealth || /^garmin\b/i.test(device) ? device : null;
+    const cameByItself = ['apple_health', 'health_connect', 'wahoo'].includes(data.source ?? '');
+    return cameByItself || /^garmin\b/i.test(device) ? device : null;
   }
 
   /** Name, Rad oder Rolle geändert: Kennzahlen, Wetter und Verschleiß können andere sein. */

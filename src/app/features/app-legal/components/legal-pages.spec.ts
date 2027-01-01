@@ -29,6 +29,7 @@ describe('Rechtstexte', () => {
     'Strava',
     'Apple Health',
     'Health Connect',
+    'Wahoo',
     'Brevo',
     'Open-Meteo',
     'OpenFreeMap',
