@@ -112,31 +112,6 @@
   opacity: 0.7;
 }
 
-/* Zustand als Form und Farbe, dieselben Formen wie in der Werkstatt. In Ordnung bleibt ohne
-   Farbe: Grün heißt am Lenker Rückenwind. */
-.mark {
-  width: 18px;
-  height: 18px;
-  flex: none;
-  background: var(--fg);
-}
-.mark[data-tone='ok'] {
-  border-radius: 50%;
-}
-.mark[data-tone='warn'] {
-  background: var(--hold);
-  clip-path: polygon(50% 4%, 100% 96%, 0 96%);
-}
-.mark[data-tone='critical'] {
-  background: var(--warn);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-}
-.mark[data-tone='unknown'] {
-  background: none;
-  border: 3px solid var(--muted);
-  border-radius: 50%;
-}
-
 @media (max-width: 359px) {
   .pick {
     margin-top: 0;

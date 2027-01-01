@@ -6510,6 +6510,76 @@
   "it": "{position} più {percent} percento"
  },
  {
+  "de": "Für jedes Teil zählen {distance}.",
+  "en": "Every part counts {distance}.",
+  "it": "Per ogni pezzo contano {distance}."
+ },
+ {
+  "de": "Auf der Rolle zählen nur die Kilometer",
+  "en": "On the trainer only the distance counts",
+  "it": "Sui rulli conta solo la distanza"
+ },
+ {
+  "de": "Bremsen und Vorderrad zählen nicht mit.",
+  "en": "Brakes and front wheel don’t count.",
+  "it": "Freni e ruota anteriore non contano."
+ },
+ {
+  "de": "Ohne Wetter gerechnet",
+  "en": "Calculated without weather",
+  "it": "Calcolato senza meteo"
+ },
+ {
+  "de": "Das Wetter hat nichts extra gekostet",
+  "en": "The weather cost nothing extra",
+  "it": "Il meteo non è costato nulla in più"
+ },
+ {
+  "de": "{part}: {counted} statt {ridden}",
+  "en": "{part}: {counted} instead of {ridden}",
+  "it": "{part}: {counted} invece di {ridden}"
+ },
+ {
+  "de": "So viel zählt die Fahrt für dieses Teil, weil die Straße nass war.",
+  "en": "That’s what this ride counts for this part, because the road was wet.",
+  "it": "È quanto conta l’uscita per questo pezzo, perché la strada era bagnata."
+ },
+ {
+  "de": "So viel zählt die Fahrt für dieses Teil, weil es geregnet hat.",
+  "en": "That’s what this ride counts for this part, because it rained.",
+  "it": "È quanto conta l’uscita per questo pezzo, perché ha piovuto."
+ },
+ {
+  "de": "So viel zählt die Fahrt für dieses Teil, weil es heiß war.",
+  "en": "That’s what this ride counts for this part, because it was hot.",
+  "it": "È quanto conta l’uscita per questo pezzo, perché faceva caldo."
+ },
+ {
+  "de": "So viel zählt die Fahrt für dieses Teil, weil es kalt war.",
+  "en": "That’s what this ride counts for this part, because it was cold.",
+  "it": "È quanto conta l’uscita per questo pezzo, perché faceva freddo."
+ },
+ {
+  "de": "So viel zählt die Fahrt für dieses Teil, weil es windig war.",
+  "en": "That’s what this ride counts for this part, because it was windy.",
+  "it": "È quanto conta l’uscita per questo pezzo, perché c’era vento."
+ },
+ {
+  "de": "So viel zählt die Fahrt für dieses Teil bei diesem Wetter.",
+  "en": "That’s what this ride counts for this part in this weather.",
+  "it": "È quanto conta l’uscita per questo pezzo con questo meteo."
+ },
+ {
+  "de": "seit dieser Fahrt überfällig",
+  "en": "overdue since this ride",
+  "it": "oltre il limite da questa uscita"
+ },
+ {
+  "de": "seit dieser Fahrt bald fällig",
+  "en": "due soon since this ride",
+  "it": "quasi al limite da questa uscita"
+ },
+ {
   "de": "Dieser Browser kann kein Web Bluetooth. Auf dem iPhone die Seite in Bluefy öffnen.",
   "en": "This browser doesn’t support Web Bluetooth. On the iPhone, open the page in Bluefy.",
   "it": "Questo browser non supporta Web Bluetooth. Su iPhone apri la pagina in Bluefy."
@@ -6990,14 +7060,14 @@
   "it": "Modalità demo: i sensori sono simulati."
  },
  {
+  "de": "{name} verbunden: {name2}. Für einen anderen nochmal antippen.",
+  "en": "{name} connected: {name2}. Tap again to pick another.",
+  "it": "{name} collegato: {name2}. Tocca di nuovo per sceglierne un altro."
+ },
+ {
   "de": "{name} verbunden: {name2}",
   "en": "{name} connected: {name2}",
   "it": "{name}, collegamento riuscito: {name2}"
- },
- {
-  "de": "ohne Namen",
-  "en": "no name",
-  "it": "senza nome"
  },
  {
   "de": "{name} nicht verbunden: {message}",
@@ -7010,9 +7080,9 @@
   "it": "errore sconosciuto"
  },
  {
-  "de": "{name} getrennt. Zum Verbinden {short} antippen.",
-  "en": "{name} disconnected. Tap {short} to connect.",
-  "it": "{name}, collegamento perso. Tocca {short} per collegare."
+  "de": "ohne Namen",
+  "en": "no name",
+  "it": "senza nome"
  },
  {
   "de": "Upload noch nicht freigeschaltet. Unter Konto → Strava freigeben.",
@@ -7495,6 +7565,51 @@
   "it": "Modalità demo: il GPS è simulato."
  },
  {
+  "de": "Fürs Rad",
+  "en": "For the bike",
+  "it": "Per la bici"
+ },
+ {
+  "de": "Die Fahrt gehört zu keinem Rad, also zählt kein Teil mit. Auf der Seite der Fahrt kannst du eins wählen.",
+  "en": "This ride has no bike, so no part counts it. You can pick one on the ride’s page.",
+  "it": "L’uscita non ha una bici, quindi nessun pezzo la conta. Puoi sceglierne una nella pagina dell’uscita."
+ },
+ {
+  "de": "Noch keine Teile",
+  "en": "No parts yet",
+  "it": "Ancora nessun componente"
+ },
+ {
+  "de": "Trag sie in der Werkstatt ein, dann steht hier, was ansteht.",
+  "en": "Add them in the workshop, then you see here what’s due.",
+  "it": "Inseriscili in officina, poi qui vedi cosa c’è da fare."
+ },
+ {
+  "de": "und noch eine Sache",
+  "en": "and one more thing",
+  "it": "e un’altra cosa"
+ },
+ {
+  "de": "und {0} weitere",
+  "en": "and {0} more",
+  "it": "e altre {0}"
+ },
+ {
+  "de": "Am Rad ist nichts fällig.",
+  "en": "Nothing is due on the bike.",
+  "it": "Sulla bici non c’è nulla da fare."
+ },
+ {
+  "de": "Der Verschleiß steht in der nächsten Minute bei der Fahrt.",
+  "en": "The wear will show up with the ride within a minute.",
+  "it": "L’usura comparirà nell’uscita entro un minuto."
+ },
+ {
+  "de": "Rechnet den Verschleiß …",
+  "en": "Working out the wear …",
+  "it": "Calcolo l’usura …"
+ },
+ {
   "de": "Fahrten behalten",
   "en": "Keep your rides",
   "it": "Conserva le uscite"
@@ -7653,16 +7768,6 @@
   "de": "Fahrt ansehen",
   "en": "View ride",
   "it": "Vedi uscita"
- },
- {
-  "de": "Der Verschleiß ist in der nächsten Minute da.",
-  "en": "The wear is ready within a minute.",
-  "it": "L’usura è pronta entro un minuto."
- },
- {
-  "de": "Wetter und Verschleiß sind in der nächsten Minute da.",
-  "en": "Weather and wear are ready within a minute.",
-  "it": "Meteo e usura sono pronti entro un minuto."
  },
  {
   "de": "Zur Fahrtseite",
@@ -8948,16 +9053,6 @@
   "de": "{n} Dinge",
   "en": "{n} things",
   "it": "{n} cose"
- },
- {
-  "de": "Noch keine Teile",
-  "en": "No parts yet",
-  "it": "Ancora nessun componente"
- },
- {
-  "de": "Trag sie in der Werkstatt ein, dann steht hier, was ansteht.",
-  "en": "Add them in the workshop, then you see here what’s due.",
-  "it": "Inseriscili in officina, poi qui vedi cosa c’è da fare."
  },
  {
   "de": "Für die Teile ist noch keine Lebensdauer hinterlegt.",
