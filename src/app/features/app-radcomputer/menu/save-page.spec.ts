@@ -1,0 +1,113 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { RideRecorder } from '../core/ride-recorder';
+import { RideSync } from '../core/ride-sync';
+import { KudosBike, Strava } from '../core/strava';
+import { SavePage } from './save-page';
+
+const bike = (id: number, name: string, bike_type = 'road') =>
+  ({ id, name, bike_type, retired: false }) as KudosBike;
+
+describe('Fahrt speichern', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers({ now: new Date(2027, 4, 10, 18, 0) });
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    localStorage.clear();
+  });
+
+  async function open(bikes: KudosBike[]) {
+    vi.spyOn(TestBed.inject(Strava), 'bikes').mockResolvedValue(bikes);
+    const save = vi.spyOn(TestBed.inject(RideSync), 'save').mockResolvedValue({
+      id: 5,
+      name: 'Abendfahrt',
+      created: true,
+      strava_id: null,
+      strava_upload: { status: 'not_requested' },
+    } as never);
+    const ride = TestBed.inject(RideRecorder);
+    ride.start();
+    await vi.advanceTimersByTimeAsync(5000);
+    ride.toggle();
+    const fixture = TestBed.createComponent(SavePage);
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const submit = async () => {
+      el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+      await vi.advanceTimersByTimeAsync(0);
+      fixture.detectChanges();
+    };
+    return { fixture, el, save, submit, text: () => el.textContent!.replace(/\s+/g, ' ') };
+  }
+
+  it('braucht im Normalfall keine Eingabe', async () => {
+    const page = await open([bike(7, 'Grizl', 'gravel')]);
+    expect(page.el.querySelector('.sum-line')!.textContent).toBe('Grizl · Gravel');
+    expect(page.el.querySelectorAll('input, select, textarea').length).toBe(0);
+
+    await vi.advanceTimersByTimeAsync(1000);
+    await page.submit();
+
+    expect(page.save).toHaveBeenCalledOnce();
+    expect(page.save.mock.calls[0][1]).toMatchObject({ bikeId: 7, sportType: 'GravelRide' });
+    expect(page.text()).toContain('In Kudos Care gespeichert');
+  });
+
+  it('klappt den Rest hinter „Ändern“ auf und übernimmt ihn in die Zusammenfassung', async () => {
+    const page = await open([bike(7, 'Grizl')]);
+    const button = page.el.querySelector<HTMLButtonElement>('.summary button')!;
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    button.click();
+    page.fixture.detectChanges();
+
+    const name = page.el.querySelector<HTMLInputElement>('#up-name')!;
+    name.value = 'Zur Eisdiele';
+    name.dispatchEvent(new Event('input'));
+    page.fixture.detectChanges();
+    expect(page.el.querySelector('.sum-title')!.textContent).toBe('Zur Eisdiele');
+
+    // „Fertig“ auf der Tastatur schließt nur die Tastatur.
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+    name.dispatchEvent(enter);
+    expect(enter.defaultPrevented).toBe(true);
+    expect(page.save).not.toHaveBeenCalled();
+  });
+
+  it('fragt von selbst nach dem Rad, wenn es keins kennt', async () => {
+    const page = await open([bike(7, 'Grizl'), bike(8, 'Stadtrad')]);
+    expect(page.text()).toContain('Mit welchem Rad?');
+    const radios = [...page.el.querySelectorAll<HTMLInputElement>('input[type=radio]')];
+    expect(radios.some((r) => r.checked)).toBe(false);
+
+    radios[2].dispatchEvent(new Event('change'));
+    page.fixture.detectChanges();
+
+    // Die Frage bleibt stehen, damit man sich korrigieren kann.
+    expect(page.text()).toContain('Mit welchem Rad?');
+    expect(page.el.querySelector('.sum-line')!.textContent).toBe('Stadtrad');
+  });
+
+  it('nimmt das Rad von der Startseite', async () => {
+    localStorage.setItem('radcomputer.lastBikeId', '8');
+    const page = await open([bike(7, 'Grizl'), bike(8, 'Stadtrad')]);
+    expect(page.text()).not.toContain('Mit welchem Rad?');
+    expect(page.el.querySelector('.sum-line')!.textContent).toBe('Stadtrad');
+  });
+
+  it('schließt bei einem Doppeltipp auf „Stop“ nicht gleich ab', async () => {
+    const page = await open([bike(7, 'Grizl')]);
+    await page.submit();
+    expect(page.save).not.toHaveBeenCalled();
+  });
+});

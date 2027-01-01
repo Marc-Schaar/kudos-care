@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Meta } from '@angular/platform-browser';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Seo, SITE_URL } from './seo';
 
 describe('Seo', () => {
@@ -8,10 +8,13 @@ describe('Seo', () => {
   const canonical = () =>
     document.head.querySelector('link[rel="canonical"]')?.getAttribute('href');
 
-  afterEach(() => {
+  const clean = () => {
     document.head.querySelector('meta[name="robots"]')?.remove();
     document.head.querySelector('link[rel="canonical"]')?.remove();
-  });
+  };
+  // Auch vorher: andere Specs teilen sich das Dokument und lassen ihre Tags stehen.
+  beforeEach(clean);
+  afterEach(clean);
 
   it('gibt öffentlichen Seiten ein Canonical und sperrt alles andere', () => {
     const seo = TestBed.inject(Seo);

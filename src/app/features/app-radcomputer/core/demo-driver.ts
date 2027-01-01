@@ -65,6 +65,8 @@ export class DemoDriver {
       speed_kmh: 18,
       gusts_kmh: 31,
       direction_deg: 250,
+      temperature_c: 12,
+      precipitation_mm: 0,
       observed_at: null,
       lat: this.lat,
       lon: this.lon,

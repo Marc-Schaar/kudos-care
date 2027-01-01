@@ -2,8 +2,11 @@ import { Injectable, signal } from '@angular/core';
 
 import type { MapCamera } from '../nav/map-camera';
 
-/** Datenseiten heißen `data`, `data-1` …, dahinter die Karte und das Training. */
-export type RidePageKey = 'data' | `data-${number}` | 'map' | 'workout';
+/**
+ * `start` ist die Seite vor der Fahrt. Datenseiten heißen `data`, `data-1` …, dahinter die Karte und
+ * das Training.
+ */
+export type RidePageKey = 'start' | 'data' | `data-${number}` | 'map' | 'workout';
 
 /**
  * So lange bleibt die ausgeblendete Bedienleiste nach einem Tipp sichtbar (ms). Kurz, weil
@@ -19,7 +22,8 @@ const REVEAL_MS = 3000;
 export class RideView {
   private timer: ReturnType<typeof setTimeout> | undefined;
 
-  readonly page = signal<RidePageKey>('data');
+  /** `start` gibt es nur vor der Fahrt; läuft sie, zeigt die Fahrtseite dafür die erste Datenseite. */
+  readonly page = signal<RidePageKey>('start');
   /**
    * Kartenseite, bleibt beim Blättern erhalten. Ohne Eingriff folgt die Karte dem Standort
    * und zoomt nach Tempo. `mapZoom` ist ein Zoom von Hand (Tasten) beim Mitfahren,

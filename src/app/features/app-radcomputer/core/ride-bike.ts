@@ -17,6 +17,8 @@ export class RideBike {
   private readonly strava = inject(Strava);
 
   readonly bikes = signal<KudosBike[]>(store.get<KudosBike[]>(BIKES_KEY) ?? []);
+  /** Ob die Liste vom Server kommt: nur dann heißt „leer“ auch, dass es kein Rad gibt. */
+  readonly state = signal<'loading' | 'ok' | 'failed'>('loading');
   private readonly lastId = signal(store.get<number>(LAST_BIKE_KEY));
 
   readonly current = computed<KudosBike | null>(() => {
@@ -29,6 +31,7 @@ export class RideBike {
     try {
       const bikes = await this.strava.bikes();
       this.bikes.set(bikes);
+      this.state.set('ok');
       // Nur, was gebraucht wird: die Antwort enthält je Rad deutlich mehr.
       store.set(
         BIKES_KEY,
@@ -42,7 +45,8 @@ export class RideBike {
         })),
       );
     } catch {
-      /* die gemerkten Räder reichen */
+      // Die gemerkten Räder reichen.
+      this.state.set('failed');
     }
   }
 

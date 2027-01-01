@@ -606,7 +606,7 @@ shared/
     stehen als Inhalt darin.
   components/email-prompt-dialog     — fragt einmal pro Session nach der E-Mail, wenn
     `needs_email` gesetzt ist. Liegt in `core/app.html`, damit er unabhängig von der
-    Landing-Route erscheint; „Später" merkt sich das in `sessionStorage` (nicht
+    Landing-Route erscheint, nur nie über dem Radcomputer; „Später" merkt sich das in `sessionStorage` (nicht
     `localStorage` — sonst käme er nie wieder).
   components/load-error              — „ließ sich nicht laden" mit „Nochmal versuchen". Jede Seite
     prüft den Fehler **vor** „leer"; ihre Anfragen tragen `SKIP_ERROR_TOAST`. `loadFailure(err)`
@@ -675,9 +675,22 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   den Radcomputer). `GET /api/strava/me/` liefert `can_upload`/`private_routes`.
 - **Angular 21 bleibt Pflicht**, solange der Radcomputer aufs iPhone X (Safari 16.6) muss:
   Angular 22 setzt Safari ≥ 17.2 voraus.
+- **Seite vor der Fahrt** (`ride/start-check.ts`, Sätze in `ride/departure.ts`, getestet): steht als
+  erste Fahrtseite (`RidePageKey` `start`), solange draußen noch keine Aufnahme läuft, statt leerer
+  Felder. Beantwortet: Steht am Rad etwas an, wie ist der Wind (mit Route: wie viel davon von vorn),
+  wie lange ist es hell. Der Radstand kommt aus `core/bike-check.ts`, derselben Antwort wie die Tafel
+  der Werkstatt (`garageDue()`), ohne Netz gilt der gemerkte Stand mit Datum. Bewusst kein
+  „fahrbereit“. Überfällig ist hier die Raute in `--warn`, bald fällig das Dreieck in `--hold`, in
+  Ordnung bleibt ohne Farbe (Grün heißt Rückenwind). Das dort gewählte Rad (`RideBike.use()`) gilt
+  fürs Speichern. GPS startet nur von selbst, wenn der Browser es schon erlaubt
+  (`Gps.startIfAllowed()`). Vor dem Start steht die Bedienleiste immer, auch wenn sie ausgeblendet
+  eingestellt ist.
 - **Pause → Stop.** Pausiert wird aus „Runde“ die Taste „Weiter“ und aus der Hauptaste
   „Stop“. Stop beendet nicht sofort, sondern öffnet „Fahrt abschließen“ (`menu/save-page.ts`).
-  Dort: Titel, Rad (aus `maintenance/bikes/`, alle aktiven, als Kudos-Id; das zuletzt
+  **Gespeichert wird mit einem Tipp:** dieselbe Hauptaste heißt dort „Speichern“ und schickt das
+  Formular ab (`form="rc-save"`), darüber steht in zwei Zeilen, was gespeichert wird. Alles Übrige
+  liegt hinter „Ändern“; nur nach dem Rad fragt die Seite von selbst, wenn sie es nicht kennt.
+  Hinter „Ändern“: Titel, Rad (aus `maintenance/bikes/`, alle aktiven, als Kudos-Id; das zuletzt
   gewählte wird vorgeschlagen), Art (`sport_type`, folgt dem Radtyp, bis man sie selbst
   wählt), Tags (Pendelfahrt, Rolle, Nicht im Feed), Beschreibung und „Auch zu Strava“.
   Darüber **Fahrtprofile** (`core/ride-profiles.ts`: Pendeln, Training, Ausfahrt, Locker,

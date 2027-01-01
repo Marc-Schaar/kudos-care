@@ -125,6 +125,12 @@
     <rc-sub-header [title]="ride.status() === 'idle' ? 'Fahrt speichern' : 'Fahrt abschließen'" />
 
     @if (ride.hasData()) {
+      <!-- Die einzige Frage, die offen sein kann. Sie steht ganz oben, sonst speichert man daran vorbei. -->
+      @if (askBike()) {
+        <div class="ask">
+          <ng-container [ngTemplateOutlet]="bikePicker" />
+        </div>
+      }
       @if (route(); as r) {
         <svg
           class="route"
@@ -167,52 +173,184 @@
     }
 
     @let dr = draft();
-    <form class="stack strava" (submit)="save($event)">
-      <div class="stack" role="group" aria-labelledby="up-profile">
-        <span class="group-label" id="up-profile">Profil</span>
-        <div class="tags">
-          @for (profile of profiles; track profile.key) {
-            <button
-              type="button"
-              class="tag profile"
-              [attr.aria-pressed]="dr.profile === profile.key"
-              (click)="pickProfile(profile.key)"
-            >
-              <span aria-hidden="true">{{ profile.emoji }}</span>
-              {{ profile.label }}
-            </button>
-          }
+    <!-- Der Normalfall braucht keine Eingabe: eine Zusammenfassung, gespeichert wird mit der
+         Hauptaste unten in der Leiste (`form="rc-save"`). Alles Übrige steht hinter „Ändern“. -->
+    <form id="rc-save" class="stack strava" (submit)="save($event)">
+      @if (ride.hasData()) {
+        <div class="summary">
+          <div>
+            <p class="sum-title">{{ rideName() }}</p>
+            <p class="sum-line">{{ summary() }}</p>
+          </div>
+          <button
+            type="button"
+            class="btn"
+            [attr.aria-expanded]="editing()"
+            (click)="editing.set(!editing())"
+          >
+            {{ editing() ? 'Fertig' : 'Ändern' }}
+          </button>
         </div>
-        <span class="hint"
-          >Setzt Titel, Tags und eine Beschreibung für Strava. Alles änderbar.</span
+      }
+      @if (uploadError(); as err) {
+        <div class="problem" role="alert">
+          <span class="sense" data-state="err" aria-hidden="true"></span>
+          <div>
+            <p class="problem-title">{{ err }}</p>
+            <p class="hint">
+              Die Fahrt bleibt auf dem Gerät. Versuch es noch einmal oder exportiere sie unten als
+              Datei.
+            </p>
+          </div>
+        </div>
+      }
+
+      @if (editing()) {
+        <div class="stack" role="group" aria-labelledby="up-profile">
+          <span class="group-label" id="up-profile">Profil</span>
+          <div class="tags">
+            @for (profile of profiles; track profile.key) {
+              <button
+                type="button"
+                class="tag profile"
+                [attr.aria-pressed]="dr.profile === profile.key"
+                (click)="pickProfile(profile.key)"
+              >
+                <span aria-hidden="true">{{ profile.emoji }}</span>
+                {{ profile.label }}
+              </button>
+            }
+          </div>
+          <span class="hint"
+            >Setzt Titel, Tags und eine Beschreibung für Strava. Alles änderbar.</span
+          >
+        </div>
+
+        <div class="form-row">
+          <label for="up-name">Titel</label>
+          <input
+            id="up-name"
+            type="text"
+            [value]="dr.name"
+            (input)="setText('name', $event)"
+            (keydown.enter)="closeKeyboard($event)"
+            [placeholder]="suggestedName()"
+            autocomplete="off"
+            enterkeyhint="done"
+          />
+        </div>
+
+        @if (!askBike()) {
+          <ng-container [ngTemplateOutlet]="bikePicker" />
+        }
+
+        <div class="form-row">
+          <label for="up-type">Art der Fahrt</label>
+          <select id="up-type" (change)="setSportType($event)">
+            @for (option of sportTypes; track option.value) {
+              <option [value]="option.value" [selected]="option.value === dr.sportType">
+                {{ option.label }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="stack" role="group" aria-labelledby="up-tags">
+          <span class="group-label" id="up-tags">Tags</span>
+          <div class="tags">
+            @for (tag of tagOptions; track tag.key) {
+              <button
+                type="button"
+                class="tag"
+                [attr.aria-pressed]="dr[tag.key]"
+                (click)="toggleTag(tag.key)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
+                {{ tag.label }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="up-desc">Beschreibung <span class="muted">(optional)</span></label>
+          <textarea
+            id="up-desc"
+            class="description"
+            rows="4"
+            maxlength="2000"
+            [value]="dr.description"
+            (input)="setText('description', $event)"
+            placeholder="Wie war's? Geht mit zu Strava, wenn du dort hochlädst."
+          ></textarea>
+        </div>
+
+        @if (strava.stravaConnected()) {
+          <div class="toggle-row">
+            <p>
+              <strong>Auch zu Strava hochladen</strong>
+              <span class="hint">
+                @if (strava.canUpload()) {
+                  Ist sie dort schon, verknüpfen wir sie nur.
+                } @else {
+                  Dafür fehlt die Strava-Erlaubnis „Aktivitäten hochladen“.
+                }
+              </span>
+            </p>
+            @if (strava.canUpload()) {
+              <button
+                type="button"
+                class="tag"
+                [attr.aria-pressed]="uploadOn()"
+                (click)="toggleUpload()"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
+                Strava
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="btn"
+                (click)="strava.grantUpload()"
+                [disabled]="strava.busy()"
+              >
+                Freischalten
+              </button>
+            }
+          </div>
+        }
+      }
+
+      <!-- Pausiert speichert die Hauptaste der Leiste. Läuft die Aufnahme noch, steht dort „Pause“. -->
+      @if (ride.hasData() && ride.status() !== 'paused') {
+        @if (ride.status() === 'running') {
+          <p class="hint">Die Aufnahme läuft noch. Speichern beendet sie.</p>
+        }
+        <button
+          type="submit"
+          class="btn primary send"
+          [class.busy]="sync.saving()"
+          [disabled]="sync.saving()"
         >
-      </div>
+          {{ sendLabel() }}
+        </button>
+      }
+      <p class="sr-only" aria-live="polite">{{ sync.saving() ? sendLabel() : '' }}</p>
+    </form>
 
-      <div class="form-row">
-        <label for="up-name">Titel</label>
-        <input
-          id="up-name"
-          type="text"
-          [value]="dr.name"
-          (input)="setText('name', $event)"
-          [placeholder]="suggestedName()"
-          autocomplete="off"
-          enterkeyhint="done"
-        />
-      </div>
-
+    <ng-template #bikePicker>
       @if (bikes().length) {
         @if (bikes().length <= maxBikePlates) {
           <!-- Wenige Räder: alle sichtbar, gewählt = gefüllt. Die Wahl entscheidet, welche
                Teile die Kilometer bekommen, deshalb nicht hinter einem Dropdown. -->
           <fieldset class="bikes">
-            <legend>Rad</legend>
-            <label class="bike" [class.on]="dr.bikeId === null">
+            <legend>{{ askBike() ? 'Mit welchem Rad?' : 'Rad' }}</legend>
+            <label class="bike" [class.on]="noBike()">
               <input
                 type="radio"
                 name="up-bike"
                 value=""
-                [checked]="dr.bikeId === null"
+                [checked]="noBike()"
                 (change)="pickBike(null)"
               />
               <span class="bike-name">Kein Rad</span>
@@ -233,11 +371,14 @@
           </fieldset>
         } @else {
           <div class="form-row">
-            <label for="up-bike">Rad</label>
+            <label for="up-bike">{{ askBike() ? 'Mit welchem Rad?' : 'Rad' }}</label>
             <!-- [selected] je Option statt [value] am select: die Optionen entstehen erst
                  nach der Bindung, ein früh gesetzter Wert ginge sonst verloren. -->
             <select id="up-bike" (change)="setBike($event)">
-              <option value="" [selected]="dr.bikeId === null">Kein Rad</option>
+              @if (askBike() && !noBike() && dr.bikeId === null) {
+                <option value="" selected disabled>Bitte wählen</option>
+              }
+              <option value="" [selected]="noBike()">Kein Rad</option>
               @for (bike of bikes(); track bike.id) {
                 <option [value]="bike.id" [selected]="bike.id === dr.bikeId">
                   {{ bike.name }}
@@ -248,108 +389,7 @@
           </div>
         }
       }
-
-      <div class="form-row">
-        <label for="up-type">Art der Fahrt</label>
-        <select id="up-type" (change)="setSportType($event)">
-          @for (option of sportTypes; track option.value) {
-            <option [value]="option.value" [selected]="option.value === dr.sportType">
-              {{ option.label }}
-            </option>
-          }
-        </select>
-      </div>
-
-      <div class="stack" role="group" aria-labelledby="up-tags">
-        <span class="group-label" id="up-tags">Tags</span>
-        <div class="tags">
-          @for (tag of tagOptions; track tag.key) {
-            <button
-              type="button"
-              class="tag"
-              [attr.aria-pressed]="dr[tag.key]"
-              (click)="toggleTag(tag.key)"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
-              {{ tag.label }}
-            </button>
-          }
-        </div>
-      </div>
-
-      <div class="form-row">
-        <label for="up-desc">Beschreibung <span class="muted">(optional)</span></label>
-        <textarea
-          id="up-desc"
-          class="description"
-          rows="4"
-          maxlength="2000"
-          [value]="dr.description"
-          (input)="setText('description', $event)"
-          placeholder="Wie war's? Geht mit zu Strava, wenn du dort hochlädst."
-        ></textarea>
-      </div>
-
-      @if (strava.stravaConnected()) {
-        <div class="toggle-row">
-          <p>
-            <strong>Auch zu Strava hochladen</strong>
-            <span class="hint">
-              @if (strava.canUpload()) {
-                Ist sie dort schon, verknüpfen wir sie nur.
-              } @else {
-                Dafür fehlt die Strava-Erlaubnis „Aktivitäten hochladen“.
-              }
-            </span>
-          </p>
-          @if (strava.canUpload()) {
-            <button
-              type="button"
-              class="tag"
-              [attr.aria-pressed]="uploadOn()"
-              (click)="toggleUpload()"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
-              Strava
-            </button>
-          } @else {
-            <button
-              type="button"
-              class="btn"
-              (click)="strava.grantUpload()"
-              [disabled]="strava.busy()"
-            >
-              Freischalten
-            </button>
-          }
-        </div>
-      }
-
-      @if (ride.status() === 'running') {
-        <p class="hint">Die Aufnahme läuft noch. Speichern beendet sie.</p>
-      }
-      <button
-        type="submit"
-        class="btn primary send"
-        [class.busy]="sync.saving()"
-        [disabled]="!ride.hasData() || sync.saving()"
-      >
-        {{ sendLabel() }}
-      </button>
-      <p class="sr-only" aria-live="polite">{{ sync.saving() ? sendLabel() : '' }}</p>
-      @if (uploadError(); as err) {
-        <div class="problem" role="alert">
-          <span class="sense" data-state="err" aria-hidden="true"></span>
-          <div>
-            <p class="problem-title">{{ err }}</p>
-            <p class="hint">
-              Die Fahrt bleibt auf dem Gerät. Versuch es noch einmal oder exportiere sie unten als
-              Datei.
-            </p>
-          </div>
-        </div>
-      }
-    </form>
+    </ng-template>
 
     <h3 class="section-title">Als Datei sichern</h3>
     <div class="stack">

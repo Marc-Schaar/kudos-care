@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { HttpContext } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
@@ -12,6 +13,7 @@ import { RideBike } from '../core/ride-bike';
 import { RideRecorder } from '../core/ride-recorder';
 import { RouteShape, SHAPE_H, SHAPE_W, defaultRideName, routeShape } from '../core/ride-summary';
 import { RideSync, UploadDraft, emptyDraft } from '../core/ride-sync';
+import { RideView } from '../core/ride-view';
 import {
   RIDE_PROFILES,
   RideProfileKey,
@@ -26,6 +28,11 @@ import { SubHeader } from './sub-header';
 
 /** So lange bleibt „Verwerfen“ nach dem ersten Tippen scharf. */
 const DISCARD_ARM_MS = 4000;
+/**
+ * „Stop“ und „Speichern“ liegen an derselben Stelle der Leiste. Ein nervöser Doppeltipp auf „Stop“
+ * soll die Fahrt nicht gleich abschließen.
+ */
+const DOUBLE_TAP_MS = 700;
 /** Zuletzt gewähltes Fahrtprofil, aus demselben Grund: wer pendelt, pendelt meistens. */
 const LAST_PROFILE_KEY = 'radcomputer.lastProfile';
 /** Nach dem Speichern so oft nach dem Strava-Upload fragen, dann reicht die Fahrtseite. */
@@ -84,16 +91,18 @@ interface DoneSummary {
 }
 
 /**
- * Fahrt zu Strava senden, als Datei exportieren oder verwerfen.
+ * Fahrt speichern, als Datei exportieren oder verwerfen.
  *
- * Aufbau nach Gewicht: oben die eigene Strecke und die Zahlen, dann Titel, Rad, Art und
- * Tags, genau eine Hauptaktion (Strava), darunter der Export, ganz unten und abgesetzt das
- * Verwerfen. Nach dem Senden bleibt die Seite stehen und zeigt, was gespeichert wurde —
- * vorher sprang sie mit einer Meldung auf die leere Fahrtseite zurück.
+ * Nach der Fahrt will niemand ein Formular ausfüllen: oben die eigene Strecke und die Zahlen,
+ * darunter in zwei Zeilen, wie gespeichert wird (Titel, Rad, Profil, Strava), alles vorbelegt.
+ * Gespeichert wird mit einem Tipp auf die Hauptaste der Leiste. Titel, Rad, Art, Tags und
+ * Beschreibung stehen hinter „Ändern“; nur nach dem Rad fragt die Seite von selbst, wenn sie es
+ * nicht kennt, denn davon hängt der Verschleiß ab. Darunter der Export, ganz unten und abgesetzt
+ * das Verwerfen. Nach dem Senden bleibt die Seite stehen und zeigt, was gespeichert wurde.
  */
 @Component({
   selector: 'rc-save-page',
-  imports: [SubHeader, RouterLink],
+  imports: [SubHeader, RouterLink, NgTemplateOutlet],
   templateUrl: './save-page.html',
   styleUrl: './save-page.css',
 })
@@ -105,6 +114,7 @@ export class SavePage {
   private readonly account = inject(StravaService);
   private readonly toasts = inject(Toasts);
   private readonly router = inject(Router);
+  private readonly view = inject(RideView);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly viewBox = `0 0 ${SHAPE_W} ${SHAPE_H}`;
@@ -113,6 +123,16 @@ export class SavePage {
   protected readonly tagOptions = TAG_OPTIONS;
   protected readonly profiles = RIDE_PROFILES;
   protected readonly exported = signal(false);
+  /** Titel, Rad, Tags und Beschreibung aufgeklappt? */
+  protected readonly editing = signal(false);
+  /** Es gibt Räder, aber kein naheliegendes: dann fragt die Seite von selbst, und die Frage bleibt stehen. */
+  protected readonly askBike = signal(false);
+  private readonly noBikeChosen = signal(false);
+  /** „Kein Rad“ gilt als gewählt, sobald es jemand antippt oder die Seite gar nicht erst fragt. */
+  protected readonly noBike = computed(
+    () => this.draft().bikeId === null && (this.noBikeChosen() || !this.askBike()),
+  );
+  private readonly openedAt = Date.now();
   protected readonly uploadError = signal<string | null>(null);
   protected readonly discardArmed = signal(false);
   protected readonly done = signal<DoneSummary | null>(null);
@@ -154,6 +174,20 @@ export class SavePage {
     return profile ? profileTitle(profile, startedAt) : defaultRideName(startedAt);
   });
 
+  /** So heißt die Fahrt, wenn jetzt gespeichert wird. */
+  protected readonly rideName = computed(() => this.draft().name.trim() || this.suggestedName());
+
+  /** „Grizl · Pendeln · auch zu Strava“: was gespeichert wird, ohne dass man aufklappen muss. */
+  protected readonly summary = computed(() => {
+    const d = this.draft();
+    const bike = this.bikes().find((b) => b.id === d.bikeId);
+    const parts = this.detailLabels(d);
+    if (bike) parts.unshift(bike.name);
+    else if (this.bikes().length) parts.unshift('Kein Rad');
+    if (this.uploadOn()) parts.push('auch zu Strava');
+    return parts.join(' · ');
+  });
+
   protected readonly facts = computed<Facts>(() => {
     const stats = this.ride.stats();
     const laps = this.ride.laps().length;
@@ -183,6 +217,7 @@ export class SavePage {
     // Zuletzt benutztes Rad vorschlagen, solange es noch existiert und nichts gewählt ist.
     const bike = this.rideBike.current();
     if (bike && this.draft().bikeId == null) this.applyBike(bike);
+    this.askBike.set(this.draft().bikeId == null && this.bikes().length > 0);
   }
 
   protected setText(key: 'name' | 'description', event: Event): void {
@@ -193,6 +228,12 @@ export class SavePage {
       // Selbst geschrieben: ab jetzt fasst das Profil die Beschreibung nicht mehr an.
       descriptionAuto: key === 'description' ? false : d.descriptionAuto,
     }));
+  }
+
+  /** „Fertig“ auf der Tastatur schließt sie nur. Sonst wäre die Fahrt gespeichert, bevor der Rest passt. */
+  protected closeKeyboard(event: Event): void {
+    event.preventDefault();
+    (event.target as HTMLElement).blur();
   }
 
   /**
@@ -242,6 +283,7 @@ export class SavePage {
 
   protected pickBike(bikeId: number | null): void {
     const bike = this.bikes().find((b) => b.id === bikeId);
+    this.noBikeChosen.set(!bike);
     if (bike) this.applyBike(bike);
     else this.draft.update((d) => ({ ...d, bikeId: null }));
   }
@@ -284,10 +326,11 @@ export class SavePage {
   protected async save(event: Event): Promise<void> {
     event.preventDefault();
     if (!this.ride.hasData() || this.sync.saving()) return;
+    if (Date.now() - this.openedAt < DOUBLE_TAP_MS) return;
     // Die Aufnahme kann bis eben gelaufen sein: eine Profil-Beschreibung nennt den Endstand.
     if (this.draft().descriptionAuto) this.applyProfile(this.draft().profile);
     const d = this.draft();
-    const name = d.name.trim() || this.suggestedName();
+    const name = this.rideName();
     this.uploadError.set(null);
     try {
       const res = await this.sync.save(name, { ...d, uploadToStrava: this.uploadOn() });
@@ -348,7 +391,7 @@ export class SavePage {
   protected finishLocal(): void {
     this.complete(false, {
       headline: 'Als Datei gesichert',
-      name: this.draft().name.trim() || this.suggestedName(),
+      name: this.rideName(),
       rideId: null,
       notice: null,
     });
@@ -376,18 +419,29 @@ export class SavePage {
       facts: this.facts(),
       tags: uploaded ? this.tagLabels(d) : [],
     });
+    this.clear();
+  }
+
+  /** Fahrt abgeschlossen oder verworfen: alles auf Anfang, vorn wieder die Seite vor der Fahrt. */
+  private clear(): void {
     this.ride.reset();
+    this.view.show('start');
     this.exported.set(false);
+    this.editing.set(false);
     this.uploadError.set(null);
     this.draft.set(emptyDraft());
   }
 
   private tagLabels(d: UploadDraft): string[] {
+    const bike = this.bikes().find((b) => b.id === d.bikeId);
+    return [...(bike ? [bike.name] : []), ...this.detailLabels(d)];
+  }
+
+  /** Profil, Art und Tags in Worten, ohne das Übliche. */
+  private detailLabels(d: UploadDraft): string[] {
     const labels: string[] = [];
     const profile = rideProfile(d.profile);
     if (profile) labels.push(profile.label);
-    const bike = this.bikes().find((b) => b.id === d.bikeId);
-    if (bike) labels.push(bike.name);
     if (d.sportType !== 'Ride') {
       labels.push(SPORT_TYPES.find((t) => t.value === d.sportType)?.label ?? d.sportType);
     }
@@ -410,10 +464,7 @@ export class SavePage {
     }
     if (this.discardTimer) clearTimeout(this.discardTimer);
     this.discardArmed.set(false);
-    this.exported.set(false);
-    this.uploadError.set(null);
-    this.draft.set(emptyDraft());
-    this.ride.reset();
+    this.clear();
     this.toasts.show('Fahrt verworfen.');
   }
 }
