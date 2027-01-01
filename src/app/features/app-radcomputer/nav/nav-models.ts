@@ -5,7 +5,12 @@ export interface RoutePoint {
   lon: number;
   /** Strecke ab Routenbeginn in Metern */
   dist: number;
+  /** Höhe in Metern, wenn die Quelle sie kennt (GPX, BRouter; OSRM nicht). */
+  ele?: number | null;
 }
+
+/** Breite, Länge und, wenn bekannt, Höhe. */
+export type RouteCoord = readonly [lat: number, lon: number, ele?: number | null];
 
 export type CueKind =
   | 'left'

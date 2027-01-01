@@ -223,7 +223,11 @@
     <header class="preview-head">
       <h2 id="preview-name" class="preview-name">{{ p.route.name }}</h2>
       <p class="preview-meta">
-        {{ fmtDistance(p.route.lengthM) }} · {{ p.route.cues.length }} Hinweise
+        {{ fmtDistance(p.route.lengthM) }} ·
+        {{ p.route.cues.length === 1 ? '1 Hinweis' : p.route.cues.length + ' Hinweise' }}
+        @for (word of terrainText(); track word) {
+          · {{ word }}
+        }
         @if (startDistance(); as d) {
           <span class="away">· Start {{ d }} entfernt</span>
         }
@@ -253,6 +257,14 @@
         >
       }
     </div>
+    @if (previewTerrain(); as t) {
+      <div class="preview-profile">
+        <rc-elevation-profile [samples]="t.samples" [lit]="t.lit" [label]="t.label" />
+        @if (t.hardest) {
+          <p>{{ t.hardest }}</p>
+        }
+      </div>
+    }
     <div class="preview-actions">
       <button type="button" class="btn" (click)="closePreview()">Zurück</button>
       <button type="button" class="btn primary" (click)="startPending()">

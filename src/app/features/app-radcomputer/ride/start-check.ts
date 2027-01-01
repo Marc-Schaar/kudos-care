@@ -11,6 +11,8 @@ import { RideView } from '../core/ride-view';
 import { sunTimes } from '../core/sun';
 import { Ticker } from '../core/ticker';
 import { Wind } from '../core/wind';
+import { ClimbGuide } from '../nav/climb-guide';
+import { terrainWords } from '../nav/climbs';
 import { RouteGuide } from '../nav/route-guide';
 import { bikeLine, daylightLine, weatherHeadline, windSentence } from './departure';
 
@@ -146,6 +148,7 @@ export class StartCheck {
   protected readonly check = inject(BikeCheck);
   protected readonly rideBike = inject(RideBike);
   private readonly guide = inject(RouteGuide);
+  private readonly climbs = inject(ClimbGuide);
   private readonly ticker = inject(Ticker);
 
   protected readonly bikes = this.rideBike.bikes;
@@ -189,7 +192,12 @@ export class StartCheck {
 
   protected readonly route = computed(() => {
     const route = this.guide.route();
-    return route ? { name: route.name, length: fmtDistance(route.lengthM) } : null;
+    return route
+      ? {
+          name: route.name,
+          length: [fmtDistance(route.lengthM), ...terrainWords(this.climbs.terrain())].join(', '),
+        }
+      : null;
   });
 
   constructor() {

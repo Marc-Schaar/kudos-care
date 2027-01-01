@@ -22,6 +22,7 @@ import { Toasts } from './core/toasts';
 import { TouchLock } from './core/touch-lock';
 import { Trainer } from './core/trainer';
 import { Wind } from './core/wind';
+import { ClimbGuide } from './nav/climb-guide';
 import { CueSign } from './nav/cue-sign';
 import { CueKind } from './nav/nav-models';
 import { RouteGuide } from './nav/route-guide';
@@ -41,6 +42,9 @@ const SENSOR_TEXT: Record<SensorState, string> = {
   on: 'ok',
   err: 'Fehler',
 };
+
+/** Näher verdrängt ein Abbiegehinweis den Anstieg im Streifen (bei 30 km/h gut eine halbe Minute). */
+const TURN_SOON_M = 300;
 
 interface NavStrip {
   kind: CueKind;
@@ -88,6 +92,8 @@ export class RadcomputerShell {
   private readonly view = inject(RideView);
   private readonly strava = inject(Strava);
   private readonly guide = inject(RouteGuide);
+  // Im Rahmen erzeugt, damit die Anstiegsseite auch aus dem Menü heraus rechtzeitig aufschlägt.
+  protected readonly climbs = inject(ClimbGuide);
   private readonly player = inject(WorkoutPlayer);
   private readonly ticker = inject(Ticker);
   private readonly router = inject(Router);
@@ -183,12 +189,22 @@ export class RadcomputerShell {
     };
   });
 
+  /**
+   * Abbiegen und Anstieg teilen sich einen Platz, zwei Streifen nähmen den Ziffern die Höhe. Wer
+   * bald abbiegt oder falsch ist, muss das wissen; sonst ist der Anstieg die Nachricht.
+   */
+  private readonly turnSoon = computed(() => {
+    const p = this.guide.progress();
+    return !!p && (p.offRoute || (p.cueDistM != null && p.cueDistM <= TURN_SOON_M));
+  });
+
   /** Nächster Abbiegehinweis, sichtbar überall außer auf der Karte, vor dem Start und beim Abschließen. */
   protected readonly navStrip = computed<NavStrip | null>(() => {
     const p = this.guide.progress();
     if (!p || this.ride.indoor() || this.beforeRide()) return null;
     if (this.onSave() && this.ride.status() === 'paused') return null;
     if (this.onRide() && this.view.page() === 'map') return null;
+    if (!this.turnSoon() && this.climbStrip()) return null;
     if (p.offRoute)
       return { kind: 'uturn', distance: fmtDistance(p.offM), text: 'Route verlassen', off: true };
     if (!p.nextCue || p.cueDistM == null) return null;
@@ -197,6 +213,30 @@ export class RadcomputerShell {
       distance: fmtDistance(p.cueDistM),
       text: p.arrived ? 'Ziel erreicht' : p.nextCue.text,
       off: false,
+    };
+  });
+
+  /** Anstieg voraus oder unter den Rädern, sichtbar überall außer auf seiner eigenen Seite. */
+  protected readonly climbStrip = computed(() => {
+    if (this.beforeRide() || this.ride.status() === 'paused') return null;
+    // Die Karte zeigt den Hinweis in ihrem eigenen Kopf, dort ist Platz für beides.
+    if (this.turnSoon() && !(this.onRide() && this.view.page() === 'map')) return null;
+    const ahead = this.climbs.ahead();
+    if (ahead) {
+      const { climb, distM } = ahead;
+      const length = fmtDistance(climb.endM - climb.startM);
+      return {
+        value: `in ${fmtDistance(distM)}`,
+        text: `Anstieg: ${length}, ${Math.round(climb.gainM)}\u00a0m\u00a0hoch`,
+        active: false,
+      };
+    }
+    const rest = this.climbs.rest();
+    if (!rest || (this.onRide() && this.view.page() === 'climb')) return null;
+    return {
+      value: `${Math.round(rest.upM)} m`,
+      text: `bis oben, noch ${fmtDistance(rest.distM)}`,
+      active: true,
     };
   });
 
@@ -244,6 +284,13 @@ export class RadcomputerShell {
   protected onMain(): void {
     if (this.settings.value().headingUp && !this.ride.indoor()) this.heading.enable();
     this.ride.toggle();
+  }
+
+  /** Vor dem Fuß gibt es die Anstiegsseite noch nicht, dann führt der Streifen zur Karte. */
+  protected openClimb(active: boolean): void {
+    if (active) this.climbs.open();
+    else this.view.show('map');
+    void this.router.navigateByUrl(RC.ride);
   }
 
   protected onContextMenu(event: Event): void {

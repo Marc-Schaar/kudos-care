@@ -1,6 +1,6 @@
 import { angleDiff, bearing, haversine, projectOnSegment, toLocal } from '../core/geo';
 import { Place } from '../core/models';
-import { CUE_TEXT, Cue, CueKind, NavRoute, RawCue, RoutePoint } from './nav-models';
+import { CUE_TEXT, Cue, CueKind, NavRoute, RawCue, RouteCoord, RoutePoint } from './nav-models';
 
 /** So weit vor und hinter einem Punkt wird die Richtung gemessen (m). */
 const LOOK_M = 20;
@@ -13,12 +13,12 @@ const TURN_DEG = 50;
  */
 export function buildRoute(
   name: string,
-  coords: readonly (readonly [number, number])[],
+  coords: readonly RouteCoord[],
   opts: { cues?: readonly RawCue[]; destination?: Place | null } = {},
 ): NavRoute {
   const points: RoutePoint[] = [];
   let dist = 0;
-  for (const [lat, lon] of coords) {
+  for (const [lat, lon, ele] of coords) {
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
     const prev = points[points.length - 1];
     if (prev) {
@@ -26,7 +26,7 @@ export function buildRoute(
       if (d < 0.5) continue; // doppelte Punkte
       dist += d;
     }
-    points.push({ lat, lon, dist });
+    points.push(ele != null && Number.isFinite(ele) ? { lat, lon, dist, ele } : { lat, lon, dist });
   }
   if (points.length < 2) throw new Error('Die Route enthält zu wenige Punkte.');
 

@@ -4,9 +4,9 @@ import type { MapCamera } from '../nav/map-camera';
 
 /**
  * `start` ist die Seite vor der Fahrt. Datenseiten heißen `data`, `data-1` …, dahinter die Karte und
- * das Training.
+ * das Training. `climb` gibt es nur, solange man in einem Anstieg steckt.
  */
-export type RidePageKey = 'start' | 'data' | `data-${number}` | 'map' | 'workout';
+export type RidePageKey = 'start' | 'data' | `data-${number}` | 'map' | 'workout' | 'climb';
 
 /**
  * So lange bleibt die ausgeblendete Bedienleiste nach einem Tipp sichtbar (ms). Kurz, weil

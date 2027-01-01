@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { SKIP_ERROR_TOAST } from '../../../core/interceptors/error-interceptor/error-interceptor';
 import { Place, RoutingProvider } from '../core/models';
 import { SettingsStore } from '../core/settings-store';
-import { CUE_TEXT, CueKind, NavRoute, RawCue } from './nav-models';
+import { CUE_TEXT, CueKind, NavRoute, RawCue, RouteCoord } from './nav-models';
 import { buildRoute } from './route-builder';
 
 interface LatLon {
@@ -99,7 +99,8 @@ export class RoutePlanner {
     if (!coords?.length) throw new Error('BRouter: leere Antwort');
     return buildRoute(
       to.name,
-      coords.map((c): [number, number] => [c[1], c[0]]),
+      // BRouter hängt die Höhe als dritten Wert an.
+      coords.map((c): RouteCoord => [c[1], c[0], c[2]]),
       { destination: to },
     );
   }
