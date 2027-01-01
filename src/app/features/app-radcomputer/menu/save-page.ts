@@ -18,7 +18,14 @@ import { RC } from '../core/paths';
 import { RideBike } from '../core/ride-bike';
 import { pictureOfRecording } from '../core/ride-picture';
 import { RideRecorder } from '../core/ride-recorder';
-import { RouteShape, SHAPE_H, SHAPE_W, defaultRideName, routeShape } from '../core/ride-summary';
+import {
+  RouteShape,
+  SHAPE_H,
+  SHAPE_W,
+  barelyRidden,
+  defaultRideName,
+  routeShape,
+} from '../core/ride-summary';
 import { RideSync, UploadDraft, emptyDraft } from '../core/ride-sync';
 import { RideView } from '../core/ride-view';
 import {
@@ -208,13 +215,24 @@ export class SavePage {
     () => this.inAccount() && this.rideBike.state() === 'ok' && !this.bikes().length,
   );
 
-  /** Zu Strava hochladen? Ohne eigene Wahl gilt die Einstellung im Konto. */
-  protected readonly uploadOn = computed(() => {
-    const chosen = this.draft().uploadToStrava;
-    if (chosen != null) return chosen;
+  /** Ein paar Sekunden zum Ausprobieren gehen nicht von selbst vor alle Follower. */
+  private readonly barelyRidden = computed(() => {
+    const { track, stats } = this.recording();
+    const located = track.some((p) => p[1] != null);
+    return barelyRidden(stats, this.ride.indoor(), located);
+  });
+  private readonly autoUpload = computed(() => {
     const user = this.account.user();
     return !!user?.strava_connected && !!user.auto_upload_to_strava && !!user.can_upload;
   });
+  /** Zu Strava hochladen? Ohne eigene Wahl gilt die Einstellung im Konto. */
+  protected readonly uploadOn = computed(
+    () => this.draft().uploadToStrava ?? (this.autoUpload() && !this.barelyRidden()),
+  );
+  /** Sonst ginge sie von selbst zu Strava, nur diese nicht: das muss dastehen. */
+  protected readonly heldBack = computed(
+    () => this.draft().uploadToStrava == null && this.autoUpload() && this.barelyRidden(),
+  );
   private readonly rideBike = inject(RideBike);
   protected readonly bikes = this.rideBike.bikes;
   /** Bis zu so vielen Rädern stehen alle als Platten da, darüber ein Auswahlfeld. */
@@ -222,11 +240,12 @@ export class SavePage {
   protected readonly draft = this.sync.draft;
   private discardTimer: ReturnType<typeof setTimeout> | null = null;
 
-  /** Hängt an `trackLength`, weil der Track selbst bewusst kein Signal ist. */
-  protected readonly route = computed(() => {
+  /** Was gespeichert wird. Hängt an `trackLength`, weil der Track selbst bewusst kein Signal ist. */
+  private readonly recording = computed(() => {
     this.ride.trackLength();
-    return routeShape(this.ride.snapshot().track);
+    return this.sync.recording();
   });
+  protected readonly route = computed(() => routeShape(this.recording().track));
 
   /** Titel-Vorschlag: aus dem Profil, sonst nach Tageszeit wie bei Strava. */
   protected readonly suggestedName = computed(() => {
@@ -250,9 +269,12 @@ export class SavePage {
   });
 
   protected readonly facts = computed<Facts>(() => {
-    const stats = this.ride.stats();
-    const laps = this.ride.laps().length;
+    const { stats, laps: saved } = this.recording();
+    const laps = saved.length;
     const extra: string[] = [];
+    // Unterwegs stand mehr da: sagen, wo der Rest geblieben ist.
+    const stood = this.ride.stats().movingMs - stats.movingMs;
+    if (stood >= 30_000) extra.push($localize`${fmtTime(stood)}:time: Stehen weggelassen`);
     if (laps > 1) extra.push($localize`${laps}:laps: Runden`);
     if (stats.pwrN > 0) extra.push(`Ø ${Math.round(stats.pwrSum / stats.pwrN)} W`);
     return {
@@ -406,7 +428,8 @@ export class SavePage {
     this.uploadError.set(null);
     try {
       // Ohne Anmeldung ist über Strava nichts entschieden: dann gilt die Einstellung im Konto.
-      const uploadToStrava = this.account.user() ? this.uploadOn() : d.uploadToStrava;
+      const undecided = d.uploadToStrava ?? (this.barelyRidden() ? false : null);
+      const uploadToStrava = this.account.user() ? this.uploadOn() : undecided;
       const result = await this.sync.save(name, { ...d, uploadToStrava });
       if (d.bikeId != null) this.rideBike.use(d.bikeId);
       this.sync.forgetRideId();
@@ -507,7 +530,7 @@ export class SavePage {
           })
         : '',
       picture: pictureOfRecording(
-        { ...this.ride.snapshot(), indoor: this.ride.indoor() },
+        { ...this.recording(), indoor: this.ride.indoor() },
         result.name,
         this.bikes().find((b) => b.id === d.bikeId) ?? null,
         d.sportType,

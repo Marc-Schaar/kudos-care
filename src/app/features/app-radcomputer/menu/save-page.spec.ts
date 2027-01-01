@@ -5,7 +5,11 @@ import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RideOutbox } from '../../../shared/services/ride-outbox/ride-outbox';
-import { RideCreated, StravaService } from '../../../shared/services/strava-service/strava-service';
+import {
+  CurrentUser,
+  RideCreated,
+  StravaService,
+} from '../../../shared/services/strava-service/strava-service';
 import { LiveShare } from '../core/live-share';
 import { RideRecorder } from '../core/ride-recorder';
 import { RideSync, SaveResult } from '../core/ride-sync';
@@ -134,6 +138,53 @@ describe('Fahrt speichern', () => {
     await page.submit();
     expect(page.text()).toContain('Gerade kein Netz');
     expect(page.text()).not.toContain('Fahrt behalten');
+  });
+
+  /** Ein Konto, das sonst jede Fahrt von selbst zu Strava schickt. */
+  function uploadsToStrava() {
+    TestBed.inject(StravaService).user.set({
+      strava_connected: true,
+      auto_upload_to_strava: true,
+      can_upload: true,
+    } as CurrentUser);
+  }
+
+  it('schickt einen kurzen Versuch nicht von selbst zu Strava, nur auf Wunsch', async () => {
+    uploadsToStrava();
+    const page = await open([bike(7, 'Grizl')]);
+    expect(page.text()).toContain('geht sie nicht von selbst zu Strava');
+    expect(page.el.querySelector('.sum-line')!.textContent).not.toContain('Strava');
+
+    page.el.querySelector<HTMLButtonElement>('.summary button')!.click();
+    page.fixture.detectChanges();
+    page.el.querySelector<HTMLButtonElement>('.toggle-row button')!.click();
+    page.fixture.detectChanges();
+    expect(page.text()).not.toContain('geht sie nicht von selbst zu Strava');
+
+    await vi.advanceTimersByTimeAsync(1000);
+    await page.submit();
+    expect(page.save.mock.calls[0][1]).toMatchObject({ uploadToStrava: true });
+  });
+
+  it('schickt eine richtige Fahrt weiter von selbst zu Strava', async () => {
+    uploadsToStrava();
+    const page = await open([bike(7, 'Grizl')]);
+    const stats = TestBed.inject(RideRecorder).stats;
+    stats.update((s) => ({ ...s, movingMs: 1_800_000, distanceM: 12_000 }));
+    page.fixture.detectChanges();
+    expect(page.el.querySelector('.sum-line')!.textContent).toContain('auch zu Strava');
+
+    await vi.advanceTimersByTimeAsync(1000);
+    await page.submit();
+    expect(page.save.mock.calls[0][1]).toMatchObject({ uploadToStrava: true });
+  });
+
+  it('lässt ohne Konto einen kurzen Versuch auch nach dem Anmelden nicht zu Strava', async () => {
+    TestBed.inject(StravaService).signedOut.set(true);
+    const page = await open([], { kind: 'kept', id: 'r1', why: 'guest' });
+    await vi.advanceTimersByTimeAsync(1000);
+    await page.submit();
+    expect(page.save.mock.calls[0][1]).toMatchObject({ uploadToStrava: false });
   });
 
   it('schließt bei einem Doppeltipp auf „Stop“ nicht gleich ab', async () => {

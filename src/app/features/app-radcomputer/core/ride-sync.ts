@@ -8,6 +8,7 @@ import { effectivePositions } from './positions';
 import { PositionMark, RideRecorder } from './ride-recorder';
 import { SettingsStore } from './settings-store';
 import { RideProfileKey } from './ride-profiles';
+import { Recording, withoutStandstill } from './ride-stretches';
 import { store } from './storage';
 import { RideSportType } from './strava';
 import { buildTcx, tcxFileName } from './tcx';
@@ -84,8 +85,13 @@ export class RideSync {
   readonly saving = signal(false);
   readonly draft = signal<UploadDraft>(emptyDraft());
 
+  /** Die Aufzeichnung, wie sie gespeichert wird: ohne das Stehen davor und danach. */
+  recording(): Recording {
+    return withoutStandstill(this.ride.snapshot());
+  }
+
   private buildFile(): { xml: string; name: string } | null {
-    const { track, laps, stats } = this.ride.snapshot();
+    const { track, laps, stats } = this.recording();
     const xml = buildTcx(track, laps, stats);
     return xml ? { xml, name: tcxFileName(track[0][0]) } : null;
   }
@@ -106,10 +112,13 @@ export class RideSync {
    * Grundposition; die steht dann am Anfang, sonst bliebe der Beginn ohne Position.
    */
   private positionMarks(): { t: number; key: string; name: string }[] {
-    const { track, positions } = this.ride.snapshot();
-    if (!track.length || !positions?.length) return [];
+    const { track } = this.recording();
+    const positions = this.ride.positions();
+    if (!track.length || !positions.length) return [];
     const start = track[0][0];
-    const marks: PositionMark[] = [...positions];
+    // Vor dem ersten Punkt zählt nur die letzte Marke: in dieser Position ging es los.
+    const first = positions.filter((m) => m.t <= start).length - 1;
+    const marks: PositionMark[] = positions.slice(Math.max(0, first));
     if (marks[0].t > start) {
       const base = effectivePositions(this.settings.value().aeroPositions)[0];
       marks.unshift({ t: start, key: base.key, name: base.name });
@@ -138,7 +147,7 @@ export class RideSync {
   async save(name: string, draft: UploadDraft): Promise<SaveResult> {
     const file = this.buildFile();
     if (!file) throw new Error($localize`Noch nichts aufgezeichnet.`);
-    const { stats } = this.ride.snapshot();
+    const { stats } = this.recording();
     const ride = {
       id: this.rideId(),
       name,

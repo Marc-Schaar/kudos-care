@@ -240,6 +240,12 @@
             }
           </button>
         </div>
+        @if (heldBack()) {
+          <p class="hint" i18n>
+            Sehr kurze Fahrt, deshalb geht sie nicht von selbst zu Strava. Einschalten kannst du das
+            unter „Ändern“.
+          </p>
+        }
       }
       @if (uploadError(); as err) {
         <div class="problem" role="alert">
