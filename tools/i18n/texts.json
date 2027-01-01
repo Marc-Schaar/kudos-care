@@ -10005,6 +10005,11 @@
   "it": "Ancora nulla di registrato. Avvia la registrazione nella pagina dell’uscita, poi la trovi qui."
  },
  {
+  "de": "Sehr kurze Fahrt, deshalb geht sie nicht von selbst zu Strava. Einschalten kannst du das unter „Ändern“.",
+  "en": "A very short ride, so it won’t go to Strava by itself. You can switch that on under “Change”.",
+  "it": "Uscita molto breve, quindi non va su Strava da sola. Puoi attivarlo in «Modifica»."
+ },
+ {
   "de": "Die Fahrt bleibt auf dem Gerät. Versuch es noch einmal oder exportiere sie unten als Datei.",
   "en": "The ride stays on the device. Try again or export it as a file below.",
   "it": "L’uscita resta sul dispositivo. Riprova o esportala come file qui sotto."
@@ -10148,6 +10153,11 @@
   "de": "auch zu Strava",
   "en": "to Strava too",
   "it": "anche su Strava"
+ },
+ {
+  "de": "{time} Stehen weggelassen",
+  "en": "{time} of standing still left out",
+  "it": "{time} da fermo non contati"
  },
  {
   "de": "{laps} Runden",

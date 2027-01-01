@@ -1,5 +1,5 @@
 import { haversine } from './geo';
-import { TrackPoint } from './models';
+import { RideStats, TrackPoint } from './models';
 
 /** Seitenverhältnis der Streckenzeichnung auf der Speichern-Seite (viewBox-Einheiten). */
 export const SHAPE_W = 1000;
@@ -73,4 +73,13 @@ export function defaultRideName(startedAt: number | null): string {
   if (h >= 14 && h < 18) return $localize`Nachmittagsfahrt`;
   if (h >= 18 && h < 22) return $localize`Abendfahrt`;
   return $localize`Nachtfahrt`;
+}
+
+/**
+ * Ein Versuch, keine Fahrt: unter einer Minute, oder draußen kaum vom Fleck gekommen. Hat das GPS nie
+ * einen Ort gefunden (`located`), sagt die Strecke nichts, dann entscheidet nur die Zeit.
+ */
+export function barelyRidden(stats: RideStats, indoor: boolean, located: boolean): boolean {
+  if (stats.movingMs < 60_000) return true;
+  return !indoor && located && stats.distanceM < 200;
 }

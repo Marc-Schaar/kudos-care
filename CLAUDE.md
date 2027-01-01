@@ -779,6 +779,11 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   Backend mit derselben UUID; die Fertig-Ansicht fragt bis zu 2 min nach dem Stand
   (`fetchRideUpload`). Ohne Strava gibt es den Schalter „Auch zu Strava“ nicht, gespeichert
   wird trotzdem.
+- **Fahrzeit ist nur, was gerollt wurde.** Ein stehendes Telefon meldet oft minutenlang keinen Ort: die
+  Auto-Pause endet deshalb erst mit gemessenem Tempo oder Tritt, nie durch fehlendes GPS. Die Datei
+  (`core/ride-stretches.ts`, getestet) lässt das Stehen vor und nach der Fahrt weg und beginnt nach jeder
+  Pause einen neuen `<Track>`, sonst zählt Strava die Spanne vom ersten bis zum letzten Punkt. Versuche von
+  ein paar Sekunden (`barelyRidden()`) gehen nicht von selbst zu Strava.
 - **Ohne Konto losfahren.** Die Route hat `sessionGuard` (lässt jeden durch), nicht `authGuard`.
   `StravaService.signedOut()` sagt „Gast“ nur nach einer 401/403, nie im Funkloch: wer nur kein Netz
   hat, ist kein Gast. Gefragt wird nach dem Konto erst **nach** dem Speichern. Was mit dem Konto

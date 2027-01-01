@@ -475,11 +475,14 @@ export class RideRecorder {
     const speed = this.gps.speed();
     const threshold = this.settings.autoPauseSpeed();
     const was = this.autoPaused();
-    // Ohne Messwert gibt es keine Auto-Pause: draußen zählt das GPS-Tempo, auf der Rolle, ob
-    // getreten wird (die Schwungmasse läuft noch lange nach).
+    // Draußen zählt das GPS-Tempo, auf der Rolle, ob getreten wird (die Schwungmasse läuft noch
+    // lange nach). Ohne Tempo beginnt keine Auto-Pause, und eine laufende endet nicht: ein Telefon,
+    // das steht, meldet oft minutenlang keinen Ort, und diese Minuten sind keine Fahrzeit.
     const still = this.indoor()
       ? this.sensors.pedalling() === false
-      : speed != null && speed < (was ? threshold + RESUME_MARGIN : threshold);
+      : speed != null
+        ? speed < (was ? threshold + RESUME_MARGIN : threshold)
+        : was && this.gps.state() !== 'err' && this.sensors.pedalling() !== true;
     const now = enabled && still;
     if (now === was) return;
     this.autoPaused.set(now);
