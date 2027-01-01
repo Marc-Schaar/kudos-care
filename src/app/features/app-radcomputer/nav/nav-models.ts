@@ -47,6 +47,8 @@ export interface NavRoute {
   lengthM: number;
   /** Gesetzt bei Zielführung: dorthin wird bei Abweichung neu geroutet. */
   destination: Place | null;
+  /** Aus Strava geladen. Deren Daten dürfen nicht an andere gehen, auch nicht beim Standort teilen. */
+  fromStrava?: boolean;
 }
 
 export interface NavProgress {

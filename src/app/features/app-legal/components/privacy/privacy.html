@@ -1,7 +1,7 @@
 <main class="legal">
   <a class="legal__back" [routerLink]="nav.to.landing()" i18n>Kudos Care</a>
   <h1 i18n>Datenschutz</h1>
-  <p i18n>Stand: November 2026</p>
+  <p i18n>Stand: Januar 2027</p>
 
   <h2 i18n>Verantwortlich</h2>
   <address>
@@ -44,6 +44,10 @@
       <b>Local Storage und IndexedDB</b>: der Radcomputer merkt sich auf diesem Gerät, mit welchen
       Sensoren und welcher Rolle du ihn verbunden hast, und hält die Karten, die du mitnimmst.
       Beides geht nicht an unseren Server. Karten löschst du in seinen Einstellungen.
+    </li>
+    <li i18n>
+      <b>Local Storage</b>: teilst du im Radcomputer deinen Standort, merkt er sich den Link und den
+      Namen, den du dafür angegeben hast.
     </li>
     <li i18n>
       <b>Session Storage</b>: merkt sich, dass du die Frage nach der E-Mail-Adresse verschoben hast.
@@ -90,6 +94,21 @@
     behält der Käufer, was er übernommen hat (Art. 6 Abs. 1 lit. b DSGVO).
   </p>
 
+  <h2 i18n>Standort teilen</h2>
+  <p i18n>
+    Teilst du im Radcomputer deinen Standort, kann jeder mit dem Link während der Fahrt sehen, wo du
+    bist: deinen Namen, wie du ihn dort angibst, Position und Weg, die geplante Route, Strecke,
+    Fahrzeit, Ankunftszeit und die Art deines Rads. Die Umgebung deines Starts schickt dein Gerät
+    gar nicht erst mit. Position und Weg speichern wir verschlüsselt und löschen sie, sobald du die
+    Fahrt speicherst oder verwirfst, sonst rund zwölf Stunden nach der letzten Nachricht deines
+    Geräts. Du kannst das Teilen jederzeit beenden (Art. 6 Abs. 1 lit. b DSGVO).
+  </p>
+  <p i18n>
+    Siehst du jemandem zu, brauchst du kein Konto, und wir setzen keine Cookies. Wir merken uns nur,
+    wann der Link zuletzt geöffnet war, und zeigen das dem, der ihn geteilt hat, aber nicht, von
+    wem. Die Karte lädt dein Browser von OpenFreeMap.
+  </p>
+
   <h2 i18n>E-Mail</h2>
   <p i18n>
     Deine E-Mail-Adresse nutzen wir für die Willkommens-Mail und für Wartungshinweise. Die Hinweise
@@ -125,8 +144,8 @@
       aus oder meldest dich ab, löschen wir die Adresse.
     </li>
     <li i18n>
-      <b>OpenFreeMap</b>: Auf der Karte einer Fahrt lädt dein Browser die Kartenbilder von diesem
-      Dienst, der dabei deine IP-Adresse sieht.
+      <b>OpenFreeMap</b>: Auf der Karte einer Fahrt, auch einer geteilten, lädt dein Browser die
+      Kartenbilder von diesem Dienst, der dabei deine IP-Adresse sieht.
     </li>
     <li i18n>
       <b>Karte und Route im Radcomputer</b>: Die Karte lädt dein Gerät von OpenFreeMap, CyclOSM

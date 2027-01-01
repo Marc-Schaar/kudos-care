@@ -231,9 +231,10 @@ export class RoutePlanPage {
   protected async loadStravaRoute(route: StravaRoute): Promise<void> {
     this.stravaLoading.set(route.id);
     try {
-      await this.offer(async () =>
-        this.guide.routeFromGpx(await this.strava.routeGpx(route.id), route.name),
-      );
+      await this.offer(async () => {
+        const loaded = this.guide.routeFromGpx(await this.strava.routeGpx(route.id), route.name);
+        return loaded && { ...loaded, fromStrava: true };
+      });
     } catch (err) {
       this.toasts.show(err instanceof Error ? err.message : $localize`Route nicht geladen.`, 6000);
     } finally {

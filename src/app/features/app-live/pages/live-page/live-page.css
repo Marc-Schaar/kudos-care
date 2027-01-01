@@ -1,0 +1,220 @@
+/* Ohne die Navigation der App: die Bühne beginnt ganz oben und ganz links. */
+:host {
+  --header: 0px;
+  --rail: 0px;
+
+  display: block;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.25rem;
+  padding: env(safe-area-inset-top, 0px) var(--gutter) 0;
+}
+
+.wordmark {
+  display: inline-flex;
+  gap: 0.35em;
+  align-items: center;
+  min-height: 2.75rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.wordmark span {
+  color: var(--accent);
+}
+
+/* ── Live oder nicht: Form und Wort ────────────────────────────────────────── */
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.lamp {
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+}
+
+.fresh .lamp {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fresh .lamp {
+    animation: beat 3s ease-out infinite;
+  }
+}
+
+@keyframes beat {
+  0% {
+    box-shadow: 0 0 0 0 rgb(200 240 96 / 0.55);
+  }
+  60%,
+  100% {
+    box-shadow: 0 0 0 0.6rem rgb(200 240 96 / 0);
+  }
+}
+
+/* ── Bühne ─────────────────────────────────────────────────────────────────── */
+
+.stage {
+  display: flex;
+  flex-direction: column;
+}
+
+.says {
+  padding: 0.75rem var(--gutter) 0;
+}
+
+.says .g-lead {
+  max-width: 34rem;
+  margin-top: 0.5rem;
+}
+
+.offline,
+.gone {
+  max-width: 34rem;
+  margin-top: 0.6rem;
+  color: var(--muted);
+}
+
+/* Unterwegs: die Fahrbahn liegt genau unter den Reifen. */
+.road {
+  --bike: clamp(8.5rem, 42vw, 15rem);
+
+  margin-top: auto;
+  padding: 1.5rem var(--gutter) 1rem;
+}
+
+:host(.split) .stage {
+  --ground: 4.2rem;
+  --land: 0.3px;
+
+  min-height: 21rem;
+}
+
+/* Davor und danach: das Rad im Maßstab des Raums unter der Lampe. */
+:host(:not(.split)) .stage {
+  --bike: min(100vw - 2 * var(--gutter), 44rem);
+  --u: calc(var(--bike) / 804);
+  --floor: calc(var(--bike) * 0.045 + 2rem);
+  --lamp: calc(50% + 90 * var(--u));
+  --shade: 0.55;
+
+  min-height: 34rem;
+}
+
+.parked {
+  flex: 1;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  /* Die Lampe hängt über dem Rad und soll nicht im Titel hängen. */
+  min-height: calc(var(--bike) * 0.74);
+  padding: 1rem var(--gutter) 2rem;
+}
+
+.parked .bike {
+  width: var(--bike);
+}
+
+/* ── Karte ─────────────────────────────────────────────────────────────────── */
+
+/* Am Handy füllen Bühne und Karte zusammen genau ein Fenster. */
+:host(.split) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.map {
+  flex: 1 0 20rem;
+}
+
+/* Nebeneinander, sobald Platz ist, auch am quer gehaltenen Telefon. */
+@media (min-width: 960px), (min-width: 640px) and (max-height: 520px) {
+  :host(.split) {
+    flex-direction: row;
+  }
+
+  :host(.split) .stage {
+    flex: 0 0 clamp(22rem, 38vw, 38rem);
+  }
+
+  .road {
+    --bike: 10rem;
+  }
+}
+
+@media (min-width: 960px) {
+  :host(.split) .stage {
+    --ground: 6.5rem;
+    --land: 0.46px;
+  }
+
+  .road {
+    --bike: clamp(13rem, 19vw, 19rem);
+
+    padding-bottom: 2rem;
+  }
+
+  .says {
+    padding-top: 2.5rem;
+  }
+
+  /* Der Satz links, das Rad rechts daneben unter der Lampe. */
+  :host(:not(.split)) .stage {
+    --bike: min(54vw, 52rem);
+    --lamp: calc(100% - var(--gutter) - var(--bike) / 2 + 90 * var(--u));
+
+    min-height: 100svh;
+  }
+
+  :host(:not(.split)) .says {
+    max-width: 40rem;
+  }
+
+  .parked {
+    justify-items: end;
+  }
+}
+
+/* ── Einladung, erst wenn die Frage beantwortet ist ────────────────────────── */
+
+.invite {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding: 2.5rem var(--gutter) 1.5rem;
+}
+
+.invite-title {
+  max-width: 22ch;
+  font-family: var(--font-display);
+  font-size: var(--t-3xl);
+  font-weight: 700;
+  line-height: 1.03;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.invite p {
+  max-width: 48ch;
+  color: var(--muted);
+}

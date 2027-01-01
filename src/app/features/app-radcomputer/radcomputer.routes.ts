@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { DataPagesPage } from './menu/data-pages-page';
+import { LivePage } from './menu/live-page';
 import { MenuPage } from './menu/menu-page';
 import { SavePage } from './menu/save-page';
 import { SettingsPage } from './menu/settings-page';
@@ -37,6 +38,11 @@ export const RADCOMPUTER_ROUTES: Routes = [
         path: 'menue/speichern',
         title: $localize`Fahrt speichern – Radcomputer`,
         component: SavePage,
+      },
+      {
+        path: 'menue/teilen',
+        title: $localize`Standort teilen – Radcomputer`,
+        component: LivePage,
       },
       {
         path: 'menue/einstellungen',

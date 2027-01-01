@@ -74,4 +74,10 @@ describe('MainNav', () => {
     nav.refresh();
     expect(nav.header.classList).not.toContain('g-dark');
   });
+
+  it('bleibt weg, wo jemand nur zu Besuch ist', async () => {
+    expect((await open('/live/abc', [])).labels).toEqual([]);
+    TestBed.resetTestingModule();
+    expect((await open('/pass/abc', [])).labels).toEqual([]);
+  });
 });

@@ -1,0 +1,93 @@
+:host {
+  container-type: inline-size;
+  display: block;
+}
+
+.lane {
+  position: relative;
+  height: calc(var(--bike) / 2 + 0.75rem);
+  --x: calc((100cqi - var(--bike)) * var(--at));
+}
+
+.bike {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: var(--bike);
+  transform: translateX(var(--x));
+}
+
+/*
+ * Die Linie liegt auf der Fahrbahn, knapp unter den Reifen. Geschafft ist, was hinter dem Hinterrad
+ * liegt, der Rest beginnt am Vorderrad: die Naben stehen bei 105 und 295 von 400 des Bilds.
+ */
+.done,
+.ahead {
+  position: absolute;
+  bottom: 0;
+  height: 3px;
+}
+
+.done {
+  left: 0;
+  width: calc(var(--x) + var(--bike) * 0.2625);
+  border-radius: 2px;
+  /* Wo jemand losgefahren ist, zeigt die Seite nicht: die Linie kommt aus dem Dunkeln. */
+  background: linear-gradient(90deg, transparent, var(--accent) 3rem);
+}
+
+.ahead {
+  right: 0;
+  left: calc(var(--x) + var(--bike) * 0.7375);
+  background: repeating-linear-gradient(90deg, transparent 0 7px, rgb(232 233 236 / 0.75) 7px 15px);
+}
+
+/* Ohne Ziel verliert sich die Strecke in der Ferne. */
+:host(.open) .ahead {
+  mask-image: linear-gradient(90deg, #000 20%, transparent);
+}
+
+.goal {
+  position: absolute;
+  right: 0;
+  bottom: -5px;
+  width: 13px;
+  height: 13px;
+  border: 3px solid var(--text);
+  border-radius: 50%;
+  background: #0e0f11;
+}
+
+.figures {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.6rem;
+}
+
+.figure {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-size: var(--t-sm);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.figure strong {
+  font-family: var(--font-display);
+  font-size: var(--t-xl);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bike,
+  .done,
+  .ahead {
+    transition: 1.4s var(--ease-out);
+    transition-property: transform, width, left;
+  }
+}

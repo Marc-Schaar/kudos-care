@@ -41,6 +41,13 @@ export const routes: Routes = [
       import('../features/app-pass/pages/pass-page/pass-page').then((m) => m.PassPage),
   },
   {
+    // Standort teilen: wer den Link hat, sieht die laufende Fahrt ohne Konto.
+    path: 'live/:token',
+    title: $localize`Live`,
+    loadComponent: () =>
+      import('../features/app-live/pages/live-page/live-page').then((m) => m.LivePage),
+  },
+  {
     path: 'app',
     children: [
       { path: '', redirectTo: 'login', pathMatch: 'full' },

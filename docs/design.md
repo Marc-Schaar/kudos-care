@@ -205,6 +205,8 @@ Aktionen sind `<button type="button">`, Wege sind `<a [routerLink]>`. Nie ein `d
 | `app-todo-list` | `todo` aus `buildTodo()`, `(opened)`, `(acted)` | die Glastafel „Zu tun“ auf Start und in der Werkstatt |
 | `app-pass-sheet` | `sheet`, `embedded` | der Rad-Pass als Zeichnungsblatt, für Käufer und in der Vorschau. Was man damit tun kann, kommt als `[passAction]` unter den Titel |
 | `app-qr-code` | `text`, `label` | ein Link zum Abscannen, in jedem Farbmodus schwarz auf weiß, sonst lesen ihn viele Kameras nicht |
+| `app-road-line` | `bike`, `done`, `left`, `at` | wie weit jemand ist: das Rad rollt auf der Straße der Bühne, hinter ihm Lime, vor ihm gestrichelt. Nur vor `scene="road"`, die Seite setzt `--bike` |
+| `app-live-map` | `ride`, `label` | die Karte für Zuschauer: erst die ganze Fahrt, dann der Fahrer aus der Nähe |
 | `app-next-ride` | `forecast`, `due`, `bikeName`, `explain` | die Prognose vor der Straße, in wenigen Zeilen, ohne Liste |
 
 Dazu `NotificationService.show(text, 'success', { label: 'Rückgängig', run })` für Toasts und
@@ -383,6 +385,8 @@ Deutsch, Du, aktiv, kurze Sätze. Beschreibe, was passiert, nicht wie das System
 | Konto | Benutzermenü, Profil |
 | Rad-Pass: die Geschichte eines Rads für andere | Zertifikat, Historie, Bericht |
 | übergeben (Verkäufer) / übernehmen (Käufer) | transferieren, Inhaberwechsel, importieren |
+| Standort teilen, Link verschicken | Live-Tracking, Beacon, Freigabe |
+| Funkloch, kein Netz | Verbindungsabbruch, Timeout |
 | Stand unbekannt | keine Daten, fehlerhaft |
 | Kudo (der KI-Assistent) | KI, Assistent |
 
@@ -464,6 +468,9 @@ auch der Regen auf der Bühne steht wie auf einem Foto.
   ohne Foto. Das eine Ungewöhnliche ist die Zeichnung selbst: Das Rad bleibt stehen, und wer
   scrollt, fährt an ihm entlang zurück in der Zeit. Alles andere bleibt still. Lime nur für
   „Rad übernehmen“ bzw. „Kostenlos starten“, nie beides.
+- **Geteilte Fahrt** (`app-live`): für Menschen, die sich fragen, wo jemand bleibt, oft Ältere, oft am
+  Telefon. Ein Satz, ein Rad auf der Straße, eine Karte. Lime ist hier nur die gefahrene Strecke und
+  das Schild auf der Karte, die Einladung mit der Hauptaktion kommt erst, wenn die Fahrt vorbei ist.
 - **E-Mails**: im Backend, tabellenbasiert, helle Tokens.
 
 ## 15. Abweichungen im Bestand

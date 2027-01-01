@@ -11,6 +11,7 @@ import { NavigationService } from '../../../shared/services/navigation-service/n
 import { RideOutbox } from '../../../shared/services/ride-outbox/ride-outbox';
 import { StravaService } from '../../../shared/services/strava-service/strava-service';
 import { fmtTime, num, shown } from '../core/format';
+import { LiveShare } from '../core/live-share';
 import { RC } from '../core/paths';
 import { RideBike } from '../core/ride-bike';
 import { RideRecorder } from '../core/ride-recorder';
@@ -131,6 +132,7 @@ export class SavePage {
   private readonly toasts = inject(Toasts);
   private readonly router = inject(Router);
   private readonly view = inject(RideView);
+  private readonly live = inject(LiveShare);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly viewBox = `0 0 ${SHAPE_W} ${SHAPE_H}`;
@@ -485,11 +487,12 @@ export class SavePage {
       facts: this.facts(),
       tags: uploaded ? this.tagLabels(d) : [],
     });
-    this.clear();
+    this.clear('finished');
   }
 
   /** Fahrt abgeschlossen oder verworfen: alles auf Anfang, vorn wieder die Seite vor der Fahrt. */
-  private clear(): void {
+  private clear(how: 'finished' | 'discarded'): void {
+    this.live.finish(how);
     this.ride.reset();
     this.view.show('start');
     this.exported.set(false);
@@ -530,7 +533,7 @@ export class SavePage {
     }
     if (this.discardTimer) clearTimeout(this.discardTimer);
     this.discardArmed.set(false);
-    this.clear();
+    this.clear('discarded');
     this.toasts.show($localize`Fahrt verworfen.`);
   }
 }

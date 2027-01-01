@@ -1,0 +1,130 @@
+<div class="scroll">
+  <rc-sub-header title="Standort teilen" i18n-title />
+
+  @if (kudos.signedOut()) {
+    <div class="stack">
+      <p class="lead" i18n>
+        Schick deiner Familie einen Link, und sie sieht auf der Karte, wo du bist. Ohne App und ohne
+        Konto.
+      </p>
+      <p class="hint" i18n>Du selbst brauchst dafür ein Konto, damit nur du das Teilen steuerst.</p>
+      <button type="button" class="btn primary" (click)="signUp()" i18n>Konto anlegen</button>
+    </div>
+  } @else if (live.share(); as share) {
+    <section class="now" aria-live="polite">
+      <p class="headline">
+        @if (live.active()) {
+          <ng-container i18n>Du wirst gesehen</ng-container>
+        } @else {
+          <ng-container i18n>Bereit zum Teilen</ng-container>
+        }
+      </p>
+      <p class="lead">{{ stateText() }}</p>
+      <p class="hint">{{ watchedText() }}</p>
+    </section>
+
+    <div class="stack send">
+      <button type="button" class="btn primary" (click)="send()" i18n>Link verschicken</button>
+      <div class="link">
+        <span class="url">{{ live.url() }}</span>
+        <button type="button" class="btn" (click)="copy()" i18n>Kopieren</button>
+      </div>
+    </div>
+
+    <h3 class="section-title" i18n>Für wie lange</h3>
+    <ng-container [ngTemplateOutlet]="duration" />
+
+    <form class="rename" (submit)="rename($event)">
+      <ng-container [ngTemplateOutlet]="nameField" />
+      @if (nameChanged()) {
+        <button type="submit" class="btn" [disabled]="busy()" i18n>Name ändern</button>
+      }
+    </form>
+
+    <div class="stack end">
+      <button type="button" class="btn danger" [disabled]="busy()" (click)="stop()" i18n>
+        Teilen beenden
+      </button>
+      <p class="hint" i18n>Der Link zeigt dann sofort nichts mehr. Deine Aufnahme läuft weiter.</p>
+    </div>
+  } @else {
+    <form (submit)="start($event)">
+      <p class="lead" i18n>
+        Schick deiner Familie einen Link, und sie sieht auf der Karte, wo du bist. Ohne App und ohne
+        Konto.
+      </p>
+      <div class="ask">
+        <ng-container [ngTemplateOutlet]="nameField" />
+        <ng-container [ngTemplateOutlet]="duration" />
+        <button type="submit" class="btn primary" [disabled]="busy()">
+          @if (busy()) {
+            <ng-container i18n>Link wird erstellt …</ng-container>
+          } @else {
+            <ng-container i18n>Link verschicken</ng-container>
+          }
+        </button>
+      </div>
+    </form>
+  }
+
+  <h3 class="section-title" i18n>Was die anderen sehen</h3>
+  <dl class="facts">
+    <dt i18n>Die Karte</dt>
+    <dd i18n>
+      Wo du bist, den Weg bis dahin und dein Ziel, wenn du eine Route fährst. Routen von Strava
+      bleiben bei dir.
+    </dd>
+    <dt i18n>Nicht den Start</dt>
+    <dd i18n>
+      Rund um deinen Startpunkt bleibst du mindestens {{ hidden }} weit unsichtbar. So verrät der
+      Link nicht, wo du wohnst.
+    </dd>
+    <dt i18n>Danach nichts</dt>
+    <dd i18n>
+      Mit dem Speichern der Fahrt ist dein Standort gelöscht. Der Link sagt dann nur noch, dass die
+      Fahrt zu Ende ist.
+    </dd>
+  </dl>
+</div>
+
+<ng-template #nameField>
+  <div class="form-row">
+    <label for="live-name" i18n>Dein Name auf der Seite</label>
+    <input
+      id="live-name"
+      type="text"
+      autocomplete="given-name"
+      enterkeyhint="done"
+      [formField]="fields.name"
+      [attr.aria-describedby]="nameMissing() ? 'live-name-error' : null"
+    />
+    @if (nameMissing()) {
+      <span class="error" id="live-name-error" role="alert" i18n
+        >Ohne Namen weiß niemand, wer da fährt.</span
+      >
+    }
+  </div>
+</ng-template>
+
+<ng-template #duration>
+  <div>
+    <label class="check-row">
+      <ng-container i18n>Derselbe Link für jede Fahrt</ng-container>
+      <input
+        type="checkbox"
+        [checked]="everyRide()"
+        [disabled]="busy()"
+        (change)="toggleEveryRide($event)"
+      />
+    </label>
+    <p class="hint duration">
+      @if (everyRide()) {
+        <ng-container i18n
+          >Wer den Link hat, sieht jede Fahrt, bis du das Teilen beendest.</ng-container
+        >
+      } @else {
+        <ng-container i18n>Der Link gilt für eine Fahrt, danach gibt es einen neuen.</ng-container>
+      }
+    </p>
+  </div>
+</ng-template>

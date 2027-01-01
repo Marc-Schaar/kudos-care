@@ -39,6 +39,26 @@
     display: none;
   }
 }
+@media (max-width: 350px) {
+  .status {
+    gap: 0;
+  }
+  .chip {
+    padding-inline: 6px;
+  }
+}
+/* Gefüllt: andere sehen mit. Ohne Netz nur der Umriss, sie sehen dann die letzte Stelle. */
+.chip.live svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  fill-rule: evenodd;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.chip.live.offline svg {
+  fill: none;
+}
 .chip.lock {
   margin-left: auto;
   padding: 0 10px;

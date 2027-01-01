@@ -15,6 +15,11 @@
   "it": "Passaporto della bici"
  },
  {
+  "de": "Live",
+  "en": "Live",
+  "it": "In diretta"
+ },
+ {
   "de": "Anmelden",
   "en": "Sign in",
   "it": "Accedi"
@@ -3415,9 +3420,9 @@
   "it": "Kudos Care usa l’interfaccia di Strava, ma non è sviluppato né sostenuto da Strava. Strava è un marchio di Strava, Inc."
  },
  {
-  "de": "Stand: November 2026",
-  "en": "As of November 2026",
-  "it": "Aggiornamento: novembre 2026"
+  "de": "Stand: Januar 2027",
+  "en": "As of January 2027",
+  "it": "Aggiornamento: gennaio 2027"
  },
  {
   "de": "Verantwortlich",
@@ -3480,6 +3485,11 @@
   "it": "<b>Local storage e IndexedDB</b>: il ciclocomputer ricorda su questo dispositivo quali sensori e quale rullo hai collegato e conserva le mappe che porti con te. Nulla di ciò arriva al nostro server. Le mappe si eliminano nelle sue impostazioni."
  },
  {
+  "de": "<b>Local Storage</b>: teilst du im Radcomputer deinen Standort, merkt er sich den Link und den Namen, den du dafür angegeben hast.",
+  "en": "<b>Local storage</b>: if you share your location in the bike computer, it remembers the link and the name you gave for it.",
+  "it": "<b>Local storage</b>: se condividi la posizione nel ciclocomputer, questo ricorda il link e il nome che hai indicato."
+ },
+ {
   "de": "<b>Session Storage</b>: merkt sich, dass du die Frage nach der E-Mail-Adresse verschoben hast.",
   "en": "<b>Session storage</b>: remembers that you postponed the question about your email address.",
   "it": "<b>Session storage</b>: ricorda che hai rimandato la domanda sull’indirizzo email."
@@ -3530,6 +3540,21 @@
   "it": "Se consegni la bici, copiamo la sua storia e il numero di telaio completo nell’account di chi compra. Le tue uscite, le note e il tuo nome non vengono trasmessi. Se in seguito elimini il tuo account, chi compra conserva ciò che ha preso in carico (art. 6, par. 1, lett. b GDPR)."
  },
  {
+  "de": "Standort teilen",
+  "en": "Share location",
+  "it": "Condividi la posizione"
+ },
+ {
+  "de": "Teilst du im Radcomputer deinen Standort, kann jeder mit dem Link während der Fahrt sehen, wo du bist: deinen Namen, wie du ihn dort angibst, Position und Weg, die geplante Route, Strecke, Fahrzeit, Ankunftszeit und die Art deines Rads. Die Umgebung deines Starts schickt dein Gerät gar nicht erst mit. Position und Weg speichern wir verschlüsselt und löschen sie, sobald du die Fahrt speicherst oder verwirfst, sonst rund zwölf Stunden nach der letzten Nachricht deines Geräts. Du kannst das Teilen jederzeit beenden (Art. 6 Abs. 1 lit. b DSGVO).",
+  "en": "If you share your location in the bike computer, anyone with the link can see where you are during the ride: your name as you enter it there, your position and track, the planned route, distance, riding time, arrival time and your type of bike. Your device never sends the area around your start in the first place. We store position and track encrypted and delete them as soon as you save or discard the ride, otherwise around twelve hours after the last message from your device. You can stop sharing at any time (Art. 6(1)(b) GDPR).",
+  "it": "Se condividi la posizione nel ciclocomputer, chiunque abbia il link può vedere dove sei durante l’uscita: il nome che indichi lì, la posizione e la traccia, il percorso pianificato, la distanza, il tempo in sella, l’ora di arrivo e il tipo di bici. La zona intorno alla partenza il tuo dispositivo non la invia nemmeno. Conserviamo posizione e traccia in forma cifrata e le cancelliamo appena salvi o scarti l’uscita, altrimenti circa dodici ore dopo l’ultimo messaggio del tuo dispositivo. Puoi smettere di condividere in qualsiasi momento (art. 6, par. 1, lett. b GDPR)."
+ },
+ {
+  "de": "Siehst du jemandem zu, brauchst du kein Konto, und wir setzen keine Cookies. Wir merken uns nur, wann der Link zuletzt geöffnet war, und zeigen das dem, der ihn geteilt hat, aber nicht, von wem. Die Karte lädt dein Browser von OpenFreeMap.",
+  "en": "If you’re watching someone, you don’t need an account and we set no cookies. We only note when the link was last open and show that to the person who shared it, but not who opened it. Your browser loads the map from OpenFreeMap.",
+  "it": "Se segui qualcuno, non ti serve un account e non impostiamo cookie. Registriamo solo quando il link è stato aperto l’ultima volta e lo mostriamo a chi l’ha condiviso, ma non chi l’ha aperto. Il tuo browser carica la mappa da OpenFreeMap."
+ },
+ {
   "de": "E-Mail",
   "en": "Email",
   "it": "Email"
@@ -3565,9 +3590,9 @@
   "it": "<b>Notifiche sul dispositivo</b>: solo se le attivi (art. 6, par. 1, lett. a GDPR) salviamo l’indirizzo a cui il tuo browser accetta le notifiche e il tuo fuso orario. La notifica passa dal servizio del produttore del browser (Google, Apple, Mozilla o Microsoft). È cifrata: il servizio vede solo che ne arriva una e quando. Se le disattivi o esci dall’account, cancelliamo l’indirizzo."
  },
  {
-  "de": "<b>OpenFreeMap</b>: Auf der Karte einer Fahrt lädt dein Browser die Kartenbilder von diesem Dienst, der dabei deine IP-Adresse sieht.",
-  "en": "<b>OpenFreeMap</b>: On the map of a ride, your browser loads the map images from this service, which sees your IP address.",
-  "it": "<b>OpenFreeMap</b>: sulla mappa di un’uscita il tuo browser carica le immagini della mappa da questo servizio, che vede il tuo indirizzo IP."
+  "de": "<b>OpenFreeMap</b>: Auf der Karte einer Fahrt, auch einer geteilten, lädt dein Browser die Kartenbilder von diesem Dienst, der dabei deine IP-Adresse sieht.",
+  "en": "<b>OpenFreeMap</b>: on the map of a ride, including a shared one, your browser loads the map images from this service, which sees your IP address in the process.",
+  "it": "<b>OpenFreeMap</b>: sulla mappa di un’uscita, anche condivisa, il tuo browser carica le immagini della mappa da questo servizio, che in quel momento vede il tuo indirizzo IP."
  },
  {
   "de": "<b>Karte und Route im Radcomputer</b>: Die Karte lädt dein Gerät von OpenFreeMap, CyclOSM (OpenStreetMap Frankreich), OpenTopoMap oder OpenStreetMap, je nachdem, was du einstellst. Startest du eine Route, holt es ihre Karte bei OpenFreeMap gleich ganz, damit sie ohne Netz geht. Suchst du ein Ziel, geht der Suchtext mit deinem Standort an Photon (Komoot), für die Strecke gehen Start und Ziel an BRouter oder OSRM. Alle sehen dabei deine IP-Adresse, aber weder Namen noch Konto.",
@@ -3603,6 +3628,186 @@
   "de": "Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Schreib dafür an {0}. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.",
   "en": "You have the right to access, rectification, erasure, restriction of processing, data portability and objection. To exercise them, write to {0}. You can also lodge a complaint with a data protection supervisory authority.",
   "it": "Hai diritto di accesso, rettifica, cancellazione, limitazione del trattamento, portabilità dei dati e opposizione. Per esercitarli scrivi a {0}. Puoi inoltre presentare reclamo a un’autorità di controllo per la protezione dei dati."
+ },
+ {
+  "de": "Näher heran",
+  "en": "Zoom in",
+  "it": "Ingrandisci"
+ },
+ {
+  "de": "Weiter weg",
+  "en": "Zoom out",
+  "it": "Rimpicciolisci"
+ },
+ {
+  "de": "Nah heran",
+  "en": "Zoom in close",
+  "it": "Da vicino"
+ },
+ {
+  "de": "Ganze Strecke",
+  "en": "Whole route",
+  "it": "Tutto il percorso"
+ },
+ {
+  "de": "<strong>{0}</strong> gefahren",
+  "en": "<strong>{0}</strong> ridden",
+  "it": "<strong>{0}</strong> percorsi"
+ },
+ {
+  "de": "noch <strong>{0}</strong>",
+  "en": "<strong>{0}</strong> to go",
+  "it": "mancano <strong>{0}</strong>"
+ },
+ {
+  "de": "{name} fährt gerade nicht",
+  "en": "{name} isn’t riding right now",
+  "it": "{name} ora non è in bici"
+ },
+ {
+  "de": "{name} ist noch nicht losgefahren",
+  "en": "{name} hasn’t set off yet",
+  "it": "{name} deve ancora partire"
+ },
+ {
+  "de": "{name} ist wieder nah am Start",
+  "en": "{name} is back near the start",
+  "it": "{name} è di nuovo vicino alla partenza"
+ },
+ {
+  "de": "{name} ist losgefahren",
+  "en": "{name} has set off",
+  "it": "{name} è in strada"
+ },
+ {
+  "de": "{name} macht Pause",
+  "en": "{name} is taking a break",
+  "it": "{name} fa una pausa"
+ },
+ {
+  "de": "Letzte Nachricht {ago}",
+  "en": "Last heard {ago}",
+  "it": "Ultimo segnale {ago}"
+ },
+ {
+  "de": "{name} hat die Fahrt beendet",
+  "en": "{name} has finished the ride",
+  "it": "{name} ha finito l’uscita"
+ },
+ {
+  "de": "{name} ist bei {place}",
+  "en": "{name} is near {place}",
+  "it": "{name} è vicino a {place}"
+ },
+ {
+  "de": "{name} ist unterwegs",
+  "en": "{name} is on the road",
+  "it": "{name} è in giro"
+ },
+ {
+  "de": "Lass die Seite offen. Sobald es losgeht, siehst du hier die Karte.",
+  "en": "Leave this page open. As soon as the ride starts, you’ll see the map here.",
+  "it": "Lascia aperta la pagina. Appena si parte, qui vedrai la mappa."
+ },
+ {
+  "de": "Die Umgebung des Starts zeigt diese Karte nicht.",
+  "en": "This map doesn’t show the area around the start.",
+  "it": "Questa mappa non mostra la zona della partenza."
+ },
+ {
+  "de": "Die Karte beginnt ein Stück hinter dem Start, damit er verborgen bleibt.",
+  "en": "The map begins a little way after the start, so that it stays hidden.",
+  "it": "La mappa comincia un po’ dopo la partenza, che così resta nascosta."
+ },
+ {
+  "de": "Seit {time}, bei {place}.",
+  "en": "Since {time}, near {place}.",
+  "it": "Dalle {time}, vicino a {place}."
+ },
+ {
+  "de": "Seit {time}.",
+  "en": "Since {time}.",
+  "it": "Dalle {time}."
+ },
+ {
+  "de": "Meist ist das nur ein Funkloch. Die Karte geht von selbst weiter.",
+  "en": "It’s usually just a dead zone. The map will carry on by itself.",
+  "it": "Di solito è solo una zona senza rete. La mappa riprende da sola."
+ },
+ {
+  "de": "So lange dauert ein Funkloch selten. Ruf am besten kurz an.",
+  "en": "A dead zone rarely lasts this long. Best to give them a quick call.",
+  "it": "Una zona senza rete dura di rado così tanto. Meglio fare una telefonata."
+ },
+ {
+  "de": "Zuletzt bei {place}.",
+  "en": "Last seen near {place}.",
+  "it": "Ultima posizione vicino a {place}."
+ },
+ {
+  "de": "Um {time}, nach {distance} und {duration} im Sattel.",
+  "en": "At {time}, after {distance} and {duration} in the saddle.",
+  "it": "Alle {time}, dopo {distance} e {duration} in sella."
+ },
+ {
+  "de": "Am Ziel der Route.",
+  "en": "At the end of the route.",
+  "it": "Alla fine del percorso."
+ },
+ {
+  "de": "Gegen {time} am Ziel.",
+  "en": "Arriving around {time}.",
+  "it": "Arrivo verso le {time}."
+ },
+ {
+  "de": "Seit {time} auf dem Rad.",
+  "en": "On the bike since {time}.",
+  "it": "In sella dalle {time}."
+ },
+ {
+  "de": "Stand {0}",
+  "en": "As of {0}",
+  "it": "Alle {0}"
+ },
+ {
+  "de": "Hier fährt niemand mehr",
+  "en": "Nobody is riding here any more",
+  "it": "Qui non pedala più nessuno"
+ },
+ {
+  "de": "Die Fahrt ist vorbei, oder der Link wurde zurückgezogen. Frag nach einem neuen.",
+  "en": "The ride is over, or the link was withdrawn. Ask for a new one.",
+  "it": "L’uscita è finita o il link è stato ritirato. Chiedine uno nuovo."
+ },
+ {
+  "de": "Du bist gerade offline. Die Karte zeigt den letzten Stand.",
+  "en": "You’re offline right now. The map shows the last known position.",
+  "it": "Al momento sei offline. La mappa mostra l’ultima posizione nota."
+ },
+ {
+  "de": "Der Standort ist gelöscht. Bei der nächsten Fahrt geht es hier weiter.",
+  "en": "The location has been deleted. This page picks up again on the next ride.",
+  "it": "La posizione è stata cancellata. Alla prossima uscita si riparte da qui."
+ },
+ {
+  "de": "Der Standort ist gelöscht, der Link hat ausgedient.",
+  "en": "The location has been deleted, this link is done.",
+  "it": "La posizione è stata cancellata, il link non serve più."
+ },
+ {
+  "de": "Die Fahrt wird gesucht …",
+  "en": "Looking for the ride …",
+  "it": "Cerco l’uscita …"
+ },
+ {
+  "de": "Auf deiner nächsten Fahrt sieht dich, wen du willst",
+  "en": "On your next ride, choose who sees you",
+  "it": "Alla prossima uscita scegli tu chi ti vede"
+ },
+ {
+  "de": "Kudos Care macht aus deinem Handy einen Radcomputer, mit Karte, Anstiegen und diesem Link.",
+  "en": "Kudos Care turns your phone into a bike computer, with a map, climbs and this link.",
+  "it": "Kudos Care trasforma il tuo telefono in un ciclocomputer, con mappa, salite e questo link."
  },
  {
   "de": "Wir schicken dir einen Link. Er meldet dich an, und gleich danach legst du ein neues Passwort fest.",
@@ -7475,6 +7680,21 @@
   "it": "Accesso alla posizione negato. Consentilo a Kudos Care nelle impostazioni Android, poi tocca GPS."
  },
  {
+  "de": "Dein Standort wird geteilt.",
+  "en": "Your location is being shared.",
+  "it": "Stai condividendo la posizione."
+ },
+ {
+  "de": "Dein Standort wird nicht mehr geteilt.",
+  "en": "Your location is no longer shared.",
+  "it": "Non condividi più la posizione."
+ },
+ {
+  "de": "Keine Verbindung. Versuch es gleich nochmal.",
+  "en": "No connection. Try again in a moment.",
+  "it": "Nessuna connessione. Riprova tra poco."
+ },
+ {
   "de": "Sonntagsausfahrt",
   "en": "Sunday ride",
   "it": "Uscita della domenica"
@@ -8060,6 +8280,171 @@
   "it": "Uscita salvata come file TCX."
  },
  {
+  "de": "Schick deiner Familie einen Link, und sie sieht auf der Karte, wo du bist. Ohne App und ohne Konto.",
+  "en": "Send your family a link and they’ll see on the map where you are. No app, no account.",
+  "it": "Manda un link alla tua famiglia e vedrà sulla mappa dove sei. Senza app e senza account."
+ },
+ {
+  "de": "Du selbst brauchst dafür ein Konto, damit nur du das Teilen steuerst.",
+  "en": "You need an account yourself, so that only you control the sharing.",
+  "it": "A te serve un account, così solo tu controlli la condivisione."
+ },
+ {
+  "de": "Du wirst gesehen",
+  "en": "You can be seen",
+  "it": "Ti vedono"
+ },
+ {
+  "de": "Bereit zum Teilen",
+  "en": "Ready to share",
+  "it": "Pronto a condividere"
+ },
+ {
+  "de": "Link verschicken",
+  "en": "Send link",
+  "it": "Invia il link"
+ },
+ {
+  "de": "Kopieren",
+  "en": "Copy",
+  "it": "Copia"
+ },
+ {
+  "de": "Für wie lange",
+  "en": "For how long",
+  "it": "Per quanto tempo"
+ },
+ {
+  "de": "Name ändern",
+  "en": "Change name",
+  "it": "Cambia nome"
+ },
+ {
+  "de": "Teilen beenden",
+  "en": "Stop sharing",
+  "it": "Smetti di condividere"
+ },
+ {
+  "de": "Der Link zeigt dann sofort nichts mehr. Deine Aufnahme läuft weiter.",
+  "en": "The link stops showing anything right away. Your recording keeps running.",
+  "it": "Il link smette subito di mostrare qualcosa. La registrazione continua."
+ },
+ {
+  "de": "Link wird erstellt …",
+  "en": "Creating link …",
+  "it": "Creo il link …"
+ },
+ {
+  "de": "Was die anderen sehen",
+  "en": "What the others see",
+  "it": "Cosa vedono gli altri"
+ },
+ {
+  "de": "Die Karte",
+  "en": "The map",
+  "it": "La mappa"
+ },
+ {
+  "de": "Wo du bist, den Weg bis dahin und dein Ziel, wenn du eine Route fährst. Routen von Strava bleiben bei dir.",
+  "en": "Where you are, the way you came, and your destination if you’re following a route. Routes from Strava stay with you.",
+  "it": "Dove sei, la strada fatta e la tua meta, se segui un percorso. I percorsi di Strava restano a te."
+ },
+ {
+  "de": "Nicht den Start",
+  "en": "Not the start",
+  "it": "Non la partenza"
+ },
+ {
+  "de": "Rund um deinen Startpunkt bleibst du mindestens {0} weit unsichtbar. So verrät der Link nicht, wo du wohnst.",
+  "en": "You stay invisible for at least {0} around your starting point. That way the link doesn’t give away where you live.",
+  "it": "Intorno al punto di partenza resti invisibile per almeno {0}. Così il link non rivela dove abiti."
+ },
+ {
+  "de": "Danach nichts",
+  "en": "Nothing afterwards",
+  "it": "Dopo, niente"
+ },
+ {
+  "de": "Mit dem Speichern der Fahrt ist dein Standort gelöscht. Der Link sagt dann nur noch, dass die Fahrt zu Ende ist.",
+  "en": "Saving the ride deletes your location. After that, the link only says that the ride is over.",
+  "it": "Quando salvi l’uscita, la tua posizione viene cancellata. Il link dice poi solo che l’uscita è finita."
+ },
+ {
+  "de": "Dein Name auf der Seite",
+  "en": "Your name on the page",
+  "it": "Il tuo nome sulla pagina"
+ },
+ {
+  "de": "Ohne Namen weiß niemand, wer da fährt.",
+  "en": "Without a name, nobody knows who’s riding.",
+  "it": "Senza un nome nessuno sa chi sta pedalando."
+ },
+ {
+  "de": "Derselbe Link für jede Fahrt",
+  "en": "Same link for every ride",
+  "it": "Lo stesso link per ogni uscita"
+ },
+ {
+  "de": "Wer den Link hat, sieht jede Fahrt, bis du das Teilen beendest.",
+  "en": "Anyone with the link sees every ride until you stop sharing.",
+  "it": "Chi ha il link vede ogni uscita, finché non smetti di condividere."
+ },
+ {
+  "de": "Der Link gilt für eine Fahrt, danach gibt es einen neuen.",
+  "en": "The link is good for one ride, then you get a new one.",
+  "it": "Il link vale per un’uscita, poi ne ricevi uno nuovo."
+ },
+ {
+  "de": "Sobald du losfährst, zeigt der Link deine Fahrt.",
+  "en": "As soon as you set off, the link shows your ride.",
+  "it": "Appena parti, il link mostra la tua uscita."
+ },
+ {
+  "de": "Gerade kein Netz. Die anderen sehen so lange deine letzte Stelle.",
+  "en": "No signal right now. Until it’s back, the others see your last position.",
+  "it": "Al momento niente rete. Intanto gli altri vedono la tua ultima posizione."
+ },
+ {
+  "de": "Wer den Link hat, sieht gerade, wo du bist.",
+  "en": "Anyone with the link can see where you are right now.",
+  "it": "Chi ha il link ora vede dove sei."
+ },
+ {
+  "de": "Noch hat niemand den Link geöffnet.",
+  "en": "Nobody has opened the link yet.",
+  "it": "Nessuno ha ancora aperto il link."
+ },
+ {
+  "de": "Gerade sieht jemand zu.",
+  "en": "Someone is watching right now.",
+  "it": "In questo momento qualcuno ti segue."
+ },
+ {
+  "de": "Zuletzt hat jemand um {time} nachgesehen.",
+  "en": "Someone last checked at {time}.",
+  "it": "L’ultima volta qualcuno ha guardato alle {time}."
+ },
+ {
+  "de": "Name geändert.",
+  "en": "Name changed.",
+  "it": "Nome cambiato."
+ },
+ {
+  "de": "{name} fährt gerade Rad",
+  "en": "{name} is out riding",
+  "it": "{name} è in bici"
+ },
+ {
+  "de": "Hier siehst du, wo ich gerade fahre.",
+  "en": "Here’s where I’m riding right now.",
+  "it": "Qui vedi dove sto pedalando."
+ },
+ {
+  "de": "Kopieren geht hier nicht. Der Link steht auf der Seite.",
+  "en": "Copying doesn’t work here. The link is on the page.",
+  "it": "Qui non si può copiare. Il link è sulla pagina."
+ },
+ {
   "de": "Menü",
   "en": "Menu",
   "it": "Menu"
@@ -8233,6 +8618,21 @@
   "de": "GPX laden, Ziel suchen, Strava-Routen",
   "en": "Load GPX, find a destination, Strava routes",
   "it": "Carica GPX, cerca una meta, percorsi Strava"
+ },
+ {
+  "de": "Ein Link für die, die auf dich warten",
+  "en": "A link for the people waiting for you",
+  "it": "Un link per chi ti aspetta"
+ },
+ {
+  "de": "Wer den Link hat, sieht dich gerade",
+  "en": "Anyone with the link can see you right now",
+  "it": "Chi ha il link ora ti vede"
+ },
+ {
+  "de": "Ab dem Start, für alle mit dem Link",
+  "en": "From the start, for everyone with the link",
+  "it": "Dalla partenza, per chi ha il link"
  },
  {
   "de": "Trainingsdatei laden",
@@ -9735,6 +10135,11 @@
   "it": "<span></span> FC <small_text>{0}</small_text>"
  },
  {
+  "de": "Dein Standort wird geteilt",
+  "en": "Your location is being shared",
+  "it": "Stai condividendo la posizione"
+ },
+ {
   "de": "Bildschirm sperren, gegen Regen",
   "en": "Lock screen, against rain",
   "it": "Blocca schermo, contro la pioggia"
@@ -9853,6 +10258,11 @@
   "de": "Fahrt speichern – Radcomputer",
   "en": "Save ride – Bike computer",
   "it": "Salva uscita – Ciclocomputer"
+ },
+ {
+  "de": "Standort teilen – Radcomputer",
+  "en": "Share location – Bike computer",
+  "it": "Condividi la posizione – Ciclocomputer"
  },
  {
   "de": "Einstellungen – Radcomputer",
@@ -10528,6 +10938,31 @@
   "de": "Wählen",
   "en": "Choose",
   "it": "Scegli"
+ },
+ {
+  "de": "Standort",
+  "en": "Location",
+  "it": "Posizione"
+ },
+ {
+  "de": "Für alle mit deinem Link",
+  "en": "For everyone with your link",
+  "it": "Per chi ha il tuo link"
+ },
+ {
+  "de": "Sichtbar, sobald du losfährst.",
+  "en": "Visible as soon as you set off.",
+  "it": "Visibile appena parti."
+ },
+ {
+  "de": "Nur bei dir",
+  "en": "Only with you",
+  "it": "Solo per te"
+ },
+ {
+  "de": "Teilen",
+  "en": "Share",
+  "it": "Condividi"
  },
  {
   "de": "Gerade kein Netz, Stand vom {day}.",

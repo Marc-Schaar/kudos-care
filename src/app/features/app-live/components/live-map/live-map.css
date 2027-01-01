@@ -1,0 +1,78 @@
+/* Die Karte zeichnet mit den Farben des Radcomputers (map-canvas.ts), hier kommen sie aus der App. */
+:host {
+  --fg: var(--text);
+  --panel: #050607;
+  --here: #c8f060;
+
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+@media (prefers-color-scheme: light) {
+  :host {
+    --bg: #fff;
+    --fg: #16181c;
+    --panel: #f5f4ef;
+  }
+}
+
+rc-map {
+  position: absolute;
+  inset: 0;
+}
+
+.tools {
+  position: absolute;
+  top: 0.75rem;
+  right: max(0.75rem, env(safe-area-inset-right, 0px));
+  display: grid;
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: var(--surface);
+  border: 1px solid var(--btn-line);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.tools .tool:first-child {
+  border-radius: var(--r-s) var(--r-s) 0 0;
+}
+
+.tools .tool:last-child {
+  border-top: 0;
+  border-radius: 0 0 var(--r-s) var(--r-s);
+}
+
+.tool.wide {
+  position: absolute;
+  right: max(0.75rem, env(safe-area-inset-right, 0px));
+  bottom: 2.1rem;
+  width: auto;
+  padding-inline: 1rem;
+  border-radius: var(--r-s);
+  font: 600 1.0625rem / 1.1 var(--font-display);
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+@media (hover: hover) {
+  .tool:hover {
+    background: var(--surface2);
+  }
+}
+
+.credit {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 0.15rem 0.5rem;
+  background: color-mix(in srgb, var(--panel) 82%, transparent);
+  font-size: var(--t-xs);
+  color: var(--muted);
+}

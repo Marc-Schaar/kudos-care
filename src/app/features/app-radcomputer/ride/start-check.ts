@@ -7,6 +7,7 @@ import { StravaService } from '../../../shared/services/strava-service/strava-se
 import { BikeCheck } from '../core/bike-check';
 import { fmtDistance } from '../core/format';
 import { Gps } from '../core/gps';
+import { LiveShare } from '../core/live-share';
 import { RC } from '../core/paths';
 import { RideBike } from '../core/ride-bike';
 import { RideView } from '../core/ride-view';
@@ -155,6 +156,24 @@ import { bikeLine, daylightLine, weatherHeadline, windSentence } from './departu
         }
       </div>
     </section>
+
+    @if (!kudos.signedOut()) {
+      <section class="row">
+        <h3 class="label" i18n>Standort</h3>
+        <div class="says side">
+          @if (live.share()) {
+            <div>
+              <p class="headline" i18n>Für alle mit deinem Link</p>
+              <p class="detail" i18n>Sichtbar, sobald du losfährst.</p>
+            </div>
+            <a class="btn" [routerLink]="rc.live" i18n>Ansehen</a>
+          } @else {
+            <p class="headline" i18n>Nur bei dir</p>
+            <a class="btn" [routerLink]="rc.live" i18n>Teilen</a>
+          }
+        </div>
+      </section>
+    }
   `,
   styleUrl: './start-check.css',
 })
@@ -167,6 +186,7 @@ export class StartCheck {
   protected readonly view = inject(RideView);
   protected readonly check = inject(BikeCheck);
   protected readonly rideBike = inject(RideBike);
+  protected readonly live = inject(LiveShare);
   private readonly guide = inject(RouteGuide);
   private readonly climbs = inject(ClimbGuide);
   private readonly ticker = inject(Ticker);

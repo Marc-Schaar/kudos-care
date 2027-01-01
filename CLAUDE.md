@@ -266,6 +266,15 @@ features/
     hinein (API Policy §5.10, auch nicht mit Einwilligung): der Server lässt die Zahlen weg und
     meldet `incomplete`. Nach der Übergabe sind sie beim Käufer `km_gap`, siehe
     `needsFirstCheck()`/`partMileage()` in `app-maintenance/shared/utils/utils.ts`.
+  app-live/                     — **geteilter Standort, Seite der Zuschauer** (`/live/<token>`, ohne
+    Konto, ohne Cookies; geteilt wird im Radcomputer, siehe dort). Oben die Antwort in einem Satz
+    (`models/live-text.ts`, getestet), darunter das Rad auf der Straße (`components/road-line`), dann
+    die Karte. Vor dem Start und nach dem Ende gibt es keine Karte, nur das Rad in der Werkstatt.
+    **Kein Lebenszeichen ist ein eigener Zustand** (`silent` nach 4 min), und erst nach 45 min rät die
+    Seite anzurufen: sie beruhigt nicht, wo sie nichts weiß. `services/live-watch` fragt alle 15 s,
+    nur solange jemand hinsieht, und nur nach dem, was fehlt (`merge()`); gerechnet wird mit der Uhr des
+    Servers. Der Ort im Satz kommt aus der Kartenkachel (`models/nearest-place.ts`), damit kein
+    weiterer Dienst erfährt, wo jemand fährt. `components/live-map` setzt `rc-map` mit `trail` ein.
   app-dashboard/                — Startseite nach Login. Oben **ein Befund-Satz**
     (`verdict.ts::buildVerdict`, getestet): zählt überfällige *Dinge*, nicht Räder (vorher
     "1 überfällig" neben "6 überfällig" auf der Rad-Seite). Darunter die **Tafel „Zu tun"
@@ -881,6 +890,15 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   Fahrt das am stärksten getroffene Teil gekostet hat und was jetzt ansteht, aus
   `GET activities/<id>/after-ride/`. Das ist frei, die Aufschlüsselung je Teil auf der Fahrt-Seite
   bleibt Pro. Die Formen `.mark[data-tone]` stehen dafür in `radcomputer.css`.
+- **Standort teilen** (`core/live-share.ts`, Seite `menu/live-page`, `menue/teilen`, getestet): schickt die
+  laufende Fahrt alle 15 s (im Stehen jede Minute) an Kudos Care, aber nur mit Link, nie auf der Rolle
+  und nie für Gäste. Solange jemand zusehen kann, steht die Nadel in der Statuszeile. **Was niemand
+  sehen darf, verlässt das Gerät nicht:** die Umgebung des Starts (`core/live-track.ts`; der Kreis liegt
+  um einen Rasterpunkt, sonst verrieten mehrere Fahrten seine Mitte) und jede Route aus Strava samt
+  Rest und Ankunft (`NavRoute.fromStrava`, Policy §5.10). Der Server nennt, wie viele Punkte er hat
+  (`have`), die nächste Nachricht erzählt ab dort; im Funkloch sammelt sich nichts an. Das Ende der
+  Fahrt muss ankommen: `finish()` **vor** `ride.reset()` aufrufen, ohne Netz wartet es im
+  `localStorage`. Die Ankunftszeit rechnet überall `nav/arrival.ts`.
 - **Karte = Kamera** (`nav/map-camera.ts`, getestet): `rc-map` zeichnet, was `camera`
   (Mitte in Web-Mercator, Zoom, `bearing` = Kurs oben, `anchorY`) vorgibt; ohne Kamera die
   ganze Route (`fitCamera`). Gesten sitzen in `rc-map` selbst: ein Finger verschiebt, zwei
@@ -944,14 +962,15 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   Redirect auf `''` bestehen (alte Url). `/de`, `/en` und `/it` zeigen dieselbe Seite in dieser
   Sprache (`isLandingRoute()`).
 - `pass/:token` → der öffentliche Rad-Pass (lazy, ungeschützt, ohne App-Leiste);
-  `app/rad-uebernehmen` mit `authGuard`.
+  `app/rad-uebernehmen` mit `authGuard`. `live/:token` → die geteilte Fahrt, ebenso. Wo jemand nur
+  zu Besuch ist, sagt `isVisit()` in `core/app.ts` (keine E-Mail-Frage, kein Strava-Logo).
 - Die eigentliche App liegt komplett unter **`app/`** (eigene Zeile in
   `app.routes.ts`, `children:`): `''` → redirect `login`, `login`/`strava-callback` → eager,
   `login/link` → lazy, alle drei ungeschützt, `dashboard` → eager, `authGuard`, `activities`/`activities/neu`/`activity/:id`/`konto`
   samt `konto/fahrer|fahrer/stirnflaeche|radcomputer|strava|daten` →
   lazy (`loadComponent`), `authGuard`, `maintenance` → `loadChildren` →
   `MAINTENANCE_ROUTES`, `radcomputer` → `loadChildren` → `RADCOMPUTER_ROUTES`, `sessionGuard`
-  (Unterseiten `fahrt`, `menue`, `menue/route|training|rolle|speichern|einstellungen`). Kein Template/keine Komponente baut diese Pfade selbst
+  (Unterseiten `fahrt`, `menue`, `menue/route|training|rolle|teilen|speichern|einstellungen`). Kein Template/keine Komponente baut diese Pfade selbst
   zusammen — `shared/services/navigation-service` liefert sie bereits mit dem
   `app/`-Präfix, das ist die einzige Stelle, die eine Änderung hier kennen muss
   (Ausnahme: `login.ts` baut die Strava-`redirect_uri` clientseitig aus

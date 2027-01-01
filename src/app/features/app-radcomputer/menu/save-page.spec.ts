@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RideOutbox } from '../../../shared/services/ride-outbox/ride-outbox';
 import { RideCreated, StravaService } from '../../../shared/services/strava-service/strava-service';
+import { LiveShare } from '../core/live-share';
 import { RideRecorder } from '../core/ride-recorder';
 import { RideSync, SaveResult } from '../core/ride-sync';
 import { KudosBike, Strava } from '../core/strava';
@@ -139,5 +140,19 @@ describe('Fahrt speichern', () => {
     const page = await open([bike(7, 'Grizl')]);
     await page.submit();
     expect(page.save).not.toHaveBeenCalled();
+  });
+
+  it('beendet mit dem Speichern auch das Teilen des Standorts', async () => {
+    const page = await open([bike(7, 'Grizl')]);
+    const status: string[] = [];
+    const ride = TestBed.inject(RideRecorder);
+    // Erst das Ende melden, dann die Fahrt vergessen: danach wüsste niemand mehr, welche es war.
+    const finish = vi
+      .spyOn(TestBed.inject(LiveShare), 'finish')
+      .mockImplementation(() => void status.push(ride.status()));
+    await vi.advanceTimersByTimeAsync(1000);
+    await page.submit();
+    expect(finish).toHaveBeenCalledExactlyOnceWith('finished');
+    expect(status).toEqual(['paused']);
   });
 });
