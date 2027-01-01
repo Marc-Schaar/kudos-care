@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
 import { SKIP_ERROR_TOAST } from '../../../core/interceptors/error-interceptor/error-interceptor';
+import { syncWithAccount } from '../core/account-sync';
 import { Place } from '../core/models';
 import { store } from '../core/storage';
 
@@ -28,7 +29,13 @@ export class SavedPlaces {
   readonly unavailable = signal(false);
 
   constructor() {
-    void this.load();
+    syncWithAccount(
+      () => void this.load(),
+      () => {
+        this.list.set([]);
+        this.unavailable.set(false);
+      },
+    );
   }
 
   /** Speichert im Konto; ein Ort gleichen Namens wird ersetzt. */

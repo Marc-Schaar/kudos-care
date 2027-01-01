@@ -1,0 +1,64 @@
+:host {
+  display: block;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 3px solid var(--fg);
+}
+.title {
+  font-family: var(--digits);
+  font-size: var(--d-xl);
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.why {
+  margin: 8px 0 16px;
+  font-size: var(--t-m);
+  line-height: 1.45;
+}
+.why strong {
+  overflow-wrap: anywhere;
+}
+/* Sechs Ziffern zum Abtippen: groß und weit gestellt wie eine Datenfeld-Zahl. */
+input.code {
+  height: 72px;
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-align: center;
+  text-indent: 0.22em;
+}
+.other {
+  margin-top: 20px;
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.other.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 20px;
+}
+.strava {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.strava img {
+  display: block;
+}
+.link {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: 700 var(--t-m) / 1.3 var(--text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.link:disabled {
+  color: var(--muted);
+  text-decoration: none;
+}

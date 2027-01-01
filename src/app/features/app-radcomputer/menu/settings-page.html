@@ -272,16 +272,24 @@
 
   <h3 class="section-title">Im Kudos-Konto</h3>
   <div class="stack">
-    @for (link of accountLinks(); track link.name) {
-      <a class="link-row" [routerLink]="link.to">
-        <span class="text">
-          <span class="name">{{ link.name }}</span>
-          <span class="sub">{{ link.sub }}</span>
-        </span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-      </a>
+    @if (strava.guest()) {
+      <p class="hint">
+        Klingel, Pausenschwelle, Routendienst und Sitzpositionen stellst du im Konto ein. Was du
+        hier einstellst, nimmt es beim Anlegen mit.
+      </p>
+      <a class="btn" [routerLink]="nav.to.register()">Konto anlegen</a>
+    } @else {
+      @for (link of accountLinks(); track link.name) {
+        <a class="link-row" [routerLink]="link.to">
+          <span class="text">
+            <span class="name">{{ link.name }}</span>
+            <span class="sub">{{ link.sub }}</span>
+          </span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </a>
+      }
+      <p class="hint">Braucht Internet. Eine laufende Aufnahme bleibt dabei erhalten.</p>
     }
-    <p class="hint">Braucht Internet. Eine laufende Aufnahme bleibt dabei erhalten.</p>
   </div>
 
   <h3 class="section-title">Gut zu wissen</h3>

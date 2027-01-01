@@ -22,6 +22,25 @@
           Ein Klick darauf, und du bist drin.
         }
       </p>
+      @if (request() && !sentForReset()) {
+        <!-- Die Mail ist oft auf einem anderen Gerät, oder der Link öffnet den falschen Browser. -->
+        <form class="stack code-form" (ngSubmit)="confirmCode()">
+          <div class="field">
+            <label class="field-label" for="login-code">Oder den Code aus der Mail</label>
+            <input
+              id="login-code"
+              class="field-input code-input g-num"
+              type="text"
+              name="code"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="7"
+              [value]="code()"
+              (input)="typeCode($event)"
+            />
+          </div>
+        </form>
+      }
       <dl class="validity">
         <div>
           <dt class="g-num">15 min</dt>
@@ -157,6 +176,7 @@
     }
 
     <p class="landing-hint">
+      <a [routerLink]="nav.to.radcomputer()">Ohne Konto losfahren</a>
       @if (registering) {
         <a [routerLink]="nav.to.login()">Ich habe schon ein Konto</a>
       } @else {

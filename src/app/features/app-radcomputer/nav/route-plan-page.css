@@ -398,3 +398,6 @@
   grid-template-columns: 1fr 2fr;
   gap: 8px;
 }
+.guest {
+  margin-top: 24px;
+}

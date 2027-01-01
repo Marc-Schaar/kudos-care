@@ -49,7 +49,7 @@ export class SettingsPage {
   protected readonly sensors = inject(Sensors);
   protected readonly audio = inject(AudioFeedback);
   private readonly toasts = inject(Toasts);
-  private readonly nav = inject(NavigationService);
+  protected readonly nav = inject(NavigationService);
   protected readonly wind = inject(Wind);
   protected readonly heading = inject(Heading);
   private readonly aeroTest = inject(AeroTest);

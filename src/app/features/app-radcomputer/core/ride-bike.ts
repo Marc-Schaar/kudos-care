@@ -1,5 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
+import { StravaService } from '../../../shared/services/strava-service/strava-service';
+import { syncWithAccount } from './account-sync';
 import { store } from './storage';
 import { KudosBike, Strava } from './strava';
 
@@ -15,10 +17,12 @@ const BIKES_KEY = 'radcomputer.bikes';
 @Injectable({ providedIn: 'root' })
 export class RideBike {
   private readonly strava = inject(Strava);
+  private readonly kudos = inject(StravaService);
 
   readonly bikes = signal<KudosBike[]>(store.get<KudosBike[]>(BIKES_KEY) ?? []);
   /** Ob die Liste vom Server kommt: nur dann heißt „leer“ auch, dass es kein Rad gibt. */
   readonly state = signal<'loading' | 'ok' | 'failed'>('loading');
+  private loading: Promise<void> | null = null;
   private readonly lastId = signal(store.get<number>(LAST_BIKE_KEY));
 
   readonly current = computed<KudosBike | null>(() => {
@@ -26,8 +30,25 @@ export class RideBike {
     return bikes.find((b) => b.id === this.lastId()) ?? (bikes.length === 1 ? bikes[0] : null);
   });
 
+  constructor() {
+    // Meldet sich unterwegs jemand an, sind dessen Räder gleich da. Nach dem Abmelden keine mehr.
+    syncWithAccount(
+      () => void this.load(),
+      () => {
+        this.bikes.set([]);
+        store.del(BIKES_KEY);
+      },
+    );
+  }
+
   /** Lädt die Räder neu; ohne Netz bleiben die vom letzten Mal stehen. */
-  async load(): Promise<void> {
+  load(): Promise<void> {
+    if (this.kudos.signedOut()) return Promise.resolve();
+    this.loading ??= this.fetch().finally(() => (this.loading = null));
+    return this.loading;
+  }
+
+  private async fetch(): Promise<void> {
     try {
       const bikes = await this.strava.bikes();
       this.bikes.set(bikes);

@@ -8,6 +8,7 @@ import { StravaService } from '../../../shared/services/strava-service/strava-se
 import { angleDiff, haversine } from './geo';
 import { Gps } from './gps';
 import { Heading } from './heading';
+import { store } from './storage';
 import { Ticker } from './ticker';
 
 /** Antwort von GET /api/radcomputer/wind/ */
@@ -75,6 +76,9 @@ export function relativeWind(fromDeg: number, speedKmh: number, headingDeg: numb
   return { head, cross, fromDeg: (rel + 360) % 360, kind };
 }
 
+/** Zustimmung zum Wetter ohne Konto: wann sie erteilt wurde (ms). */
+const GUEST_CONSENT_KEY = 'radcomputer.guestWeather';
+
 const COMPASS = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
 
 /** „SW“ für 225°: Himmelsrichtung, aus der der Wind kommt. */
@@ -116,7 +120,14 @@ export class Wind {
   readonly reading = signal<WindReading | null>(null);
   readonly fetchedAt = signal(0);
 
-  readonly consent = computed(() => this.kudos.user()?.weather_consent === true);
+  /** Ohne Konto steht die Einwilligung auf dem Gerät. */
+  private readonly guestConsent = signal(store.get<number>(GUEST_CONSENT_KEY) != null);
+  /** `null`, solange offen ist, ob jemand angemeldet ist (kein Netz beim Öffnen). */
+  readonly consent = computed<boolean | null>(() => {
+    const user = this.kudos.user();
+    if (user) return user.weather_consent === true;
+    return this.kudos.signedOut() ? this.guestConsent() : null;
+  });
 
   /** Der Wert, solange er nicht zu alt ist. */
   readonly current = computed(() => {
@@ -154,6 +165,13 @@ export class Wind {
     this.state.set('ok');
   }
 
+  /** Zustimmen ohne Konto. Geht beim Anlegen eines Kontos mit, siehe `SaveAccount`. */
+  agreeAsGuest(): void {
+    store.set(GUEST_CONSENT_KEY, Date.now());
+    this.guestConsent.set(true);
+    this.refresh();
+  }
+
   /** Sofort neu abfragen, etwa nach dem Erteilen der Einwilligung. */
   refresh(): void {
     this.lastAttemptAt = 0;
@@ -168,7 +186,12 @@ export class Wind {
       return;
     }
     if (!this.active || this.inflight) return;
-    if (!this.consent()) {
+    const consent = this.consent();
+    if (consent == null) {
+      if (!this.reading()) this.state.set('offline');
+      return;
+    }
+    if (!consent) {
       // Nach einem Widerruf auch nichts Altes mehr zeigen.
       this.reading.set(null);
       this.state.set('consent');
@@ -196,7 +219,11 @@ export class Wind {
       const reading = await firstValueFrom(
         this.http.get<WindReading>(this.url, {
           // Auf ~1 km gerundet, genauer braucht es das Wettermodell nicht.
-          params: { lat: lat.toFixed(2), lon: lon.toFixed(2) },
+          params: {
+            lat: lat.toFixed(2),
+            lon: lon.toFixed(2),
+            ...(this.kudos.user() ? {} : { consent: 1 }),
+          },
           context: new HttpContext().set(SKIP_ERROR_TOAST, true),
         }),
       );

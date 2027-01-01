@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { fmtDistance, fmtTime, num } from '../core/format';
+import { RideOutbox } from '../../../shared/services/ride-outbox/ride-outbox';
 import { Gps } from '../core/gps';
 import { AudioMode, RideDisplayState, Settings, SensorState } from '../core/models';
 import { RideRecorder } from '../core/ride-recorder';
@@ -59,6 +60,7 @@ export class MenuPage {
   private readonly toasts = inject(Toasts);
   private readonly router = inject(Router);
   protected readonly lock = inject(TouchLock);
+  protected readonly outbox = inject(RideOutbox);
 
   protected readonly pwrState = this.sensors.state('pwr');
   protected readonly hrState = this.sensors.state('hr');
@@ -94,7 +96,11 @@ export class MenuPage {
     return this.trainer.state() === 'busy' ? 'verbindet …' : 'Verbinden, Watt vorgeben lassen';
   });
   protected readonly saveText = computed(() => {
-    if (!this.ride.hasData()) return 'Noch nichts aufgezeichnet';
+    const kept = this.outbox.count();
+    if (!this.ride.hasData()) {
+      if (!kept) return 'Noch nichts aufgezeichnet';
+      return kept === 1 ? '1 Fahrt nur auf diesem Handy' : `${kept} Fahrten nur auf diesem Handy`;
+    }
     const stats = this.ride.stats();
     return `${fmtTime(stats.movingMs)}, ${num(stats.distanceM / 1000, 1)} km`;
   });
@@ -107,7 +113,7 @@ export class MenuPage {
       `${pages} ${pages === 1 ? 'Datenseite' : 'Datenseiten'}`,
       AUDIO_TEXT[s.audio],
     ];
-    if (!this.strava.canUpload()) parts.unshift('Strava-Upload fehlt');
+    if (!this.strava.guest() && !this.strava.canUpload()) parts.unshift('Strava-Upload fehlt');
     return parts.join(', ');
   });
 

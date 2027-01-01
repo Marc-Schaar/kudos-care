@@ -2,9 +2,9 @@
   @if (done(); as d) {
     <!-- Nach dem Speichern: was gespeichert wurde und wie es weitergeht. -->
     <div class="done">
-      <p class="done-badge" [class.local]="!d.rideId">
+      <p class="done-badge" [class.local]="!inAccount()" role="status">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
-        {{ d.headline }}
+        {{ headline() }}
       </p>
       <h2 class="done-title">{{ d.name }}</h2>
       @if (d.when) {
@@ -53,7 +53,22 @@
         <p class="notice" role="status">{{ d.notice }}</p>
       }
 
-      @if (d.rideId) {
+      @if (keptWhy() === 'guest') {
+        @if (outbox.busy()) {
+          <p class="hint" role="status">Kommt gerade in dein Konto …</p>
+        } @else if (strava.guest()) {
+          <rc-save-account [count]="outbox.count()" />
+        } @else {
+          <rc-kept-rides />
+        }
+      } @else if (keptWhy() === 'offline') {
+        <p class="hint" role="status">
+          Gerade kein Netz. Die Fahrt geht von selbst in dein Konto, sobald du wieder Empfang hast
+          und Kudos Care offen ist.
+        </p>
+      }
+
+      @if (rideId()) {
         <div class="upload-state" role="status">
           @switch (upload().view) {
             @case ('pending') {
@@ -96,8 +111,14 @@
       }
 
       <div class="done-actions">
-        @if (d.rideId) {
-          <a class="btn primary" [routerLink]="kudos.to.activity(d.rideId)">Fahrt ansehen</a>
+        @if (rideId(); as id) {
+          @if (needsBike()) {
+            <a class="btn primary" [routerLink]="kudos.to.bikes()">Rad anlegen</a>
+            <p class="hint">Dann zählt Kudos Care mit, was deine Teile schon gefahren sind.</p>
+          }
+          <a class="btn" [class.primary]="!needsBike()" [routerLink]="kudos.to.activity(id)"
+            >Fahrt ansehen</a
+          >
           @if (upload().stravaId; as stravaId) {
             <a
               class="btn"
@@ -116,7 +137,12 @@
             }}
           </p>
         }
-        <button type="button" class="btn" [class.primary]="!d.rideId" (click)="newRide()">
+        <button
+          type="button"
+          class="btn"
+          [class.primary]="!rideId() && keptWhy() !== 'guest'"
+          (click)="newRide()"
+        >
           Zur Fahrtseite
         </button>
       </div>
@@ -165,7 +191,7 @@
       @if (!route() && !ride.indoor()) {
         <p class="hint">Ohne GPS-Strecke aufgezeichnet, deshalb gibt es keine Karte.</p>
       }
-    } @else {
+    } @else if (!outbox.count() && !outbox.sent().length) {
       <p class="hint empty">
         Noch nichts aufgezeichnet. Starte die Aufnahme auf der Fahrtseite, dann landet die Fahrt
         hier.
@@ -391,31 +417,37 @@
       }
     </ng-template>
 
-    <h3 class="section-title">Als Datei sichern</h3>
-    <div class="stack">
-      @if (exported()) {
-        <p class="saved">
-          <span class="sense" data-state="on" aria-hidden="true"></span>
-          TCX-Datei gesichert
-        </p>
-        @if (ride.status() !== 'idle') {
-          <button type="button" class="btn" (click)="finishLocal()">Fahrt abschließen</button>
+    @if (!ride.hasData()) {
+      <rc-kept-rides />
+    }
+
+    @if (ride.hasData() || (!outbox.count() && !outbox.sent().length)) {
+      <h3 class="section-title">Als Datei sichern</h3>
+      <div class="stack">
+        @if (exported()) {
+          <p class="saved">
+            <span class="sense" data-state="on" aria-hidden="true"></span>
+            TCX-Datei gesichert
+          </p>
+          @if (ride.status() !== 'idle') {
+            <button type="button" class="btn" (click)="finishLocal()">Fahrt abschließen</button>
+            <p class="hint">
+              Danach ist der Radcomputer bereit für die nächste Fahrt. Zu Strava senden kannst du
+              sie vorher trotzdem noch.
+            </p>
+          }
+        }
+        <button type="button" class="btn" (click)="exportFile()" [disabled]="!ride.hasData()">
+          {{ exported() ? 'Noch einmal exportieren' : 'Als TCX-Datei exportieren' }}
+        </button>
+        @if (!exported()) {
           <p class="hint">
-            Danach ist der Radcomputer bereit für die nächste Fahrt. Zu Strava senden kannst du sie
-            vorher trotzdem noch.
+            Für Garmin Connect: Datei exportieren und dort im Browser über „Importieren“ hochladen.
+            Direkt nimmt Garmin keine Fahrten fremder Apps an.
           </p>
         }
-      }
-      <button type="button" class="btn" (click)="exportFile()" [disabled]="!ride.hasData()">
-        {{ exported() ? 'Noch einmal exportieren' : 'Als TCX-Datei exportieren' }}
-      </button>
-      @if (!exported()) {
-        <p class="hint">
-          Für Garmin Connect: Datei exportieren und dort im Browser über „Importieren“ hochladen.
-          Direkt nimmt Garmin keine Fahrten fremder Apps an.
-        </p>
-      }
-    </div>
+      </div>
+    }
 
     @if (ride.status() !== 'idle') {
       <div class="discard">

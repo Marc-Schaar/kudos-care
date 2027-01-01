@@ -1,8 +1,7 @@
-import { HttpContext } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
 
-import { SKIP_ERROR_TOAST } from '../../../core/interceptors/error-interceptor/error-interceptor';
+import { RideOutbox, UploadError } from '../../../shared/services/ride-outbox/ride-outbox';
+import { KeptRide } from '../../../shared/services/ride-outbox/ride-store';
 import { RideCreated, StravaService } from '../../../shared/services/strava-service/strava-service';
 import { effectivePositions } from './positions';
 import { PositionMark, RideRecorder } from './ride-recorder';
@@ -13,6 +12,14 @@ import { RideSportType } from './strava';
 import { buildTcx, tcxFileName } from './tcx';
 
 export type ShareResult = 'shared' | 'downloaded' | 'cancelled' | 'empty';
+
+/**
+ * Was aus dem Speichern wurde: im Konto, oder fürs Erste nur auf diesem Gerät (`kept`), weil
+ * niemand angemeldet ist oder das Netz fehlt.
+ */
+export type SaveResult =
+  | { kind: 'saved'; ride: RideCreated }
+  | { kind: 'kept'; id: string; why: 'guest' | 'offline' };
 
 /** Die UUID der laufenden Fahrt, an ihrem Startzeitpunkt festgemacht. */
 const RIDE_ID_KEY = 'radcomputer.rideId';
@@ -62,20 +69,24 @@ export const emptyDraft = (bikeId: number | null = null): UploadDraft => ({
  * Fahrt wieder, statt sie doppelt anzulegen. Den Upload zu Strava macht danach das Backend
  * im Hintergrund — mit derselben UUID, sodass die Fahrt auch dort nur einmal ankommt und
  * beim Zurückmelden nicht verdoppelt wird.
+ *
+ * Ohne Konto oder ohne Netz kommt die Fahrt in die Ablage auf dem Gerät (`RideOutbox`) und geht
+ * später von selbst ins Konto. Der Radcomputer ist sofort frei für die nächste.
  */
 @Injectable({ providedIn: 'root' })
 export class RideSync {
   private readonly ride = inject(RideRecorder);
   private readonly kudos = inject(StravaService);
   private readonly settings = inject(SettingsStore);
+  private readonly outbox = inject(RideOutbox);
 
   readonly saving = signal(false);
   readonly draft = signal<UploadDraft>(emptyDraft());
 
-  private buildFile(): File | null {
+  private buildFile(): { xml: string; name: string } | null {
     const { track, laps, stats } = this.ride.snapshot();
     const xml = buildTcx(track, laps, stats);
-    return xml ? new File([xml], tcxFileName(track[0][0]), { type: 'application/xml' }) : null;
+    return xml ? { xml, name: tcxFileName(track[0][0]) } : null;
   }
 
   /** Dieselbe UUID, solange es dieselbe Fahrt ist (gleicher Start). */
@@ -113,76 +124,106 @@ export class RideSync {
     store.del(RIDE_ID_KEY);
   }
 
-  /** Öffnet das Teilen-Menü (iOS: „In Dateien sichern“), sonst lädt der Browser die Datei herunter. */
   async share(): Promise<ShareResult> {
     const file = this.buildFile();
-    if (!file) return 'empty';
-    try {
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: file.name });
-        return 'shared';
-      }
-    } catch (err) {
-      if (err instanceof Error && err.name === 'AbortError') return 'cancelled';
-    }
-    const url = URL.createObjectURL(file);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = file.name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-    return 'downloaded';
+    return file ? shareFile(this.outbox.file({ tcx: file.xml, fileName: file.name })) : 'empty';
   }
 
   /**
-   * Speichert die Fahrt in Kudos Care und stößt, wenn gewünscht, den Upload zu Strava an.
-   * Wirft mit Klartext, wenn die Fahrt nicht gespeichert wurde — dann bleibt sie auf dem Gerät.
+   * Speichert die Fahrt in Kudos Care und stößt, wenn gewünscht, den Upload zu Strava an. Ohne Konto
+   * oder Netz bleibt sie auf dem Gerät. Wirft mit Klartext, wenn weder das eine noch das andere
+   * ging, dann ist sie weiter die laufende Fahrt.
    */
-  async save(name: string, draft: UploadDraft): Promise<RideCreated> {
+  async save(name: string, draft: UploadDraft): Promise<SaveResult> {
     const file = this.buildFile();
     if (!file) throw new Error('Noch nichts aufgezeichnet.');
-
-    const form = new FormData();
-    form.append('file', file, file.name);
-    form.append('source', 'recorder');
-    form.append('external_id', this.rideId());
-    form.append('name', name);
-    form.append('timezone', Intl.DateTimeFormat().resolvedOptions().timeZone);
-    if (draft.bikeId != null) form.append('bike', String(draft.bikeId));
-    if (draft.uploadToStrava != null) form.append('upload_to_strava', String(draft.uploadToStrava));
-    if (draft.description.trim()) form.append('description', draft.description.trim());
-    if (draft.commute) form.append('commute', 'true');
-    // Die Rolle zählt auch ohne den Tag: das Backend rechnet dann ohne Ort und Wetter.
-    if (draft.trainer || this.ride.indoor()) {
-      form.append('trainer', 'true');
-      form.append('indoor', this.settings.value().trainerMount);
-    }
-    if (draft.hideFromHome) form.append('hide_from_home', 'true');
-    if (draft.sportType !== 'Ride') form.append('sport_type', draft.sportType);
-    const marks = this.positionMarks();
-    if (marks.length) form.append('aero_positions', JSON.stringify(marks));
+    const { stats } = this.ride.snapshot();
+    const ride = {
+      id: this.rideId(),
+      name,
+      startedAt: stats.startedAt ?? 0,
+      distanceKm: stats.distanceM / 1000,
+      movingMs: stats.movingMs,
+      fields: this.fields(name, draft),
+      fileName: file.name,
+      tcx: file.xml,
+      problem: '',
+    };
 
     this.saving.set(true);
     try {
-      return await firstValueFrom(
-        this.kudos.importRide(form, new HttpContext().set(SKIP_ERROR_TOAST, true)),
-      );
-    } catch (err) {
-      throw new Error(saveError(err));
+      let why: 'guest' | 'offline' = 'guest';
+      if (!this.kudos.signedOut()) {
+        try {
+          return { kind: 'saved', ride: await this.outbox.upload(ride) };
+        } catch (err) {
+          if (!(err instanceof UploadError)) throw err;
+          if (err.reason === 'duplicate' || err.reason === 'refused') throw err;
+          if (err.reason === 'offline') why = 'offline';
+        }
+      }
+      await this.keep(ride, why);
+      return { kind: 'kept', id: ride.id, why };
     } finally {
       this.saving.set(false);
     }
   }
+
+  private async keep(ride: KeptRide, why: 'guest' | 'offline'): Promise<void> {
+    try {
+      await this.outbox.keep(ride);
+    } catch {
+      throw new Error(
+        why === 'offline'
+          ? 'Keine Verbindung zu Kudos Care. Netz prüfen.'
+          : 'Dieses Gerät gibt keinen Speicher frei. Sichere die Fahrt als Datei.',
+      );
+    }
+  }
+
+  /** Alles für `activities/import/` außer der Datei. */
+  private fields(name: string, draft: UploadDraft): [string, string][] {
+    const fields: [string, string][] = [
+      ['source', 'recorder'],
+      ['external_id', this.rideId()],
+      ['name', name],
+      ['timezone', Intl.DateTimeFormat().resolvedOptions().timeZone],
+    ];
+    if (draft.bikeId != null) fields.push(['bike', String(draft.bikeId)]);
+    if (draft.uploadToStrava != null) {
+      fields.push(['upload_to_strava', String(draft.uploadToStrava)]);
+    }
+    if (draft.description.trim()) fields.push(['description', draft.description.trim()]);
+    if (draft.commute) fields.push(['commute', 'true']);
+    // Die Rolle zählt auch ohne den Tag: das Backend rechnet dann ohne Ort und Wetter.
+    if (draft.trainer || this.ride.indoor()) {
+      fields.push(['trainer', 'true'], ['indoor', this.settings.value().trainerMount]);
+    }
+    if (draft.hideFromHome) fields.push(['hide_from_home', 'true']);
+    if (draft.sportType !== 'Ride') fields.push(['sport_type', draft.sportType]);
+    const marks = this.positionMarks();
+    if (marks.length) fields.push(['aero_positions', JSON.stringify(marks)]);
+    return fields;
+  }
 }
 
-function saveError(err: unknown): string {
-  const e = err as { status?: number; error?: { error?: string; code?: string } };
-  if (e?.status === 0) return 'Keine Verbindung zu Kudos Care. Netz prüfen.';
-  if (e?.error?.code === 'duplicate_ride') {
-    return 'Diese Fahrt ist schon in Kudos Care, etwa weil dein Gerät sie zu Strava geschickt hat.';
+/** Öffnet das Teilen-Menü (iOS: „In Dateien sichern“), sonst lädt der Browser die Datei herunter. */
+export async function shareFile(file: File): Promise<Exclude<ShareResult, 'empty'>> {
+  try {
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file], title: file.name });
+      return 'shared';
+    }
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') return 'cancelled';
   }
-  if (e?.status === 401 || e?.status === 403) return 'Bitte bei Kudos Care neu anmelden.';
-  return e?.error?.error ?? 'Speichern fehlgeschlagen.';
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  return 'downloaded';
 }

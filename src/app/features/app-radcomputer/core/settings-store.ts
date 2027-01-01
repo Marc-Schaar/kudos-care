@@ -4,6 +4,8 @@ import { firstValueFrom } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
 import { SKIP_ERROR_TOAST } from '../../../core/interceptors/error-interceptor/error-interceptor';
+import { StravaService } from '../../../shared/services/strava-service/strava-service';
+import { syncWithAccount } from './account-sync';
 import { clamp } from './format';
 import { Settings } from './models';
 import { store } from './storage';
@@ -81,11 +83,13 @@ function fromApi(body: ApiSettings): Partial<Settings> {
 /**
  * Einstellungen des Radcomputers. Maßgeblich ist das Kudos-Konto (die Werte folgen auf jedes
  * Gerät); der localStorage hält eine Kopie, damit der Radcomputer auch ohne Netz sofort mit
- * den letzten Werten startet.
+ * den letzten Werten startet. Ohne Konto bleibt alles auf dem Gerät und wandert mit der ersten
+ * Anmeldung hoch, außer das Konto hat schon eigene Werte: dann gelten die.
  */
 @Injectable({ providedIn: 'root' })
 export class SettingsStore {
   private readonly http = inject(HttpClient);
+  private readonly kudos = inject(StravaService);
   private readonly url = `${environment.apiUrl}/radcomputer/settings/`;
   private readonly context = new HttpContext().set(SKIP_ERROR_TOAST, true);
 
@@ -117,15 +121,25 @@ export class SettingsStore {
     effect(() => store.set(KEY, this.value()));
     effect(() => {
       const body = this.toApi();
-      if (!this.loaded()) return;
+      if (!this.loaded() || this.kudos.signedOut()) return;
       clearTimeout(this.timer);
       this.timer = setTimeout(() => void this.save(body), SAVE_DELAY_MS);
     });
-    void this.refresh();
+    syncWithAccount(
+      () => {
+        this.loaded.set(false);
+        void this.refresh();
+      },
+      () => {
+        this.known = null;
+        this.loaded.set(true);
+      },
+    );
   }
 
   /** Holt den Stand aus dem Konto. Noch nicht Gespeichertes von hier bleibt dabei stehen. */
   refresh(): Promise<void> {
+    if (this.kudos.signedOut()) return Promise.resolve();
     this.loading ??= this.fetch().finally(() => (this.loading = null));
     return this.loading;
   }

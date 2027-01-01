@@ -145,6 +145,15 @@
   cursor: pointer;
 }
 
+/* Sechs Ziffern zum Abtippen: groß und mit Luft, damit man sie gegen die Mail lesen kann. */
+.code-form {
+  margin-bottom: 1.25rem;
+}
+.code-input {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+}
 .landing-hint {
   margin-top: 1.25rem;
   padding-top: 1.25rem;

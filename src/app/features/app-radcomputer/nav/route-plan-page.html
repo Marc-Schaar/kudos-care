@@ -41,14 +41,16 @@
             <button type="button" class="place" (click)="goTo(place)" [disabled]="guide.busy()">
               {{ place.name }}
             </button>
-            <button
-              type="button"
-              class="place-side"
-              (click)="save(place)"
-              [attr.aria-label]="place.name + ' als festes Ziel merken'"
-            >
-              Merken
-            </button>
+            @if (!strava.guest()) {
+              <button
+                type="button"
+                class="place-side"
+                (click)="save(place)"
+                [attr.aria-label]="place.name + ' als festes Ziel merken'"
+              >
+                Merken
+              </button>
+            }
           </li>
         }
       </ul>
@@ -57,137 +59,144 @@
     }
   }
 
-  <div class="section-head">
-    <h3 id="places-title" class="section-line">Feste Ziele</h3>
-    @if (places.list().length) {
-      <button
-        type="button"
-        class="head-action"
-        (click)="toggleEditing()"
-        [attr.aria-pressed]="editing()"
-      >
-        {{ editing() ? 'Fertig' : 'Bearbeiten' }}
-      </button>
-    }
-  </div>
-  <!-- Der Mast: Ziele hängen wie Radwegweiser an einer Stange, km = Luftlinie ab hier -->
-  <div class="mast">
-    <ul class="signs" aria-labelledby="places-title">
-      @for (sign of signs(); track sign.place.name) {
-        <li [class.editing]="editing()">
-          <button
-            type="button"
-            class="sign"
-            (click)="goTo(sign.place)"
-            [disabled]="guide.busy() || editing()"
-            [attr.aria-label]="
-              sign.place.name + (sign.distance ? ', ' + sign.distance + ' Luftlinie' : '')
-            "
-          >
-            <span class="sign-name">{{ sign.place.name }}</span>
-            @if (sign.distance) {
-              <span class="sign-km digits">{{ sign.distance }}</span>
-            }
-          </button>
-          @if (editing()) {
+  @if (strava.guest()) {
+    <p class="hint guest">
+      Mit einem Konto merkst du dir hier feste Ziele wie „Zuhause“ und fährst deine Strava-Routen
+      nach.
+    </p>
+  } @else {
+    <div class="section-head">
+      <h3 id="places-title" class="section-line">Feste Ziele</h3>
+      @if (places.list().length) {
+        <button
+          type="button"
+          class="head-action"
+          (click)="toggleEditing()"
+          [attr.aria-pressed]="editing()"
+        >
+          {{ editing() ? 'Fertig' : 'Bearbeiten' }}
+        </button>
+      }
+    </div>
+    <!-- Der Mast: Ziele hängen wie Radwegweiser an einer Stange, km = Luftlinie ab hier -->
+    <div class="mast">
+      <ul class="signs" aria-labelledby="places-title">
+        @for (sign of signs(); track sign.place.name) {
+          <li [class.editing]="editing()">
             <button
               type="button"
-              class="place-side danger"
-              (click)="removePlace(sign.place)"
-              [attr.aria-label]="sign.place.name + ' löschen'"
+              class="sign"
+              (click)="goTo(sign.place)"
+              [disabled]="guide.busy() || editing()"
+              [attr.aria-label]="
+                sign.place.name + (sign.distance ? ', ' + sign.distance + ' Luftlinie' : '')
+              "
             >
-              Löschen
+              <span class="sign-name">{{ sign.place.name }}</span>
+              @if (sign.distance) {
+                <span class="sign-km digits">{{ sign.distance }}</span>
+              }
+            </button>
+            @if (editing()) {
+              <button
+                type="button"
+                class="place-side danger"
+                (click)="removePlace(sign.place)"
+                [attr.aria-label]="sign.place.name + ' löschen'"
+              >
+                Löschen
+              </button>
+            }
+          </li>
+        }
+        <li>
+          @if (adding()) {
+            <form class="add-form" (submit)="saveCurrent($event)">
+              <label for="nav-place" class="sr-only">Name für den Standort</label>
+              <input
+                #placeInput
+                id="nav-place"
+                type="text"
+                [formField]="searchForm.placeName"
+                autocomplete="off"
+                enterkeyhint="done"
+                placeholder="Name, z. B. Zuhause"
+              />
+              <div class="pair">
+                <button type="button" class="btn" (click)="cancelAdd()">Abbrechen</button>
+                <button type="submit" class="btn primary">Merken</button>
+              </div>
+            </form>
+          } @else {
+            <button type="button" class="sign add" (click)="openAdd()" [disabled]="!gps.fix()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              <span class="sign-name">
+                {{ gps.fix() ? 'Standort hier merken' : 'Standort merken: warte auf GPS' }}
+              </span>
             </button>
           }
         </li>
-      }
-      <li>
-        @if (adding()) {
-          <form class="add-form" (submit)="saveCurrent($event)">
-            <label for="nav-place" class="sr-only">Name für den Standort</label>
-            <input
-              #placeInput
-              id="nav-place"
-              type="text"
-              [formField]="searchForm.placeName"
-              autocomplete="off"
-              enterkeyhint="done"
-              placeholder="Name, z. B. Zuhause"
-            />
-            <div class="pair">
-              <button type="button" class="btn" (click)="cancelAdd()">Abbrechen</button>
-              <button type="submit" class="btn primary">Merken</button>
-            </div>
-          </form>
-        } @else {
-          <button type="button" class="sign add" (click)="openAdd()" [disabled]="!gps.fix()">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-            <span class="sign-name">
-              {{ gps.fix() ? 'Standort hier merken' : 'Standort merken: warte auf GPS' }}
-            </span>
-          </button>
-        }
-      </li>
-    </ul>
-  </div>
-  @if (places.unavailable()) {
-    <p class="hint mast-hint">
-      Keine Verbindung zu Kudos Care. Deine Ziele erscheinen, sobald du online bist.
-    </p>
-  } @else if (!places.list().length && !adding()) {
-    <p class="hint mast-hint">Merke dir deinen Standort oder ein Suchergebnis als festes Ziel.</p>
-  }
-
-  <div class="section-head">
-    <h3 id="strava-title" class="section-line">Deine Strava-Routen</h3>
-  </div>
-  @if (stravaRoutes(); as list) {
-    @if (list.length) {
-      <ul class="routes" aria-labelledby="strava-title">
-        @for (route of list; track route.id) {
-          <li>
-            <button
-              type="button"
-              class="route"
-              (click)="loadStravaRoute(route)"
-              [disabled]="stravaLoading() !== null"
-            >
-              @if (outlines().get(route.id); as o) {
-                <svg class="shape" viewBox="0 0 56 44" aria-hidden="true">
-                  <path [attr.d]="o.d" />
-                  <circle [attr.cx]="o.start.x" [attr.cy]="o.start.y" r="3" />
-                </svg>
-              } @else {
-                <span class="shape" aria-hidden="true"></span>
-              }
-              <span class="route-text">
-                <span class="route-name">{{ route.name }}</span>
-                <span class="route-meta digits">
-                  {{
-                    stravaLoading() === route.id
-                      ? 'lädt …'
-                      : fmtDistance(route.distance_m) +
-                        ', ' +
-                        num(route.elevation_m) +
-                        ' hm' +
-                        (route.ride ? '' : ', keine Radroute')
-                  }}
-                </span>
-              </span>
-            </button>
-          </li>
-        }
       </ul>
-    } @else {
-      <p class="hint">Keine gespeicherten Routen auf Strava.</p>
-    }
-  } @else if (stravaFailed()) {
-    <div class="stack">
-      <p class="hint">Die Strava-Routen ließen sich nicht laden.</p>
-      <button type="button" class="btn" (click)="loadStravaList()">Nochmal versuchen</button>
     </div>
-  } @else {
-    <p class="hint">Routen werden geladen …</p>
+    @if (places.unavailable()) {
+      <p class="hint mast-hint">
+        Keine Verbindung zu Kudos Care. Deine Ziele erscheinen, sobald du online bist.
+      </p>
+    } @else if (!places.list().length && !adding()) {
+      <p class="hint mast-hint">Merke dir deinen Standort oder ein Suchergebnis als festes Ziel.</p>
+    }
+
+    <div class="section-head">
+      <h3 id="strava-title" class="section-line">Deine Strava-Routen</h3>
+    </div>
+    @if (stravaRoutes(); as list) {
+      @if (list.length) {
+        <ul class="routes" aria-labelledby="strava-title">
+          @for (route of list; track route.id) {
+            <li>
+              <button
+                type="button"
+                class="route"
+                (click)="loadStravaRoute(route)"
+                [disabled]="stravaLoading() !== null"
+              >
+                @if (outlines().get(route.id); as o) {
+                  <svg class="shape" viewBox="0 0 56 44" aria-hidden="true">
+                    <path [attr.d]="o.d" />
+                    <circle [attr.cx]="o.start.x" [attr.cy]="o.start.y" r="3" />
+                  </svg>
+                } @else {
+                  <span class="shape" aria-hidden="true"></span>
+                }
+                <span class="route-text">
+                  <span class="route-name">{{ route.name }}</span>
+                  <span class="route-meta digits">
+                    {{
+                      stravaLoading() === route.id
+                        ? 'lädt …'
+                        : fmtDistance(route.distance_m) +
+                          ', ' +
+                          num(route.elevation_m) +
+                          ' hm' +
+                          (route.ride ? '' : ', keine Radroute')
+                    }}
+                  </span>
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="hint">Keine gespeicherten Routen auf Strava.</p>
+      }
+    } @else if (stravaFailed()) {
+      <div class="stack">
+        <p class="hint">Die Strava-Routen ließen sich nicht laden.</p>
+        <button type="button" class="btn" (click)="loadStravaList()">Nochmal versuchen</button>
+      </div>
+    } @else {
+      <p class="hint">Routen werden geladen …</p>
+    }
   }
 
   <div class="more">

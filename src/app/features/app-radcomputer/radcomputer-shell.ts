@@ -1,9 +1,10 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, DestroyRef, computed, inject } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 
+import { RideOutbox } from '../../shared/services/ride-outbox/ride-outbox';
 import { AudioFeedback } from './core/audio-feedback';
 import { DemoDriver } from './core/demo-driver';
 import { fmtDistance, fmtTime } from './core/format';
@@ -87,6 +88,7 @@ export class RadcomputerShell {
   protected readonly toasts = inject(Toasts);
   protected readonly settings = inject(SettingsStore);
   protected readonly lock = inject(TouchLock);
+  private readonly outbox = inject(RideOutbox);
   private readonly heading = inject(Heading);
   private readonly rideBike = inject(RideBike);
   private readonly view = inject(RideView);
@@ -258,6 +260,14 @@ export class RadcomputerShell {
   constructor() {
     this.demo.start();
     this.strava.check();
+    // Wieder Empfang: dann klärt sich, ob jemand angemeldet ist, und das Wetter kommt nach.
+    const online = (): void => this.strava.check();
+    window.addEventListener('online', online);
+    // Im Funkloch gespeichert, jetzt hochgeladen: das soll man auch am Lenker erfahren.
+    effect(() => {
+      const last = this.outbox.sent()[0];
+      if (last && !this.onSave()) this.toasts.show(`„${last.name}“ ist jetzt im Konto.`);
+    });
     // Am Laptop geändert, während die App hier offen blieb: vor der Fahrt den Stand holen.
     void this.settings.refresh();
     this.audio.onBike.set(true);
@@ -268,6 +278,7 @@ export class RadcomputerShell {
     body.classList.add('rc-active');
     inject(DestroyRef).onDestroy(() => {
       body.classList.remove('rc-active');
+      window.removeEventListener('online', online);
       this.wind.setActive(false);
     });
   }

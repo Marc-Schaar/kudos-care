@@ -1,4 +1,4 @@
-import { HttpClient, HttpContext } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { environment } from './../../../../environments/environment';
 import { catchError, interval, map, of, switchMap, takeWhile, tap } from 'rxjs';
@@ -152,6 +152,14 @@ export interface UserSettingsPatch {
   rider_weight_kg?: number | null;
 }
 
+/** Antwort auf einen eingelösten Link oder Code aus der Mail. */
+export interface EmailLogin {
+  status: string;
+  purpose: 'login' | 'verify' | 'reset';
+  new_account: boolean;
+  has_password: boolean;
+}
+
 /** Eine erwartete Fehlerantwort, die kein Toast werden soll. */
 const quiet = (): HttpContext => new HttpContext().set(SKIP_ERROR_TOAST, true);
 
@@ -167,6 +175,11 @@ export class StravaService {
   private readonly displayNameStorageKey = 'kudos_care_display_name';
 
   public user = signal<CurrentUser | null>(null);
+  /**
+   * Der Server hat gesagt, dass hier niemand angemeldet ist. Ohne Netz bleibt es offen: dann ist
+   * `user` leer und `signedOut` falsch, und niemand wird deshalb als Gast behandelt.
+   */
+  public signedOut = signal(false);
   public activities = signal<Activity[]>([]);
   public syncing = signal(false);
   public syncProgress = signal<SyncProgress | null>(null);
@@ -258,12 +271,20 @@ export class StravaService {
     return this.http
       .get<Omit<CurrentUser, 'firstname'>>(`${this.baseUrl}/strava/me/`, { context: quiet() })
       .pipe(
-        tap((userData) =>
-          this.user.set({
-            ...userData,
-            firstname: localStorage.getItem(this.displayNameStorageKey),
-          }),
-        ),
+        tap({
+          next: (userData) => {
+            this.user.set({
+              ...userData,
+              firstname: localStorage.getItem(this.displayNameStorageKey),
+            });
+            this.signedOut.set(false);
+          },
+          error: (err: HttpErrorResponse) => {
+            if (err.status !== 401 && err.status !== 403) return;
+            this.user.set(null);
+            this.signedOut.set(true);
+          },
+        }),
       );
   }
 
@@ -330,23 +351,32 @@ export class StravaService {
    * Schickt einen Anmeldelink, oder einen Link, der das Konto anlegt. Das Backend antwortet
    * in beiden Fällen gleich, das Formular verrät nicht, welche Adressen ein Konto haben.
    */
-  public requestEmailLink(email: string, purpose: 'login' | 'reset') {
-    return this.http.post<{ status: string }>(
+  public requestEmailLink(email: string, purpose: 'login' | 'reset', weatherConsent = false) {
+    return this.http.post<{
+      status: string;
+      /** Gehört zum Code aus derselben Mail, siehe `confirmEmailCode`. */
+      request?: string;
+    }>(
       `${this.baseUrl}/auth/email-link/`,
-      { email, purpose },
+      { email, purpose, ...(weatherConsent ? { weather_consent: true } : {}) },
       { context: quiet() },
     );
+  }
+
+  /**
+   * Meldet mit dem Code aus der Mail an, und zwar in dem Fenster, das sie angefordert hat. Der Link
+   * öffnet sich dagegen dort, wo das Mail-Programm ihn öffnet.
+   */
+  public confirmEmailCode(request: string, code: string) {
+    return this.http
+      .post<EmailLogin>(`${this.baseUrl}/auth/email-code/`, { request, code }, { context: quiet() })
+      .pipe(switchMap((res) => this.fetchUser().pipe(map(() => res))));
   }
 
   /** Löst einen Link aus der Mail ein: bestätigt die Adresse bei Bedarf und meldet an. */
   public confirmEmailLink(token: string) {
     return this.http
-      .post<{
-        status: string;
-        purpose: 'login' | 'verify' | 'reset';
-        new_account: boolean;
-        has_password: boolean;
-      }>(`${this.baseUrl}/auth/email-link/confirm/`, { token }, { context: quiet() })
+      .post<EmailLogin>(`${this.baseUrl}/auth/email-link/confirm/`, { token }, { context: quiet() })
       .pipe(switchMap((res) => this.fetchUser().pipe(map(() => res))));
   }
 
@@ -485,6 +515,7 @@ export class StravaService {
       next: () => {
         localStorage.removeItem(this.displayNameStorageKey);
         this.user.set(null);
+        this.signedOut.set(true);
         this.activities.set([]);
         this.nav.goTo(this.nav.to.login());
       },

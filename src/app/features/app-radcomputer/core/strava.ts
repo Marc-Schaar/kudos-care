@@ -42,8 +42,8 @@ export type RideSportType =
   | 'VirtualRide';
 
 /**
- * Strava im Radcomputer, über die Anmeldung von Kudos Care (Session-Cookie). Die Seite
- * ist durch den authGuard geschützt, angemeldet ist man hier also immer. Die Anmeldung fragt
+ * Strava im Radcomputer, über die Anmeldung von Kudos Care (Session-Cookie). Ohne Konto ist
+ * `guest` gesetzt, dann fragt hier niemand etwas ab. Die Anmeldung fragt
  * activity:write schon mit an; hat jemand es bei Strava abgewählt, holt `grantUpload()` es nach.
  *
  * Gespeichert wird eine Fahrt nicht mehr hier, sondern über `activities/import/` (RideSync):
@@ -56,7 +56,8 @@ export class Strava {
   private readonly api = `${environment.apiUrl}/radcomputer`;
 
   readonly user = this.kudos.user;
-  readonly connected = computed(() => this.user() != null);
+  /** Niemand angemeldet, und der Server hat es bestätigt (ohne Netz bleibt es offen). */
+  readonly guest = this.kudos.signedOut.asReadonly();
   readonly firstname = computed(() => this.user()?.firstname ?? '');
   readonly stravaConnected = computed(() => this.user()?.strava_connected === true);
   readonly canUpload = computed(() => this.user()?.can_upload === true);

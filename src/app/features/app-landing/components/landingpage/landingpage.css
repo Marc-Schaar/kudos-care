@@ -340,6 +340,21 @@
 .kc-close .kc-cta {
   margin-top: 0.7rem;
 }
+/* Zweiter Weg neben dem Schild: erst fahren, dann entscheiden. */
+.kc-go {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  margin-top: 0.3rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink-d);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
 /* Die Rechnung mit dem eigenen Wetter ist die Aussage, der Rest erklärt sie. */
 .kc-close p.kc-close__weather {
   margin-bottom: 1rem;

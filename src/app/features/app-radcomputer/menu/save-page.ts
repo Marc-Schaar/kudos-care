@@ -1,11 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { HttpContext } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 
 import { SKIP_ERROR_TOAST } from '../../../core/interceptors/error-interceptor/error-interceptor';
 
 import { NavigationService } from '../../../shared/services/navigation-service/navigation-service';
+import { RideOutbox } from '../../../shared/services/ride-outbox/ride-outbox';
 import { StravaService } from '../../../shared/services/strava-service/strava-service';
 import { fmtTime, num } from '../core/format';
 import { RC } from '../core/paths';
@@ -24,6 +25,8 @@ import {
 import { store } from '../core/storage';
 import { KudosBike, RideSportType, Strava } from '../core/strava';
 import { Toasts } from '../core/toasts';
+import { KeptRides } from './kept-rides';
+import { SaveAccount } from './save-account';
 import { SubHeader } from './sub-header';
 
 /** So lange bleibt „Verwerfen“ nach dem ersten Tippen scharf. */
@@ -80,6 +83,8 @@ interface Facts {
 /** Was nach dem Speichern stehen bleibt, obwohl die Fahrt schon zurückgesetzt ist. */
 interface DoneSummary {
   headline: string;
+  /** Nur auf dem Gerät: unter dieser Id liegt sie in der Ablage. */
+  kept: { id: string; why: 'guest' | 'offline' } | null;
   name: string;
   when: string;
   route: RouteShape | null;
@@ -99,10 +104,13 @@ interface DoneSummary {
  * Beschreibung stehen hinter „Ändern“; nur nach dem Rad fragt die Seite von selbst, wenn sie es
  * nicht kennt, denn davon hängt der Verschleiß ab. Darunter der Export, ganz unten und abgesetzt
  * das Verwerfen. Nach dem Senden bleibt die Seite stehen und zeigt, was gespeichert wurde.
+ *
+ * Ohne Konto speichert derselbe Tipp auf dem Gerät. Erst dann, mit dem Ergebnis vor Augen, fragt die
+ * Seite nach einem Konto; meldet man sich an, wandert die Fahrt ins Konto und die Seite zieht nach.
  */
 @Component({
   selector: 'rc-save-page',
-  imports: [SubHeader, RouterLink, NgTemplateOutlet],
+  imports: [SubHeader, RouterLink, NgTemplateOutlet, KeptRides, SaveAccount],
   templateUrl: './save-page.html',
   styleUrl: './save-page.css',
 })
@@ -112,6 +120,7 @@ export class SavePage {
   protected readonly strava = inject(Strava);
   protected readonly kudos = inject(NavigationService);
   private readonly account = inject(StravaService);
+  protected readonly outbox = inject(RideOutbox);
   private readonly toasts = inject(Toasts);
   private readonly router = inject(Router);
   private readonly view = inject(RideView);
@@ -146,6 +155,28 @@ export class SavePage {
     error: null,
   });
   private pollTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** Die eben gespeicherte Fahrt, falls sie inzwischen aus der Ablage ins Konto gewandert ist. */
+  private readonly arrived = computed(() => {
+    const kept = this.done()?.kept;
+    return kept ? (this.outbox.sent().find((s) => s.id === kept.id) ?? null) : null;
+  });
+  protected readonly inAccount = computed(() => !!this.done()?.rideId || this.arrived() != null);
+  /** Die Fahrt in Kudos Care, sobald es sie dort gibt. */
+  protected readonly rideId = computed(
+    () => this.done()?.rideId ?? this.arrived()?.ride?.id ?? null,
+  );
+  protected readonly keptWhy = computed(() => {
+    const kept = this.done()?.kept;
+    return kept && !this.arrived() ? kept.why : null;
+  });
+  protected readonly headline = computed(() =>
+    this.arrived() ? 'In Kudos Care gespeichert' : (this.done()?.headline ?? ''),
+  );
+  /** Gerade gespeichert, aber ohne Rad: dann zählt nichts mit. */
+  protected readonly needsBike = computed(
+    () => this.inAccount() && this.rideBike.state() === 'ok' && !this.bikes().length,
+  );
 
   /** Zu Strava hochladen? Ohne eigene Wahl gilt die Einstellung im Konto. */
   protected readonly uploadOn = computed(() => {
@@ -209,6 +240,15 @@ export class SavePage {
   constructor() {
     void this.loadBikes();
     this.restoreProfile();
+    effect(() => {
+      const ride = this.arrived()?.ride;
+      if (!ride) return;
+      untracked(() => {
+        const view = uploadView(ride.strava_upload.status);
+        this.upload.set({ view, stravaId: ride.strava_id, error: null });
+        if (view === 'pending') this.pollUpload(ride.id, UPLOAD_POLLS);
+      });
+    });
     this.destroyRef.onDestroy(() => this.stopPolling());
   }
 
@@ -333,15 +373,29 @@ export class SavePage {
     const name = this.rideName();
     this.uploadError.set(null);
     try {
-      const res = await this.sync.save(name, { ...d, uploadToStrava: this.uploadOn() });
+      // Ohne Anmeldung ist über Strava nichts entschieden: dann gilt die Einstellung im Konto.
+      const uploadToStrava = this.account.user() ? this.uploadOn() : d.uploadToStrava;
+      const result = await this.sync.save(name, { ...d, uploadToStrava });
       if (d.bikeId != null) this.rideBike.use(d.bikeId);
       this.sync.forgetRideId();
+      if (result.kind === 'kept') {
+        this.complete(true, {
+          headline: 'Auf diesem Handy gespeichert',
+          name,
+          rideId: null,
+          kept: { id: result.id, why: result.why },
+          notice: null,
+        });
+        return;
+      }
+      const res = result.ride;
       const view = uploadView(res.strava_upload.status);
       this.upload.set({ view, stravaId: res.strava_id, error: null });
       this.complete(true, {
         headline: res.created ? 'In Kudos Care gespeichert' : 'War schon gespeichert',
         name: res.name || name,
         rideId: res.id,
+        kept: null,
         notice: null,
       });
       if (view === 'pending') this.pollUpload(res.id, UPLOAD_POLLS);
@@ -377,7 +431,7 @@ export class SavePage {
   }
 
   protected retryUpload(): void {
-    const rideId = this.done()?.rideId;
+    const rideId = this.rideId();
     if (rideId == null) return;
     this.account.retryStravaUpload(rideId).subscribe({
       next: () => {
@@ -393,6 +447,7 @@ export class SavePage {
       headline: 'Als Datei gesichert',
       name: this.rideName(),
       rideId: null,
+      kept: null,
       notice: null,
     });
     this.upload.set({ view: 'off', stravaId: null, error: null });
@@ -400,7 +455,7 @@ export class SavePage {
 
   private complete(
     uploaded: boolean,
-    result: Pick<DoneSummary, 'headline' | 'name' | 'rideId' | 'notice'>,
+    result: Pick<DoneSummary, 'headline' | 'name' | 'rideId' | 'kept' | 'notice'>,
   ): void {
     const d = this.draft();
     const startedAt = this.ride.stats().startedAt;
