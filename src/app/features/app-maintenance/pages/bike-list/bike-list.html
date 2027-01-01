@@ -58,7 +58,7 @@
                 <span class="g-row-sub">
                   {{ bike.bike_type_display }}
                   @if (bike.total_distance_km != null) {
-                    · <span class="g-num">{{ bike.total_distance_km | number: '1.0-0' }} km</span>
+                    · <span class="g-num">{{ bike.total_distance_km | measure: 'distance' }}</span>
                   }
                 </span>
               </span>

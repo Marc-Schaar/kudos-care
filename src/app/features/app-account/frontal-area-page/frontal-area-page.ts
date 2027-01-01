@@ -1,3 +1,5 @@
+import { UnitPipe } from '../../../shared/units/measure-pipe';
+import { convert, figure, formatNumber, measure, toMetric } from '../../../shared/units/units';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -18,8 +20,17 @@ import { FrontalAreaStore } from './frontal-area-store';
 import { Measurement, PhotoMeasure } from './photo-measure';
 import { SilhouetteOverlay } from './silhouette-overlay';
 
-const de = (value: number, digits = 0): string =>
-  value.toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+/** „Etwa 12 W weniger bei 40 km/h, ± 4 W.“ */
+function wattSentence(result: { change: number; range: number }, kmh: number, cda: number): string {
+  const watts = de(Math.abs(wattsForChange(result.change, kmh, cda)));
+  const error = de(wattsForChange(result.range, kmh, cda));
+  const speed = measure(kmh, 'speed');
+  return result.change < 0
+    ? `Etwa ${watts} W weniger bei ${speed}, ± ${error} W.`
+    : `Etwa ${watts} W mehr bei ${speed}, ± ${error} W.`;
+}
+
+const de = (value: number, digits = 0): string => formatNumber(value, digits, digits);
 
 /**
  * „In welcher Position ist meine Stirnfläche kleiner?“, aus Fotos von vorn. Ergänzt die
@@ -28,7 +39,7 @@ const de = (value: number, digits = 0): string =>
  */
 @Component({
   selector: 'app-frontal-area-page',
-  imports: [Icon, PhotoMeasure, RouterLink, SilhouetteOverlay],
+  imports: [Icon, PhotoMeasure, RouterLink, SilhouetteOverlay, UnitPipe],
   templateUrl: './frontal-area-page.html',
   styleUrls: ['../account.css', './frontal-area-page.css'],
 })
@@ -39,7 +50,11 @@ export class FrontalAreaPage {
   private readonly notifications = inject(NotificationService);
 
   protected readonly file = signal<File | null>(null);
-  protected readonly speedText = signal('40');
+  protected readonly speedText = signal(figure(40, 'speed'));
+  private readonly speed = computed(() => {
+    const shown = parseNumber(this.speedText(), convert(15, 'speed'), convert(80, 'speed'));
+    return shown == null ? null : toMetric(shown, 'speed');
+  });
   protected readonly cdaText = signal(de(DEFAULT_CDA, 2));
 
   /** Kleinste Fläche zuerst. */
@@ -76,7 +91,7 @@ export class FrontalAreaPage {
     const other = groups.find((g) => g.name === this.otherName());
     if (!base || !other || base === other) return null;
     const result = compareAreas(base, other, this.store.noise());
-    const speed = parseNumber(this.speedText(), 15, 80);
+    const speed = this.speed();
     const cda = parseNumber(this.cdaText(), 0.15, 0.7);
     const smaller = result.change < 0;
     return {
@@ -85,11 +100,10 @@ export class FrontalAreaPage {
       percent: `${smaller ? '−' : '+'}${de(Math.abs(result.change) * 100, 1)}`,
       verdict: !result.clear
         ? `Zu knapp: bis ${de(result.range * 100, 1)} % kann der Unterschied vom Foto kommen.`
-        : `Stirnfläche: ${other.name} ist ${smaller ? 'kleiner' : 'größer'} als ${base.name}.`,
-      watts:
-        speed != null && cda != null
-          ? `Etwa ${de(Math.abs(wattsForChange(result.change, speed, cda)))} W ${smaller ? 'weniger' : 'mehr'} bei ${de(speed)} km/h, ± ${de(wattsForChange(result.range, speed, cda))} W.`
-          : null,
+        : smaller
+          ? `Stirnfläche: ${other.name} ist kleiner als ${base.name}.`
+          : `Stirnfläche: ${other.name} ist größer als ${base.name}.`,
+      watts: speed != null && cda != null ? wattSentence(result, speed, cda) : null,
       fewShots: base.shots.length < 3 || other.shots.length < 3,
       baseOutline: base.shots[base.shots.length - 1].outline,
       otherOutline: other.shots[other.shots.length - 1].outline,

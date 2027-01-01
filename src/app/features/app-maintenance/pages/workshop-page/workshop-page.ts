@@ -1,4 +1,4 @@
-import { DecimalPipe } from '@angular/common';
+import { MeasurePipe } from '../../../../shared/units/measure-pipe';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
@@ -57,7 +57,6 @@ interface PlaceTile {
     BikeCloseup,
     BikeHeader,
     BikeSetupStepperComponent,
-    DecimalPipe,
     GarageSheets,
     Icon,
     LoadError,
@@ -69,6 +68,7 @@ interface PlaceTile {
     TodoList,
     WarnClassPipe,
     WarnLabelPipe,
+    MeasurePipe,
   ],
   providers: [BikeGarage],
   templateUrl: './workshop-page.html',

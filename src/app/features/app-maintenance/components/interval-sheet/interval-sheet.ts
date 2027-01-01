@@ -1,3 +1,5 @@
+import { UnitPipe } from '../../../../shared/units/measure-pipe';
+import { fromField, toField } from '../../../../shared/units/units';
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -11,7 +13,7 @@ import { ConfirmAction } from '../../../../shared/components/confirm-action/conf
 /** Pflege anlegen, ändern, löschen, einen versehentlichen "Erledigt"-Eintrag zurücknehmen. */
 @Component({
   selector: 'app-interval-sheet',
-  imports: [ConfirmAction, BottomSheet, FormsModule],
+  imports: [ConfirmAction, BottomSheet, FormsModule, UnitPipe],
   templateUrl: './interval-sheet.html',
 })
 export class IntervalSheet implements OnInit {
@@ -39,7 +41,7 @@ export class IntervalSheet implements OnInit {
     const interval = this.interval();
     if (interval) {
       this.label.set(interval.label);
-      this.intervalKm.set(interval.interval_km);
+      this.intervalKm.set(toField(interval.interval_km));
       this.intervalDays.set(interval.interval_days);
       this.lastDoneAt.set(interval.last_done_at ?? this.today);
     }
@@ -62,7 +64,7 @@ export class IntervalSheet implements OnInit {
     if (!label) return;
     const fields = {
       label,
-      interval_km: this.intervalKm(),
+      interval_km: fromField(this.intervalKm()),
       interval_days: this.intervalDays(),
       last_done_at: this.lastDoneAt(),
     };

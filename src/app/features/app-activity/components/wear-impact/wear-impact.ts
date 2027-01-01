@@ -1,3 +1,4 @@
+import { MeasurePipe } from '../../../../shared/units/measure-pipe';
 import { Component, computed, input } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import {
@@ -41,7 +42,7 @@ interface CategoryRow {
  */
 @Component({
   selector: 'app-wear-impact',
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, MeasurePipe],
   templateUrl: './wear-impact.html',
   styleUrl: './wear-impact.css',
 })

@@ -62,7 +62,9 @@
       <div class="kc-beat" aria-hidden="true">
         <div class="kc-read kc-l" data-sc-cue="0.44 6.2 0.04 0.03">
           <p class="kc-read__label"><span>Kette, mit Wetter</span></p>
-          <p class="kc-read__num"><span data-out="wear">0</span><small> km</small></p>
+          <p class="kc-read__num">
+            <span data-out="wear">0</span><small> {{ 'distance' | unit }}</small>
+          </p>
           <!-- Hell, was der Tacho auch zählt, in Ampelfarbe, was das Wetter dazutut -->
           <div class="kc-scale">
             <div class="kc-bar">
@@ -82,7 +84,7 @@
             </div>
             <div>
               <dt>Vom Wetter</dt>
-              <dd data-out="extra">+0 km</dd>
+              <dd data-out="extra">+0 {{ 'distance' | unit }}</dd>
             </div>
           </dl>
           <p class="kc-read__ride" data-out="ride"></p>
@@ -101,7 +103,7 @@
                 </span>
               }
             </span>
-            <small>km</small>
+            <small>{{ 'distance' | unit }}</small>
           </p>
           <div class="kc-scale">
             <div class="kc-bar"><i data-bar="km"></i></div>
@@ -119,7 +121,7 @@
             </div>
             <div>
               <dt>Vom Wetter</dt>
-              <dd>+0 km</dd>
+              <dd>+0 {{ 'distance' | unit }}</dd>
             </div>
           </dl>
           <p class="kc-read__ride">Beispiel, gerechnet wie in der App</p>
@@ -158,8 +160,9 @@
         <div class="kc-verdict kc-l" data-sc-cue="5.1 6.2 0.22 0.1">
           <h2 class="kc-verdict__big">Überfällig.</h2>
           <p>
-            <b>{{ kmAtEnd }}&nbsp;km</b> gefahren, abgenutzt wie nach
-            <b>{{ wearAtEnd }}&nbsp;km</b>.
+            <b>{{ kmAtEnd }}&nbsp;{{ 'distance' | unit }}</b> gefahren, abgenutzt wie nach
+            <b>{{ wearAtEnd }}&nbsp;{{ 'distance' | unit }}</b
+            >.
           </p>
           <p class="kc-verdict__note">
             In der App siehst du das als Ampel:
@@ -169,7 +172,7 @@
           </p>
         </div>
         <div class="kc-verdict kc-r on-paper" data-sc-cue="5.1 6.2 0.22 0.1">
-          <p class="kc-verdict__big">Noch {{ kmLeft }} km.</p>
+          <p class="kc-verdict__big">Noch {{ kmLeft }} {{ 'distance' | unit }}.</p>
           <p>Wer nur Kilometer zählt, hat noch Zeit.</p>
         </div>
       </section>
@@ -328,7 +331,9 @@
             }
             <span class="kc-part__name">{{ part.name }}</span>
             @if (part.id === 'chain') {
-              <span class="kc-part__left" data-chain-old>{{ chainOver }}&nbsp;km drüber</span>
+              <span class="kc-part__left" data-chain-old
+                >{{ chainOver }}&nbsp;{{ 'distance' | unit }} drüber</span
+              >
               <span class="kc-part__left" data-chain-new>{{ part.left }}</span>
             } @else {
               <span class="kc-part__left">{{ part.left }}</span>

@@ -29,12 +29,16 @@
           <dd class="digits">{{ d.facts.time }}</dd>
         </div>
         <div>
-          <dt>Distanz <span>km</span></dt>
+          <dt>
+            Distanz <span>{{ 'distance' | unit }}</span>
+          </dt>
           <dd class="digits">{{ d.facts.km }}</dd>
         </div>
         @if (d.facts.ascent != null) {
           <div>
-            <dt>Anstieg <span>m</span></dt>
+            <dt>
+              Anstieg <span>{{ 'height' | unit }}</span>
+            </dt>
             <dd class="digits">{{ d.facts.ascent }}</dd>
           </div>
         }
@@ -175,12 +179,16 @@
           <dd class="digits">{{ facts().time }}</dd>
         </div>
         <div>
-          <dt>Distanz <span>km</span></dt>
+          <dt>
+            Distanz <span>{{ 'distance' | unit }}</span>
+          </dt>
           <dd class="digits">{{ facts().km }}</dd>
         </div>
         @if (facts().ascent != null) {
           <div>
-            <dt>Anstieg <span>m</span></dt>
+            <dt>
+              Anstieg <span>{{ 'height' | unit }}</span>
+            </dt>
             <dd class="digits">{{ facts().ascent }}</dd>
           </div>
         }
@@ -393,7 +401,7 @@
                 <span class="bike-name">{{ bike.name }}</span>
               </label>
             }
-            <span class="hint">Bestimmt, welche Teile in Kudos Care die Kilometer bekommen.</span>
+            <span class="hint">Bestimmt, für welches Rad Kudos Care die Fahrt zählt.</span>
           </fieldset>
         } @else {
           <div class="form-row">
@@ -411,7 +419,7 @@
                 </option>
               }
             </select>
-            <span class="hint">Bestimmt, welche Teile in Kudos Care die Kilometer bekommen.</span>
+            <span class="hint">Bestimmt, für welches Rad Kudos Care die Fahrt zählt.</span>
           </div>
         }
       }

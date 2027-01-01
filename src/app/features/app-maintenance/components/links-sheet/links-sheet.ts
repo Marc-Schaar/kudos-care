@@ -1,3 +1,4 @@
+import { measure } from '../../../../shared/units/units';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
@@ -243,7 +244,7 @@ export class LinksSheet implements OnInit {
   }
 
   km(part: BikeComponent): string {
-    return `${Math.round(part.wear_km).toLocaleString('de-DE')} km`;
+    return measure(part.wear_km, 'distance');
   }
 
   partLabel(part: BikeComponent): string {

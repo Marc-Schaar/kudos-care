@@ -1,4 +1,5 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { MeasurePipe } from '../../../../shared/units/measure-pipe';
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
@@ -18,7 +19,6 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
   selector: 'app-cellar-page',
   imports: [
     DatePipe,
-    DecimalPipe,
     GarageSheets,
     Icon,
     LoadError,
@@ -27,6 +27,7 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
     SpareWheels,
     Stage,
     WarnClassPipe,
+    MeasurePipe,
   ],
   providers: [BikeGarage],
   templateUrl: './cellar-page.html',

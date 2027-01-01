@@ -1,4 +1,4 @@
-import { DecimalPipe } from '@angular/common';
+import { MeasurePipe } from '../../../../shared/units/measure-pipe';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -22,7 +22,7 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
  */
 @Component({
   selector: 'app-bike-header',
-  imports: [DecimalPipe, Icon, RouterLink, RouterLinkActive, Skeleton],
+  imports: [Icon, RouterLink, RouterLinkActive, Skeleton, MeasurePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="g-top">
@@ -49,10 +49,10 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
         <p class="g-sub">
           {{ current.bike_type_display }}
           @if (current.total_distance_km != null) {
-            · <span class="g-num">{{ current.total_distance_km | number: '1.0-0' }} km</span>
+            · <span class="g-num">{{ current.total_distance_km | measure: 'distance' }}</span>
             @if ((current.indoor_distance_km ?? 0) >= 1) {
               , davon
-              <span class="g-num">{{ current.indoor_distance_km | number: '1.0-0' }}</span>
+              <span class="g-num">{{ current.indoor_distance_km | measure: 'distance' }}</span>
               auf der Rolle
             }
           }

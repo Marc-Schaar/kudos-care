@@ -1,4 +1,5 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { MeasurePipe } from '../../../../shared/units/measure-pipe';
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -39,7 +40,7 @@ import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
 import { BikeService } from '../../services/bike-service/bike-service';
 import { CareActions } from '../../services/care-actions/care-actions';
 import { closeupFor } from '../../shared/utils/blueprint';
-import { intervalRemaining, partDetail, partRemaining } from '../../shared/utils/utils';
+import { intervalRemaining, kmOf, partDetail, partRemaining } from '../../shared/utils/utils';
 
 /**
  * Eine Baugruppe: je Platz das montierte Teil und die Alternativen im Keller. Aufziehen ist
@@ -57,7 +58,6 @@ import { intervalRemaining, partDetail, partRemaining } from '../../shared/utils
     BottomSheet,
     BrakeRow,
     DatePipe,
-    DecimalPipe,
     Icon,
     IntervalSheet,
     LinksSheet,
@@ -73,6 +73,7 @@ import { intervalRemaining, partDetail, partRemaining } from '../../shared/utils
     WarnClassPipe,
     WearLegend,
     WearMeter,
+    MeasurePipe,
   ],
   templateUrl: './assembly-page.html',
   styleUrl: './assembly-page.css',
@@ -277,7 +278,7 @@ export class AssemblyPage {
       next: () => {
         this.busy.set(false);
         this.notifications.show(
-          `${part.label} ist drauf. Ab jetzt zählen die km hierfür.`,
+          `${part.label} ist drauf. Ab jetzt zählen die Fahrten hierfür.`,
           'success',
         );
         this.reload();
@@ -314,9 +315,7 @@ export class AssemblyPage {
   intervalDetail(interval: MaintenanceInterval): string {
     const parts: string[] = [];
     if (interval.interval_km) {
-      parts.push(
-        `${Math.round(interval.km_since).toLocaleString('de-DE')} von ${interval.interval_km.toLocaleString('de-DE')} km`,
-      );
+      parts.push(kmOf(interval.km_since, interval.interval_km));
     }
     if (interval.interval_days && interval.days_since != null) {
       parts.push(`${interval.days_since} von ${interval.interval_days} Tagen`);

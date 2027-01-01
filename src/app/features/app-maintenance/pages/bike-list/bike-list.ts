@@ -1,4 +1,4 @@
-import { DecimalPipe } from '@angular/common';
+import { MeasurePipe } from '../../../../shared/units/measure-pipe';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
@@ -16,12 +16,12 @@ import { BikeService } from '../../services/bike-service/bike-service';
   imports: [
     BikeFormSheet,
     BikeTile,
-    DecimalPipe,
     Icon,
     LoadError,
     RouterLink,
     Skeleton,
     WarnLabelPipe,
+    MeasurePipe,
   ],
   templateUrl: './bike-list.html',
   styleUrl: './bike-list.css',

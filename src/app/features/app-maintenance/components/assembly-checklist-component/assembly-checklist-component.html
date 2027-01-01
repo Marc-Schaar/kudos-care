@@ -54,7 +54,7 @@
                     <strong>{{ existingLabel(existing) }}</strong>
                     @if (existing.mounted_component?.wear_km != null) {
                       <span class="reuse-meta">
-                        · {{ existing.mounted_component!.wear_km }} km
+                        · {{ existing.mounted_component!.wear_km | measure: 'distance' }}
                       </span>
                     }
                   </span>
@@ -73,7 +73,7 @@
                     <strong>{{ spareLabel(row.spareCandidates[0]) }}</strong>
                     @if (row.spareCandidates[0].prior_wear_km != null) {
                       <span class="reuse-meta">
-                        · {{ row.spareCandidates[0].prior_wear_km }} km</span
+                        · {{ row.spareCandidates[0].prior_wear_km | measure: 'distance' }}</span
                       >
                     }
                     @if (row.spareCandidates[0].retired_at) {
@@ -134,7 +134,11 @@
                     type="number"
                     [(ngModel)]="row.customWarnKm"
                     [name]="'p-km-' + row.template.id"
-                    [placeholder]="row.template.warn_km ? row.template.warn_km + ' km' : 'km'"
+                    [placeholder]="
+                      row.template.warn_km
+                        ? (row.template.warn_km | measure: 'distance')
+                        : ('distance' | unit)
+                    "
                     [disabled]="!row.include"
                   />
                 </div>
@@ -173,7 +177,7 @@
                   type="number"
                   [(ngModel)]="row.intervalKm"
                   [name]="'i-km-' + row.template.id"
-                  placeholder="km"
+                  [placeholder]="'distance' | unit"
                   [disabled]="!row.include"
                 />
                 <input

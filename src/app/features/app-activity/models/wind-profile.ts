@@ -1,3 +1,5 @@
+import { compassPoint } from '../../../shared/units/compass';
+import { convert, figure, measure, measureRain, unitOf } from '../../../shared/units/units';
 import { WindSegmentCollection, WindSegmentProperties } from './wind-segments';
 
 /**
@@ -93,23 +95,17 @@ export function windVerdict(segments: ProfileSegment[]): WindVerdict | null {
   return verdict;
 }
 
-const one = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
-const whole = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
-
 export function verdictSentence(verdict: WindVerdict): string {
   const headwind = Math.round(verdict.headwindKm);
   if (headwind === 0) return 'Kein Kilometer gegen den Wind.';
-  return `${whole.format(headwind)} von ${whole.format(verdict.totalKm)} km gegen den Wind.`;
+  return `${figure(headwind, 'distance')} von ${measure(verdict.totalKm, 'distance')} gegen den Wind.`;
 }
 
-const COMPASS = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
-
-export function compass(degrees: number): string {
-  return COMPASS[Math.round((((degrees % 360) + 360) % 360) / 45) % 8];
-}
+/** Eine Stelle auf der Strecke, auf eine Nachkommastelle. */
+const mark = (km: number): string => figure(km, 'distance', 1);
 
 function kmRange(segment: ProfileSegment): string {
-  return `km ${one.format(segment.startKm)} bis ${one.format(segment.endKm)}`;
+  return `${unitOf('distance')} ${mark(segment.startKm)} bis ${mark(segment.endKm)}`;
 }
 
 /** Der Satz zu einem Abschnitt, den man im Profil oder auf der Karte angetippt hat. */
@@ -118,20 +114,22 @@ export function segmentSentence(segment: ProfileSegment, mode: ProfileMode): str
   if (mode === 'rain') {
     if (p.precipitation == null) return `${kmRange(segment)}: keine Regendaten.`;
     if (p.precipitation <= 0) return `${kmRange(segment)}: trocken.`;
-    return `${kmRange(segment)}: ${one.format(p.precipitation)} mm/h Regen.`;
+    return `${kmRange(segment)}: ${measureRain(p.precipitation, true)} Regen.`;
   }
 
   if (p.headwind == null) return `${kmRange(segment)}: keine Winddaten.`;
   const direction =
     p.wind_direction != null && p.bearing != null
-      ? ` Wind aus ${compass(p.wind_direction)}, du fuhrst nach ${compass(p.bearing)}.`
+      ? ` Wind aus ${compassPoint(p.wind_direction)}, du fuhrst nach ${compassPoint(p.bearing)}.`
       : '';
   if (Math.abs(p.headwind) < CROSSWIND_KMH) {
-    const speed = p.wind_speed != null ? `, ${whole.format(p.wind_speed)} km/h` : '';
+    const speed = p.wind_speed != null ? `, ${measure(p.wind_speed, 'speed')}` : '';
     return `${kmRange(segment)}: Wind von der Seite${speed}.${direction}`;
   }
-  const kind = p.headwind > 0 ? 'Gegenwind' : 'Rückenwind';
-  return `${kmRange(segment)}: ${one.format(Math.abs(p.headwind))} km/h ${kind}.${direction}`;
+  const speed = measure(Math.abs(p.headwind), 'speed', 1);
+  return p.headwind > 0
+    ? `${kmRange(segment)}: ${speed} Gegenwind.${direction}`
+    : `${kmRange(segment)}: ${speed} Rückenwind.${direction}`;
 }
 
 /** Was das Profil sagt, solange nichts angetippt ist: die Stelle, auf die es ankommt. */
@@ -139,20 +137,30 @@ export function idleSentence(segments: ProfileSegment[], mode: ProfileMode): str
   const peak = peakSegment(segments, mode);
   if (mode === 'rain') {
     if (!peak) return 'Auf der ganzen Strecke trocken.';
-    return `Am meisten Regen ab km ${one.format(peak.startKm)}: ${one.format(peak.props.precipitation ?? 0)} mm/h.`;
+    const rain = measureRain(peak.props.precipitation ?? 0, true);
+    return `Am meisten Regen ab ${unitOf('distance')} ${mark(peak.startKm)}: ${rain}.`;
   }
   if (!peak || (peak.props.headwind ?? 0) < CROSSWIND_KMH) {
     return 'Nirgends nennenswerter Gegenwind.';
   }
-  return `Am stärksten gegen dich ab km ${one.format(peak.startKm)}: ${one.format(peak.props.headwind ?? 0)} km/h.`;
+  const speed = measure(peak.props.headwind ?? 0, 'speed', 1);
+  return `Am stärksten gegen dich ab ${unitOf('distance')} ${mark(peak.startKm)}: ${speed}.`;
 }
 
-/** Ein Lineal mit runden Abständen und vier bis sieben Teilstrichen. */
-export function rulerTicks(totalKm: number): number[] {
-  if (totalKm <= 0) return [0];
-  const step = [1, 2, 5, 10, 20, 25, 50, 100].find((s) => totalKm / s <= 6) ?? 200;
-  const ticks: number[] = [];
-  for (let km = 0; km <= totalKm + 1e-9; km += step) ticks.push(km);
+export interface RulerTick {
+  /** Runde Zahl in der eingestellten Einheit. */
+  label: number;
+  /** Lage auf der Strecke in Prozent. */
+  x: number;
+}
+
+/** Ein Lineal mit runden Abständen und vier bis sieben Teilstrichen, in km oder Meilen. */
+export function rulerTicks(totalKm: number): RulerTick[] {
+  if (totalKm <= 0) return [{ label: 0, x: 0 }];
+  const total = convert(totalKm, 'distance');
+  const step = [1, 2, 5, 10, 20, 25, 50, 100].find((s) => total / s <= 6) ?? 200;
+  const ticks: RulerTick[] = [];
+  for (let at = 0; at <= total + 1e-9; at += step) ticks.push({ label: at, x: (at / total) * 100 });
   return ticks;
 }
 

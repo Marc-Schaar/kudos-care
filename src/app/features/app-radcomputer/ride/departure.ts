@@ -1,6 +1,9 @@
+import { compassPoint } from '../../../shared/units/compass';
+import { clockTime } from '../core/format';
+import { figure, measure } from '../../../shared/units/units';
 import type { BikeState } from '../core/bike-check';
 import { SunTimes } from '../core/sun';
-import { WindReading, compassPoint } from '../core/wind';
+import { WindReading } from '../core/wind';
 import { RoutePoint } from '../nav/nav-models';
 import { routeWindRuns } from '../nav/route-wind';
 
@@ -51,7 +54,9 @@ export function bikeLine(state: BikeState): CheckLine {
     .slice(0, NAMED_NEEDS)
     .map((n) => (n.remaining ? `${n.title}, ${n.remaining}` : n.title));
   return {
-    headline: `${things(shown.length)} ${overdue.length ? 'überfällig' : 'bald fällig'}`,
+    headline: overdue.length
+      ? `${things(shown.length)} überfällig`
+      : `${things(shown.length)} bald fällig`,
     detail,
     tone: overdue.length ? 'critical' : 'warn',
   };
@@ -67,8 +72,7 @@ export function rainWord(mm: number): string {
 /** „12°, trocken“, leer wenn der Dienst beides nicht liefert. */
 export function weatherHeadline(reading: WindReading): string {
   const parts: string[] = [];
-  // „-0°“ vermeiden: gerundet wird erst, dann die Null geglättet.
-  if (reading.temperature_c != null) parts.push(`${Math.round(reading.temperature_c) || 0}°`);
+  if (reading.temperature_c != null) parts.push(`${figure(reading.temperature_c, 'temperature')}°`);
   if (reading.precipitation_mm != null) parts.push(rainWord(reading.precipitation_mm));
   return parts.join(', ');
 }
@@ -97,14 +101,14 @@ const LOPSIDED = 2;
  */
 export function windSentence(reading: WindReading, points: RoutePoint[] | null): string {
   const from = COMPASS_WORD[compassPoint(reading.direction_deg)];
-  const speed = Math.round(reading.speed_kmh);
+  const kmh = Math.round(reading.speed_kmh);
   const gust =
     reading.gusts_kmh != null && reading.gusts_kmh >= STRONG_GUST_KMH
-      ? ` Böen bis ${Math.round(reading.gusts_kmh)} km/h.`
+      ? ` Böen bis ${measure(reading.gusts_kmh, 'speed')}.`
       : '';
-  if (speed < 6) return `Fast windstill.${gust}`;
-  if (speed < NOTICEABLE_KMH) return `Schwacher Wind aus ${from}.${gust}`;
-  const wind = `Wind aus ${from}, ${speed} km/h.`;
+  if (kmh < 6) return `Fast windstill.${gust}`;
+  if (kmh < NOTICEABLE_KMH) return `Schwacher Wind aus ${from}.${gust}`;
+  const wind = `Wind aus ${from}, ${measure(kmh, 'speed')}.`;
   if (!points || points.length < 2) {
     return `${wind}${gust} Erst gegen ihn fahren, dann schiebt er dich heim.`;
   }
@@ -126,22 +130,21 @@ function headwindSentence(points: RoutePoint[], reading: WindReading): string {
   }
   const head = first + second;
   if (head < total * 0.05) return 'Auf deiner Route kommt er kaum von vorn.';
-  const km = (m: number): string => (m / 1000).toFixed(total < 10000 ? 1 : 0).replace('.', ',');
-  const when =
-    first > second * LOPSIDED
-      ? ', vor allem am Anfang'
-      : second > first * LOPSIDED
-        ? ', vor allem zum Schluss'
-        : '';
-  return `Auf ${km(head)} von ${km(total)} km kommt er von vorn${when}.`;
+  const digits = total < 10000 ? 1 : 0;
+  const part = figure(head / 1000, 'distance', digits, digits);
+  const whole = measure(total / 1000, 'distance', digits, digits);
+  if (first > second * LOPSIDED) {
+    return `Auf ${part} von ${whole} kommt er von vorn, vor allem am Anfang.`;
+  }
+  if (second > first * LOPSIDED) {
+    return `Auf ${part} von ${whole} kommt er von vorn, vor allem zum Schluss.`;
+  }
+  return `Auf ${part} von ${whole} kommt er von vorn.`;
 }
 
 const MIN_MS = 60_000;
 /** Kürzer, und man kommt wahrscheinlich im Dunkeln heim. */
 const SHORT_DAYLIGHT_MS = 90 * MIN_MS;
-
-const clock = (date: Date): string =>
-  date.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
 /** „3 h 12 min“, unter einer Stunde nur die Minuten. */
 function duration(ms: number): string {
@@ -156,15 +159,15 @@ export function daylightLine(now: number, sun: SunTimes): { headline: string; de
   const rise = sun.sunrise.getTime();
   const set = sun.sunset.getTime();
   if (now < rise) {
-    return { headline: 'Noch dunkel', detail: `Sonnenaufgang um ${clock(sun.sunrise)}.` };
+    return { headline: 'Noch dunkel', detail: `Sonnenaufgang um ${clockTime(sun.sunrise)}.` };
   }
   if (now >= set) {
-    return { headline: 'Dunkel', detail: `Sonnenuntergang war um ${clock(sun.sunset)}.` };
+    return { headline: 'Dunkel', detail: `Sonnenuntergang war um ${clockTime(sun.sunset)}.` };
   }
   const left = set - now;
   const lights = left < SHORT_DAYLIGHT_MS ? ' Nimm Licht mit.' : '';
   return {
     headline: `Noch ${duration(left)} hell`,
-    detail: `Sonnenuntergang um ${clock(sun.sunset)}.${lights}`,
+    detail: `Sonnenuntergang um ${clockTime(sun.sunset)}.${lights}`,
   };
 }

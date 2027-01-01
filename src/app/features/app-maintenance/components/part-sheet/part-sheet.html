@@ -86,7 +86,7 @@
         }
         <div class="g-two">
           <label class="g-field">
-            <span class="g-label">Wieder prüfen in (km)</span>
+            <span class="g-label">Wieder prüfen in ({{ 'distance' | unit }})</span>
             <input
               class="g-input"
               type="number"
@@ -146,7 +146,7 @@
           />
         </label>
         <p class="g-hint">
-          Die {{ component().wear_km | number: '1.0-0' }} km bleiben beim Teil, sie hängen nicht am
+          Die {{ component().wear_km | measure: 'distance' }} bleiben beim Teil, sie hängen nicht am
           Platz.
         </p>
         <div class="g-actions">
@@ -192,8 +192,8 @@
             <app-wear-meter [part]="component()" [limitLabel]="true" />
             @if (weatherShare(); as share) {
               <p class="g-hint">
-                {{ share.tacho | number: '1.0-0' }} km gefahren +
-                {{ share.extra | number: '1.0-0' }} km Wetter
+                {{ share.tacho | measure: 'distance' }} gefahren +
+                {{ share.extra | measure: 'distance' }} Wetter
               </p>
             }
           </div>
@@ -239,8 +239,8 @@
 
         @if (lifeEstimate()?.suggested_warn_km; as km) {
           <div class="g-note">
-            Nach deinen Prüfungen hält dieses Teil bei dir eher {{ km | number: '1.0-0' }} km statt
-            {{ component().effective_warn_km | number: '1.0-0' }} km.
+            Nach deinen Prüfungen hält dieses Teil bei dir eher {{ km | measure: 'distance' }} statt
+            {{ component().effective_warn_km | measure: 'distance' }}.
             <br />
             <button type="button" class="g-link-btn" [disabled]="busy()" (click)="adoptLife(km)">
               Übernehmen
@@ -252,13 +252,13 @@
           @if (showKm()) {
             <div>
               <dt>{{ sinceCheck() ? 'Insgesamt gefahren' : 'Gefahren' }}</dt>
-              <dd class="g-num">{{ component().wear_km | number: '1.0-0' }} km</dd>
+              <dd class="g-num">{{ component().wear_km | measure: 'distance' }}</dd>
             </div>
           }
           @if (weatherExtra() > 0 && (sinceCheck() || !weatherShare())) {
             <div>
               <dt>{{ sinceCheck() ? 'Insgesamt durch Wetter dazu' : 'Durch Wetter dazu' }}</dt>
-              <dd class="g-num">{{ weatherExtra() | number: '1.0-0' }} km</dd>
+              <dd class="g-num">{{ weatherExtra() | measure: 'distance' }}</dd>
             </div>
           }
           @if (component().installed_at; as day) {
@@ -362,7 +362,7 @@
               @if (component().prior_km; as prior) {
                 <li>
                   <span>Vor der Erfassung</span>
-                  <span>{{ prior | number: '1.0-0' }} km</span>
+                  <span>{{ prior | measure: 'distance' }}</span>
                 </li>
               }
               @for (period of component().periods; track period.id) {
@@ -375,7 +375,7 @@
                       heute
                     }
                   </span>
-                  <span>{{ period.km | number: '1.0-0' }} km</span>
+                  <span>{{ period.km | measure: 'distance' }}</span>
                 </li>
               }
             </ul>

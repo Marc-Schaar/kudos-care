@@ -1,8 +1,7 @@
+import { figure, formatNumber, measure, unitOf } from '../../../../shared/units/units';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { DueItem, tachoKm } from '../../shared/utils/utils';
 import { WearMeter } from '../wear-meter/wear-meter';
-
-const km = (value: number): string => Math.round(value).toLocaleString('de-DE');
 
 /**
  * Ein Posten auf der Tafel "Zu tun": wie weit noch, was, woraus sich das ergibt, und der eine
@@ -227,8 +226,8 @@ export class DueRow {
     const value = left ? Math.round(Math.abs(left.value)) : 0;
     if (!left || value === 0) return null;
     return {
-      value: km(value),
-      unit: left.unit === 'km' ? 'km' : value === 1 ? 'Tag' : 'Tage',
+      value: left.unit === 'km' ? figure(value, 'distance') : formatNumber(value),
+      unit: left.unit === 'km' ? unitOf('distance') : value === 1 ? 'Tag' : 'Tage',
       over: left.value < 0,
     };
   });
@@ -241,7 +240,11 @@ export class DueRow {
     const basis = component?.wear_basis;
     const tacho = component ? tachoKm(component) : null;
     if (!basis || tacho === null) return detail;
-    const since = basis.since_check ? ' seit der Prüfung' : '';
-    return `${km(tacho)} km gefahren${since}, mit Wetter wie ${km(basis.used)} · hält ${km(basis.limit)} km`;
+    const ridden = measure(tacho, 'distance');
+    const like = figure(basis.used, 'distance');
+    const lasts = measure(basis.limit, 'distance');
+    return basis.since_check
+      ? `${ridden} gefahren seit der Prüfung, mit Wetter wie ${like} · hält ${lasts}`
+      : `${ridden} gefahren, mit Wetter wie ${like} · hält ${lasts}`;
   });
 }

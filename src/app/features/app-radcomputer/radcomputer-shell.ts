@@ -1,3 +1,4 @@
+import { measure } from '../../shared/units/units';
 import { DOCUMENT } from '@angular/common';
 import { Component, DestroyRef, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -7,7 +8,7 @@ import { filter, map } from 'rxjs';
 import { RideOutbox } from '../../shared/services/ride-outbox/ride-outbox';
 import { AudioFeedback } from './core/audio-feedback';
 import { DemoDriver } from './core/demo-driver';
-import { fmtDistance, fmtTime } from './core/format';
+import { clockTime, fmtDistance, fmtTime } from './core/format';
 import { Gps } from './core/gps';
 import { Heading } from './core/heading';
 import { RC } from './core/paths';
@@ -125,12 +126,10 @@ export class RadcomputerShell {
   protected readonly gpsText = computed(() => {
     const acc = this.gps.accuracy();
     return this.gps.state() === 'on' && acc != null
-      ? `±${Math.round(acc)} m`
+      ? `±${measure(acc, 'height')}`
       : SENSOR_TEXT[this.gps.state()];
   });
-  protected readonly clock = computed(() =>
-    new Date(this.ticker.now()).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
-  );
+  protected readonly clock = computed(() => clockTime(this.ticker.now()));
   protected readonly mainLabel = computed(() => {
     const status = this.ride.status();
     return status === 'running' ? 'Pause' : 'Start';
@@ -229,14 +228,14 @@ export class RadcomputerShell {
       const length = fmtDistance(climb.endM - climb.startM);
       return {
         value: `in ${fmtDistance(distM)}`,
-        text: `Anstieg: ${length}, ${Math.round(climb.gainM)}\u00a0m\u00a0hoch`,
+        text: `Anstieg: ${length}, ${measure(climb.gainM, 'height').replace(' ', '\u00a0')}\u00a0hoch`,
         active: false,
       };
     }
     const rest = this.climbs.rest();
     if (!rest || (this.onRide() && this.view.page() === 'climb')) return null;
     return {
-      value: `${Math.round(rest.upM)} m`,
+      value: measure(rest.upM, 'height'),
       text: `bis oben, noch ${fmtDistance(rest.distM)}`,
       active: true,
     };

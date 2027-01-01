@@ -108,7 +108,7 @@
         @if (data.distance_km != null) {
           <div class="g-stat">
             <dt>Distanz</dt>
-            <dd>{{ data.distance_km | number: '1.0-1' }} km</dd>
+            <dd>{{ data.distance_km | measure: 'distance' : 1 }}</dd>
           </div>
         }
         @if (data.moving_time || data.elapsed_time) {
@@ -123,13 +123,13 @@
         @if (speed(); as s) {
           <div class="g-stat">
             <dt>{{ s.withPauses ? 'Schnitt mit Pausen' : 'Schnitt' }}</dt>
-            <dd>{{ s.kmh | number: '1.1-1' }} km/h</dd>
+            <dd>{{ s.kmh | measure: 'speed' : 1 : 1 }}</dd>
           </div>
         }
         @if (data.ascent_m != null) {
           <div class="g-stat">
             <dt>Höhenmeter</dt>
-            <dd>{{ data.ascent_m | number: '1.0-0' }} m</dd>
+            <dd>{{ data.ascent_m | measure: 'height' }}</dd>
           </div>
         }
         @if (data.avg_watts != null) {
@@ -299,8 +299,8 @@
               Blau ist Gegenwind, grau Rückenwind. Je kräftiger das Blau, desto stärker, gemessen an
               der stärksten Stelle dieser Fahrt.
             } @else {
-              Je kräftiger die Farbe, desto mehr Regen. Die Skala reicht mindestens bis 1 mm/h,
-              damit Niesel nicht wie ein Wolkenbruch aussieht.
+              Je kräftiger die Farbe, desto mehr Regen. Die Skala reicht mindestens bis
+              {{ measureRain(1, true) }}, damit Niesel nicht wie ein Wolkenbruch aussieht.
             }
           </p>
         }

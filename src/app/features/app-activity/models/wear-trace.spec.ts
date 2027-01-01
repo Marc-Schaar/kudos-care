@@ -113,7 +113,7 @@ describe('sentences', () => {
     const cat = category([0, 5]);
     const points = wearTrace(collection([10, 10], [0, 3.4]), 20, cat.segment_extra_km);
     expect(pointSentence(points[1], cat)).toBe(
-      'Bis km 20,0: 25,0 km verschlissen. Hier zählte jeder Kilometer 1,50-fach, bei 3,4 mm/h Regen.',
+      'Bis km 20,0: 25,0 km verschlissen. Hier zählte die Strecke 1,50-fach, bei 3,4 mm/h Regen.',
     );
     expect(pointSentence(points[0], cat)).toBe(
       'Bis km 10,0: 10,0 km verschlissen. Hier kam nichts dazu.',

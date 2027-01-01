@@ -8,14 +8,14 @@
         @if (editingWeight()) {
           <form class="g-form pad" (ngSubmit)="saveWeight()">
             <div class="g-field">
-              <label class="g-label" for="acc-weight">Dein Gewicht (kg)</label>
+              <label class="g-label" for="acc-weight">Dein Gewicht ({{ 'weight' | unit }})</label>
               <input
                 id="acc-weight"
                 class="g-input"
                 name="weight"
                 inputmode="decimal"
                 autocomplete="off"
-                placeholder="z. B. 74,5"
+                [placeholder]="weightText(74.5)"
                 [(ngModel)]="weightDraft"
               />
             </div>
@@ -40,7 +40,7 @@
               <span class="g-row-title">
                 {{
                   u.rider_weight_kg != null
-                    ? weightText(u.rider_weight_kg) + ' kg'
+                    ? (u.rider_weight_kg | measure: 'weight' : 1)
                     : 'Kein Gewicht eingetragen'
                 }}
               </span>
@@ -48,7 +48,7 @@
                 @if (u.rider_weight_kg != null) {
                   Für die Aero-Auswertung deiner Fahrten.
                 } @else {
-                  Die Aero-Auswertung rechnet dann mit 75 kg.
+                  Die Aero-Auswertung rechnet dann mit {{ 75 | measure: 'weight' }}.
                 }
               </span>
             </div>

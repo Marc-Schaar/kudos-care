@@ -1,4 +1,5 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { MeasurePipe, FigurePipe, UnitPipe } from '../../../../shared/units/measure-pipe';
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
@@ -14,7 +15,7 @@ import { buildTally, TallyMark } from '../../models/ride-insights';
  */
 @Component({
   selector: 'app-ride-tally',
-  imports: [DatePipe, DecimalPipe, RouterLink],
+  imports: [DatePipe, RouterLink, MeasurePipe, FigurePipe, UnitPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <figure class="tally">
@@ -22,7 +23,9 @@ import { buildTally, TallyMark } from '../../models/ride-insights';
         <dl class="g-stats">
           <div class="g-stat">
             <dt>{{ tally().since ? 'seit ' + tally().since : 'gefahren' }}</dt>
-            <dd>{{ tally().totalKm | number: '1.0-0' }} <small>km</small></dd>
+            <dd>
+              {{ tally().totalKm | figure: 'distance' }} <small>{{ 'distance' | unit }}</small>
+            </dd>
           </div>
           <div class="g-stat">
             <dt>{{ tally().marks.length === 1 ? 'Fahrt' : 'Fahrten' }}</dt>
@@ -56,7 +59,7 @@ import { buildTally, TallyMark } from '../../models/ride-insights';
           <div class="tip" [style.left.%]="clamp(mark.x)">
             <span class="tip-name">{{ mark.name }}</span>
             <span class="tip-meta g-num">
-              {{ mark.date | date: 'd. MMM' : 'UTC' }} · {{ mark.km | number: '1.0-1' }} km
+              {{ mark.date | date: 'd. MMM' : 'UTC' }} · {{ mark.km | measure: 'distance' : 1 }}
               @if (mark.wet) {
                 · nass
               }

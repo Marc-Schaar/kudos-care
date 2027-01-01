@@ -22,13 +22,14 @@
         @case ('too_few_segments') {
           <p class="g-hint">
             Zu wenig gleichmäßige Abschnitte ({{ de(r.calm_minutes ?? 0, 1) }} min): gezählt wird
-            nur, was flach, gerade und ab 22 km/h mit mindestens 100 W gefahren ist.
+            nur, was flach, gerade und ab {{ 22 | measure: 'speed' }} mit mindestens 100 W gefahren
+            ist.
           </p>
         }
         @default {
           @if (r.at_speed; as s) {
             <p class="verdict">
-              Bei <span class="num">{{ de(s.kmh) }} km/h</span> gehen
+              Bei <span class="num">{{ s.kmh | measure: 'speed' }}</span> gehen
               <span class="num">{{ s.air_pct }} %</span> deiner Leistung in den Luftwiderstand, rund
               <span class="num">{{ s.air_watts }} W</span>.
             </p>
@@ -161,7 +162,7 @@
           }
           @if (r.mass_assumed) {
             <p class="g-hint">
-              Gerechnet mit {{ de(r.mass_kg ?? 0) }} kg geschätzt.
+              Gerechnet mit {{ r.mass_kg | measure: 'weight' }} geschätzt.
               <a [routerLink]="nav.to.riderSettings()">Dein Gewicht</a> und das des Rads machen den
               absoluten Wert genauer; für den Vergleich der Positionen spielt es kaum eine Rolle.
             </p>

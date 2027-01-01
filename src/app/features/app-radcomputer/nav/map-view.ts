@@ -1,7 +1,8 @@
+import { UnitPipe } from '../../../shared/units/measure-pipe';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { DASH, fmtDistance, num } from '../core/format';
+import { clockTime, DASH, fmtDistance, num, shown } from '../core/format';
 import { Gps } from '../core/gps';
 import { Heading } from '../core/heading';
 import { RideRecorder } from '../core/ride-recorder';
@@ -38,7 +39,7 @@ const RETURN_MIN_SPEED = 2;
  */
 @Component({
   selector: 'rc-map-view',
-  imports: [MapCanvas, CueSign, Compass, RouterLink, WindBadge, BellButton],
+  imports: [MapCanvas, CueSign, Compass, RouterLink, WindBadge, BellButton, UnitPipe],
   template: `
     <div class="banner">
       @if (guide.route(); as route) {
@@ -138,7 +139,9 @@ const RETURN_MIN_SPEED = 2;
 
     <dl class="strip">
       <div>
-        <dt>Tempo <span>km/h</span></dt>
+        <dt>
+          Tempo <span>{{ 'speed' | unit }}</span>
+        </dt>
         <dd class="digits">{{ speed() }}</dd>
       </div>
       <div>
@@ -342,7 +345,7 @@ export class MapView {
   });
   protected readonly speed = computed(() => {
     const v = this.gps.speed();
-    return num(v == null ? null : v * 3.6, 1);
+    return shown(v == null ? null : v * 3.6, 'speed', 1);
   });
   /** Ankunftszeit aus dem bisherigen Schnitt, ersatzweise aus dem aktuellen Tempo. */
   protected readonly eta = computed(() => {
@@ -351,10 +354,7 @@ export class MapView {
     const avg =
       stats.movingMs > 60000 ? stats.distanceM / (stats.movingMs / 1000) : this.gps.speed();
     if (!p || avg == null || avg < 1.5) return DASH;
-    return new Date(this.ticker.now() + (p.remainingM / avg) * 1000).toLocaleTimeString('de-DE', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+    return clockTime(this.ticker.now() + (p.remainingM / avg) * 1000);
   });
   protected readonly offDistance = computed(() => fmtDistance(this.guide.progress()?.offM ?? 0));
   protected readonly cueDistance = computed(() => {

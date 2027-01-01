@@ -32,7 +32,7 @@
           @if (asm.display_name !== asm.group_detail.name) {
             {{ asm.group_detail.name }} ·
           }
-          <span class="g-num">{{ asm.assembly_km | number: '1.0-0' }} km</span> gefahren
+          <span class="g-num">{{ asm.assembly_km | measure: 'distance' }}</span> gefahren
           @if (onBikeSince(); as since) {
             · am Rad seit {{ since | date: 'dd.MM.yyyy' : 'UTC' }}
           }
@@ -79,7 +79,7 @@
           } @else if (onBikeAlt(); as alt) {
             <a class="g-tag lage-tag" [routerLink]="nav.to.assembly(bikeId(), alt.id)">
               <span class="g-tag-name">{{ alt.display_name }}</span>
-              <span class="g-row-sub g-num">{{ alt.assembly_km | number: '1.0-0' }} km</span>
+              <span class="g-row-sub g-num">{{ alt.assembly_km | measure: 'distance' }}</span>
             </a>
           } @else {
             <p class="g-hint lage-none">Gerade nichts an dieser Stelle.</p>
@@ -106,7 +106,7 @@
             <div class="g-tag keller lage-tag">
               <a class="lage-link" [routerLink]="nav.to.assembly(bikeId(), alt.id)">
                 <span class="g-tag-name">{{ alt.display_name }}</span>
-                <span class="g-row-sub g-num">{{ alt.assembly_km | number: '1.0-0' }} km</span>
+                <span class="g-row-sub g-num">{{ alt.assembly_km | measure: 'distance' }}</span>
               </a>
               <button type="button" class="g-btn small" (click)="switching.set(alt)">
                 <app-icon name="arrow-left-right" [size]="15" />
@@ -231,7 +231,7 @@
                         <span class="g-row-title">{{ spare.label }}</span>
                         <span class="g-row-sub">
                           Im Keller ·
-                          <span class="g-num">{{ spare.wear_km | number: '1.0-0' }} km</span>
+                          <span class="g-num">{{ spare.wear_km | measure: 'distance' }}</span>
                         </span>
                       </span>
                     </button>
@@ -268,7 +268,7 @@
                       <span class="g-row-main">
                         <span class="g-row-title">{{ old.label }}</span>
                         <span class="g-row-sub">
-                          <span class="g-num">{{ old.wear_km | number: '1.0-0' }} km</span> ·
+                          <span class="g-num">{{ old.wear_km | measure: 'distance' }}</span> ·
                           ausgemustert {{ old.retired_at | date: 'dd.MM.yyyy' }}
                         </span>
                       </span>

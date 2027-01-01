@@ -1,3 +1,5 @@
+import { UnitPipe } from '../../../shared/units/measure-pipe';
+import { figure, unitOf } from '../../../shared/units/units';
 import { Component, computed, inject, input } from '@angular/core';
 
 import { Wind } from '../core/wind';
@@ -10,13 +12,13 @@ import { WindArrow } from './wind-arrow';
  */
 @Component({
   selector: 'rc-wind-badge',
-  imports: [WindArrow],
+  imports: [WindArrow, UnitPipe],
   template: `
     @if (wind.current()) {
       <div class="badge" role="img" [attr.aria-label]="label()">
         <rc-wind-arrow class="arrow" [rotation]="rotation()" [kind]="kind()" />
         <span class="digits">{{ speed() }}</span>
-        <span class="unit">km/h</span>
+        <span class="unit">{{ 'speed' | unit }}</span>
       </div>
     }
   `,
@@ -56,7 +58,7 @@ export class WindBadge {
   readonly bearing = input(0);
 
   protected readonly kind = computed(() => this.wind.relative()?.kind ?? null);
-  protected readonly speed = computed(() => Math.round(this.wind.current()?.speed_kmh ?? 0));
+  protected readonly speed = computed(() => figure(this.wind.current()?.speed_kmh ?? 0, 'speed'));
 
   protected readonly rotation = computed(() => {
     const from = this.wind.current()?.direction_deg ?? 0;
@@ -66,6 +68,6 @@ export class WindBadge {
   protected readonly label = computed(() => {
     const kind = this.kind();
     const word = kind === 'head' ? 'Gegenwind' : kind === 'tail' ? 'Rückenwind' : 'Wind';
-    return `${word}, Windstärke ${this.speed()} km/h`;
+    return `${word}, ${this.speed()} ${unitOf('speed')}`;
   });
 }

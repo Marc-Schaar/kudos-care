@@ -1,3 +1,5 @@
+import { MeasurePipe, UnitPipe } from '../../../../shared/units/measure-pipe';
+import { fromField, measure, toField } from '../../../../shared/units/units';
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
@@ -63,7 +65,7 @@ interface IntervalRow {
  */
 @Component({
   selector: 'app-assembly-checklist-component',
-  imports: [FormsModule],
+  imports: [FormsModule, MeasurePipe, UnitPipe],
   templateUrl: './assembly-checklist-component.html',
   styleUrl: './assembly-checklist-component.css',
 })
@@ -156,7 +158,7 @@ export class AssemblyChecklistComponent implements OnInit {
         include: hint ? hint.include : t.default_in_group,
         brand: hint?.brand ?? '',
         modelName: hint?.model_name ?? '',
-        customWarnKm: hint?.custom_warn_km ?? null,
+        customWarnKm: toField(hint?.custom_warn_km ?? null),
         kudo: hint ? hint.confidence : null,
         existingSlot,
         // Fund automatisch vorschlagen (kein Rätselraten für den Nutzer nötig,
@@ -173,7 +175,7 @@ export class AssemblyChecklistComponent implements OnInit {
       return {
         template: t,
         include: hint ? hint.include : t.default_in_group,
-        intervalKm: hint?.interval_km ?? t.warn_km,
+        intervalKm: toField(hint?.interval_km ?? t.warn_km),
         intervalDays: hint?.interval_days ?? t.warn_days,
         kudo: hint ? hint.confidence : null,
       };
@@ -211,7 +213,7 @@ export class AssemblyChecklistComponent implements OnInit {
   spareOptionLabel(spare: SpareComponent): string {
     const parts = [this.spareLabel(spare)];
     if (spare.prior_wear_km != null) {
-      parts.push(`${spare.prior_wear_km} km`);
+      parts.push(measure(spare.prior_wear_km, 'distance'));
     }
     if (spare.retired_at) {
       parts.push(`ausgebaut ${spare.retired_at}`);
@@ -240,13 +242,13 @@ export class AssemblyChecklistComponent implements OnInit {
         include: r.include,
         brand: r.brand.trim(),
         model_name: r.modelName.trim(),
-        custom_warn_km: r.customWarnKm,
+        custom_warn_km: fromField(r.customWarnKm),
       };
     });
     const intervals: AssemblyIntervalItem[] = this.intervalRows.map((r) => ({
       template_id: r.template.id,
       include: r.include,
-      interval_km: r.intervalKm,
+      interval_km: fromField(r.intervalKm),
       interval_days: r.intervalDays,
     }));
     const payload: CreateAssemblyPayload = {

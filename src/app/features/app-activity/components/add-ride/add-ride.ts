@@ -1,3 +1,5 @@
+import { UnitPipe } from '../../../../shared/units/measure-pipe';
+import { toMetric } from '../../../../shared/units/units';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -32,7 +34,7 @@ const MAX_FILE_BYTES = 25 * 1024 * 1024;
  */
 @Component({
   selector: 'app-add-ride',
-  imports: [FormsModule, Icon, RouterLink, Stage],
+  imports: [FormsModule, Icon, RouterLink, Stage, UnitPipe],
   templateUrl: './add-ride.html',
   styleUrl: './add-ride.css',
 })
@@ -59,7 +61,8 @@ export class AddRide implements OnInit {
   name = '';
   date = todayIso();
   time = '';
-  km: number | null = null;
+  /** In der eingestellten Einheit, geschickt werden Kilometer. */
+  distance: number | null = null;
   duration = '';
 
   private readonly externalId = crypto.randomUUID();
@@ -134,7 +137,7 @@ export class AddRide implements OnInit {
 
   private saveManual() {
     const seconds = parseDuration(this.duration);
-    if (!this.date || !this.time || !this.km || seconds == null) {
+    if (!this.date || !this.time || !this.distance || seconds == null) {
       this.error.set('Bitte Datum, Startzeit, Strecke und Dauer (z. B. 0:45) angeben.');
       return;
     }
@@ -144,7 +147,7 @@ export class AddRide implements OnInit {
         name: this.name.trim(),
         start_date: `${this.date}T${this.time}`,
         elapsed_time: seconds,
-        distance_km: this.km,
+        distance_km: toMetric(this.distance, 'distance'),
         bike: this.bikeId(),
         external_id: this.externalId,
         timezone: this.zone,

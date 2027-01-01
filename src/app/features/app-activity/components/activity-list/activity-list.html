@@ -62,7 +62,7 @@
           <h2 class="g-section-title">{{ month.label }}</h2>
           <span class="month-sum">
             {{ month.rides.length }} {{ month.rides.length === 1 ? 'Fahrt' : 'Fahrten' }} ·
-            {{ month.km | number: '1.0-0' }} km
+            {{ month.km | measure: 'distance' }}
           </span>
         </div>
         <div class="g-card g-rows">

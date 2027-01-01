@@ -89,7 +89,10 @@
                   <dl class="g-stats">
                     <div class="g-stat">
                       <dt>gefahren</dt>
-                      <dd>{{ year.distance_km | number: '1.0-0' }} <small>km</small></dd>
+                      <dd>
+                        {{ year.distance_km | figure: 'distance' }}
+                        <small>{{ 'distance' | unit }}</small>
+                      </dd>
                     </div>
                     <div class="g-stat">
                       <dt>Fahrten</dt>
@@ -107,7 +110,7 @@
                     <div class="balance">
                       <p class="balance-text">
                         Am stärksten traf das Wetter {{ b.subject }}:
-                        <span class="g-num extra">+{{ b.extraKm | number: '1.0-0' }} km</span>
+                        <span class="g-num extra">+{{ b.extraKm | measure: 'distance' }}</span>
                         zusätzlicher Verschleiß.
                       </p>
                       <ul class="bars" aria-label="Wodurch der Verschleiß entstand">
@@ -122,7 +125,8 @@
                               ></span>
                             </span>
                             <span class="g-figure bar-km"
-                              >+{{ bar.km | number: '1.0-0' }} <small>km</small></span
+                              >+{{ bar.km | figure: 'distance' }}
+                              <small>{{ 'distance' | unit }}</small></span
                             >
                           </li>
                         }

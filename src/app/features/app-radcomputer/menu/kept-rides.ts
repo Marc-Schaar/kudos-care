@@ -1,3 +1,5 @@
+import { LOCALE } from '../../../core/i18n/language';
+import { measure } from '../../../shared/units/units';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -142,10 +144,10 @@ export class KeptRides {
   protected readonly armed = signal<string | null>(null);
 
   protected meta(ride: KeptRide): string {
-    const parts = [`${num(ride.distanceKm, 1)} km`, fmtTime(ride.movingMs)];
+    const parts = [measure(ride.distanceKm, 'distance', 1, 1), fmtTime(ride.movingMs)];
     if (ride.startedAt) {
       parts.unshift(
-        new Date(ride.startedAt).toLocaleDateString('de-DE', {
+        new Date(ride.startedAt).toLocaleDateString(LOCALE, {
           weekday: 'short',
           day: 'numeric',
           month: 'long',

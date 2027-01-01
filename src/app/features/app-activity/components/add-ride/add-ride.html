@@ -54,7 +54,7 @@
           <input id="m-time" class="g-input" type="time" name="time" [(ngModel)]="time" />
         </div>
         <div class="g-field">
-          <label class="g-label" for="m-km">Strecke in km</label>
+          <label class="g-label" for="m-km">Strecke in {{ 'distance' | unit }}</label>
           <input
             id="m-km"
             class="g-input"
@@ -62,8 +62,8 @@
             inputmode="decimal"
             min="0.1"
             step="0.1"
-            name="km"
-            [(ngModel)]="km"
+            name="distance"
+            [(ngModel)]="distance"
           />
         </div>
         <div class="g-field">

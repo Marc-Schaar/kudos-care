@@ -1,6 +1,7 @@
+import { measure, unitOf } from '../../../shared/units/units';
 import { Component, computed, inject } from '@angular/core';
 
-import { DASH, num } from '../core/format';
+import { DASH, num, shown, splitDistance } from '../core/format';
 import { DataField } from '../ride/data-field';
 import { RideFields } from '../ride/fields';
 import { ClimbGuide } from './climb-guide';
@@ -148,19 +149,16 @@ export class ClimbView {
   protected readonly sum = computed(() => {
     const c = this.climb();
     return c
-      ? `${num((c.endM - c.startM) / 1000, 1)} km, ${num(c.gainM)} m hoch, Ø ${num(c.grade)} %`
+      ? `${measure((c.endM - c.startM) / 1000, 'distance', 1, 1)}, ${measure(c.gainM, 'height')} hoch, Ø ${num(c.grade)} %`
       : '';
   });
 
   /** Unter einem Kilometer in Metern: oben zählt man die Kurven. */
   protected readonly dist = computed(() => {
     const m = this.guide.rest()?.distM;
-    if (m == null) return { value: DASH, unit: 'km' };
-    return m >= 1000
-      ? { value: num(m / 1000, 1), unit: 'km' }
-      : { value: num(Math.round(m / 10) * 10), unit: 'm' };
+    return m == null ? { value: DASH, unit: '' } : splitDistance(m);
   });
-  protected readonly up = computed(() => num(this.guide.rest()?.upM));
+  protected readonly up = computed(() => shown(this.guide.rest()?.upM, 'height'));
   protected readonly grade = computed(() => num(this.guide.rest()?.grade));
   protected readonly done = computed(() => Math.max(0.001, this.guide.rest()?.done ?? 0));
 
@@ -196,7 +194,7 @@ export class ClimbView {
     const power = pick('power3s', 'Leistung 3 s', 'W');
     if (power.value !== DASH) return power;
     const hr = pick('hr', 'Puls', 'bpm');
-    return hr.value !== DASH ? hr : pick('speed', 'Geschwindigkeit', 'km/h');
+    return hr.value !== DASH ? hr : pick('speed', 'Geschwindigkeit', unitOf('speed'));
   });
 
   protected readonly profileLabel = computed(

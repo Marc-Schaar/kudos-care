@@ -1,3 +1,4 @@
+import { formatNumber } from '../../../../shared/units/units';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { BikeComponent, WarnStatus } from '../../models/maintenance.models';
 import { tachoRatio } from '../../shared/utils/utils';
@@ -30,7 +31,7 @@ export function litLamps(ratio: number): number {
 export function formatTimes(ratio: number): string {
   if (ratio >= 99) return '99+×';
   const value = ratio >= 10 ? Math.floor(ratio) : Math.floor(ratio * 10) / 10;
-  return `${value.toLocaleString('de-DE', { maximumFractionDigits: 1 })}×`;
+  return `${formatNumber(value, 1)}×`;
 }
 
 /**

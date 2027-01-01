@@ -78,7 +78,7 @@ export class AssemblySettingsSheet implements OnInit {
     const assembly = this.assembly();
     this.act(
       this.bikeService.setInstalledAtForAll(assembly.bike, this.installedAt(), assembly.id),
-      'Einbaudatum gesetzt. Die km zählen jetzt ab diesem Tag.',
+      'Einbaudatum gesetzt. Ab diesem Tag zählen die Fahrten.',
       'changed',
     );
   }

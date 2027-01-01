@@ -10,7 +10,7 @@
     <div class="dim" [style.left.%]="dim.left" [style.width.%]="dim.width" [style.top.%]="tachoTop">
       <span class="dim-text g-num"
         >{{ measured.partName }}{{ compact ? '' : ' laut Tacho' }}
-        {{ measured.km | number: '1.0-0' }} km</span
+        {{ measured.km | measure: 'distance' }}</span
       >
     </div>
     <div
@@ -20,7 +20,7 @@
       [style.top.%]="weatherTop"
     >
       <span class="dim-text g-num"
-        >mit Wetter {{ measured.weatherKm | number: '1.0-0' }} km
+        >mit Wetter {{ measured.weatherKm | measure: 'distance' }}
         @if (!compact) {
           (+{{ (measured.weatherKm / measured.km - 1) * 100 | number: '1.0-0' }}&nbsp;%)
         }

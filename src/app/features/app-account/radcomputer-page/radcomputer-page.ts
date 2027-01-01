@@ -1,3 +1,5 @@
+import { UnitPipe } from '../../../shared/units/measure-pipe';
+import { convert, toMetric } from '../../../shared/units/units';
 import { Component, computed, inject, Injector } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../../shared/components/icon/icon';
@@ -42,7 +44,7 @@ const BELLS: { label: string; sounds: { value: BellSound; label: string; hint: s
  */
 @Component({
   selector: 'app-radcomputer-page',
-  imports: [Icon, RouterLink, SettingSwitch],
+  imports: [Icon, RouterLink, SettingSwitch, UnitPipe],
   templateUrl: './radcomputer-page.html',
   styleUrls: ['../account.css', './radcomputer-page.css'],
 })
@@ -51,7 +53,8 @@ export class RadcomputerPage {
   private readonly injector = inject(Injector);
   readonly rc = RC;
   readonly bells = BELLS;
-  readonly pauseRange = { min: 0.5, max: 20 };
+  /** In der eingestellten Einheit, auf halbe gerundet. */
+  readonly pauseRange = { min: 0.5, max: Math.round(convert(20, 'speed')) };
 
   constructor() {
     void this.store.refresh();
@@ -73,15 +76,17 @@ export class RadcomputerPage {
     void this.injector.get(AudioFeedback).bell();
   }
 
-  readonly pauseKmh = computed(() => Math.round(this.store.autoPauseSpeed() * 36) / 10);
+  readonly pauseSpeed = computed(
+    () => Math.round(convert(this.store.autoPauseSpeed() * 3.6, 'speed') * 10) / 10,
+  );
 
   setPause(event: Event) {
     const input = event.target as HTMLInputElement;
-    const kmh = Math.round(input.valueAsNumber * 10) / 10;
-    if (Number.isFinite(kmh)) {
-      this.store.patch({ autoPauseKmh: clamp(kmh, this.pauseRange.min, this.pauseRange.max) });
+    const speed = clamp(input.valueAsNumber, this.pauseRange.min, this.pauseRange.max);
+    if (Number.isFinite(speed)) {
+      this.store.patch({ autoPauseKmh: Math.round(toMetric(speed, 'speed') * 10) / 10 });
     }
-    input.value = String(this.pauseKmh());
+    input.value = String(this.pauseSpeed());
   }
 
   pickProvider(event: Event) {

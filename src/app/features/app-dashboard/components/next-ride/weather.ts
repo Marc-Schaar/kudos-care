@@ -1,3 +1,4 @@
+import { figure, formatNumber, measureRain, unitOf } from '../../../../shared/units/units';
 import { RideDayWeather } from '../../../app-maintenance/models/maintenance.models';
 
 /** Ein Messwert für die Anzeige: "Regenrisiko", 70, "%", dazu "3,4 mm". */
@@ -28,8 +29,7 @@ export type WeatherView =
       tone: 'ok' | 'warn';
     };
 
-const num = (value: number): string => Math.round(value).toLocaleString('de-DE');
-const temp = (value: number): string => num(value).replace('-', '−');
+const temp = (value: number): string => figure(value, 'temperature').replace('-', '−');
 
 export function buildWeather(weather: RideDayWeather | undefined): WeatherView {
   if (!weather) return { kind: 'none' };
@@ -44,24 +44,23 @@ export function buildWeather(weather: RideDayWeather | undefined): WeatherView {
     {
       label: 'Temperatur',
       value: low === high ? low : `${low} bis ${high}`,
-      unit: '°C',
+      unit: unitOf('temperature'),
       note: null,
     },
   ];
-  const mm = r.precipitation_mm.toLocaleString('de-DE', { maximumFractionDigits: 1 });
   if (r.precipitation_probability !== null) {
     figures.push({
       label: 'Regenrisiko',
-      value: num(r.precipitation_probability),
+      value: formatNumber(r.precipitation_probability),
       unit: '%',
-      note: r.precipitation_mm >= 0.5 ? `${mm} mm` : null,
+      note: r.precipitation_mm >= 0.5 ? measureRain(r.precipitation_mm) : null,
     });
   }
   figures.push({
     label: r.wind_from ? `Wind aus ${r.wind_from}` : 'Wind',
-    value: num(r.wind_kmh),
-    unit: 'km/h',
-    note: r.gusts_kmh ? `Böen ${num(r.gusts_kmh)}` : null,
+    value: figure(r.wind_kmh, 'speed'),
+    unit: unitOf('speed'),
+    note: r.gusts_kmh ? `Böen ${figure(r.gusts_kmh, 'speed')}` : null,
   });
 
   return {

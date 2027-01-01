@@ -6,14 +6,14 @@
   <div class="axis" aria-hidden="true">
     @if (mode() === 'wind') {
       <span class="side top"
-        >Gegenwind<b class="g-num">{{ scaleMax() | number: '1.0-1' }} km/h</b></span
+        >Gegenwind<b class="g-num">{{ scaleMax() | measure: 'speed' : 1 }}</b></span
       >
       <span class="side bottom"
-        >Rückenwind<b class="g-num">{{ scaleMax() | number: '1.0-1' }} km/h</b></span
+        >Rückenwind<b class="g-num">{{ scaleMax() | measure: 'speed' : 1 }}</b></span
       >
     } @else {
       <span class="side top"
-        >Regen<b class="g-num">{{ scaleMax() | number: '1.0-1' }} mm/h</b></span
+        >Regen<b class="g-num">{{ measureRain(scaleMax(), true) }}</b></span
       >
     }
   </div>
@@ -59,16 +59,16 @@
   </div>
 
   <div class="ruler" aria-hidden="true">
-    @for (tick of ticks(); track tick.km) {
+    @for (tick of ticks(); track tick.label) {
       <span
         class="tick g-num"
         [style.left.%]="tick.x"
         [class.first]="$first"
         [class.late]="tick.x > 68"
       >
-        {{ tick.km | number: '1.0-0' }}
+        {{ tick.label }}
       </span>
     }
-    <span class="tick g-num end">{{ totalKm() | number: '1.0-1' }} km</span>
+    <span class="tick g-num end">{{ totalKm() | measure: 'distance' : 1 }}</span>
   </div>
 </div>

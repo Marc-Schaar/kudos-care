@@ -1,10 +1,15 @@
+import { LOCALE } from '../../../core/i18n/language';
+import { Quantity, convert, unitOf, unitSystem } from '../../../shared/units/units';
+
 export const DASH = '--';
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 
-/** Zahl mit deutschem Dezimalkomma, `--` wenn kein Wert vorliegt. */
+const DECIMAL = (0.1).toLocaleString(LOCALE).charAt(1);
+
+/** Zahl mit dem Dezimalzeichen der Sprache, `--` wenn kein Wert vorliegt. */
 export function num(v: number | null | undefined, digits = 0): string {
-  return v == null || !Number.isFinite(v) ? DASH : v.toFixed(digits).replace('.', ',');
+  return v == null || !Number.isFinite(v) ? DASH : v.toFixed(digits).replace('.', DECIMAL);
 }
 
 /** 0:07, 12:34 oder 1:23:45 */
@@ -16,26 +21,60 @@ export function fmtTime(ms: number): string {
   return h ? `${h}:${pad(m)}:${pad(sec)}` : `${m}:${pad(sec)}`;
 }
 
+/** Messwert in der eingestellten Einheit, ohne sie: die steht im Feld klein daneben. */
+export const shown = (v: number | null | undefined, quantity: Quantity, digits = 0): string =>
+  num(v == null ? null : convert(v, quantity), digits);
+
+/** Uhrzeit, wie man sie hier schreibt: „14:05“ oder „2:05 PM“. */
+export const clockTime = (at: number | Date): string =>
+  new Date(at).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
+
 export function kmh(meters: number, ms: number): number | null {
   return ms >= 1000 ? (meters / (ms / 1000)) * 3.6 : null;
 }
 
-/** Entfernung für die Anzeige: „350 m“, „4,2 km“, „38 km“ */
-export function fmtDistance(m: number): string {
-  if (m < 1000) return `${Math.max(0, Math.round(m / 10) * 10)} m`;
-  return `${num(m / 1000, m >= 10000 ? 0 : 1)} km`;
+/** Bis hierhin zählt man Meter oder Fuß, darüber Kilometer oder Meilen (0,2 mi). */
+const SHORT_FEET = 1000;
+
+/** Entfernung für die Anzeige, zerlegt: „350 m“, „4,2 km“, „38 km“, „800 ft“, „0,3 mi“. */
+export function splitDistance(m: number): { value: string; unit: string } {
+  if (unitSystem() === 'imperial') {
+    const feet = convert(m, 'height');
+    if (feet < SHORT_FEET)
+      return { value: String(Math.max(0, Math.round(feet / 50) * 50)), unit: 'ft' };
+  } else if (m < 1000) {
+    return { value: String(Math.max(0, Math.round(m / 10) * 10)), unit: 'm' };
+  }
+  const value = convert(m / 1000, 'distance');
+  return { value: num(value, value >= 10 ? 0 : 1), unit: unitOf('distance') };
 }
+
+export function fmtDistance(m: number): string {
+  const { value, unit } = splitDistance(m);
+  return `${value} ${unit}`;
+}
+
+const decimal = (v: number): string => String(v).replace('.', DECIMAL);
 
 /**
  * Entfernung für die Sprachausgabe. Im Dativ für „in 200 Metern“,
  * sonst im Nominativ für „4,2 Kilometer bis …“.
  */
 export function speakDistance(m: number, dative = true): string {
-  const n = dative ? 'n' : '';
-  if (m < 950) return `${Math.max(50, Math.round(m / 50) * 50)} Meter${n}`;
+  if (unitSystem() === 'imperial') {
+    const feet = convert(m, 'height');
+    if (feet < SHORT_FEET) return `${Math.max(100, Math.round(feet / 100) * 100)} Fuß`;
+    const miles = Math.round(convert(m / 100, 'distance')) / 10;
+    if (miles === 1) return dative ? 'einer Meile' : 'eine Meile';
+    return `${decimal(miles)} Meilen`;
+  }
+  if (m < 950) {
+    const meters = Math.max(50, Math.round(m / 50) * 50);
+    return dative ? `${meters} Metern` : `${meters} Meter`;
+  }
   const km = Math.round(m / 100) / 10;
   if (km === 1) return dative ? 'einem Kilometer' : 'ein Kilometer';
-  return `${String(km).replace('.', ',')} Kilometer${n}`;
+  return dative ? `${decimal(km)} Kilometern` : `${decimal(km)} Kilometer`;
 }
 
 /** Dauer für die Sprachausgabe: „4 Minuten 30 Sekunden“ */

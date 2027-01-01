@@ -1,3 +1,5 @@
+import { measure } from '../../../shared/units/units';
+
 /**
  * Fahrtprofile: Pendeln, Training, Ausfahrt, … Ein Tipp auf der Speichern-Seite setzt
  * Titel, Strava-Tags und eine Beschreibung, die mit der Fahrt zu Strava geht.
@@ -138,9 +140,6 @@ export function profileTitle(profile: RideProfile, startedAt: number | null): st
   return profile.title(new Date(startedAt ?? Date.now()));
 }
 
-const de = (value: number, digits: number) =>
-  value.toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
-
 function duration(ms: number): string {
   const total = Math.round(ms / 1000);
   const h = Math.floor(total / 3600);
@@ -160,12 +159,12 @@ function duration(ms: number): string {
 export function profileDescription(profile: RideProfile, stats: ProfileStats): string {
   const facts: string[] = [];
   const km = stats.distanceM / 1000;
-  if (km >= 0.1) facts.push(`${de(km, 1)} km`);
+  if (km >= 0.1) facts.push(measure(km, 'distance', 1, 1));
   if (stats.movingMs >= 60_000) facts.push(duration(stats.movingMs));
   if (km >= 0.1 && stats.movingMs >= 60_000) {
-    facts.push(`Ø ${de(km / (stats.movingMs / 3_600_000), 1)} km/h`);
+    facts.push(`Ø ${measure(km / (stats.movingMs / 3_600_000), 'speed', 1, 1)}`);
   }
-  if (stats.ascentM >= 10) facts.push(`↑ ${de(stats.ascentM, 0)} hm`);
+  if (stats.ascentM >= 10) facts.push(`↑ ${measure(stats.ascentM, 'height')}`);
   if (stats.pwrN > 0) facts.push(`Ø ${Math.round(stats.pwrSum / stats.pwrN)} W`);
 
   const seed = Math.floor((stats.startedAt ?? 0) / 60_000);

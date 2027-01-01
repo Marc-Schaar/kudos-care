@@ -1,4 +1,5 @@
-import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
+import { MeasurePipe, FigurePipe, UnitPipe } from '../../../../shared/units/measure-pipe';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
@@ -38,7 +39,6 @@ const RECENT_LIMIT = 3;
     BikeHeader,
     BlueprintLegend,
     DatePipe,
-    DecimalPipe,
     NgTemplateOutlet,
     GarageSheets,
     Icon,
@@ -48,6 +48,9 @@ const RECENT_LIMIT = 3;
     Skeleton,
     Stage,
     StatusLamps,
+    MeasurePipe,
+    FigurePipe,
+    UnitPipe,
   ],
   providers: [BikeGarage],
   templateUrl: './showroom-page.html',

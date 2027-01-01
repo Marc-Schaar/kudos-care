@@ -1,4 +1,5 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { MeasurePipe, FigurePipe, UnitPipe } from '../../../../shared/units/measure-pipe';
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
@@ -10,7 +11,7 @@ import { RouteGlyph } from '../route-glyph/route-glyph';
 /** Eine Fahrt als Zeile: auf der Startseite und in der Fahrtenliste dieselbe. */
 @Component({
   selector: 'app-ride-row',
-  imports: [DatePipe, DecimalPipe, Icon, RouterLink, RouteGlyph],
+  imports: [DatePipe, Icon, RouterLink, RouteGlyph, MeasurePipe, FigurePipe, UnitPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="g-row ride" [routerLink]="nav.to.activity(ride().id)">
@@ -52,11 +53,13 @@ import { RouteGlyph } from '../route-glyph/route-glyph';
             </span>
           }
           @if (w.avgTemperature !== null) {
-            <span class="g-num temp">{{ w.avgTemperature | number: '1.0-0' }} °C</span>
+            <span class="g-num temp">{{ w.avgTemperature | measure: 'temperature' }}</span>
           }
         </span>
       }
-      <span class="g-figure km">{{ km() | number: '1.0-1' }} <small>km</small></span>
+      <span class="g-figure km"
+        >{{ km() | figure: 'distance' : 1 }} <small>{{ 'distance' | unit }}</small></span
+      >
     </a>
   `,
   styles: `

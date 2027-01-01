@@ -1,7 +1,10 @@
+import { UnitPipe } from '../../../shared/units/measure-pipe';
+import { figure } from '../../../shared/units/units';
+import { compassPoint } from '../../../shared/units/compass';
 import { Component, computed, inject } from '@angular/core';
 
 import { DASH } from '../core/format';
-import { Wind, WindState, compassPoint, windWord } from '../core/wind';
+import { Wind, WindState, windWord } from '../core/wind';
 import { WindArrow } from './wind-arrow';
 
 const STATE_HINT: Record<WindState, string> = {
@@ -19,7 +22,7 @@ const STATE_HINT: Record<WindState, string> = {
  */
 @Component({
   selector: 'rc-wind-tile',
-  imports: [WindArrow],
+  imports: [WindArrow, UnitPipe],
   template: `
     <span class="label">{{ title() }}</span>
     <span class="value digits">
@@ -28,7 +31,7 @@ const STATE_HINT: Record<WindState, string> = {
       }
       <span class="num">{{ value() }}</span>
       @if (value() !== dash) {
-        <span class="unit">km/h</span>
+        <span class="unit">{{ 'speed' | unit }}</span>
       }
     </span>
     <span class="sub">{{ sub() }}</span>
@@ -118,8 +121,8 @@ export class WindTile {
     const wind = this.wind.current();
     if (!wind) return DASH;
     const rel = this.wind.relative();
-    if (!rel) return String(Math.round(wind.speed_kmh));
-    return String(Math.round(Math.abs(rel.kind === 'cross' ? rel.cross : rel.head)));
+    if (!rel) return figure(wind.speed_kmh, 'speed');
+    return figure(Math.abs(rel.kind === 'cross' ? rel.cross : rel.head), 'speed');
   });
 
   /** Pfeilrichtung in Fahrtrichtung, ohne Kurs mit Norden oben. */
@@ -134,10 +137,10 @@ export class WindTile {
     const wind = this.wind.current();
     if (!wind) return STATE_HINT[this.wind.state()] || STATE_HINT.off;
     const parts = [
-      `${Math.round(wind.speed_kmh)} ${windWord(wind.speed_kmh)} aus ${compassPoint(wind.direction_deg)}`,
+      `${figure(wind.speed_kmh, 'speed')} ${windWord(wind.speed_kmh)} aus ${compassPoint(wind.direction_deg)}`,
     ];
     if (wind.gusts_kmh != null && wind.gusts_kmh > wind.speed_kmh + 5)
-      parts.push(`Böen ${Math.round(wind.gusts_kmh)}`);
+      parts.push(`Böen ${figure(wind.gusts_kmh, 'speed')}`);
     if (this.wind.state() === 'offline') parts.push('alt');
     return parts.join(' · ');
   });

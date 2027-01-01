@@ -22,7 +22,7 @@
         />
         <span class="swatch" aria-hidden="true">
           <span class="swatch-num">28</span>
-          <span class="swatch-unit">km/h</span>
+          <span class="swatch-unit">{{ 'speed' | unit }}</span>
         </span>
         <span class="theme-cap">
           <span class="theme-name"
@@ -42,7 +42,7 @@
         />
         <span class="swatch" aria-hidden="true">
           <span class="swatch-num">28</span>
-          <span class="swatch-unit">km/h</span>
+          <span class="swatch-unit">{{ 'speed' | unit }}</span>
         </span>
         <span class="theme-cap">
           <span class="theme-name"
@@ -71,8 +71,8 @@
     </label>
     @if (s.autoPause) {
       <p class="hint">
-        Unter {{ autoPauseText() }} km/h. Die Uhr läuft weiter, sobald du etwa 1 km/h schneller
-        bist. Braucht GPS.
+        Unter {{ autoPauseText() }}. Die Uhr läuft weiter, sobald du etwas schneller bist. Braucht
+        GPS.
       </p>
     }
   </div>

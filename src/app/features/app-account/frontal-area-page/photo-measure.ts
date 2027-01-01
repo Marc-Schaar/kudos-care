@@ -1,3 +1,4 @@
+import { formatNumber } from '../../../shared/units/units';
 import {
   Component,
   ElementRef,
@@ -113,9 +114,7 @@ export class PhotoMeasure {
   protected readonly plausible = computed(
     () => this.areaM2() > PLAUSIBLE_AREA_M2.min && this.areaM2() < PLAUSIBLE_AREA_M2.max,
   );
-  protected readonly areaText = computed(() =>
-    this.areaM2().toLocaleString('de-DE', { minimumFractionDigits: 3, maximumFractionDigits: 3 }),
-  );
+  protected readonly areaText = computed(() => formatNumber(this.areaM2(), 3, 3));
 
   private readonly view = viewChild.required<ElementRef<HTMLCanvasElement>>('view');
   private photo: HTMLCanvasElement | null = null;

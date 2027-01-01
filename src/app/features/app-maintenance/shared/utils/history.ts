@@ -1,3 +1,5 @@
+import { LOCALE } from '../../../../core/i18n/language';
+import { measure } from '../../../../shared/units/units';
 import { HistoryEvent, HistoryEventKind } from '../../models/maintenance.models';
 
 /** Die drei Fragen, mit denen man im Verlauf sucht. */
@@ -106,7 +108,7 @@ export function eventDetail(event: HistoryEntry): string {
   return [event.where, event.product, event.note && `„${event.note}“`].filter(Boolean).join(' · ');
 }
 
-const km = (value: number): string => `${Math.round(value).toLocaleString('de-DE')} km`;
+const km = (value: number): string => measure(value, 'distance');
 
 /** Näher beieinander als das ist kein Unterschied, sondern eine Fahrt mehr oder weniger. */
 const SAME_LIFE = 0.03;
@@ -128,7 +130,10 @@ export function eventLifetime(event: HistoryEntry): string {
   if (Math.abs(difference) <= old.previous_km * SAME_LIFE) {
     return `${lasted}, etwa so viel wie das davor.`;
   }
-  return `${lasted}, ${km(Math.abs(difference))} ${difference > 0 ? 'mehr' : 'weniger'} als das davor.`;
+  const by = km(Math.abs(difference));
+  return difference > 0
+    ? `${lasted}, ${by} mehr als das davor.`
+    : `${lasted}, ${by} weniger als das davor.`;
 }
 
 export interface HistoryMonth {
@@ -137,7 +142,7 @@ export interface HistoryMonth {
   events: HistoryEvent[];
 }
 
-const MONTH = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric' });
+const MONTH = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' });
 
 /**
  * Nach Monat gruppiert, in der Reihenfolge des Servers (neueste zuerst). Das Datum kommt als

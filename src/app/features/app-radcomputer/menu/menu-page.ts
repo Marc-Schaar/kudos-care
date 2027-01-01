@@ -1,7 +1,9 @@
+import { UnitPipe } from '../../../shared/units/measure-pipe';
+import { measure } from '../../../shared/units/units';
 import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
-import { fmtDistance, fmtTime, num } from '../core/format';
+import { fmtDistance, fmtTime, num, shown } from '../core/format';
 import { RideOutbox } from '../../../shared/services/ride-outbox/ride-outbox';
 import { Gps } from '../core/gps';
 import { AudioMode, RideDisplayState, Settings, SensorState } from '../core/models';
@@ -43,7 +45,7 @@ type DisplayToggle = keyof Pick<Settings, 'showStatusBar' | 'showControls'>;
 /** Menü wie am Edge: eine Liste, jeder Eintrag führt auf eine eigene Seite. */
 @Component({
   selector: 'rc-menu-page',
-  imports: [RouterLink],
+  imports: [RouterLink, UnitPipe],
   templateUrl: './menu-page.html',
   styleUrl: './menu-page.css',
 })
@@ -69,13 +71,15 @@ export class MenuPage {
   protected readonly rideState = this.ride.displayState;
   protected readonly rideStateText = computed(() => RIDE_STATE_TEXT[this.ride.displayState()]);
   protected readonly rideTime = computed(() => fmtTime(this.ride.stats().movingMs));
-  protected readonly rideKm = computed(() => num(this.ride.stats().distanceM / 1000, 1));
+  protected readonly rideKm = computed(() =>
+    shown(this.ride.stats().distanceM / 1000, 'distance', 1),
+  );
 
   protected readonly gpsText = computed(() => {
     const acc = this.gps.accuracy();
     if (this.gps.simulated) return 'Demo';
     return this.gps.state() === 'on' && acc != null
-      ? `verbunden, ±${Math.round(acc)} m`
+      ? `verbunden, ±${measure(acc, 'height')}`
       : SENSOR_TEXT[this.gps.state()];
   });
   protected readonly routeText = computed(() => {
@@ -102,7 +106,7 @@ export class MenuPage {
       return kept === 1 ? '1 Fahrt nur auf diesem Handy' : `${kept} Fahrten nur auf diesem Handy`;
     }
     const stats = this.ride.stats();
-    return `${fmtTime(stats.movingMs)}, ${num(stats.distanceM / 1000, 1)} km`;
+    return `${fmtTime(stats.movingMs)}, ${measure(stats.distanceM / 1000, 'distance', 1, 1)}`;
   });
   /** Wie die anderen Einträge: der aktuelle Stand statt einer Inhaltsangabe. */
   protected readonly settingsText = computed(() => {

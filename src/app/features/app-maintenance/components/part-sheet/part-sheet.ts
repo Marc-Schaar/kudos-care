@@ -1,4 +1,6 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { MeasurePipe, UnitPipe } from '../../../../shared/units/measure-pipe';
+import { fromField } from '../../../../shared/units/units';
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -86,12 +88,13 @@ const DAY_STEPS: Record<DayStep, { verb: string; date: string; text: string }> =
   imports: [
     BottomSheet,
     DatePipe,
-    DecimalPipe,
     FormsModule,
     PartForm,
     WarnClassPipe,
     WarnLabelPipe,
     WearMeter,
+    MeasurePipe,
+    UnitPipe,
   ],
   templateUrl: './part-sheet.html',
   styleUrl: './part-sheet.css',
@@ -352,7 +355,7 @@ export class PartSheet implements OnInit {
     this.act(
       this.bikeService.checkComponent(this.component().id, {
         ...this.measured(),
-        snooze_km: this.snoozeKm(),
+        snooze_km: fromField(this.snoozeKm()),
         snooze_days: this.snoozeDays(),
         note: this.checkNote().trim(),
       }),

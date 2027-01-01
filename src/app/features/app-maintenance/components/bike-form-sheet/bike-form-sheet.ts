@@ -1,3 +1,5 @@
+import { UnitPipe } from '../../../../shared/units/measure-pipe';
+import { figure, measure } from '../../../../shared/units/units';
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -19,7 +21,7 @@ import { ConfirmAction } from '../../../../shared/components/confirm-action/conf
 /** Rad anlegen oder bearbeiten: Name, Art, Bremsen, Gewicht, Ruhestand, Einbaudatum für alles, löschen. */
 @Component({
   selector: 'app-bike-form-sheet',
-  imports: [ConfirmAction, BrakeFields, BottomSheet, FormsModule],
+  imports: [ConfirmAction, BrakeFields, BottomSheet, FormsModule, UnitPipe],
   templateUrl: './bike-form-sheet.html',
 })
 export class BikeFormSheet implements OnInit {
@@ -60,7 +62,7 @@ export class BikeFormSheet implements OnInit {
       this.brakes.set(bike.brakes ?? defaultBrakes(bike.bike_type));
       this.brakesChosen = true;
       this.retired.set(bike.retired);
-      this.weight.set(bike.weight_kg != null ? String(bike.weight_kg).replace('.', ',') : '');
+      this.weight.set(bike.weight_kg != null ? figure(bike.weight_kg, 'weight', 2) : '');
     }
   }
 
@@ -95,7 +97,10 @@ export class BikeFormSheet implements OnInit {
     if (bike) {
       const weight = parseWeight(this.weight());
       if (weight === undefined) {
-        this.notifications.show('Das Gewicht bitte als Zahl zwischen 3 und 40 kg.', 'error');
+        this.notifications.show(
+          `Das Gewicht bitte als Zahl zwischen ${figure(3, 'weight')} und ${measure(40, 'weight')}.`,
+          'error',
+        );
         return;
       }
       this.run(
@@ -123,7 +128,7 @@ export class BikeFormSheet implements OnInit {
   setInstalledAt() {
     this.run(
       this.bikeService.setInstalledAtForAll(this.bike()!.id, this.installedAt()),
-      'Einbaudatum gesetzt. Die km zählen jetzt ab diesem Tag.',
+      'Einbaudatum gesetzt. Ab diesem Tag zählen die Fahrten.',
       () => this.saved.emit(null),
     );
   }

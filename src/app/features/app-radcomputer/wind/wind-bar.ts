@@ -1,3 +1,4 @@
+import { measure } from '../../../shared/units/units';
 import { Component, computed, inject } from '@angular/core';
 
 import { clamp } from '../core/format';
@@ -76,7 +77,7 @@ export class WindBar {
   protected readonly lamps = Array.from({ length: LAMPS }, (_, i) => LAMPS - i);
   protected readonly lit = computed(() => windLamps(this.wind.current()?.speed_kmh ?? 0));
   protected readonly label = computed(() => {
-    const speed = Math.round(this.wind.current()?.speed_kmh ?? 0);
+    const speed = measure(this.wind.current()?.speed_kmh ?? 0, 'speed');
     const kind = this.kind();
     const word =
       kind === 'head'
@@ -86,6 +87,6 @@ export class WindBar {
           : kind === 'cross'
             ? 'Seitenwind'
             : 'Wind';
-    return `${word}, Windstärke ${speed} km/h`;
+    return `${word}, ${speed}`;
   });
 }

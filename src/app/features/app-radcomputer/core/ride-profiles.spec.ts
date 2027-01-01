@@ -28,7 +28,7 @@ describe('Fahrtprofile', () => {
   it('Beschreibung: Zahlen, Spruch, Herkunft', () => {
     const text = profileDescription(rideProfile('commute')!, stats);
     const [head, line, footer] = text.split('\n');
-    expect(head).toBe('🚲 Pendeln · 12,4 km · 34:10 · Ø 21,8 km/h · ↑ 85 hm');
+    expect(head).toBe('🚲 Pendeln · 12,4 km · 34:10 · Ø 21,8 km/h · ↑ 85 m');
     expect(rideProfile('commute')!.lines).toContain(line);
     expect(footer).toBe('Verschleiß im Blick mit Kudos Care');
   });

@@ -52,7 +52,7 @@
                   @if (entry.instead) {
                     statt {{ entry.instead }} ·
                   }
-                  <span class="g-num">{{ entry.target.assembly_km | number: '1.0-0' }} km</span>
+                  <span class="g-num">{{ entry.target.assembly_km | measure: 'distance' }}</span>
                 </span>
               </span>
               <button type="button" class="g-btn primary small" (click)="g.switching.set(entry)">
@@ -81,7 +81,7 @@
                     @if (part.product) {
                       {{ part.product }} ·
                     }
-                    <span class="g-num">{{ part.component.wear_km | number: '1.0-0' }} km</span>
+                    <span class="g-num">{{ part.component.wear_km | measure: 'distance' }}</span>
                   </span>
                   @if (part.homeless) {
                     <span class="g-row-sub"
@@ -126,7 +126,7 @@
                   <span class="g-row-main">
                     <span class="g-row-title">{{ assembly.display_name }}</span>
                     <span class="g-row-sub">
-                      <span class="g-num">{{ assembly.assembly_km | number: '1.0-0' }} km</span>
+                      <span class="g-num">{{ assembly.assembly_km | measure: 'distance' }}</span>
                       · ausgemustert {{ assembly.retired_at | date: 'dd.MM.yyyy' }}
                     </span>
                   </span>
@@ -145,7 +145,7 @@
                       @if (part.product) {
                         {{ part.product }} ·
                       }
-                      <span class="g-num">{{ part.component.wear_km | number: '1.0-0' }} km</span>
+                      <span class="g-num">{{ part.component.wear_km | measure: 'distance' }}</span>
                       @if (part.component.retired_at; as day) {
                         · ausgemustert {{ day | date: 'dd.MM.yyyy' }}
                       }

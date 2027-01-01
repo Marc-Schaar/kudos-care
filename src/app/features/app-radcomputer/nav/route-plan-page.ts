@@ -1,3 +1,4 @@
+import { MeasurePipe } from '../../../shared/units/measure-pipe';
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
 import { Router } from '@angular/router';
@@ -47,7 +48,7 @@ interface PendingRoute {
  */
 @Component({
   selector: 'rc-route-plan-page',
-  imports: [FormField, SubHeader, MapCanvas, ElevationProfile],
+  imports: [FormField, SubHeader, MapCanvas, ElevationProfile, MeasurePipe],
   templateUrl: './route-plan-page.html',
   styleUrl: './route-plan-page.css',
 })

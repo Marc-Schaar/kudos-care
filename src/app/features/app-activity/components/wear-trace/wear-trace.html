@@ -21,7 +21,7 @@
   <div class="frame">
     <div class="axis" aria-hidden="true">
       <span class="side top"
-        >verschlissen<b class="g-num">{{ totalWear() | number: '1.1-1' }} km</b></span
+        >verschlissen<b class="g-num">{{ totalWear() | measure: 'distance' : 1 : 1 }}</b></span
       >
     </div>
 
@@ -61,17 +61,17 @@
     </div>
 
     <div class="ruler" aria-hidden="true">
-      @for (tick of ticks(); track tick.km) {
+      @for (tick of ticks(); track tick.label) {
         <span
           class="tick g-num"
           [style.left.%]="tick.x"
           [class.first]="$first"
           [class.late]="tick.x > 68"
         >
-          {{ tick.km | number: '1.0-0' }}
+          {{ tick.label }}
         </span>
       }
-      <span class="tick g-num end">{{ totalKm() | number: '1.0-1' }} km</span>
+      <span class="tick g-num end">{{ totalKm() | measure: 'distance' : 1 }}</span>
     </div>
   </div>
 

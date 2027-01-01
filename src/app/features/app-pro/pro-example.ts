@@ -1,3 +1,4 @@
+import { measure } from '../../shared/units/units';
 import { WearImpactBreakdown, WearImpactCategory } from '../app-activity/models/wear-impact';
 import { rideMultiplier, WearCategory, Weather } from '../app-landing/models/wear-formula';
 
@@ -57,8 +58,8 @@ export const REACH_SCALE_KM = 120;
 
 /** Abstand zur Grundposition „Bremsgriffe“ in Prozent. */
 export const EXAMPLE_POSITIONS = [
-  { name: 'Unterlenker', pct: -8, text: 'rund 17 W weniger bei 36 km/h' },
-  { name: 'Oberlenker', pct: 6, text: 'rund 13 W mehr bei 36 km/h' },
+  { name: 'Unterlenker', pct: -8, text: `rund 17 W weniger bei ${measure(36, 'speed')}` },
+  { name: 'Oberlenker', pct: 6, text: `rund 13 W mehr bei ${measure(36, 'speed')}` },
 ];
 
 /** Jeder Satz behält seine eigenen Kilometer. */

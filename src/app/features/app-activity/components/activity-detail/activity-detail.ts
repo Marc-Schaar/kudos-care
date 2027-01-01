@@ -1,3 +1,5 @@
+import { MeasurePipe } from '../../../../shared/units/measure-pipe';
+import { convert, measureRain, unitOf } from '../../../../shared/units/units';
 import {
   afterNextRender,
   Component,
@@ -85,6 +87,7 @@ type WearProblem = 'pro' | 'no_parts' | 'failed';
     Icon,
     RouterLink,
     Stage,
+    MeasurePipe,
   ],
   providers: [DatePipe],
   templateUrl: './activity-detail.html',
@@ -380,8 +383,8 @@ export class ActivityDetail implements OnInit {
         labels: this.timeLabels(weatherData.time),
         datasets: [
           {
-            label: 'Temperatur (°C)',
-            data: weatherData.temperature_2m ?? [],
+            label: `Temperatur (${unitOf('temperature')})`,
+            data: (weatherData.temperature_2m ?? []).map((t) => convert(t, 'temperature')),
             borderColor: this.text,
             backgroundColor: this.text,
             borderWidth: 2,
@@ -434,4 +437,5 @@ export class ActivityDetail implements OnInit {
   }
 
   public formatDuration = formatDuration;
+  protected readonly measureRain = measureRain;
 }

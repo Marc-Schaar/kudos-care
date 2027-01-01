@@ -1,3 +1,4 @@
+import { figure, formatNumber, measure } from '../../../../shared/units/units';
 import {
   AssembliesResponse,
   BikeAssembly,
@@ -194,7 +195,10 @@ export interface DueItem {
   interval?: MaintenanceInterval;
 }
 
-const formatCount = (value: number): string => Math.round(value).toLocaleString('de-DE');
+const formatCount = (value: number): string => formatNumber(value);
+
+const hard = (text: string): string => text.replace(' ', '\u00a0');
+const days = (count: number): string => hard(count === 1 ? '1 Tag' : `${formatCount(count)} Tage`);
 
 /**
  * Abstand zur Grenze in Worten. Über der Grenze zählt die Zahl weiter, statt bei 100 % zu enden.
@@ -202,12 +206,9 @@ const formatCount = (value: number): string => Math.round(value).toLocaleString(
  */
 function distanceToLimit(used: number, limit: number, unit: 'km' | 'days'): string {
   const left = Math.round(limit - used);
-  const label = (count: number): string =>
-    unit === 'km'
-      ? `${formatCount(count)}\u00a0km`
-      : `${formatCount(count)}\u00a0${count === 1 ? 'Tag' : 'Tage'}`;
   if (left === 0) return 'jetzt fällig';
-  return left > 0 ? `noch ${label(left)}` : `${label(-left)} drüber`;
+  const amount = unit === 'km' ? hard(measure(Math.abs(left), 'distance')) : days(Math.abs(left));
+  return left > 0 ? `noch ${amount}` : `${amount} drüber`;
 }
 
 /**
@@ -273,22 +274,30 @@ export function tachoRatio(component: BikeComponent): number | null {
   return tacho === null ? null : tacho / component.wear_basis!.limit;
 }
 
+/** „3.312 von 5.000 km“ */
+export const kmOf = (used: number, limit: number): string =>
+  `${figure(used, 'distance')} von ${measure(limit, 'distance')}`;
+export const daysOf = (used: number, limit: number): string =>
+  `${formatCount(used)} von ${formatCount(limit)} Tagen`;
+
 /** Die Herleitung zu `partRemaining()`: „3.312 von 5.000 km seit der Prüfung“. */
 export function partDetail(component: BikeComponent): string {
   const basis = component.wear_basis;
-  if (!basis) return `${formatCount(component.wear_km)}\u00a0km`;
-  const unit = basis.unit === 'km' ? 'km' : 'Tagen';
-  const text = `${formatCount(basis.used)} von ${formatCount(basis.limit)} ${unit}`;
-  const weather = basis.weather ? ' mit Wetter' : '';
-  return `${text}${weather}${basis.since_check ? ' seit der Prüfung' : ''}`;
+  if (!basis) return hard(measure(component.wear_km, 'distance'));
+  const text =
+    basis.unit === 'km' ? kmOf(basis.used, basis.limit) : daysOf(basis.used, basis.limit);
+  if (basis.weather) {
+    return basis.since_check ? `${text} mit Wetter seit der Prüfung` : `${text} mit Wetter`;
+  }
+  return basis.since_check ? `${text} seit der Prüfung` : text;
 }
 
 function intervalDetail(interval: MaintenanceInterval): string {
   if (interval.interval_km) {
-    return `${Math.round(interval.km_since).toLocaleString('de-DE')} von ${interval.interval_km.toLocaleString('de-DE')} km`;
+    return kmOf(interval.km_since, interval.interval_km);
   }
   if (interval.interval_days && interval.days_since != null) {
-    return `${interval.days_since} von ${interval.interval_days} Tagen`;
+    return daysOf(interval.days_since, interval.interval_days);
   }
   return 'Pflege';
 }

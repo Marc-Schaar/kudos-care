@@ -2,7 +2,8 @@
   @if (worst(); as top) {
     <p class="finding">
       Durch {{ cause() }} zählt diese Fahrt für den Bereich {{ top.label }} wie
-      <b class="counts">{{ top.weightedKm | number: '1.0-1' }}&nbsp;km</b>.
+      <b class="counts">{{ top.weightedKm | measure: 'distance' : 1 }}</b
+      >.
     </p>
   } @else if (indoor()) {
     <p class="finding">Auf der Rolle zählen nur die Kilometer, kein Wetter.</p>

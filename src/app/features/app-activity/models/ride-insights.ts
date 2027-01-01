@@ -1,3 +1,5 @@
+import { LOCALE } from '../../../core/i18n/language';
+import { measure, measureRain } from '../../../shared/units/units';
 import { Activity } from '../../../shared/services/strava-service/strava-service';
 
 /**
@@ -181,9 +183,6 @@ export function averageSpeed(
 /** Unter diesem Durchschnitt (km/h) wäre „Gegenwind“ oder „Rückenwind“ eine Behauptung zu viel. */
 const NOTABLE_WIND_KMH = 1;
 
-const oneDecimal = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
-const noDecimals = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
-
 /**
  * Das Wetter der Fahrt in einer Zeile, `null` ohne Wetterdaten. `windSentence` ist der Befund aus
  * den Abschnitten; ohne ihn (grobe Schätzung) steht der Durchschnitt da.
@@ -197,19 +196,19 @@ export function weatherSentence(weather: {
   const { precipitation, temperature, windSentence, avgHeadwind } = weather;
   const sky: string[] = [];
   if (precipitation != null) {
-    if (precipitation >= WET_MM_PER_HOUR)
-      sky.push(`Regen ${oneDecimal.format(precipitation)} mm/h`);
+    if (precipitation >= WET_MM_PER_HOUR) sky.push(`Regen ${measureRain(precipitation, true)}`);
     else sky.push(precipitation > 0 ? 'Kaum Regen' : 'Trocken');
   }
-  // `+ 0` macht aus der gerundeten -0 eine 0.
-  if (temperature != null) sky.push(`${noDecimals.format(Math.round(temperature) + 0)} °C`);
+  if (temperature != null) sky.push(measure(temperature, 'temperature'));
 
   const sentences: string[] = [];
   if (sky.length) sentences.push(`${sky.join(', ')}.`);
   if (windSentence) sentences.push(windSentence);
   else if (avgHeadwind != null && Math.abs(avgHeadwind) >= NOTABLE_WIND_KMH) {
-    const kind = avgHeadwind > 0 ? 'Gegenwind' : 'Rückenwind';
-    sentences.push(`Im Schnitt ${noDecimals.format(Math.abs(avgHeadwind))} km/h ${kind}.`);
+    const speed = measure(Math.abs(avgHeadwind), 'speed');
+    sentences.push(
+      avgHeadwind > 0 ? `Im Schnitt ${speed} Gegenwind.` : `Im Schnitt ${speed} Rückenwind.`,
+    );
   }
   return sentences.length ? sentences.join(' ') : null;
 }
@@ -226,7 +225,7 @@ export interface MonthGroup {
  * `start_date_local`). Angezeigt und gruppiert wird deshalb überall in UTC; in der Zone des
  * Browsers stünde die Fahrt ein bis zwei Stunden zu spät da, am Abend am falschen Tag.
  */
-const monthFormat = new Intl.DateTimeFormat('de-DE', {
+const monthFormat = new Intl.DateTimeFormat(LOCALE, {
   month: 'long',
   year: 'numeric',
   timeZone: 'UTC',
@@ -285,8 +284,8 @@ export interface Tally {
   since: string;
 }
 
-const sinceFormat = new Intl.DateTimeFormat('de-DE', { month: 'long', timeZone: 'UTC' });
-const tickFormat = new Intl.DateTimeFormat('de-DE', { month: 'short', timeZone: 'UTC' });
+const sinceFormat = new Intl.DateTimeFormat(LOCALE, { month: 'long', timeZone: 'UTC' });
+const tickFormat = new Intl.DateTimeFormat(LOCALE, { month: 'short', timeZone: 'UTC' });
 
 /** Mit Jahr, wenn der Monat sonst der falsche wäre: "Juni 2025" nach einer langen Pause. */
 function sinceLabel(marks: TallyMark[], now: Date): string {

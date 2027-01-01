@@ -1,3 +1,4 @@
+import { LOCALE } from '../../../core/i18n/language';
 import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -179,7 +180,7 @@ export class StartCheck {
   protected readonly staleText = computed(() => {
     const at = this.check.staleSince();
     if (at == null) return null;
-    const day = new Date(at).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' });
+    const day = new Date(at).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long' });
     return `Gerade kein Netz, Stand vom ${day}.`;
   });
 

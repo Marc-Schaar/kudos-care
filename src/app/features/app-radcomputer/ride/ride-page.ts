@@ -15,14 +15,15 @@ import { DataField } from './data-field';
 import { PositionTile } from './position-tile';
 import { StartCheck } from './start-check';
 import {
-  FieldDef,
-  FieldSize,
-  RideFields,
   effectivePages,
+  FieldDef,
   fieldDef,
+  FieldSize,
+  fieldUnit,
   flatSpan,
   indoorPages,
   pageLayout,
+  RideFields,
 } from './fields';
 
 interface PageField {
@@ -100,7 +101,7 @@ const STATE_TEXT: Record<RideDisplayState, string> = {
                     @let r = readings()[field.def.key];
                     <rc-data-field
                       [label]="r?.label ?? field.def.label"
-                      [unit]="r?.unit ?? field.def.unit ?? ''"
+                      [unit]="r?.unit ?? fieldUnit(field.def)"
                       [value]="r?.value ?? '--'"
                       [size]="field.size"
                       [zone]="r?.zone ?? null"
@@ -137,6 +138,7 @@ const STATE_TEXT: Record<RideDisplayState, string> = {
   },
 })
 export class RidePage {
+  protected readonly fieldUnit = fieldUnit;
   protected readonly ride = inject(RideRecorder);
   protected readonly view = inject(RideView);
   private readonly settings = inject(SettingsStore);

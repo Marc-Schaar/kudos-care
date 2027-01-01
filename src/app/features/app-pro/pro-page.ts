@@ -1,4 +1,6 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { UnitPipe } from '../../shared/units/measure-pipe';
+import { exampleDistance } from '../../shared/units/units';
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IS_NATIVE_APP } from '../../core/native/native';
@@ -42,7 +44,7 @@ const POLL_MS = 3000;
  */
 @Component({
   selector: 'app-pro-page',
-  imports: [DatePipe, DecimalPipe, Landscape, Stage, WearImpact],
+  imports: [DatePipe, Landscape, Stage, WearImpact, UnitPipe],
   templateUrl: './pro-page.html',
   styleUrl: './pro-page.css',
 })
@@ -92,6 +94,8 @@ export class ProPage implements OnInit, OnDestroy {
   ngOnDestroy() {
     clearInterval(this.poll);
   }
+
+  protected readonly distance = exampleDistance;
 
   reachPct(km: number): number {
     return Math.min((km / REACH_SCALE_KM) * 100, 100);

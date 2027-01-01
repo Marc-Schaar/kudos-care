@@ -1,3 +1,4 @@
+import { measure } from '../../../shared/units/units';
 import { DOCUMENT } from '@angular/common';
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 
@@ -348,8 +349,8 @@ export class RideRecorder {
       this.persist();
       store.del(LEGACY_KEY);
     }
-    const km = num(this.stats().distanceM / 1000, 1);
-    this.toasts.show(`Fahrt wiederhergestellt: ${km} km. Pausiert, weiter mit „Weiter“.`, 6000);
+    const ridden = measure(this.stats().distanceM / 1000, 'distance', 1, 1);
+    this.toasts.show(`Fahrt wiederhergestellt: ${ridden}. Pausiert, weiter mit „Weiter“.`, 6000);
   }
 
   private readStored(): SavedRide | null {

@@ -1,3 +1,6 @@
+import { MeasurePipe } from '../../../../shared/units/measure-pipe';
+import { compassPoint } from '../../../../shared/units/compass';
+import { formatNumber, measure } from '../../../../shared/units/units';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -27,8 +30,7 @@ interface ComparisonRow {
   better: boolean;
 }
 
-const de = (value: number, digits = 0): string =>
-  value.toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const de = (value: number, digits = 0): string => formatNumber(value, digits, digits);
 
 export function signedPct(pct: number): string {
   const r = Math.round(pct);
@@ -43,8 +45,6 @@ export function mmss(seconds: number): string {
   return h ? `${h}:${String(m).padStart(2, '0')}:${rest}` : `${m}:${rest}`;
 }
 
-const COMPASS = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
-
 /**
  * Aerodynamik einer Fahrt: welche Sitzposition wie viel bringt. Die Hauptaussage ist der
  * Vergleich mit der Grundposition, gerechnet nur aus Abschnitten gleicher Richtung (der
@@ -53,7 +53,7 @@ const COMPASS = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
  */
 @Component({
   selector: 'app-aero-card',
-  imports: [DatePipe, FormsModule, RouterLink],
+  imports: [DatePipe, FormsModule, RouterLink, MeasurePipe],
   templateUrl: './aero-card.html',
   styleUrl: './aero-card.css',
 })
@@ -101,7 +101,7 @@ export class AeroCard {
   readonly windErrorText = computed(() => {
     const w = this.result()?.wind_error;
     if (!w) return null;
-    return `${de(w.speed_ms, 1)} m/s aus ${COMPASS[Math.round(w.from_deg / 45) % 8]}`;
+    return `${measure(w.speed_ms * 3.6, 'speed')} aus ${compassPoint(w.from_deg)}`;
   });
 
   /** Strecke nach Position, auf eine kleine Fläche projiziert. */
@@ -203,7 +203,8 @@ export class AeroCard {
     const parts: string[] = [];
     if (c.watts != null && speedKmh) {
       const w = Math.abs(c.watts);
-      parts.push(`${w} W ${c.watts <= 0 ? 'weniger' : 'mehr'} bei ${de(speedKmh)} km/h`);
+      const speed = measure(speedKmh, 'speed');
+      parts.push(c.watts <= 0 ? `${w} W weniger bei ${speed}` : `${w} W mehr bei ${speed}`);
     }
     if (c.time_s != null && Math.abs(c.time_s) >= 5) {
       parts.push(

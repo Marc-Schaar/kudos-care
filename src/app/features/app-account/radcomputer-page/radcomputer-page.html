@@ -46,10 +46,10 @@
     <div class="g-card g-rows">
       <label class="g-row">
         <span class="g-row-main">
-          <span class="g-row-title">Pausieren unter (km/h)</span>
+          <span class="g-row-title">Pausieren unter ({{ 'speed' | unit }})</span>
           <span class="g-row-sub">
-            Weiter geht es, sobald du etwa 1 km/h schneller bist. Ein- und ausschalten kannst du sie
-            am Lenker.
+            Weiter geht es, sobald du etwas schneller bist. Ein- und ausschalten kannst du sie am
+            Lenker.
           </span>
         </span>
         <input
@@ -60,7 +60,7 @@
           [min]="pauseRange.min"
           [max]="pauseRange.max"
           [disabled]="!store.ready()"
-          [value]="pauseKmh()"
+          [value]="pauseSpeed()"
           (change)="setPause($event)"
         />
       </label>

@@ -1,4 +1,5 @@
-import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
+import { FigurePipe, UnitPipe } from '../../../../shared/units/measure-pipe';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
@@ -20,12 +21,13 @@ import { SpareWheels } from '../spare-wheels/spare-wheels';
   selector: 'app-rad-keller',
   imports: [
     BikeCloseup,
-    DecimalPipe,
     Icon,
     NgTemplateOutlet,
     RouterLink,
     SpareWheels,
     WarnClassPipe,
+    FigurePipe,
+    UnitPipe,
   ],
   templateUrl: './rad-keller.html',
   styleUrl: './rad-keller.css',

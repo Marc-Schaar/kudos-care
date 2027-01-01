@@ -1,3 +1,5 @@
+import { UnitPipe } from '../../../../shared/units/measure-pipe';
+import { fromField } from '../../../../shared/units/units';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { switchMap } from 'rxjs';
@@ -13,7 +15,7 @@ import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-s
  */
 @Component({
   selector: 'app-add-item-sheet',
-  imports: [BottomSheet, FormsModule],
+  imports: [BottomSheet, FormsModule, UnitPipe],
   templateUrl: './add-item-sheet.html',
 })
 export class AddItemSheet {
@@ -82,7 +84,7 @@ export class AddItemSheet {
         group: group.id,
         maintenance_kind: this.kind(),
         applicable_bike_types: [],
-        warn_km: this.warnKm(),
+        warn_km: fromField(this.warnKm()),
         warn_days: this.warnDays(),
       })
       .pipe(

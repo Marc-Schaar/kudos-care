@@ -1,7 +1,9 @@
+import { compassPoint } from '../../../shared/units/compass';
+import { Quantity, rainDigits, unitOf } from '../../../shared/units/units';
 import { Injectable, computed, inject } from '@angular/core';
 
 import { AeroLive } from '../core/aero';
-import { DASH, fmtDistance, fmtTime, kmh, num } from '../core/format';
+import { DASH, clockTime, fmtDistance, fmtTime, kmh, num, shown } from '../core/format';
 import { Gps } from '../core/gps';
 import { Heading } from '../core/heading';
 import { DataPageConfig } from '../core/models';
@@ -11,7 +13,7 @@ import { Sensors } from '../core/sensors';
 import { SettingsStore } from '../core/settings-store';
 import { sunTimes } from '../core/sun';
 import { Ticker } from '../core/ticker';
-import { Wind, compassPoint } from '../core/wind';
+import { Wind } from '../core/wind';
 import { RouteGuide } from '../nav/route-guide';
 import { WorkoutPlayer, describeTarget } from '../workout/workout-player';
 
@@ -49,7 +51,10 @@ export const FIELD_GROUPS: readonly FieldGroup[] = [
 export interface FieldDef {
   key: string;
   label: string;
+  /** Feste Einheit. Was von der Einstellung abhängt, nennt stattdessen die Größe. */
   unit?: string;
+  quantity?: Quantity;
+  perHour?: boolean;
   group: FieldGroup;
   /** Ein Satz für die Auswahl in den Einstellungen */
   hint?: string;
@@ -69,10 +74,10 @@ export interface FieldReading {
 }
 
 export const FIELDS: readonly FieldDef[] = [
-  { key: 'speed', label: 'Geschwindigkeit', unit: 'km/h', group: 'Tempo und Strecke' },
-  { key: 'avgSpeed', label: 'Ø Geschwindigkeit', unit: 'km/h', group: 'Tempo und Strecke' },
-  { key: 'maxSpeed', label: 'Max. Geschwindigkeit', unit: 'km/h', group: 'Tempo und Strecke' },
-  { key: 'distance', label: 'Distanz', unit: 'km', group: 'Tempo und Strecke' },
+  { key: 'speed', label: 'Geschwindigkeit', quantity: 'speed', group: 'Tempo und Strecke' },
+  { key: 'avgSpeed', label: 'Ø Geschwindigkeit', quantity: 'speed', group: 'Tempo und Strecke' },
+  { key: 'maxSpeed', label: 'Max. Geschwindigkeit', quantity: 'speed', group: 'Tempo und Strecke' },
+  { key: 'distance', label: 'Distanz', quantity: 'distance', group: 'Tempo und Strecke' },
 
   { key: 'power', label: 'Leistung', unit: 'W', group: 'Leistung', hint: 'Jede Sekunde neu' },
   { key: 'power3s', label: 'Leistung 3 s', unit: 'W', group: 'Leistung' },
@@ -117,14 +122,15 @@ export const FIELDS: readonly FieldDef[] = [
     hint: 'Ohne Rollphasen',
   },
 
-  { key: 'altitude', label: 'Höhe', unit: 'm', group: 'Höhe' },
-  { key: 'ascent', label: 'Anstieg', unit: 'm', group: 'Höhe' },
-  { key: 'descent', label: 'Abstieg', unit: 'm', group: 'Höhe' },
+  { key: 'altitude', label: 'Höhe', quantity: 'height', group: 'Höhe' },
+  { key: 'ascent', label: 'Anstieg', quantity: 'height', group: 'Höhe' },
+  { key: 'descent', label: 'Abstieg', quantity: 'height', group: 'Höhe' },
   { key: 'grade', label: 'Steigung', unit: '%', group: 'Höhe', hint: 'Über die letzten 150 m' },
   {
     key: 'vam',
     label: 'Steigrate',
-    unit: 'm/h',
+    quantity: 'height',
+    perHour: true,
     group: 'Höhe',
     hint: 'Höhenmeter je Stunde, über die letzte Minute',
   },
@@ -141,8 +147,8 @@ export const FIELDS: readonly FieldDef[] = [
   { key: 'sunset', label: 'Sonnenuntergang', group: 'Zeit' },
 
   { key: 'lapTime', label: 'Rundenzeit', group: 'Runde' },
-  { key: 'lapDist', label: 'Rundendistanz', unit: 'km', group: 'Runde' },
-  { key: 'lapSpeed', label: 'Runde Ø', unit: 'km/h', group: 'Runde' },
+  { key: 'lapDist', label: 'Rundendistanz', quantity: 'distance', group: 'Runde' },
+  { key: 'lapSpeed', label: 'Runde Ø', quantity: 'speed', group: 'Runde' },
   { key: 'lapPower', label: 'Runde Ø Leistung', unit: 'W', group: 'Runde' },
   { key: 'lastLapTime', label: 'Letzte Runde', group: 'Runde' },
   { key: 'lapCount', label: 'Runde Nr.', group: 'Runde' },
@@ -171,14 +177,15 @@ export const FIELDS: readonly FieldDef[] = [
   {
     key: 'temperature',
     label: 'Temperatur',
-    unit: '°C',
+    quantity: 'temperature',
     group: 'Wetter',
     hint: 'Braucht die Wetter-Freigabe',
   },
   {
     key: 'rainNow',
     label: 'Regen jetzt',
-    unit: 'mm/h',
+    quantity: 'rain',
+    perHour: true,
     group: 'Wetter',
     hint: 'Niederschlag der letzten Viertelstunde',
   },
@@ -199,8 +206,14 @@ export const FIELDS: readonly FieldDef[] = [
   },
 
   { key: 'bell', label: 'Klingel', group: 'Extras', kind: 'bell', hint: 'Tippen klingelt' },
-  { key: 'gpsAccuracy', label: 'GPS-Genauigkeit', unit: 'm', group: 'Extras' },
+  { key: 'gpsAccuracy', label: 'GPS-Genauigkeit', quantity: 'height', group: 'Extras' },
 ];
+
+/** Die Einheit, die im Feld steht: „km/h“ oder „mph“. */
+export function fieldUnit(def: FieldDef): string {
+  if (!def.quantity) return def.unit ?? '';
+  return def.perHour ? `${unitOf(def.quantity)}/h` : unitOf(def.quantity);
+}
 
 const BY_KEY = new Map(FIELDS.map((f) => [f.key, f]));
 
@@ -331,9 +344,6 @@ const hoursMinutes = (ms: number): string => {
   return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
 };
 
-const clockTime = (ms: number): string =>
-  new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-
 /** Werte aller Felder, einmal je Sekunde gerechnet und von jeder Datenseite geteilt. */
 @Injectable({ providedIn: 'root' })
 export class RideFields {
@@ -397,10 +407,10 @@ export class RideFields {
 
     const v = (value: string): FieldReading => ({ value });
     return {
-      speed: v(num(speed == null ? null : speed * 3.6, 1)),
-      avgSpeed: v(num(kmh(stats.distanceM, stats.movingMs), 1)),
-      maxSpeed: v(num(totals.maxSpeed == null ? null : totals.maxSpeed * 3.6, 1)),
-      distance: v(num(stats.distanceM / 1000, 2)),
+      speed: v(shown(speed == null ? null : speed * 3.6, 'speed', 1)),
+      avgSpeed: v(shown(kmh(stats.distanceM, stats.movingMs), 'speed', 1)),
+      maxSpeed: v(shown(totals.maxSpeed == null ? null : totals.maxSpeed * 3.6, 'speed', 1)),
+      distance: v(shown(stats.distanceM / 1000, 'distance', 2)),
 
       power: powerReading(this.sensors.power(), ftp),
       power3s: powerReading(power3s, ftp),
@@ -422,11 +432,11 @@ export class RideFields {
       cadence: v(num(this.sensors.cadence())),
       avgCadence: v(num(totals.avgCadence)),
 
-      altitude: v(num(this.gps.position()?.alt ?? null)),
-      ascent: v(num(stats.ascentM)),
-      descent: v(num(totals.descentM)),
+      altitude: v(shown(this.gps.position()?.alt, 'height')),
+      ascent: v(shown(stats.ascentM, 'height')),
+      descent: v(shown(totals.descentM, 'height')),
       grade: v(num(live.grade)),
-      vam: v(num(live.vam)),
+      vam: v(shown(live.vam, 'height')),
 
       time: v(fmtTime(stats.movingMs)),
       elapsed: v(fmtTime(stats.startedAt ? now - stats.startedAt : 0)),
@@ -440,8 +450,8 @@ export class RideFields {
       sunset: v(sunsetMs == null ? DASH : clockTime(sunsetMs)),
 
       lapTime: v(fmtTime(lapMs)),
-      lapDist: v(num(lapM / 1000, 2)),
-      lapSpeed: v(num(kmh(lapM, lapMs), 1)),
+      lapDist: v(shown(lapM / 1000, 'distance', 2)),
+      lapSpeed: v(shown(kmh(lapM, lapMs), 'speed', 1)),
       lapPower: powerReading(lap.pwrN ? lap.pwrSum / lap.pwrN : null, ftp),
       lastLapTime: v(prev ? fmtTime(lap.t0 - prev.t0) : DASH),
       lapCount: v(String(laps.length)),
@@ -463,11 +473,17 @@ export class RideFields {
       woRemaining: v(woRunning ? fmtTime(this.player.stepRemainingS() * 1000) : DASH),
       woStep: woRunning ? { value: describeTarget(step), label: step.label } : v(DASH),
 
-      temperature: v(num(reading?.temperature_c ?? null, 1)),
+      temperature: v(shown(reading?.temperature_c, 'temperature', 1)),
       // Open-Meteo liefert die Summe der letzten 15 Minuten; mal vier ist die Stundenrate.
-      rainNow: v(num(reading?.precipitation_mm == null ? null : reading.precipitation_mm * 4, 1)),
+      rainNow: v(
+        shown(
+          reading?.precipitation_mm == null ? null : reading.precipitation_mm * 4,
+          'rain',
+          rainDigits(),
+        ),
+      ),
 
-      gpsAccuracy: v(num(this.gps.accuracy())),
+      gpsAccuracy: v(shown(this.gps.accuracy(), 'height')),
 
       position: v(position.name),
       aero: aeroReading(aeroState, aeroPct, position.name, base.name),

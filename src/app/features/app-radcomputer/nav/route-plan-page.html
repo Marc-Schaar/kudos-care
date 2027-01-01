@@ -176,8 +176,8 @@
                         ? 'lädt …'
                         : fmtDistance(route.distance_m) +
                           ', ' +
-                          num(route.elevation_m) +
-                          ' hm' +
+                          (route.elevation_m | measure: 'height') +
+                          ' ↑' +
                           (route.ride ? '' : ', keine Radroute')
                     }}
                   </span>

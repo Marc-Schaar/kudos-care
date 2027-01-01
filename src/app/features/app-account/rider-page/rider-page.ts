@@ -1,3 +1,5 @@
+import { MeasurePipe, UnitPipe } from '../../../shared/units/measure-pipe';
+import { figure, measure } from '../../../shared/units/units';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -24,7 +26,7 @@ import { AccountSettings } from '../account-settings';
  */
 @Component({
   selector: 'app-rider-page',
-  imports: [FormsModule, Icon, RouterLink],
+  imports: [FormsModule, Icon, RouterLink, MeasurePipe, UnitPipe],
   templateUrl: './rider-page.html',
   styleUrls: ['../account.css', './rider-page.css'],
 })
@@ -46,7 +48,7 @@ export class RiderPage {
   weightDraft = '';
 
   weightText(kg: number): string {
-    return kg.toLocaleString('de-DE', { maximumFractionDigits: 1 });
+    return figure(kg, 'weight', 1);
   }
 
   startEditingWeight() {
@@ -58,7 +60,10 @@ export class RiderPage {
   saveWeight() {
     const kg = parseWeight(this.weightDraft, 30, 250);
     if (kg === undefined || kg === null) {
-      this.notifications.show('Bitte eine Zahl zwischen 30 und 250 kg.', 'error');
+      this.notifications.show(
+        `Bitte eine Zahl zwischen ${figure(30, 'weight')} und ${measure(250, 'weight')}.`,
+        'error',
+      );
       return;
     }
     this.settings.patch({ rider_weight_kg: kg }, () => {

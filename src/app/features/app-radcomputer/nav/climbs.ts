@@ -1,3 +1,4 @@
+import { measure } from '../../../shared/units/units';
 import { clamp } from '../core/format';
 import { RoutePoint } from './nav-models';
 
@@ -178,7 +179,7 @@ export function climbSegments(e: Elevation, climb: Climb): ClimbSegment[] {
 /** „42 km, 480 m hoch, 3 Anstiege“, ohne Höhen nur, was man weiß. */
 export function terrainWords(terrain: Terrain | null): string[] {
   if (!terrain) return [];
-  const words = [`${Math.round(terrain.ascentM)} m hoch`];
+  const words = [`${measure(terrain.ascentM, 'height')} hoch`];
   const n = terrain.climbs.length;
   if (n) words.push(n === 1 ? '1 Anstieg' : `${n} Anstiege`);
   return words;

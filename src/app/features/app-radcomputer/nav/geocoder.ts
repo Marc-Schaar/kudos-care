@@ -1,3 +1,4 @@
+import { LANGUAGE } from '../../../core/i18n/language';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
@@ -26,7 +27,7 @@ export class Geocoder {
   private readonly http = inject(HttpClient);
 
   async search(query: string, near: { lat: number; lon: number } | null): Promise<Place[]> {
-    const params: Record<string, string> = { q: query, limit: '6', lang: 'de' };
+    const params: Record<string, string> = { q: query, limit: '6', lang: LANGUAGE };
     if (near) {
       params['lat'] = near.lat.toFixed(4);
       params['lon'] = near.lon.toFixed(4);

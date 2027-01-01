@@ -78,7 +78,9 @@
   </div>
   <ng-template #extra>
     <label class="g-field">
-      <span class="g-label">Schon gefahren, bevor es hier erfasst wurde (km)</span>
+      <span class="g-label"
+        >Schon gefahren, bevor es hier erfasst wurde ({{ 'distance' | unit }})</span
+      >
       <input
         class="g-input"
         type="number"
@@ -92,14 +94,14 @@
 
     <div class="g-two">
       <label class="g-field">
-        <span class="g-label">Lebensdauer (km)</span>
+        <span class="g-label">Lebensdauer ({{ 'distance' | unit }})</span>
         <input
           class="g-input"
           type="number"
           name="warnKm"
           min="0"
           inputmode="numeric"
-          [placeholder]="slot().template_detail.warn_km ?? '–'"
+          [placeholder]="toField(slot().template_detail.warn_km) ?? '–'"
           [(ngModel)]="customWarnKm"
         />
       </label>

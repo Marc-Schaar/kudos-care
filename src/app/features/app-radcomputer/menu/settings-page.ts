@@ -1,3 +1,5 @@
+import { UnitPipe } from '../../../shared/units/measure-pipe';
+import { measure } from '../../../shared/units/units';
 import { Component, computed, inject } from '@angular/core';
 import { FormField, form, max, min, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
@@ -38,7 +40,7 @@ const FTP: Range = { min: 50, max: 600, step: 5 };
 
 @Component({
   selector: 'rc-settings-page',
-  imports: [FormField, SubHeader, RouterLink],
+  imports: [FormField, SubHeader, RouterLink, UnitPipe],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.css',
 })
@@ -113,7 +115,7 @@ export class SettingsPage {
   }
 
   protected readonly autoPauseText = computed(() =>
-    (this.settings.autoPauseSpeed() * 3.6).toLocaleString('de-DE', { maximumFractionDigits: 1 }),
+    measure(this.settings.autoPauseSpeed() * 3.6, 'speed', 1),
   );
 
   /** Was man einmal festlegt, mit seinem Stand: fehlt eine Erlaubnis, soll man es hier sehen. */

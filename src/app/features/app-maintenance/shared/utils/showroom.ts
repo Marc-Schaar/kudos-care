@@ -1,3 +1,4 @@
+import { measure } from '../../../../shared/units/units';
 import { BikeYearStats, WarnStatus, WeatherDriver } from '../../models/maintenance.models';
 import { DueItem, sortByUrgency } from './utils';
 
@@ -127,7 +128,7 @@ export interface WeatherBalance {
   others: string;
 }
 
-const formatKm = (km: number): string => `+${km.toLocaleString('de-DE')} km`;
+const formatKm = (km: number): string => `+${measure(km, 'distance')}`;
 
 /**
  * Was das Wetter in diesem Jahr gekostet hat, für den Showroom. Genannt wird die am stärksten
