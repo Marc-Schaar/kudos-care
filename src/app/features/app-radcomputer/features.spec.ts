@@ -112,7 +112,7 @@ describe('GPX', () => {
     );
     expect(gpx.name).toBe('Feierabendrunde');
     expect(gpx.coords).toEqual([
-      [51, 7],
+      [51, 7, 100],
       [51.001, 7],
     ]);
   });

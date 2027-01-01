@@ -320,7 +320,7 @@
   z-index: 1;
   background: var(--bg);
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
 }
 .preview-head {
   padding: 14px var(--gutter) 10px;
@@ -378,7 +378,20 @@
   text-decoration: none;
   border-top-right-radius: 6px;
 }
+.preview-profile {
+  padding: 8px var(--gutter);
+  border-top: 1px solid var(--line);
+  font-family: var(--digits);
+  font-size: var(--d-m);
+  font-weight: 700;
+  display: grid;
+  gap: 6px;
+}
+.preview-profile rc-elevation-profile {
+  height: 64px;
+}
 .preview-actions {
+  grid-row: 4;
   padding: 8px var(--gutter) 12px;
   border-top: 1px solid var(--line);
   display: grid;

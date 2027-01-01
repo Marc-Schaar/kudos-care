@@ -4,6 +4,8 @@ import { RideDisplayState } from '../core/models';
 import { RideRecorder } from '../core/ride-recorder';
 import { RidePageKey, RideView } from '../core/ride-view';
 import { SettingsStore } from '../core/settings-store';
+import { ClimbGuide } from '../nav/climb-guide';
+import { ClimbView } from '../nav/climb-view';
 import { MapView } from '../nav/map-view';
 import { WorkoutLive } from '../workout/workout-live';
 import { WorkoutPlayer } from '../workout/workout-player';
@@ -46,7 +48,16 @@ const STATE_TEXT: Record<RideDisplayState, string> = {
 
 @Component({
   selector: 'rc-ride-page',
-  imports: [DataField, MapView, WorkoutLive, WindTile, BellButton, PositionTile, StartCheck],
+  imports: [
+    DataField,
+    MapView,
+    WorkoutLive,
+    WindTile,
+    BellButton,
+    PositionTile,
+    StartCheck,
+    ClimbView,
+  ],
   template: `
     @let current = page();
     <div class="body">
@@ -59,6 +70,9 @@ const STATE_TEXT: Record<RideDisplayState, string> = {
         }
         @case ('workout') {
           <rc-workout-live />
+        }
+        @case ('climb') {
+          <rc-climb-view />
         }
         @default {
           <section
@@ -128,6 +142,7 @@ export class RidePage {
   private readonly settings = inject(SettingsStore);
   private readonly player = inject(WorkoutPlayer);
   private readonly fields = inject(RideFields);
+  private readonly climbs = inject(ClimbGuide);
   private touch: { x: number; y: number } | null = null;
 
   protected readonly readings = this.fields.readings;
@@ -135,7 +150,7 @@ export class RidePage {
   /**
    * Eigene Datenseiten aus den Einstellungen, dahinter Karte und – solange ein Training
    * geladen ist – die Trainingsseite. Auf der Rolle ohne Karte und ohne Felder für draußen. Vor
-   * einer Fahrt draußen steht die Startseite davor. Die Datenseiten heißen intern `data`, `data-1` …
+   * einer Fahrt draußen steht die Startseite davor, im Anstieg hängt dessen Seite hinten an. Die Datenseiten heißen intern `data`, `data-1` …
    */
   protected readonly pages = computed<RidePageDef[]>(() => {
     const indoor = this.ride.indoor();
@@ -158,6 +173,7 @@ export class RidePage {
       !indoor && this.ride.status() === 'idle' ? [{ key: 'start', name: 'Vor der Fahrt' }] : [];
     const extra: RidePageDef[] = indoor ? [] : [{ key: 'map', name: 'Karte' }];
     if (this.player.workout() != null) extra.push({ key: 'workout', name: 'Training' });
+    if (this.climbs.active()) extra.push({ key: 'climb', name: 'Anstieg' });
     return [...before, ...data, ...extra];
   });
   protected readonly page = computed(

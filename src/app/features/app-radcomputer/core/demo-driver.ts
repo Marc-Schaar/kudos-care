@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, inject } from '@angular/core';
 
-import { NavRoute } from '../nav/nav-models';
+import { NavRoute, RouteCoord } from '../nav/nav-models';
 import { buildRoute } from '../nav/route-builder';
 import { RouteGuide } from '../nav/route-guide';
 import { makeWorkout } from '../workout/workout-models';
@@ -17,6 +17,12 @@ import { Trainer } from './trainer';
 import { Wind } from './wind';
 
 const M_PER_DEG_LAT = 111320;
+
+/** Höhe der Beispielroute: erst flach, dann ein Kilometer bergauf, in der Mitte am steilsten. */
+function sampleElevation(along: number): number {
+  const t = Math.min(1, Math.max(0, (along - 250) / 1000));
+  return 120 + 70 * (t * t * (3 - 2 * t));
+}
 
 /**
  * Demo-Modus (Adresse mit `?demo`): simuliert GPS, Powermeter und Pulsgurt, damit sich
@@ -90,7 +96,7 @@ export class DemoDriver {
     });
   }
 
-  /** Kurze Zickzack-Strecke mit vier Abbiegungen, zur Vorschau. */
+  /** Kurze Zickzack-Strecke mit vier Abbiegungen und einem Anstieg (70 m auf 1 km), zur Vorschau. */
   sampleRoute(): NavRoute {
     const mPerDegLon = M_PER_DEG_LAT * Math.cos((51 * Math.PI) / 180);
     const legs: [number, number][] = [
@@ -100,7 +106,8 @@ export class DemoDriver {
       [-200, 0],
       [0, 300],
     ]; // [Ost, Nord] in Metern
-    const coords: [number, number][] = [[51.0, 7.0]];
+    const coords: RouteCoord[] = [[51.0, 7.0, 120]];
+    let along = 0;
     let east = 0;
     let north = 0;
     for (const [dE, dN] of legs) {
@@ -109,8 +116,10 @@ export class DemoDriver {
         coords.push([
           51.0 + (north + (dN * i) / steps) / M_PER_DEG_LAT,
           7.0 + (east + (dE * i) / steps) / mPerDegLon,
+          sampleElevation(along + i * 10),
         ]);
       }
+      along += steps * 10;
       east += dE;
       north += dN;
     }
@@ -156,6 +165,7 @@ export class DemoDriver {
         pos.lon +
         (this.offsetM * Math.sin(side)) / (M_PER_DEG_LAT * Math.cos((pos.lat * Math.PI) / 180));
       heading = pos.heading;
+      if (pos.ele != null) this.alt = pos.ele;
     } else {
       this.lat += v / M_PER_DEG_LAT;
     }
@@ -202,7 +212,10 @@ export class DemoDriver {
     this.sensors.handleHeartRate(hr);
   }
 
-  private pointAt(route: NavRoute, along: number): { lat: number; lon: number; heading: number } {
+  private pointAt(
+    route: NavRoute,
+    along: number,
+  ): { lat: number; lon: number; heading: number; ele: number | null } {
     const pts = route.points;
     if (this.segment > pts.length - 2 || pts[this.segment].dist > along) this.segment = 0;
     while (this.segment < pts.length - 2 && pts[this.segment + 1].dist < along) this.segment++;
@@ -213,6 +226,7 @@ export class DemoDriver {
       lat: a.lat + (b.lat - a.lat) * f,
       lon: a.lon + (b.lon - a.lon) * f,
       heading: bearing(a.lat, a.lon, b.lat, b.lon),
+      ele: a.ele != null && b.ele != null ? a.ele + (b.ele - a.ele) * f : null,
     };
   }
 }

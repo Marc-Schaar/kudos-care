@@ -65,6 +65,15 @@
       <rc-cue-sign [kind]="nav.kind" [distance]="nav.distance" [text]="nav.text" [off]="nav.off" />
     </button>
   }
+  @if (climbStrip(); as climb) {
+    <button type="button" class="strip" (click)="openClimb(climb.active)">
+      <svg class="strip-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2 20L9 8l4 6 3-4 6 10z" />
+      </svg>
+      <span class="wo-remaining digits">{{ climb.value }}</span>
+      <span class="strip-text">{{ climb.text }}</span>
+    </button>
+  }
   @if (aeroTestStrip(); as at) {
     <button
       type="button"

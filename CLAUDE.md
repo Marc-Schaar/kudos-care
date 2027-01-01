@@ -818,6 +818,15 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   in `RouteGuide` getrennt (`routeFromGpx`/`routeFromFile`/`plan` liefern nur die Route,
   `start()` übernimmt und sagt an); die laufende Route bleibt bis dahin unberührt. Die
   Neuberechnung unterwegs geht ohne Vorschau.
+- **Anstiege** (`nav/climbs.ts`, getestet): aus den Höhen der Route (`RoutePoint.ele`, aus GPX und
+  BRouter; OSRM liefert keine, dann bleibt alles weg). Gerechnet wird mit der Höhe abzüglich 2 %
+  der Strecke, ein Anstieg ist der Weg vom Tal zum Gipfel darin; er zählt ab 300 m Länge, 25
+  Höhenmetern und 3 %. `nav/climb-guide.ts` kennt den laufenden und den nächsten und schlägt die
+  Anstiegsseite (`climb`, `nav/climb-view.ts`) von selbst auf, aber nur von einer Datenseite aus
+  und je Anstieg einmal; oben geht es zur vorigen Seite zurück. Auf Karte und Training steht nur
+  der Streifen. Streifen und Abbiegehinweis teilen sich einen Platz (`turnSoon`, 300 m). Das
+  Höhenprofil (`nav/elevation-profile.ts`) bleibt ohne Steigungsfarben: Farbe heißt hier Zustand,
+  die Steilheit steht als Zahl darunter. Eine Ansage fehlt, weil das Sprachpaket die Wörter nicht hat.
 - **Rollentrainer** (`menue/rolle`, Plan: `docs/plaene/rollentrainer.md`). `core/trainer-protocols.ts`
   baut und liest nur Bytes (FTMS, Tacx FE-C, Wahoo, reine Leistung), `core/ble-link.ts` verdeckt
   Web Bluetooth und das native Plugin, `core/trainer.ts` hält die Verbindung und schickt immer nur

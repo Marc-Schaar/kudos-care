@@ -14,6 +14,8 @@ import { Strava, StravaRoute } from '../core/strava';
 import { Toasts } from '../core/toasts';
 import { SubHeader } from '../menu/sub-header';
 import { Geocoder } from './geocoder';
+import { routeTerrain, terrainWords, thinOut } from './climbs';
+import { ElevationProfile } from './elevation-profile';
 import { MapCanvas, TILE_SOURCES } from './map-canvas';
 import { MapCamera } from './map-camera';
 import { NavRoute } from './nav-models';
@@ -27,6 +29,9 @@ const START_HINT_M = 150;
 /** Kasten für den Umriss einer Strava-Route in der Liste (px) */
 const OUTLINE_W = 56;
 const OUTLINE_H = 44;
+
+/** So viele Stützstellen zeichnet das Höhenprofil der Vorschau. */
+const PROFILE_POINTS = 240;
 
 interface PendingRoute {
   route: NavRoute;
@@ -42,7 +47,7 @@ interface PendingRoute {
  */
 @Component({
   selector: 'rc-route-plan-page',
-  imports: [FormField, SubHeader, MapCanvas],
+  imports: [FormField, SubHeader, MapCanvas, ElevationProfile],
   templateUrl: './route-plan-page.html',
   styleUrl: './route-plan-page.css',
 })
@@ -106,6 +111,30 @@ export class RoutePlanPage {
   protected readonly attribution = computed(
     () => (TILE_SOURCES[this.settings.value().mapStyle] ?? TILE_SOURCES.osm).attribution,
   );
+  private readonly terrain = computed(() => {
+    const p = this.pending();
+    return p ? routeTerrain(p.route.points) : null;
+  });
+  protected readonly terrainText = computed(() => terrainWords(this.terrain()));
+  /** Höhenprofil der Vorschau, die Anstiege hell. Ohne Höhen in der Quelle bleibt es weg. */
+  protected readonly previewTerrain = computed(() => {
+    const t = this.terrain();
+    if (!t) return null;
+    const { lengthM, samples } = t.elevation;
+    const top = t.climbs.reduce<(typeof t.climbs)[number] | null>(
+      (max, c) => (max && max.gainM >= c.gainM ? max : c),
+      null,
+    );
+    return {
+      samples: thinOut(samples, PROFILE_POINTS),
+      lit: t.climbs.map((c) => [c.startM / lengthM, c.endM / lengthM] as const),
+      label: `Höhenprofil: ${terrainWords(t).join(', ')}.`,
+      hardest: top
+        ? `${t.climbs.length > 1 ? 'Größter Anstieg' : 'Anstieg'} nach ${fmtDistance(top.startM)}: ` +
+          `${fmtDistance(top.endM - top.startM)} mit ${num(top.grade)} %`
+        : null,
+    };
+  });
   /** Liegt der Start einer geladenen Route woanders, steht in der Vorschau, wie weit. */
   protected readonly startDistance = computed(() => {
     const p = this.pending();
