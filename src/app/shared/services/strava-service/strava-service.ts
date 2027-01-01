@@ -141,6 +141,10 @@ export interface CurrentUser {
   /** Sprache und Einheiten für Mails, setzt `RegionSync`. */
   language?: string;
   units?: UnitRegion;
+  /** Wann dort Morgen ist, für die Nachricht am Tag. Setzt ebenfalls `RegionSync`. */
+  timezone?: string;
+  /** Nachricht auf dem Gerät, wenn sich eine Fahrt lohnt. */
+  ride_tips_enabled?: boolean;
 }
 
 export interface UserSettingsPatch {
@@ -156,6 +160,8 @@ export interface UserSettingsPatch {
   rider_weight_kg?: number | null;
   language?: string;
   units?: UnitRegion;
+  timezone?: string;
+  ride_tips_enabled?: boolean;
 }
 
 /** Antwort auf einen eingelösten Link oder Code aus der Mail. */

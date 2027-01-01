@@ -11,6 +11,10 @@
   color: var(--muted);
 }
 
+.group-hint {
+  margin: 0 0 0.75rem;
+}
+
 .g-section:first-of-type {
   margin-top: 1.5rem;
 }

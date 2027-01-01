@@ -32,11 +32,16 @@ import { BikeService } from '../../../app-maintenance/services/bike-service/bike
 import { CareActions } from '../../../app-maintenance/services/care-actions/care-actions';
 import { garageDue, kmPerDay } from '../../../app-maintenance/shared/utils/utils';
 import { FirstSteps } from '../first-steps/first-steps';
+import { buildForecast } from '../next-ride/forecast';
 import { NextRide } from '../next-ride/next-ride';
+import { RideToday } from '../ride-today/ride-today';
+import { RideOutlook, RideWindowApi } from '../ride-today/ride-window';
+import { buildToday } from '../ride-today/today';
 import { WeatherQuestion } from '../weather-question/weather-question';
 import { buildVerdict, BikeDue } from './verdict';
 
 const RECENT_RIDES = 3;
+const OUTLOOK_MAX_AGE_MS = 30 * 60_000;
 
 /** Eine Zeile unter "Räder". `open` null heißt: es sind noch keine Teile eingetragen. */
 interface BikeRow {
@@ -72,6 +77,7 @@ interface BikeRow {
     PartSheet,
     RideRow,
     RideTally,
+    RideToday,
     RouterLink,
     Skeleton,
     Stage,
@@ -80,6 +86,7 @@ interface BikeRow {
   ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
+  host: { '(document:visibilitychange)': 'refreshOutlook()' },
 })
 export class Dashboard implements OnInit {
   readonly nav = inject(NavigationService);
@@ -87,6 +94,7 @@ export class Dashboard implements OnInit {
   private bikeService = inject(BikeService);
   private notifications = inject(NotificationService);
   private careActions = inject(CareActions);
+  private rideWindow = inject(RideWindowApi);
 
   public user = this.stravaService.user;
   public activities = this.stravaService.activities;
@@ -225,6 +233,21 @@ export class Dashboard implements OnInit {
     return dated[0] ?? null;
   });
 
+  /** „Heute fahren?“ Null, solange nichts da ist oder es nichts zu sagen gibt. */
+  public outlook = signal<RideOutlook | null>(null);
+  public todayTitle = computed(() => {
+    const outlook = this.outlook();
+    return outlook ? buildToday(outlook).title : '';
+  });
+  /** „Danach überfällig: Kette.“, bei mehreren Rädern mit dem Namen davor. */
+  public rideEffect = computed(() => {
+    const next = this.nextRide();
+    const view = next ? buildForecast(next.forecast, next.due) : null;
+    if (!next || view?.kind !== 'ready' || !view.effect) return null;
+    return this.activeBikes().length > 1 ? `${next.bike.name}: ${view.effect}` : view.effect;
+  });
+  private outlookAt = 0;
+
   public recentRides = computed(() =>
     [...this.activities()]
       .sort((a, b) => Date.parse(b.start_date ?? '') - Date.parse(a.start_date ?? ''))
@@ -240,9 +263,24 @@ export class Dashboard implements OnInit {
     this.careActions.undone$.pipe(takeUntilDestroyed()).subscribe(() => this.reload());
   }
 
+  /** Die App lag über Nacht offen: dann ist „heute“ ein anderer Tag. */
+  refreshOutlook() {
+    if (document.visibilityState === 'visible' && Date.now() - this.outlookAt > OUTLOOK_MAX_AGE_MS)
+      this.loadOutlook();
+  }
+
+  private loadOutlook() {
+    this.outlookAt = Date.now();
+    this.rideWindow.fetch().subscribe({
+      next: ({ outlook }) => this.outlook.set(outlook),
+      error: () => undefined,
+    });
+  }
+
   ngOnInit() {
     this.reload();
     this.loadRides();
+    this.loadOutlook();
     // Ohne Strava gibt es keinen Abgleich; die Abfrage endete sonst in einem 403.
     if (this.user()?.strava_connected) {
       this.stravaService.checkOngoingSync().subscribe();

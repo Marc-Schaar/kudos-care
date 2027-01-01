@@ -16,6 +16,7 @@ import {
 import { NotificationComponent } from '../shared/components/notification-component/notification-component';
 import { NotificationService } from '../shared/services/notification-service/notification-service';
 import { RideOutbox } from '../shared/services/ride-outbox/ride-outbox';
+import { DeviceNotices } from '../shared/services/device-notices/device-notices';
 import { CameraPan } from '../shared/services/camera-pan/camera-pan';
 
 @Component({
@@ -56,6 +57,7 @@ export class App {
 
   constructor() {
     inject(RegionSync);
+    inject(DeviceNotices);
     this.announceSentRides();
     listenForAppLinks(this.router, inject(NgZone));
     this.router.events

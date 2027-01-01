@@ -98,6 +98,8 @@ describe('UserMenu', () => {
     const m = await menu();
     m.button.click();
     m.item('Abmelden').click();
+    // Erst das Gerät, dann das Konto: danach kommt hier keine Nachricht mehr an.
+    await Promise.resolve();
     TestBed.inject(HttpTestingController).expectOne((r) => r.url.endsWith('/strava/logout/'));
   });
 });

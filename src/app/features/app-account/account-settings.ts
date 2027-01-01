@@ -11,6 +11,7 @@ type Flag =
   | 'ai_consent'
   | 'calibration_consent'
   | 'email_notifications_enabled'
+  | 'ride_tips_enabled'
   | 'auto_upload_to_strava';
 
 /** Speichert Einstellungen am Konto (`PATCH me/`), für alle Seiten unter `/app/konto`. */

@@ -21,9 +21,9 @@ import {
       <app-landscape class="view" [wet]="true" />
       <h2 class="g-verdict title" id="weather-title" i18n>Soll das Wetter mitzählen?</h2>
       <p class="g-sub text" i18n>
-        Bei Regen verschleißen Kette und Beläge schneller. Um das einzurechnen, schicken wir
-        Startpunkt und Datum jeder Fahrt an Open-Meteo, auch die deiner bisherigen. Im Konto kannst
-        du das jederzeit wieder ausschalten.
+        Bei Regen verschleißen Kette und Beläge schneller. Um das einzurechnen und dir zu sagen,
+        wann sich das Fahren lohnt, schicken wir Startpunkt und Datum jeder Fahrt an Open-Meteo,
+        auch die deiner bisherigen. Im Konto kannst du das jederzeit wieder ausschalten.
         <a class="more" [routerLink]="nav.to.privacy()">Mehr dazu</a>
       </p>
       <div class="actions">

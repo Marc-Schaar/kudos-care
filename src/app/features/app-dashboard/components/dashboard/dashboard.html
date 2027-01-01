@@ -1,6 +1,6 @@
 <!--
   Reihenfolge nach der Frage, mit der man kommt: Muss ich mich kümmern? (Satz) → Worum genau, an
-  welchem Rad? (Tafel über alle Räder) → Räder und nächste Fahrt → Was bin ich gefahren?
+  welchem Rad? (Tafel über alle Räder) → Heute fahren? und die Räder → Was bin ich gefahren?
 -->
 <app-stage class="stage" scene="room">
   <!-- Das Rad, um das es im Satz zuerst geht. Am Handy ist neben dem Satz kein Platz dafür. -->
@@ -94,7 +94,16 @@
   } @else if (loadedBikes().length > 0) {
     <ng-container [ngTemplateOutlet]="weather" />
 
-    <div class="g-split">
+    <div class="g-split" [class.stacked]="outlook() && bikeRows().length > 1">
+      @if (outlook(); as outlook) {
+        <section class="g-section" aria-labelledby="today-title">
+          <div class="g-section-head">
+            <h2 class="g-section-title" id="today-title">{{ todayTitle() }}</h2>
+          </div>
+          <app-ride-today [outlook]="outlook" [effect]="rideEffect()" />
+        </section>
+      }
+
       @if (showBikes()) {
         <section class="g-section" aria-labelledby="bikes-title">
           <div class="g-section-head">
@@ -114,7 +123,8 @@
         </section>
       }
 
-      @if (nextRide(); as next) {
+      <!-- Ohne Wetter bleibt, was sich aus den eigenen Fahrten schätzen lässt. -->
+      @if (!outlook() && nextRide(); as next) {
         <section class="g-section" aria-labelledby="next-title">
           <div class="g-section-head">
             <h2 class="g-section-title" id="next-title" i18n>Nächste Fahrt</h2>
