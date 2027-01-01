@@ -11,10 +11,23 @@
   /* heller als der übrige Kleintext: im Regen glänzt die Straße darunter */
   color: #d6d9df;
 }
+/* Die Sprache, auf Höhe der Wortmarke: die Trennlinie geht nie links über die Mitte, oben links ist
+   immer Nacht. */
+.kc-language {
+  position: absolute;
+  top: 0.65rem;
+  left: var(--gutter);
+  z-index: 1;
+  font-family: var(--font-text);
+  font-size: 1rem;
+  color: #d6d9df;
+}
 @media (max-width: 760px) {
+  .kc-language {
+    font-size: var(--t-sm);
+  }
   .kc-legal {
     bottom: 0;
-    font-size: 0.66rem;
     /* Die Zeile reicht über die Trennlinie: hell auf dunkel, auf dem Papier von selbst dunkel. */
     mix-blend-mode: difference;
   }

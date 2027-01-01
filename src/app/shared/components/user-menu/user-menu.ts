@@ -8,6 +8,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Language, LANGUAGE, LANGUAGES } from '../../../core/i18n/language';
+import { RegionSettings } from '../../../core/i18n/region-settings';
 import {
   NavigationService,
   RouteCommands,
@@ -33,7 +35,8 @@ const SWIPE_CLOSE_PX = 70;
 
 /**
  * Benutzermenü im Chrome der App (`main-nav`): die Wege zu Konto und Einstellungen, Abmelden.
- * Eingestellt wird nichts hier, jedes Thema hat seine Seite unter `/app/konto`.
+ * Jedes Thema hat seine Seite unter `/app/konto`. Nur die Sprache stellt man gleich hier um: wer die
+ * falsche vor sich hat, findet die Seite dafür nicht.
  *
  * Am Handy gleitet es vom rechten Rand herein, dort sitzt der Avatar, und lässt sich dorthin
  * zurückwischen. Ab 960 px steht es als Karte über dem Avatar am Fuß der Seitenleiste. Beides ist
@@ -57,6 +60,9 @@ export class UserMenu implements OnDestroy {
   });
 
   readonly nav = inject(NavigationService);
+  private readonly region = inject(RegionSettings);
+  protected readonly languages = LANGUAGES;
+  protected readonly language = LANGUAGE;
   private readonly stravaService = inject(StravaService);
   private readonly notices = inject(DeviceNotices);
   private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
@@ -165,6 +171,11 @@ export class UserMenu implements OnDestroy {
   /** Ein Klick auf den Hintergrund trifft den Dialog selbst, nicht sein Innenleben. */
   onDialogClick(event: MouseEvent) {
     if (event.target === this.dialog()?.nativeElement) void this.close();
+  }
+
+  /** Lädt die Seite neu, darum nicht für die Sprache, die schon gilt. */
+  setLanguage(language: Language) {
+    if (language !== this.language) this.region.setLanguage(language);
   }
 
   logout() {

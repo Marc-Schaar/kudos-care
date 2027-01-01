@@ -80,8 +80,9 @@ Zugehöriges Backend:
 - **Server:** `authInterceptor` schickt `Accept-Language`, damit kommen Teilenamen und Meldungen in
   der richtigen Sprache. `core/i18n/region-sync.ts` merkt Sprache, Einheiten und Zeitzone im Konto für Mails und
   Nachrichten.
-- Umgestellt wird unter Konto, im Radcomputer (nicht während der Aufnahme) und in der Fußzeile, alle
-  über `RegionSettings`. Ansagen in anderen Sprachen spricht die Systemstimme.
+- Umgestellt wird unter Konto, im Radcomputer (nicht während der Aufnahme), im Benutzermenü (nur die
+  Sprache) und mit `shared/components/language-select` in der Fußzeile, auf der Landing-Page stattdessen
+  oben links. Alle gehen über `RegionSettings`. Ansagen in anderen Sprachen spricht die Systemstimme.
 
 ## Projektstruktur (`src/app/`)
 

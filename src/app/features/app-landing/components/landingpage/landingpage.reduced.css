@@ -286,6 +286,11 @@
 }
 
 @media (prefers-reduced-motion: reduce), (max-height: 520px) and (orientation: landscape) {
+  /* Hier steht der Name links, die Sprache gegenüber. */
+  .kc-language {
+    left: auto;
+    right: var(--gutter);
+  }
   .kc-legal {
     position: static;
     order: 2;
