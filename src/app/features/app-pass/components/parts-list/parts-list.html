@@ -79,20 +79,7 @@
               <p class="fine g-num">{{ careText(care) }}</p>
             </div>
             <p class="state g-pill" [class]="care.status | warnClass">
-              @switch (care.status) {
-                @case ('ok') {
-                  <ng-container i18n>In Ordnung</ng-container>
-                }
-                @case ('warn') {
-                  <ng-container i18n>Bald fällig</ng-container>
-                }
-                @case ('critical') {
-                  <ng-container i18n>Überfällig</ng-container>
-                }
-                @default {
-                  <ng-container i18n>Ohne Angabe</ng-container>
-                }
-              }
+              {{ careStateText(care.status) }}
             </p>
           </li>
         }

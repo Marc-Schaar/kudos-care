@@ -67,6 +67,10 @@
 
 /* ── Unter dem Blatt ───────────────────────────────────────────────────────── */
 
+.save {
+  padding-top: 1.25rem;
+}
+
 .invite {
   display: grid;
   justify-items: start;
@@ -115,6 +119,7 @@
 
 @media print {
   .bar,
+  .save,
   .invite,
   .takeover {
     display: none;

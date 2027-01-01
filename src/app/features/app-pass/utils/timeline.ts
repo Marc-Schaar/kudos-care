@@ -1,6 +1,6 @@
-import { anchorFor, closeupFor, Point } from '../../app-maintenance/shared/utils/blueprint';
+import { anchorFor, Point } from '../../app-maintenance/shared/utils/blueprint';
 import { worstStatus } from '../../app-maintenance/shared/utils/utils';
-import { WarnStatus } from '../../app-maintenance/models/maintenance.models';
+import { BikeType, WarnStatus } from '../../app-maintenance/models/maintenance.models';
 import { PassPlace, PassSheet } from '../models/pass.models';
 
 /**
@@ -25,15 +25,27 @@ export interface NumberedPlace extends PassPlace {
 }
 
 /**
+ * Auf dem Oberrohr, in der Mitte. Am Steuerrohr läge der Rahmen auf derselben Linie wie das Cockpit.
+ * Die Höhe ist an den Radbildern gemessen.
+ */
+const frameAnchor = (type: BikeType): Point => ({ x: 204, y: FRAME_TUBE[type] ?? 51 });
+const FRAME_TUBE: Partial<Record<BikeType, number>> = {
+  mtb: 56,
+  ebike_road: 53,
+  ebike_mtb: 59,
+  city: 80,
+  ebike_city: 107,
+};
+
+/**
  * Von links nach rechts gezählt, so wie die Spuren unter dem Rad liegen. Ohne festen Ort am Ende,
  * was im Keller liegt ganz zum Schluss.
  */
 export function numberPlaces(sheet: PassSheet): NumberedPlace[] {
   const anchorOf = (place: PassPlace): Point | null => {
     if (place.in_cellar) return null;
-    // Am Steuerrohr läge der Rahmen auf derselben Linie wie das Cockpit.
-    const find = place.category === 'frame' ? closeupFor : anchorFor;
-    return find(place.category, place.position, sheet.bike_type, sheet.brakes);
+    if (place.category === 'frame') return frameAnchor(sheet.bike_type);
+    return anchorFor(place.category, place.position, sheet.bike_type, sheet.brakes);
   };
   const rank = (place: { in_cellar: boolean; anchor: Point | null }): number =>
     place.in_cellar ? 2000 : (place.anchor?.x ?? 1000);

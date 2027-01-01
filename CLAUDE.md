@@ -275,6 +275,12 @@ features/
     hinein (API Policy §5.10, auch nicht mit Einwilligung): der Server lässt die Zahlen weg und
     meldet `incomplete`. Nach der Übergabe sind sie beim Käufer `km_gap`, siehe
     `needsFirstCheck()`/`partMileage()` in `app-maintenance/shared/utils/utils.ts`.
+    **Überschrift ist der Name des Rads** aus der Datenbank; wer ihn auf der Seite des Verkäufers
+    ändert, benennt das Rad um. **PDF** (`pdf/pass-pdf.ts`, `components/pdf-button`, beim Verkäufer und
+    auf `/pass/<token>`): entsteht im Browser mit jsPDF, das erst der Tipp lädt. `pdf/paper.ts` kennt
+    Papier, Schriften (TTF in `public/fonts`, nur dafür) und Umbruch. Was im Pass dazukommt, gehört auch
+    dort hinein. Auf das Blatt kommt der öffentliche Link, nie der Schlüssel hinter `#`. `canvg`,
+    `html2canvas` und `dompurify` sind in `angular.json` extern: jsPDF braucht sie nur für HTML und SVG.
   app-live/                     — **geteilter Standort, Seite der Zuschauer** (`/live/<token>`, ohne
     Konto, ohne Cookies; geteilt wird im Radcomputer, siehe dort). Oben die Antwort in einem Satz
     (`models/live-text.ts`, getestet), darunter das Rad auf der Straße (`components/road-line`), dann

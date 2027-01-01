@@ -7535,21 +7535,6 @@
   "it": "Anche in cantina: {0}"
  },
  {
-  "de": "Ohne Angabe",
-  "en": "No data",
-  "it": "Nessun dato"
- },
- {
-  "de": "Geprüft am {date}, {reading}",
-  "en": "Checked on {date}, {reading}",
-  "it": "Controllo del {date}, {reading}"
- },
- {
-  "de": "Geprüft am {date}",
-  "en": "Checked on {date}",
-  "it": "Controllo del {date}"
- },
- {
   "de": "{0}, dokumentiert seit {1}",
   "en": "{0}, documented since {1}",
   "it": "{0}, documentata dal {1}"
@@ -7615,9 +7600,34 @@
   "it": "Consegnata"
  },
  {
+  "de": "Stand vom",
+  "en": "As of",
+  "it": "Aggiornato al"
+ },
+ {
   "de": "Ausgestellt von",
   "en": "Issued by",
   "it": "Rilasciato da"
+ },
+ {
+  "de": "PDF entsteht …",
+  "en": "Creating PDF …",
+  "it": "Creo il PDF …"
+ },
+ {
+  "de": "Als PDF sichern",
+  "en": "Save as PDF",
+  "it": "Salva come PDF"
+ },
+ {
+  "de": "PDF heruntergeladen.",
+  "en": "PDF downloaded.",
+  "it": "PDF scaricato."
+ },
+ {
+  "de": "Das PDF ließ sich nicht erstellen.",
+  "en": "The PDF couldn’t be created.",
+  "it": "Non è stato possibile creare il PDF."
  },
  {
   "de": "Diesen Pass gibt es nicht mehr",
@@ -7770,9 +7780,9 @@
   "it": "I tuoi dati"
  },
  {
-  "de": "Marke und Modell",
-  "en": "Brand and model",
-  "it": "Marca e modello"
+  "de": "Name des Rads",
+  "en": "Bike name",
+  "it": "Nome della bici"
  },
  {
   "de": "z. B. Canyon Grizl CF 7",
@@ -7785,9 +7795,9 @@
   "it": "Inserisci prima questo, è il titolo."
  },
  {
-  "de": "Die Überschrift des Passes.",
-  "en": "The heading of the passport.",
-  "it": "Il titolo del passaporto."
+  "de": "Steht so im Pass. Änderst du ihn hier, heißt das Rad überall so.",
+  "en": "This is how it appears in the passport. Change it here and the bike is renamed everywhere.",
+  "it": "Così appare nel passaporto. Se lo cambi qui, la bici cambia nome ovunque."
  },
  {
   "de": "Kilometerstand ({0}, optional)",
@@ -7930,6 +7940,51 @@
   "it": "Il server non risponde. La bici è ancora del proprietario precedente, riprova tra poco."
  },
  {
+  "de": "{type}, dokumentiert seit {since}",
+  "en": "{type}, documented since {since}",
+  "it": "{type}, documentata dal {since}"
+ },
+ {
+  "de": "endet auf {number}",
+  "en": "ends in {number}",
+  "it": "termina con {number}"
+ },
+ {
+  "de": "Den heutigen Stand zeigt die Seite zum Pass.",
+  "en": "The passport page shows how things stand today.",
+  "it": "La pagina del passaporto mostra lo stato di oggi."
+ },
+ {
+  "de": "Scannen, ohne App und ohne Konto.",
+  "en": "Just scan, no app or account needed.",
+  "it": "Basta scansionare, senza app e senza account."
+ },
+ {
+  "de": "Fortsetzung",
+  "en": "continued",
+  "it": "continua"
+ },
+ {
+  "de": "seit {date}",
+  "en": "since {date}",
+  "it": "dal {date}"
+ },
+ {
+  "de": "Davor: {before}",
+  "en": "Before: {before}",
+  "it": "Prima: {before}"
+ },
+ {
+  "de": "Dazu im Keller: {product}",
+  "en": "Also on the shelf: {product}",
+  "it": "Anche in cantina: {product}"
+ },
+ {
+  "de": "Seite {page} von {pages}",
+  "en": "Page {page} of {pages}",
+  "it": "Pagina {page} di {pages}"
+ },
+ {
   "de": "Kettenlehre unter {limit}",
   "en": "Chain gauge below {limit}",
   "it": "Calibro catena sotto {limit}"
@@ -8023,6 +8078,21 @@
   "de": "aufgezeichnet",
   "en": "recorded",
   "it": "registrati"
+ },
+ {
+  "de": "Ohne Angabe",
+  "en": "No data",
+  "it": "Nessun dato"
+ },
+ {
+  "de": "Geprüft am {date}, {reading}",
+  "en": "Checked on {date}, {reading}",
+  "it": "Controllo del {date}, {reading}"
+ },
+ {
+  "de": "Geprüft am {date}",
+  "en": "Checked on {date}",
+  "it": "Controllo del {date}"
  },
  {
   "de": "Noch nicht gemacht",
