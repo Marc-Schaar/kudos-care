@@ -27,6 +27,7 @@
       </div>
 
       <p class="kc-sr kc-brand" i18n>Kudos Care</p>
+      <app-language-select class="kc-language" />
 
       <!-- Erster Screen: ein Satz über die Linie -->
       <header class="kc-hero">
@@ -348,7 +349,7 @@
         }
       </ul>
 
-      <app-legal-links class="kc-legal" />
+      <app-legal-links class="kc-legal" [language]="false" />
     </div>
   </section>
 </main>

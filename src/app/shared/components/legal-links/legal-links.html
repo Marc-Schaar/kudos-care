@@ -12,15 +12,6 @@
   <a [routerLink]="nav.to.imprint()" i18n>Impressum</a>
   <a [routerLink]="nav.to.privacy()" i18n>Datenschutz</a>
 </nav>
-<select
-  #language
-  aria-label="Sprache"
-  i18n-aria-label
-  (change)="region.setLanguage(language.value)"
->
-  @for (option of languages; track option.key) {
-    <option [value]="option.key" [lang]="option.key" [selected]="option.key === current">
-      {{ option.name }}
-    </option>
-  }
-</select>
+@if (language()) {
+  <app-language-select />
+}

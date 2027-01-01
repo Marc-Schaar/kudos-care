@@ -11,6 +11,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { LanguageSelect } from '../../../../shared/components/language-select/language-select';
 import { LegalLinks } from '../../../../shared/components/legal-links/legal-links';
 import {
   CameraPan,
@@ -293,7 +294,7 @@ function sample(keys: readonly Key[], t: number): number {
  */
 @Component({
   selector: 'app-landingpage',
-  imports: [LandingScene, LegalLinks, RouterLink, UnitPipe],
+  imports: [LandingScene, LanguageSelect, LegalLinks, RouterLink, UnitPipe],
   templateUrl: './landingpage.html',
   styleUrls: [
     './landingpage.css',

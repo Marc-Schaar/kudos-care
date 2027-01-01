@@ -85,6 +85,20 @@
           }
         </nav>
 
+        <div class="languages" role="group" aria-label="Sprache" i18n-aria-label>
+          <app-icon name="globe" [size]="20" />
+          @for (option of languages; track option.key) {
+            <button
+              type="button"
+              [lang]="option.key"
+              [attr.aria-pressed]="option.key === language"
+              (click)="setLanguage(option.key)"
+            >
+              {{ option.name }}
+            </button>
+          }
+        </div>
+
         <button type="button" class="item logout" (click)="logout()">
           <app-icon name="log-out" [size]="20" />
           <span class="item-label" i18n>Abmelden</span>

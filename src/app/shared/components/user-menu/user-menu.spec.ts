@@ -3,7 +3,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { RegionSettings } from '../../../core/i18n/region-settings';
 import { CurrentUser, StravaService } from '../../services/strava-service/strava-service';
 import { UserMenu } from './user-menu';
 
@@ -78,6 +79,23 @@ describe('UserMenu', () => {
     expect(m.dialog.open).toBe(false);
     expect(document.documentElement.style.overflow).toBe('');
     expect(TestBed.inject(Router).url).toBe('/app/konto/verbindungen');
+  });
+
+  it('stellt die Sprache um, aber nicht auf die, die schon gilt', async () => {
+    const m = await menu();
+    const set = vi
+      .spyOn(TestBed.inject(RegionSettings), 'setLanguage')
+      .mockImplementation(() => undefined);
+    const buttons = [...m.el.querySelectorAll<HTMLButtonElement>('.languages button')];
+    expect(buttons.map((b) => [b.textContent!.trim(), b.getAttribute('aria-pressed')])).toEqual([
+      ['Deutsch', 'true'],
+      ['English', 'false'],
+      ['Italiano', 'false'],
+    ]);
+    buttons[0].click();
+    expect(set).not.toHaveBeenCalled();
+    buttons[2].click();
+    expect(set).toHaveBeenCalledWith('it');
   });
 
   it('markiert nur die offene Seite, nicht auch „Konto“ darüber', async () => {
