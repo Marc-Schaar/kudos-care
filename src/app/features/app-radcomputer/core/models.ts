@@ -2,8 +2,11 @@ export type Theme = 'night' | 'day';
 export type AudioMode = 'off' | 'beep' | 'speech';
 export type RoutingProvider = 'brouter' | 'osrm';
 export type RoutingProfile = 'trekking' | 'fastbike';
-/** Kartenbild: OSM-Standard, CyclOSM (Radwege, Belag) oder OpenTopoMap (Höhenlinien). */
-export type MapStyle = 'osm' | 'cyclosm' | 'topo';
+/**
+ * Kartenbild: die eigene Karte (`nav/bike-map`, geht ohne Netz), OSM-Standard, CyclOSM (Radwege,
+ * Belag) oder OpenTopoMap (Höhenlinien).
+ */
+export type MapStyle = 'kudos' | 'osm' | 'cyclosm' | 'topo';
 /** Klang der Klingel, siehe `bell-sounds.ts`. */
 export type BellSound =
   | 'classic'

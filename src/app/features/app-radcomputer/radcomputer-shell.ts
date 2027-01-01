@@ -25,6 +25,7 @@ import { Toasts } from './core/toasts';
 import { TouchLock } from './core/touch-lock';
 import { Trainer } from './core/trainer';
 import { Wind } from './core/wind';
+import { MapPacks } from './nav/bike-map/map-packs';
 import { ClimbGuide } from './nav/climb-guide';
 import { CueSign } from './nav/cue-sign';
 import { CueKind } from './nav/nav-models';
@@ -108,6 +109,8 @@ export class RadcomputerShell {
   private readonly ticker = inject(Ticker);
   private readonly router = inject(Router);
   private readonly demo = inject(DemoDriver);
+  // Im Rahmen erzeugt, damit ein Kartendownload weiterläuft, den ein Funkloch unterbrochen hat.
+  private readonly mapPacks = inject(MapPacks);
   private readonly audio = inject(AudioFeedback);
   private readonly wind = inject(Wind);
   // Im Rahmen erzeugt, damit die Live-Rechnung läuft, solange der Radcomputer offen ist.

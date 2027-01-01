@@ -3445,6 +3445,11 @@
   "it": "<b>Local storage e IndexedDB</b>: il ciclocomputer conserva su questo dispositivo l’uscita in corso, le sue impostazioni e le uscite concluse non ancora nell’account. Arrivano al nostro server solo quando accedi."
  },
  {
+  "de": "<b>Local Storage und IndexedDB</b>: der Radcomputer merkt sich auf diesem Gerät, mit welchen Sensoren und welcher Rolle du ihn verbunden hast, und hält die Karten, die du mitnimmst. Beides geht nicht an unseren Server. Karten löschst du in seinen Einstellungen.",
+  "en": "<b>Local storage and IndexedDB</b>: the bike computer remembers on this device which sensors and which trainer you connected, and keeps the maps you take along. Neither goes to our server. You delete maps in its settings.",
+  "it": "<b>Local storage e IndexedDB</b>: il ciclocomputer ricorda su questo dispositivo quali sensori e quale rullo hai collegato e conserva le mappe che porti con te. Nulla di ciò arriva al nostro server. Le mappe si eliminano nelle sue impostazioni."
+ },
+ {
   "de": "<b>Session Storage</b>: merkt sich, dass du die Frage nach der E-Mail-Adresse verschoben hast.",
   "en": "<b>Session storage</b>: remembers that you postponed the question about your email address.",
   "it": "<b>Session storage</b>: ricorda che hai rimandato la domanda sull’indirizzo email."
@@ -3525,9 +3530,9 @@
   "it": "<b>OpenFreeMap</b>: sulla mappa di un’uscita il tuo browser carica le immagini della mappa da questo servizio, che vede il tuo indirizzo IP."
  },
  {
-  "de": "<b>Karte und Route im Radcomputer</b>: Kartenbilder lädt dein Gerät von CyclOSM (OpenStreetMap Frankreich), OpenTopoMap oder OpenStreetMap, je nachdem, was du einstellst. Suchst du ein Ziel, geht der Suchtext mit deinem Standort an Photon (Komoot), für die Strecke gehen Start und Ziel an BRouter oder OSRM. Alle sehen dabei deine IP-Adresse, aber weder Namen noch Konto.",
-  "en": "<b>Map and route in the bike computer</b>: Your device loads map images from CyclOSM (OpenStreetMap France), OpenTopoMap or OpenStreetMap, depending on your setting. If you search for a destination, the search text goes to Photon (Komoot) together with your location; for the route, start and destination go to BRouter or OSRM. All of them see your IP address, but neither your name nor your account.",
-  "it": "<b>Mappa e percorso nel ciclocomputer</b>: il tuo dispositivo carica le immagini della mappa da CyclOSM (OpenStreetMap Francia), OpenTopoMap o OpenStreetMap, a seconda dell’impostazione. Se cerchi una destinazione, il testo della ricerca va a Photon (Komoot) insieme alla tua posizione; per il percorso, partenza e arrivo vanno a BRouter o OSRM. Tutti vedono il tuo indirizzo IP, ma né nome né account."
+  "de": "<b>Karte und Route im Radcomputer</b>: Die Karte lädt dein Gerät von OpenFreeMap, CyclOSM (OpenStreetMap Frankreich), OpenTopoMap oder OpenStreetMap, je nachdem, was du einstellst. Startest du eine Route, holt es ihre Karte bei OpenFreeMap gleich ganz, damit sie ohne Netz geht. Suchst du ein Ziel, geht der Suchtext mit deinem Standort an Photon (Komoot), für die Strecke gehen Start und Ziel an BRouter oder OSRM. Alle sehen dabei deine IP-Adresse, aber weder Namen noch Konto.",
+  "en": "<b>Map and route in the bike computer</b>: Your device loads the map from OpenFreeMap, CyclOSM (OpenStreetMap France), OpenTopoMap or OpenStreetMap, depending on your setting. When you start a route, it fetches the whole map for it from OpenFreeMap so that it works offline. If you search for a destination, the search text goes to Photon (Komoot) together with your location; for the route, start and destination go to BRouter or OSRM. All of them see your IP address, but neither your name nor your account.",
+  "it": "<b>Mappa e percorso nel ciclocomputer</b>: il tuo dispositivo carica la mappa da OpenFreeMap, CyclOSM (OpenStreetMap Francia), OpenTopoMap o OpenStreetMap, a seconda dell’impostazione. Quando avvii un percorso, scarica subito per intero la sua mappa da OpenFreeMap, così funziona senza rete. Se cerchi una destinazione, il testo della ricerca va a Photon (Komoot) insieme alla tua posizione; per il percorso, partenza e arrivo vanno a BRouter o OSRM. Tutti vedono il tuo indirizzo IP, ma né nome né account."
  },
  {
   "de": "<b>Google Gemini und Groq (USA)</b>: Nur mit deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) und nur wenn du einen KI-Text oder den Assistenten anforderst, senden wir die dafür nötigen Angaben an einen dieser Anbieter, zum Beispiel Name und Datum einer Fahrt, Distanz, Dauer, Wetter, Rad- und Teilenamen. GPS-Strecken und deine E-Mail-Adresse werden nicht übermittelt.",
@@ -7565,6 +7570,51 @@
   "it": "Modalità demo: il GPS è simulato."
  },
  {
+  "de": "Dein Browser gibt keinen Speicher frei, vielleicht ein privates Fenster. Die Karte braucht dann unterwegs Internet.",
+  "en": "Your browser isn’t giving us any storage, maybe because this is a private window. The map will then need internet on the road.",
+  "it": "Il tuo browser non concede spazio, forse perché è una finestra privata. In questo caso la mappa ha bisogno di internet durante l’uscita."
+ },
+ {
+  "de": "Startest du eine Route, kommt ihre Karte von selbst mit. So fährst du auch durchs Funkloch.",
+  "en": "Start a route and its map comes along by itself. So a dead zone won’t leave you without one.",
+  "it": "Quando avvii un percorso, la sua mappa viene con te da sola. Così la vedi anche dove non c’è rete."
+ },
+ {
+  "de": "<span></span> Der Speicher ist voll. Lösche eine Karte, dann passt die nächste.",
+  "en": "<span></span> Storage is full. Delete a map to make room for the next one.",
+  "it": "<span></span> La memoria è piena. Elimina una mappa per fare posto alla prossima."
+ },
+ {
+  "de": "Lädt: {0} %",
+  "en": "Loading: {0}%",
+  "it": "Download: {0}%"
+ },
+ {
+  "de": "Lädt mit Netz weiter",
+  "en": "Continues once you’re online",
+  "it": "Continua appena c’è rete"
+ },
+ {
+  "de": "Standort wird gesucht",
+  "en": "Finding your location",
+  "it": "Ricerca della posizione"
+ },
+ {
+  "de": "Umgebung hier neu laden",
+  "en": "Reload the area around you",
+  "it": "Ricarica i dintorni da qui"
+ },
+ {
+  "de": "Umgebung laden, rund {0}",
+  "en": "Load the area around you, about {0}",
+  "it": "Scarica i dintorni, circa {0}"
+ },
+ {
+  "de": "Umgebung",
+  "en": "Around you",
+  "it": "Dintorni"
+ },
+ {
   "de": "Fürs Rad",
   "en": "For the bike",
   "it": "Per la bici"
@@ -8040,11 +8090,6 @@
   "it": "Stile mappa"
  },
  {
-  "de": "{0} Braucht Internet.",
-  "en": "{0} Needs internet.",
-  "it": "{0} Serve internet."
- },
- {
   "de": "Ohne Kartenbild zeigt die Karte nur Route und Spur. Spart Daten.",
   "en": "Without map images the map only shows route and track. Saves data.",
   "it": "Senza immagini la mappa mostra solo percorso e traccia. Risparmia dati."
@@ -8078,6 +8123,11 @@
   "de": "Damit dreht die Karte auch im Stand. Das iPhone fragt einmal nach der Erlaubnis, sonst beim ersten Start einer Fahrt.",
   "en": "Then the map turns at a standstill too. The iPhone asks for permission once, otherwise when you first start a ride.",
   "it": "Così la mappa ruota anche da fermo. L’iPhone chiede il permesso una volta, altrimenti al primo avvio di un’uscita."
+ },
+ {
+  "de": "Karten auf dem Handy",
+  "en": "Maps on your phone",
+  "it": "Mappe sul telefono"
  },
  {
   "de": "FTP",
@@ -8205,9 +8255,14 @@
   "it": "Nessun suono. Gli avvisi compaiono solo sullo schermo."
  },
  {
-  "de": "Zeigt Radwege, Belag und Radinfrastruktur.",
-  "en": "Shows cycle paths, surface and bike infrastructure.",
-  "it": "Mostra ciclabili, fondo e infrastrutture per bici."
+  "de": "Radwege treten hervor, Tropfen sind Trinkbrunnen. Liegt auf dem Handy und geht ohne Netz.",
+  "en": "Cycle paths stand out, drops are drinking fountains. Lives on your phone and works offline.",
+  "it": "Le ciclabili risaltano, le gocce sono fontanelle. Sta sul telefono e funziona senza rete."
+ },
+ {
+  "de": "Zeigt Radwege, Belag und Radinfrastruktur. Braucht Internet.",
+  "en": "Shows cycle paths, surfaces and bike facilities. Needs internet.",
+  "it": "Mostra ciclabili, fondo stradale e servizi per bici. Richiede internet."
  },
  {
   "de": "Topo",
@@ -8215,14 +8270,14 @@
   "it": "Topo"
  },
  {
-  "de": "Mit Höhenlinien, für Gravel und Gelände.",
-  "en": "With contour lines, for gravel and off-road.",
-  "it": "Con curve di livello, per gravel e fuoristrada."
+  "de": "Mit Höhenlinien, für Gravel und Gelände. Braucht Internet.",
+  "en": "With contour lines, for gravel and off-road. Needs internet.",
+  "it": "Con curve di livello, per gravel e sterrato. Richiede internet."
  },
  {
-  "de": "Die Standardkarte von OpenStreetMap.",
-  "en": "The standard map from OpenStreetMap.",
-  "it": "La mappa standard di OpenStreetMap."
+  "de": "Die Standardkarte von OpenStreetMap. Braucht Internet.",
+  "en": "The standard OpenStreetMap map. Needs internet.",
+  "it": "La mappa standard di OpenStreetMap. Richiede internet."
  },
  {
   "de": "Trekking",
@@ -8318,6 +8373,41 @@
   "de": "So klingen die Ansagen.",
   "en": "This is what the announcements sound like.",
   "it": "Gli annunci suonano così."
+ },
+ {
+  "de": "Karte liegt auf dem Handy",
+  "en": "Map is on your phone",
+  "it": "La mappa è sul telefono"
+ },
+ {
+  "de": "Karte wird geladen: {0} %",
+  "en": "Loading the map: {0}%",
+  "it": "Scarico la mappa: {0}%"
+ },
+ {
+  "de": "Karte noch nicht ganz da, lädt mit Netz weiter",
+  "en": "Map not complete yet, continues once you’re online",
+  "it": "Mappa non ancora completa, continua appena c’è rete"
+ },
+ {
+  "de": "Kein Platz auf dem Handy, die Karte braucht Netz",
+  "en": "No room on your phone, the map needs a connection",
+  "it": "Niente spazio sul telefono, la mappa ha bisogno di rete"
+ },
+ {
+  "de": "Karte kommt mit, rund {0}",
+  "en": "Map comes along, about {0}",
+  "it": "La mappa viene con te, circa {0}"
+ },
+ {
+  "de": "Karte nicht auf dem Handy, rund {0}",
+  "en": "Map not on your phone, about {0}",
+  "it": "Mappa non sul telefono, circa {0}"
+ },
+ {
+  "de": "Jetzt laden",
+  "en": "Load now",
+  "it": "Scarica ora"
  },
  {
   "de": "Anstieg {0} von {1}",
@@ -8745,9 +8835,9 @@
   "it": "Percorso di esempio (demo)"
  },
  {
-  "de": "Routenberechnung, Suche und Kartenbild brauchen Internet. Eine geladene Route funktioniert danach auch ohne.",
-  "en": "Route calculation, search and map images need internet. Once loaded, a route works without it.",
-  "it": "Calcolo del percorso, ricerca e immagini della mappa richiedono internet. Un percorso caricato funziona poi anche senza."
+  "de": "Suche und Routenberechnung brauchen Internet. Eine gestartete Route läuft danach auch ohne, samt Karte.",
+  "en": "Search and route planning need internet. Once started, a route works without it, map included.",
+  "it": "Ricerca e calcolo del percorso richiedono internet. Una volta avviato, il percorso funziona anche senza, mappa compresa."
  },
  {
   "de": "1 Hinweis",

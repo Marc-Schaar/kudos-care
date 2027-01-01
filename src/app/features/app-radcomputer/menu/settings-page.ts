@@ -22,6 +22,7 @@ import { Strava } from '../core/strava';
 import { Toasts } from '../core/toasts';
 import { Wind } from '../core/wind';
 import { MAX_PAGES, effectivePages } from '../ride/fields';
+import { OfflineMaps } from './offline-maps';
 import { SubHeader } from './sub-header';
 
 /** Eine Option einer Schildleiste: kurzer Name auf der Taste, Erklärung darunter. */
@@ -42,7 +43,7 @@ const FTP: Range = { min: 50, max: 600, step: 5 };
 
 @Component({
   selector: 'rc-settings-page',
-  imports: [FormField, SubHeader, RouterLink, UnitPipe],
+  imports: [FormField, OfflineMaps, SubHeader, RouterLink, UnitPipe],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.css',
 })
@@ -81,16 +82,25 @@ export class SettingsPage {
   ];
   protected readonly mapStyleChoices: Choice<MapStyle>[] = [
     {
+      value: 'kudos',
+      label: 'Kudos',
+      hint: $localize`Radwege treten hervor, Tropfen sind Trinkbrunnen. Liegt auf dem Handy und geht ohne Netz.`,
+    },
+    {
       value: 'cyclosm',
       label: 'CyclOSM',
-      hint: $localize`Zeigt Radwege, Belag und Radinfrastruktur.`,
+      hint: $localize`Zeigt Radwege, Belag und Radinfrastruktur. Braucht Internet.`,
     },
     {
       value: 'topo',
       label: $localize`Topo`,
-      hint: $localize`Mit Höhenlinien, für Gravel und Gelände.`,
+      hint: $localize`Mit Höhenlinien, für Gravel und Gelände. Braucht Internet.`,
     },
-    { value: 'osm', label: 'OSM', hint: $localize`Die Standardkarte von OpenStreetMap.` },
+    {
+      value: 'osm',
+      label: 'OSM',
+      hint: $localize`Die Standardkarte von OpenStreetMap. Braucht Internet.`,
+    },
   ];
   protected readonly profileChoices: Choice<RoutingProfile>[] = [
     {

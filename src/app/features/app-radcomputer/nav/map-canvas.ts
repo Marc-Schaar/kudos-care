@@ -15,6 +15,10 @@ import {
 import { mercX, mercY } from '../core/geo';
 import { GpsFix, MapStyle, Theme } from '../core/models';
 import { WindReading } from '../core/wind';
+import { BikeTiles } from './bike-map/bike-tiles';
+import { PlacedTile, drawBikeMap } from './bike-map/draw-bike-map';
+import { MAX_TILE_ZOOM, TileId } from './bike-map/tile-grid';
+import { BIKE_MAP_ATTRIBUTION } from './bike-map/tile-source';
 import {
   MapCamera,
   MercBounds,
@@ -53,6 +57,11 @@ interface TileSource {
   attribution: string;
 }
 
+/** So viele Kacheln hintereinander müssen scheitern, bis die eigene Karte einspringt. */
+const RASTER_GIVES_UP = 3;
+/** Danach fragt sie den Bilddienst wieder, falls der Browser das Netz nicht von selbst meldet. */
+const RASTER_RETRY_MS = 60_000;
+
 /** Lastverteilung über die Unterdomains a/b/c, gleichmäßig je Kachel. */
 const sub = (x: number, y: number): string => 'abc'[(x + y) % 3];
 
@@ -60,7 +69,7 @@ const sub = (x: number, y: number): string => 'abc'[(x + y) % 3];
  * Kartenbilder ohne API-Schlüssel. CyclOSM zeigt Radwege, Radstreifen, Belag und
  * Radinfrastruktur; OpenTopoMap Höhenlinien und Schummerung für Gravel und Gelände.
  */
-export const TILE_SOURCES: Record<MapStyle, TileSource> = {
+const TILE_SOURCES: Record<Exclude<MapStyle, 'kudos'>, TileSource> = {
   osm: {
     url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
     maxZoom: 19,
@@ -80,9 +89,10 @@ export const TILE_SOURCES: Record<MapStyle, TileSource> = {
 };
 
 /**
- * Karte auf zwei Canvas-Ebenen: unten Kartenkacheln (nachts per CSS-Filter abgedunkelt),
- * oben Route und Standort. Ohne Kacheln bleibt die Routenlinie, das genügt zum
- * Nachfahren und funktioniert ohne Netz.
+ * Karte auf zwei Canvas-Ebenen: unten das Kartenbild, oben Route und Standort. Das Bild ist die
+ * eigene Karte (`bike-map`) oder kommt als Bildkacheln von einem Dienst (nachts per CSS-Filter
+ * abgedunkelt). Ohne Netz springt immer die eigene Karte ein, und fehlt auch die, bleibt die
+ * Routenlinie.
  *
  * Was sie zeigt, bestimmt `camera`; ohne Kamera zeigt sie die ganze Route. Ein Finger
  * verschiebt, zwei zoomen und drehen, das Mausrad zoomt. Jede Geste setzt `camera` und
@@ -91,7 +101,7 @@ export const TILE_SOURCES: Record<MapStyle, TileSource> = {
 @Component({
   selector: 'rc-map',
   template: `
-    <canvas #tiles class="tiles" [class.night]="theme() === 'night'" aria-hidden="true"></canvas>
+    <canvas #tiles class="tiles" [class.night]="rasterNight()" aria-hidden="true"></canvas>
     <canvas #overlay role="img" [attr.aria-label]="label()"></canvas>
   `,
   styles: `
@@ -141,6 +151,19 @@ export class MapCanvas {
   readonly tileStyle = input<MapStyle>('cyclosm');
   readonly theme = input<Theme>('night');
   readonly label = input($localize`Karte`);
+
+  private readonly bikeTiles = inject(BikeTiles);
+  /** Der Bilddienst antwortet nicht, die eigene Karte springt ein. */
+  private readonly rasterDown = signal(false);
+  private rasterErrors = 0;
+  private rasterRetry: ReturnType<typeof setTimeout> | null = null;
+  private readonly raster = computed<TileSource | null>(() => {
+    const style = this.tileStyle();
+    return style === 'kudos' || this.rasterDown() ? null : TILE_SOURCES[style];
+  });
+  protected readonly rasterNight = computed(() => !!this.raster() && this.theme() === 'night');
+  /** Wem die gezeigte Karte zu verdanken ist; die Seite stellt es an den Rand. */
+  readonly attribution = computed(() => this.raster()?.attribution ?? BIKE_MAP_ATTRIBUTION);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly tilesRef = viewChild.required<ElementRef<HTMLCanvasElement>>('tiles');
@@ -201,8 +224,12 @@ export class MapCanvas {
       const observer = new ResizeObserver(measure);
       observer.observe(el);
       measure();
+      const online = (): void => this.tryRaster();
+      window.addEventListener('online', online);
       destroyRef.onDestroy(() => {
         observer.disconnect();
+        window.removeEventListener('online', online);
+        if (this.rasterRetry) clearTimeout(this.rasterRetry);
         cancelAnimationFrame(this.frame);
       });
     });
@@ -216,10 +243,11 @@ export class MapCanvas {
       this.heading();
       this.camera();
       this.showTiles();
-      this.tileStyle();
+      this.raster();
       this.theme();
       this.size();
       this.tilesLoaded();
+      this.bikeTiles.version();
       if (!this.frame) this.frame = requestAnimationFrame(() => this.draw());
     });
   }
@@ -230,7 +258,11 @@ export class MapCanvas {
     if (!img) {
       img = new Image();
       img.decoding = 'async';
-      img.onload = () => this.tilesLoaded.update((n) => n + 1);
+      img.onload = () => {
+        this.rasterErrors = 0;
+        this.tilesLoaded.update((n) => n + 1);
+      };
+      img.onerror = () => this.rasterFailed(src);
       img.src = src;
       this.tileCache.set(src, img);
       if (this.tileCache.size > MAX_TILES) {
@@ -239,6 +271,43 @@ export class MapCanvas {
       }
     }
     return img;
+  }
+
+  private rasterFailed(src: string): void {
+    this.tileCache.delete(src);
+    this.rasterErrors += 1;
+    if (this.rasterErrors < RASTER_GIVES_UP || this.rasterDown()) return;
+    this.rasterDown.set(true);
+    this.rasterRetry = setTimeout(() => this.tryRaster(), RASTER_RETRY_MS);
+  }
+
+  private tryRaster(): void {
+    if (this.rasterRetry) clearTimeout(this.rasterRetry);
+    this.rasterRetry = null;
+    this.rasterErrors = 0;
+    this.rasterDown.set(false);
+  }
+
+  /** Die Kacheln der eigenen Karte für diesen Ausschnitt, zur Not in gröberer Stufe. */
+  private bikeTilesFor(cam: MapCamera, view: Viewport): PlacedTile[] {
+    // Eine Kachel ist für 512 Pixel gezeichnet, also eine Stufe gröber als die der Bilddienste.
+    const z = Math.max(0, Math.min(Math.round(cam.zoom) - 1, MAX_TILE_ZOOM));
+    const n = 2 ** z;
+    const size = (TILE * 2 ** cam.zoom) / n;
+    const reach = Math.hypot(view.w, view.h) / size;
+    const ids: TileId[] = [];
+    for (let x = Math.floor(cam.x * n - reach); x <= Math.floor(cam.x * n + reach); x++) {
+      for (let y = Math.floor(cam.y * n - reach); y <= Math.floor(cam.y * n + reach); y++) {
+        if (x < 0 || y < 0 || x >= n || y >= n) continue;
+        // Umkreis der Kachel gegen das Bild, das stimmt auch gedreht.
+        const mid = worldToScreen(cam, view, (x + 0.5) / n, (y + 0.5) / n);
+        const r = size * Math.SQRT1_2;
+        if (mid.x > -r && mid.y > -r && mid.x < view.w + r && mid.y < view.h + r) {
+          ids.push({ z, x, y });
+        }
+      }
+    }
+    return this.bikeTiles.take(ids);
   }
 
   private draw(): void {
@@ -282,10 +351,15 @@ export class MapCanvas {
     const head = css.getPropertyValue('--head').trim() || '#ff5a4e';
     const tail = css.getPropertyValue('--tail').trim() || '#3ddc84';
 
-    if (this.showTiles()) {
+    const source = this.raster();
+    if (this.showTiles() && !source) {
+      drawBikeMap(tctx, { w, h }, dpr, cam, this.bikeTilesFor(cam, { w, h }), this.theme(), {
+        line: route && this.projected(),
+        dot: pos && { x: mercX(pos.lon), y: mercY(pos.lat) },
+      });
+    } else if (this.showTiles() && source) {
       // Kachelstufe gerundet (Pinch liefert Bruchteile); über der höchsten Stufe des
       // Dienstes die Kacheln darunter vergrößern.
-      const source = TILE_SOURCES[this.tileStyle()] ?? TILE_SOURCES.osm;
       const tz = Math.max(0, Math.min(Math.round(z), source.maxZoom));
       const size = TILE * 2 ** (z - tz);
       tctx.translate(ox, oy);

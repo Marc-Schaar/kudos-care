@@ -133,7 +133,7 @@
             </label>
           }
         </div>
-        <p class="hint" i18n>{{ hintFor(mapStyleChoices, s.mapStyle) }} Braucht Internet.</p>
+        <p class="hint">{{ hintFor(mapStyleChoices, s.mapStyle) }}</p>
       </fieldset>
     } @else {
       <p class="hint" i18n>Ohne Kartenbild zeigt die Karte nur Route und Spur. Spart Daten.</p>
@@ -175,6 +175,11 @@
       }
     }
   </div>
+
+  @if (s.mapTiles) {
+    <h3 class="section-title" i18n>Karten auf dem Handy</h3>
+    <rc-offline-maps />
+  }
 
   @if (s.routingProvider === 'brouter') {
     <h3 class="section-title" i18n>Routenplanung</h3>

@@ -398,6 +398,36 @@
   grid-template-columns: 1fr 2fr;
   gap: 8px;
 }
+/* Telefon quer: die Karte rechts über die ganze Höhe, alles Übrige links daneben. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .preview {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .preview-head {
+    border-bottom: 0;
+  }
+  .preview-name {
+    font-size: var(--d-l);
+  }
+  .preview-map {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    border-left: 1px solid var(--line);
+  }
+  .preview-profile {
+    grid-row: 2;
+    border-top: 0;
+    align-content: end;
+    overflow: hidden;
+  }
+  .preview-profile rc-elevation-profile {
+    height: 40px;
+  }
+  .preview-actions {
+    grid-row: 3;
+  }
+}
 .guest {
   margin-top: 24px;
 }
