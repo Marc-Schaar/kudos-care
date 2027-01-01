@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { NavigationService } from '../../../shared/services/navigation-service/navigation-service';
+import { StravaService } from '../../../shared/services/strava-service/strava-service';
 import { BikeCheck } from '../core/bike-check';
 import { fmtDistance } from '../core/format';
 import { Gps } from '../core/gps';
@@ -65,6 +66,13 @@ import { bikeLine, daylightLine, weatherHeadline, windSentence } from './departu
           } @else {
             <p class="headline big wait">Sieht nach …</p>
           }
+        } @else if (kudos.signedOut()) {
+          <p class="headline big">Einfach losfahren</p>
+          <p class="detail">
+            Ein Konto brauchst du erst, wenn du die Fahrt behalten willst. Dann zählt auch dein Rad
+            mit.
+          </p>
+          <button type="button" class="btn" (click)="signIn()">Ich habe ein Konto</button>
         } @else if (!bikes().length) {
           @switch (rideBike.state()) {
             @case ('ok') {
@@ -91,8 +99,16 @@ import { bikeLine, daylightLine, weatherHeadline, windSentence } from './departu
             }
             <p class="detail">{{ w.wind }}</p>
           } @else if (wind.state() === 'consent') {
-            <p class="detail">Ohne Freigabe fragt die App kein Wetter ab.</p>
-            <a class="btn" [routerLink]="nav.to.dataSettings()">Wetter freigeben</a>
+            @if (kudos.signedOut()) {
+              <p class="detail">
+                Wind und Regen kommen von Open-Meteo. Dorthin gehen Ort und Zeit deiner Fahrten, auf
+                etwa 1 km gerundet und ohne deinen Namen.
+              </p>
+              <button type="button" class="btn" (click)="wind.agreeAsGuest()">Einverstanden</button>
+            } @else {
+              <p class="detail">Ohne Freigabe fragt die App kein Wetter ab.</p>
+              <a class="btn" [routerLink]="nav.to.dataSettings()">Wetter freigeben</a>
+            }
           } @else {
             <p class="detail">{{ weatherWait() }}</p>
           }
@@ -142,6 +158,7 @@ import { bikeLine, daylightLine, weatherHeadline, windSentence } from './departu
 export class StartCheck {
   protected readonly rc = RC;
   protected readonly nav = inject(NavigationService);
+  protected readonly kudos = inject(StravaService);
   protected readonly gps = inject(Gps);
   protected readonly wind = inject(Wind);
   protected readonly view = inject(RideView);
@@ -206,6 +223,12 @@ export class StartCheck {
       if (id != null) untracked(() => void this.check.load(id));
     });
     void this.gps.startIfAllowed();
+  }
+
+  /** Nach dem Anmelden geht es hierher zurück. */
+  protected signIn(): void {
+    this.nav.rememberReturnUrl(RC.ride);
+    void this.nav.goTo(this.nav.to.login());
   }
 
   protected pick(event: Event): void {

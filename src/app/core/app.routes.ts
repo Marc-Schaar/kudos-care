@@ -2,12 +2,14 @@ import { Routes } from '@angular/router';
 import { Dashboard } from '../features/app-dashboard/components/dashboard/dashboard';
 import { Login } from '../features/app-login/components/login/login';
 import { StravaCallback } from '../features/app-login/components/strava-callback/strava-callback';
-import { authGuard } from '../features/app-login/guard/auth-guard';
+import { authGuard, sessionGuard } from '../features/app-login/guard/auth-guard';
+import { nativeStart } from './native/native-start';
 
 /** `title` ist nur der Seitenname, „– Kudos Care“ hängt `PageTitle` an. */
 export const routes: Routes = [
   {
     path: '',
+    canActivate: [nativeStart],
     loadComponent: () =>
       import('../features/app-landing/components/landingpage/landingpage').then(
         (m) => m.Landingpage,
@@ -130,7 +132,8 @@ export const routes: Routes = [
       },
       {
         path: 'radcomputer',
-        canActivate: [authGuard],
+        // Ohne Konto: wer losfahren will, tippt auf „Start“. Gefragt wird nach der Fahrt.
+        canActivate: [sessionGuard],
         loadChildren: () =>
           import('../features/app-radcomputer/radcomputer.routes').then(
             (m) => m.RADCOMPUTER_ROUTES,

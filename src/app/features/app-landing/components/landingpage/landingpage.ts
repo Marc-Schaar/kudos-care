@@ -8,7 +8,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { LegalLinks } from '../../../../shared/components/legal-links/legal-links';
 import {
   CameraPan,
@@ -276,7 +276,7 @@ function sample(keys: readonly Key[], t: number): number {
  */
 @Component({
   selector: 'app-landingpage',
-  imports: [LandingScene, LegalLinks],
+  imports: [LandingScene, LegalLinks, RouterLink],
   templateUrl: './landingpage.html',
   styleUrls: [
     './landingpage.css',
@@ -289,7 +289,7 @@ function sample(keys: readonly Key[], t: number): number {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Landingpage implements AfterViewInit, OnDestroy {
-  private readonly nav = inject(NavigationService);
+  readonly nav = inject(NavigationService);
   private readonly router = inject(Router);
   private readonly pan = inject(CameraPan);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

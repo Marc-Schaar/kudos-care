@@ -4,6 +4,8 @@ import { firstValueFrom } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
 import { SKIP_ERROR_TOAST } from '../../../core/interceptors/error-interceptor/error-interceptor';
+import { StravaService } from '../../../shared/services/strava-service/strava-service';
+import { syncWithAccount } from '../core/account-sync';
 import { store } from '../core/storage';
 
 const KEY = 'radcomputer.workouts.v1';
@@ -26,13 +28,15 @@ export interface SavedWorkout {
 @Injectable({ providedIn: 'root' })
 export class WorkoutLibrary {
   private readonly http = inject(HttpClient);
+  private readonly kudos = inject(StravaService);
   private readonly url = `${environment.apiUrl}/radcomputer/workouts/`;
   private readonly context = new HttpContext().set(SKIP_ERROR_TOAST, true);
 
   readonly list = signal<SavedWorkout[]>(store.get<SavedWorkout[]>(KEY) ?? []);
 
   constructor() {
-    void this.load();
+    // Ohne Konto bleibt die Liste auf dem Gerät; mit der Anmeldung holt `load` das Hochladen nach.
+    syncWithAccount(() => void this.load());
   }
 
   /** Merkt sich eine Datei; dieselbe Datei wird ersetzt und rückt nach oben. */
@@ -45,6 +49,7 @@ export class WorkoutLibrary {
       content,
     };
     this.put(entry);
+    if (this.kudos.signedOut()) return;
     try {
       this.put(await this.post(entry));
     } catch {

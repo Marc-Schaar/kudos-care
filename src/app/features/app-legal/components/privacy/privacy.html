@@ -28,11 +28,24 @@
       jeder Messung auf diesem Gerät. Das Foto wird weder gespeichert noch übertragen.
     </li>
     <li>
+      <b>Local Storage und IndexedDB</b>: der Radcomputer hält die laufende Fahrt, seine
+      Einstellungen und fertige Fahrten, die noch nicht im Konto sind, auf diesem Gerät. Sie gehen
+      erst an unseren Server, wenn du dich anmeldest.
+    </li>
+    <li>
       <b>Session Storage</b>: merkt sich, dass du die Frage nach der E-Mail-Adresse verschoben hast.
     </li>
   </ul>
   <p>
     Alle sind für die Funktion nötig (§ 25 Abs. 2 TDDDG). Es gibt kein Tracking und keine Werbung.
+  </p>
+
+  <h2>Radcomputer ohne Konto</h2>
+  <p>
+    Du kannst ohne Konto fahren. Dein Standort und die Aufzeichnung bleiben dann auf dem Gerät. Nur
+    wenn du das Wetter einschaltest (Art. 6 Abs. 1 lit. a DSGVO), fragt es über unseren Server bei
+    Open-Meteo nach, mit deinem Standort auf etwa 1 km gerundet; gespeichert wird er nicht. Die
+    Zustimmung liegt auf dem Gerät. Legst du danach ein Konto an, gilt sie auch dort.
   </p>
 
   <h2>Anmeldung und Daten von Strava</h2>
@@ -79,6 +92,12 @@
     <li>
       <b>OpenFreeMap</b>: Auf der Karte einer Fahrt lädt dein Browser die Kartenbilder von diesem
       Dienst, der dabei deine IP-Adresse sieht.
+    </li>
+    <li>
+      <b>Karte und Route im Radcomputer</b>: Kartenbilder lädt dein Gerät von CyclOSM (OpenStreetMap
+      Frankreich), OpenTopoMap oder OpenStreetMap, je nachdem, was du einstellst. Suchst du ein
+      Ziel, geht der Suchtext mit deinem Standort an Photon (Komoot), für die Strecke gehen Start
+      und Ziel an BRouter oder OSRM. Alle sehen dabei deine IP-Adresse, aber weder Namen noch Konto.
     </li>
     <li>
       <b>Google Gemini und Groq (USA)</b>: Nur mit deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO)

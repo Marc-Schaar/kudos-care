@@ -147,7 +147,7 @@ export class RoutePlanPage {
 
   constructor() {
     this.gps.start();
-    void this.loadStravaList();
+    if (!this.strava.guest()) void this.loadStravaList();
     effect(() => this.placeInput()?.nativeElement.focus());
   }
 

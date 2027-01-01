@@ -262,6 +262,21 @@
     padding-block: 0.8rem;
     font-size: 1.15rem;
   }
+  .kc-go {
+    position: absolute;
+    right: 0;
+    bottom: 5.1rem;
+    margin: 0;
+    max-width: 5.6rem;
+    font-size: 1.05rem;
+    line-height: 1.1;
+  }
+  @media (max-width: 350px) {
+    .kc-close .kc-cta {
+      padding-inline: 1rem;
+      font-size: 1.05rem;
+    }
+  }
   .kc-close p.kc-foot {
     position: absolute;
     inset: auto 0 2.5rem;

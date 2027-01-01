@@ -262,6 +262,11 @@
   .kc-close .kc-cta {
     margin-top: 0.7rem;
   }
+  .kc-go {
+    position: static;
+    margin: 0.3rem 0 0;
+    max-width: none;
+  }
   .kc-close p.kc-foot {
     margin-top: 1.25rem;
   }

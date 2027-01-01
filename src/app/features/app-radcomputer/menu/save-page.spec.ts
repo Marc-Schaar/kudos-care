@@ -4,8 +4,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { RideOutbox } from '../../../shared/services/ride-outbox/ride-outbox';
+import { RideCreated, StravaService } from '../../../shared/services/strava-service/strava-service';
 import { RideRecorder } from '../core/ride-recorder';
-import { RideSync } from '../core/ride-sync';
+import { RideSync, SaveResult } from '../core/ride-sync';
 import { KudosBike, Strava } from '../core/strava';
 import { SavePage } from './save-page';
 
@@ -25,15 +27,17 @@ describe('Fahrt speichern', () => {
     localStorage.clear();
   });
 
-  async function open(bikes: KudosBike[]) {
+  const created = {
+    id: 5,
+    name: 'Abendfahrt',
+    created: true,
+    strava_id: null,
+    strava_upload: { status: 'off' },
+  } as RideCreated;
+
+  async function open(bikes: KudosBike[], result: SaveResult = { kind: 'saved', ride: created }) {
     vi.spyOn(TestBed.inject(Strava), 'bikes').mockResolvedValue(bikes);
-    const save = vi.spyOn(TestBed.inject(RideSync), 'save').mockResolvedValue({
-      id: 5,
-      name: 'Abendfahrt',
-      created: true,
-      strava_id: null,
-      strava_upload: { status: 'not_requested' },
-    } as never);
+    const save = vi.spyOn(TestBed.inject(RideSync), 'save').mockResolvedValue(result);
     const ride = TestBed.inject(RideRecorder);
     ride.start();
     await vi.advanceTimersByTimeAsync(5000);
@@ -103,6 +107,32 @@ describe('Fahrt speichern', () => {
     const page = await open([bike(7, 'Grizl'), bike(8, 'Stadtrad')]);
     expect(page.text()).not.toContain('Mit welchem Rad?');
     expect(page.el.querySelector('.sum-line')!.textContent).toBe('Stadtrad');
+  });
+
+  it('speichert ohne Konto auf dem Handy und fragt erst danach nach einem', async () => {
+    TestBed.inject(StravaService).signedOut.set(true);
+    const page = await open([], { kind: 'kept', id: 'r1', why: 'guest' });
+    expect(page.text()).not.toContain('E-Mail');
+    await vi.advanceTimersByTimeAsync(1000);
+    await page.submit();
+
+    expect(page.text()).toContain('Auf diesem Handy gespeichert');
+    expect(page.text()).toContain('Fahrt behalten');
+    expect(page.el.querySelector('#acc-email')).not.toBeNull();
+
+    // Angemeldet: die Ablage hat sie hochgeladen, die Seite zieht nach.
+    TestBed.inject(RideOutbox).sent.set([{ id: 'r1', name: 'Abendfahrt', ride: created }]);
+    page.fixture.detectChanges();
+    expect(page.text()).toContain('In Kudos Care gespeichert');
+    expect(page.el.querySelector('a[href$="/app/activity/5"]')).not.toBeNull();
+  });
+
+  it('sagt im Funkloch, dass die Fahrt von selbst nachkommt', async () => {
+    const page = await open([bike(7, 'Grizl')], { kind: 'kept', id: 'r1', why: 'offline' });
+    await vi.advanceTimersByTimeAsync(1000);
+    await page.submit();
+    expect(page.text()).toContain('Gerade kein Netz');
+    expect(page.text()).not.toContain('Fahrt behalten');
   });
 
   it('schließt bei einem Doppeltipp auf „Stop“ nicht gleich ab', async () => {

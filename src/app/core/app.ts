@@ -1,4 +1,4 @@
-import { Component, computed, inject, NgZone, signal } from '@angular/core';
+import { Component, computed, effect, inject, NgZone, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
@@ -8,6 +8,8 @@ import { EmailPromptDialog } from '../shared/components/email-prompt-dialog/emai
 import { LegalLinks } from '../shared/components/legal-links/legal-links';
 import { isAppRoute, isFullscreenRoute, MainNav } from '../shared/components/main-nav/main-nav';
 import { NotificationComponent } from '../shared/components/notification-component/notification-component';
+import { NotificationService } from '../shared/services/notification-service/notification-service';
+import { RideOutbox } from '../shared/services/ride-outbox/ride-outbox';
 import { CameraPan } from '../shared/services/camera-pan/camera-pan';
 
 @Component({
@@ -47,6 +49,7 @@ export class App {
   protected readonly mayAskForEmail = computed(() => !isFullscreenRoute(this.target()));
 
   constructor() {
+    this.announceSentRides();
     listenForAppLinks(this.router, inject(NgZone));
     this.router.events
       .pipe(
@@ -60,5 +63,19 @@ export class App {
         takeUntilDestroyed(),
       )
       .subscribe((event) => this.path.set(event.urlAfterRedirects));
+  }
+
+  /**
+   * Fahrten, die ohne Konto oder ohne Netz gespeichert wurden, gehen von selbst hoch, auch wenn man
+   * sich auf der Startseite anmeldet. Der Radcomputer sagt es in seiner eigenen Leiste.
+   */
+  private announceSentRides(): void {
+    const outbox = inject(RideOutbox);
+    const notifications = inject(NotificationService);
+    effect(() => {
+      const [last] = outbox.sent();
+      if (!last || untracked(() => isFullscreenRoute(this.path()))) return;
+      untracked(() => notifications.show(`„${last.name}“ ist jetzt in deinem Konto.`, 'success'));
+    });
   }
 }

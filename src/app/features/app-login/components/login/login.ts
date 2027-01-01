@@ -13,6 +13,8 @@ import { SmoothHeight } from '../../directives/smooth-height/smooth-height';
 /** So lange wartet „Erneut schicken“, damit niemand das Postfach (und das Limit) zuschüttet. */
 const RESEND_COOLDOWN_S = 60;
 
+const CODE_LENGTH = 6;
+
 type Mode = 'link' | 'password' | 'sent';
 
 /**
@@ -54,6 +56,10 @@ export class Login implements OnInit {
   sentForReset = signal(false);
   cooldown = signal(0);
   devLoginEnabled = environment.devLoginEnabled;
+
+  /** Kennung zur Mail, mit der sich statt des Links der Code darin eingeben lässt. */
+  readonly request = signal<string | null>(null);
+  readonly code = signal('');
 
   email = '';
   password = '';
@@ -97,8 +103,10 @@ export class Login implements OnInit {
     this.busy.set(true);
     this.error.set(null);
     this.stravaService.requestEmailLink(email, purpose).subscribe({
-      next: () => {
+      next: (res) => {
         this.busy.set(false);
+        this.request.set(res.request ?? null);
+        this.code.set('');
         this.sentForReset.set(purpose === 'reset');
         this.mode.set('sent');
         this.startCooldown();
@@ -117,6 +125,37 @@ export class Login implements OnInit {
   resend() {
     if (this.cooldown() > 0) return;
     this.sendLink(this.sentForReset() ? 'reset' : 'login');
+  }
+
+  /** Nimmt „482 913“ und „482913“, die letzte Ziffer schickt ab. */
+  typeCode(event: Event) {
+    const field = event.target as HTMLInputElement;
+    const digits = field.value.replace(/\D/g, '').slice(0, CODE_LENGTH);
+    if (field.value !== digits) field.value = digits;
+    this.code.set(digits);
+    this.error.set(null);
+    if (digits.length === CODE_LENGTH) this.confirmCode();
+  }
+
+  confirmCode() {
+    const request = this.request();
+    if (!request || this.busy() || this.code().length < CODE_LENGTH) return;
+    this.busy.set(true);
+    this.stravaService.confirmEmailCode(request, this.code()).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.enter();
+      },
+      error: (err) => {
+        this.busy.set(false);
+        this.code.set('');
+        this.error.set(
+          err?.status === 429
+            ? 'Zu viele Versuche. Bitte warte eine Minute.'
+            : (err?.error?.error ?? 'Der Code ließ sich nicht prüfen. Versuch es noch einmal.'),
+        );
+      },
+    });
   }
 
   loginWithPassword() {

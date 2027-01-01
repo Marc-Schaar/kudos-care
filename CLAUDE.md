@@ -189,7 +189,8 @@ features/
   core/page-title/              — Titel im Browser-Tab. Jede Route nennt nur ihren Ort (`title`),
     `PageTitle` hängt „– Kudos Care“ an; Rad und Fahrt setzen ihren Namen nach dem Laden mit
     `pageTitle(() => name, ort)`.
-  core/native/                  — **Store-Apps (Capacitor, `native/android`, `native/ios`, `capacitor.config.ts`)**:
+  core/native/                  — `native-start.ts`: die Store-App beginnt auf Start oder Login statt auf
+    der Landing-Page. **Store-Apps (Capacitor, `native/android`, `native/ios`, `capacitor.config.ts`)**:
     `isNativeApp()`/`IS_NATIVE_APP` (Token, damit Interceptor-Tests es setzen können),
     `app-session.ts` (Sitzungsschlüssel im localStorage), `app-links.ts` (App Links →
     Route). In der App ersetzt `appSessionInterceptor` Cookie und CSRF durch den Header
@@ -665,6 +666,20 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   Backend mit derselben UUID; die Fertig-Ansicht fragt bis zu 2 min nach dem Stand
   (`fetchRideUpload`). Ohne Strava gibt es den Schalter „Auch zu Strava“ nicht, gespeichert
   wird trotzdem.
+- **Ohne Konto losfahren.** Die Route hat `sessionGuard` (lässt jeden durch), nicht `authGuard`.
+  `StravaService.signedOut()` sagt „Gast“ nur nach einer 401/403, nie im Funkloch: wer nur kein Netz
+  hat, ist kein Gast. Gefragt wird nach dem Konto erst **nach** dem Speichern. Was mit dem Konto
+  abgleicht (Einstellungen, Ziele, Trainings, Rad), hängt an `core/account-sync.ts::syncWithAccount()`:
+  lädt beim Anmelden nach, räumt beim Abmelden auf, ruft für Gäste nichts ab. Neue Seiten hier
+  müssen für Gäste etwas Sinnvolles zeigen, nie eine 401.
+  **Ablage** (`shared/services/ride-outbox`): `RideSync.save()` gibt `{kind: 'saved'}` oder
+  `{kind: 'kept', why: 'guest'|'offline'}` zurück. Aufgehobene Fahrten liegen in IndexedDB und gehen
+  von selbst hoch, sobald jemand angemeldet ist und Netz hat (älteste zuerst, `external_id` verhindert
+  Doppelte). `menu/save-account.ts` meldet mit dem **Code aus der Mail** an, weil der Link im
+  Standardbrowser aufginge und die Fahrt hier liegt. Wetter für Gäste nur mit Zustimmung auf dem
+  Gerät (`radcomputer.guestWeather`), sie reist beim Anlegen ins Konto mit.
+  **Vor dem Verkaufsstart von Pro:** die Sperren prüfen nur `user()?.pro === false`, ein Gast hat
+  keinen Stand und wäre damit frei.
 - **Strava** über die Kudos-Session (`core/strava.ts` → `/api/radcomputer/*`, nur noch
   Routen). Der Login
   fragt `activity:write` und `read_all` direkt mit an (`STRAVA_SCOPE` in
@@ -858,7 +873,7 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   `login/link` → lazy, alle drei ungeschützt, `dashboard` → eager, `authGuard`, `activities`/`activities/neu`/`activity/:id`/`konto`
   samt `konto/fahrer|fahrer/stirnflaeche|radcomputer|strava|daten` →
   lazy (`loadComponent`), `authGuard`, `maintenance` → `loadChildren` →
-  `MAINTENANCE_ROUTES`, `radcomputer` → `loadChildren` → `RADCOMPUTER_ROUTES`, `authGuard`
+  `MAINTENANCE_ROUTES`, `radcomputer` → `loadChildren` → `RADCOMPUTER_ROUTES`, `sessionGuard`
   (Unterseiten `fahrt`, `menue`, `menue/route|training|rolle|speichern|einstellungen`). Kein Template/keine Komponente baut diese Pfade selbst
   zusammen — `shared/services/navigation-service` liefert sie bereits mit dem
   `app/`-Präfix, das ist die einzige Stelle, die eine Änderung hier kennen muss
@@ -933,7 +948,8 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
   „Fahrt löschen“ (nur selbst erfasste).
 - `authGuard` (`features/app-login/guard/auth-guard.ts`): wenn `stravaService.user()`
   gesetzt ist → erlaubt; sonst `GET /strava/me/` (via Session-Cookie), Erfolg → erlaubt,
-  Fehler → Redirect `/login`.
+  Fehler → Redirect `/login`. `sessionGuard` daneben wartet höchstens 4 s auf dieselbe Antwort und
+  lässt immer durch (Radcomputer, auch ohne Konto).
 - `errorInterceptor` fängt alle `HttpErrorResponse`s global ab, zeigt deutschen Toast via
   `NotificationService`, wirft danach weiter. Fehler beim Laden einer Seite zeigt sie selbst
   (`app-load-error`, `SKIP_ERROR_TOAST`).
