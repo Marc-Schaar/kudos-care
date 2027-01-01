@@ -1,0 +1,148 @@
+:host {
+  display: block;
+}
+
+.place {
+  scroll-margin-top: 1rem;
+  border-top: 1px solid var(--text);
+  padding-top: 0.9rem;
+}
+
+.place + .place {
+  margin-top: 1.75rem;
+}
+
+.place:focus {
+  outline: none;
+}
+
+/* Aus der Zeichnung gekommen: kurz zeigen, wo man gelandet ist. */
+.place:focus .number {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.place-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.number {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1.25px solid var(--text);
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.place-title,
+.cellar-title {
+  font-family: var(--font-display);
+  font-size: var(--t-xl);
+  font-weight: 700;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.cellar-title {
+  margin: 2.75rem 0 1rem;
+}
+
+.label {
+  font-family: var(--font-text);
+  font-size: var(--t-sm);
+  font-weight: 400;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.rows {
+  list-style: none;
+  margin-top: 0.5rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.15rem 1rem;
+  padding-block: 0.75rem;
+}
+
+.row + .row {
+  border-top: 1px solid var(--border);
+}
+
+.name {
+  font-weight: 600;
+}
+
+.what {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.fine {
+  font-size: var(--t-sm);
+  line-height: 1.45;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.state {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  align-self: start;
+}
+
+@media (min-width: 720px) {
+  .place {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    column-gap: 2rem;
+  }
+
+  .place-head {
+    align-items: flex-start;
+  }
+
+  .place-title {
+    padding-top: 0.15rem;
+  }
+
+  .label {
+    display: block;
+    margin-top: 0.2rem;
+  }
+
+  .rows {
+    margin-top: 0;
+  }
+
+  .row {
+    grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr) 10rem;
+  }
+
+  .row:first-child {
+    padding-top: 0.2rem;
+  }
+
+  .what {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .state {
+    grid-column: 3;
+    justify-self: start;
+    min-height: 1.5rem;
+  }
+}

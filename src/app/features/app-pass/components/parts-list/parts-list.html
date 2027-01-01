@@ -1,0 +1,102 @@
+@for (group of groups(); track group.cellar) {
+  @if (group.cellar) {
+    <h3 class="cellar-title" [attr.aria-level]="embedded() ? 5 : null" i18n>
+      Gehört dazu, liegt im Keller
+    </h3>
+  }
+  @for (place of group.places; track place.key) {
+    <section
+      class="place"
+      tabindex="-1"
+      [id]="'pos-' + place.key"
+      [attr.aria-labelledby]="'pos-title-' + place.key"
+    >
+      <header class="place-head">
+        <span class="number" aria-hidden="true">{{ place.number }}</span>
+        <h3
+          class="place-title"
+          [attr.aria-level]="embedded() ? 5 : null"
+          [id]="'pos-title-' + place.key"
+        >
+          {{ place.title || restTitle }}
+          @if (place.label) {
+            <span class="label">{{ place.label }}</span>
+          }
+        </h3>
+      </header>
+
+      <ul class="rows">
+        @for (part of place.parts; track part.key) {
+          <li class="row">
+            <p class="name">{{ part.name }}</p>
+            <div class="what">
+              @if (part.mounted; as now) {
+                @if (now.product) {
+                  <p>{{ now.product }}</p>
+                }
+                <p class="fine g-num">
+                  @if (now.since) {
+                    <ng-container i18n>seit {{ now.since | day: 'medium' }}</ng-container>
+                  }
+                  @if (now.km !== null) {
+                    @if (now.since) {
+                      <ng-container>,</ng-container>
+                    }
+                    {{ now.km | measure: 'distance' }}
+                  }
+                </p>
+                @if (now.last_check; as check) {
+                  <p class="fine g-num">{{ checkText(check) }}</p>
+                }
+              } @else {
+                <p class="fine" i18n>Zurzeit ist keins dran</p>
+              }
+              @if (predecessors(part.segments); as before) {
+                <p class="fine g-num">
+                  <ng-container i18n>Davor: {{ before }}</ng-container>
+                </p>
+              }
+              @for (spare of part.spares; track $index) {
+                <p class="fine g-num">
+                  <ng-container i18n>Dazu im Keller: {{ spare.product || part.name }}</ng-container>
+                  @if (spare.km !== null) {
+                    <ng-container>, {{ spare.km | measure: 'distance' }}</ng-container>
+                  }
+                </p>
+              }
+            </div>
+            @if (part.mounted; as now) {
+              <p class="state g-pill g-num" [class]="now.status | warnClass">
+                {{ stateText(now) }}
+              </p>
+            }
+          </li>
+        }
+        @for (care of place.care; track care.key) {
+          <li class="row">
+            <p class="name">{{ careName(care.name) }}</p>
+            <div class="what">
+              <p class="fine g-num">{{ careText(care) }}</p>
+            </div>
+            <p class="state g-pill" [class]="care.status | warnClass">
+              @switch (care.status) {
+                @case ('ok') {
+                  <ng-container i18n>In Ordnung</ng-container>
+                }
+                @case ('warn') {
+                  <ng-container i18n>Bald fällig</ng-container>
+                }
+                @case ('critical') {
+                  <ng-container i18n>Überfällig</ng-container>
+                }
+                @default {
+                  <ng-container i18n>Ohne Angabe</ng-container>
+                }
+              }
+            </p>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+}

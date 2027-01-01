@@ -1,0 +1,39 @@
+/* Das Rad steht im Maßstab des Raums unter der Lampe, wie im Showroom. */
+.stage {
+  --drawing: min(100vw - var(--rail) - 2 * var(--gutter), 46rem);
+  --u: calc(var(--drawing) / 804);
+  --floor: calc(1rem + var(--drawing) * 0.045);
+  --lamp: calc(var(--rail) + var(--gutter) + var(--drawing) * 0.62);
+  overflow: hidden;
+}
+
+.floor {
+  width: var(--drawing);
+  aspect-ratio: 2;
+  /* Die Lampe hängt höher als das Rad und soll nicht im Titel hängen. */
+  margin-top: calc(var(--drawing) * 0.24);
+  padding-bottom: 1rem;
+}
+
+.text {
+  display: grid;
+  gap: 1rem;
+  padding-top: 1.75rem;
+}
+
+.text .g-actions {
+  max-width: 28rem;
+}
+
+/* Es rollt herein: die eine Bewegung der Seite, als Antwort auf „Rad übernehmen“. */
+@media (prefers-reduced-motion: no-preference) {
+  .bike {
+    animation: roll-in 1.1s var(--ease-out) both;
+  }
+}
+
+@keyframes roll-in {
+  from {
+    transform: translateX(calc(-100% - var(--gutter) - var(--rail)));
+  }
+}

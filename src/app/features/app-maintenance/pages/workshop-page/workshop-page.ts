@@ -1,4 +1,3 @@
-import { MeasurePipe } from '../../../../shared/units/measure-pipe';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
@@ -28,7 +27,7 @@ import { WarnLabelPipe } from '../../pipes/warn-label/warn-label-pipe';
 import { BikeGarage } from '../../services/bike-garage/bike-garage';
 import { BikeService } from '../../services/bike-service/bike-service';
 import { closeupFor, Point } from '../../shared/utils/blueprint';
-import { DueItem, needsAttention, worstStatus } from '../../shared/utils/utils';
+import { DueItem, needsAttention, partMileage, worstStatus } from '../../shared/utils/utils';
 
 /** Ein Ort am Rad als Kachel. */
 interface PlaceTile {
@@ -68,7 +67,6 @@ interface PlaceTile {
     TodoList,
     WarnClassPipe,
     WarnLabelPipe,
-    MeasurePipe,
   ],
   providers: [BikeGarage],
   templateUrl: './workshop-page.html',
@@ -76,6 +74,7 @@ interface PlaceTile {
 })
 export class WorkshopPage {
   readonly nav = inject(NavigationService);
+  readonly mileage = partMileage;
   readonly g = inject(BikeGarage);
   private readonly bikeService = inject(BikeService);
 

@@ -40,7 +40,14 @@ import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
 import { BikeService } from '../../services/bike-service/bike-service';
 import { CareActions } from '../../services/care-actions/care-actions';
 import { closeupFor } from '../../shared/utils/blueprint';
-import { intervalRemaining, kmOf, partDetail, partRemaining } from '../../shared/utils/utils';
+import {
+  intervalRemaining,
+  kmOf,
+  needsFirstCheck,
+  partDetail,
+  partMileage,
+  partRemaining,
+} from '../../shared/utils/utils';
 
 /**
  * Eine Baugruppe: je Platz das montierte Teil und die Alternativen im Keller. Aufziehen ist
@@ -113,6 +120,7 @@ export class AssemblyPage {
   settingsOpen = signal(false);
   readonly remaining = partRemaining;
   readonly detail = partDetail;
+  readonly mileage = partMileage;
   readonly intervalLeft = intervalRemaining;
 
   /** Aus dem Menü eines Platzes: dessen Blatt schließt, das Teile-Formular geht auf. */
@@ -321,6 +329,9 @@ export class AssemblyPage {
   }
 
   intervalDetail(interval: MaintenanceInterval): string {
+    if (needsFirstCheck({ status: interval.status, interval })) {
+      return $localize`Stand unbekannt. Einmal erledigen, dann zählt es ab da.`;
+    }
     const parts: string[] = [];
     if (interval.interval_km) {
       parts.push(kmOf(interval.km_since, interval.interval_km));

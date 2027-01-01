@@ -83,7 +83,7 @@
                   @if (slot.mounted_component; as part) {
                     <span class="g-row-sub">
                       {{ part.label }} ·
-                      <span class="g-num">{{ part.wear_km | measure: 'distance' }}</span>
+                      <span class="g-num">{{ mileage(part) }}</span>
                     </span>
                   }
                 </span>

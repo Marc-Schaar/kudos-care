@@ -30,7 +30,7 @@ import {
 } from '../../../app-maintenance/models/maintenance.models';
 import { BikeService } from '../../../app-maintenance/services/bike-service/bike-service';
 import { CareActions } from '../../../app-maintenance/services/care-actions/care-actions';
-import { garageDue, kmPerDay } from '../../../app-maintenance/shared/utils/utils';
+import { garageDue, kmPerDay, needsFirstCheck } from '../../../app-maintenance/shared/utils/utils';
 import { FirstSteps } from '../first-steps/first-steps';
 import { buildForecast } from '../next-ride/forecast';
 import { NextRide } from '../next-ride/next-ride';
@@ -214,6 +214,9 @@ export class Dashboard implements OnInit {
         };
       if (warn)
         return { bike, open: $localize`${warn}:warn: bald fällig`, status: 'warn', statuses };
+      if (due.some(needsFirstCheck)) {
+        return { bike, open: $localize`einmal prüfen`, status: 'unknown', statuses };
+      }
       return { bike, open: $localize`in Ordnung`, status: 'ok', statuses };
     }),
   );

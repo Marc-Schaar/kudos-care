@@ -221,7 +221,7 @@ function distanceToLimit(used: number, limit: number, unit: 'km' | 'days'): stri
  * bestimmt. Selbst aus Gesamt-km gerechnet stand nach einer Freigabe „863 km drüber“ neben Grün.
  * Die Warn-Mails formulieren aus demselben Feld (Backend `presentation.py::wear_line`).
  */
-export function partRemaining(component: BikeComponent): string {
+export function partRemaining(component: Pick<BikeComponent, 'wear_basis'>): string {
   const basis = component.wear_basis;
   return basis ? distanceToLimit(basis.used, basis.limit, basis.unit) : '';
 }
@@ -243,6 +243,7 @@ function intervalAxis(
 }
 
 export function intervalRemaining(interval: MaintenanceInterval): string {
+  if (needsFirstCheck({ status: interval.status, interval })) return '';
   const axis = intervalAxis(interval);
   return axis ? distanceToLimit(axis.used, axis.limit, axis.unit) : '';
 }
@@ -285,10 +286,22 @@ export const kmOf = (used: number, limit: number): string =>
 export const daysOf = (used: number, limit: number): string =>
   $localize`${formatCount(used)}:used: von ${formatCount(limit)}:limit: Tagen`;
 
+/**
+ * Gefahrene km eines Teils in Worten. Kam es ohne km vom Vorbesitzer (Rad-Pass), zählt die Zahl erst
+ * ab der Übernahme, und das muss dabeistehen: „0 km“ an einer alten Kette wäre falsch.
+ */
+export function partMileage(component: Pick<BikeComponent, 'wear_km' | 'km_gap'>): string {
+  const km = hard(measure(component.wear_km, 'distance'));
+  if (!component.km_gap) return km;
+  return component.wear_km < 1
+    ? $localize`Kilometer unbekannt`
+    : $localize`${km}:km: seit der Übernahme`;
+}
+
 /** Die Herleitung zu `partRemaining()`: „3.312 von 5.000 km seit der Prüfung“. */
 export function partDetail(component: BikeComponent): string {
   const basis = component.wear_basis;
-  if (!basis) return hard(measure(component.wear_km, 'distance'));
+  if (!basis) return partMileage(component);
   const text =
     basis.unit === 'km' ? kmOf(basis.used, basis.limit) : daysOf(basis.used, basis.limit);
   if (basis.weather) {
@@ -321,15 +334,16 @@ export function buildDueList(
   for (const assembly of assemblies) {
     for (const slot of assembly.slots) addPart(items, slot, assembly);
     for (const interval of assembly.intervals) {
+      const open = needsFirstCheck({ status: interval.status, interval });
       items.push({
         key: `interval-${interval.id}`,
         ratio: interval.usage_ratio,
         status: interval.status,
         title: interval.label,
         where: assembly.display_name,
-        detail: intervalDetail(interval),
-        remaining: intervalRemaining(interval),
-        left: leftOf(intervalAxis(interval)),
+        detail: open ? $localize`einmal erledigen, dann zählt es ab da` : intervalDetail(interval),
+        remaining: open ? $localize`Stand unbekannt` : intervalRemaining(interval),
+        left: open ? null : leftOf(intervalAxis(interval)),
         assembly,
         interval,
       });
@@ -348,19 +362,28 @@ export function garageDue(garage: AssembliesResponse | null | undefined): DueIte
 function addPart(items: DueItem[], slot: ComponentSlot, assembly: BikeAssembly | null): void {
   const component = slot.mounted_component;
   if (!component) return;
+  const open = needsFirstCheck({ status: component.warn_status_overall, component });
   items.push({
     key: `part-${component.id}`,
     ratio: component.wear_ratio,
     status: component.warn_status_overall,
     title: slot.display_name,
     where: assembly?.display_name ?? $localize`Ohne Baugruppe`,
-    detail: partDetail(component),
-    remaining: partRemaining(component),
-    left: leftOf(component.wear_basis),
+    detail: open ? $localize`einmal prüfen, dann zählt es ab da` : partDetail(component),
+    remaining: open ? $localize`Stand unbekannt` : partRemaining(component),
+    left: open ? null : leftOf(component.wear_basis),
     assembly,
     slot,
     component,
   });
+}
+
+/**
+ * Kam ohne km vom Vorbesitzer: einmal prüfen oder erledigen, ab da rechnet Kudos Care weiter. Ein
+ * Teil ohne Grenze ist auch „unbekannt“, aber daran gibt es nichts zu tun.
+ */
+export function needsFirstCheck(item: Pick<DueItem, 'status' | 'component' | 'interval'>): boolean {
+  return item.status === 'unknown' && !!(item.component ?? item.interval)?.km_gap;
 }
 
 /** Überfällig oder bald fällig: das, was auf die Tafel der Werkstatt gehört. */

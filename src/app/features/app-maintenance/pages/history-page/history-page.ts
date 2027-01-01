@@ -26,6 +26,7 @@ const ICONS: Record<HistoryEventKind, IconName> = {
   installed: 'wrench',
   retired: 'x',
   assembly_retired: 'x',
+  handed_over: 'user',
   checked: 'gauge',
   done: 'check',
   mounted: 'arrow-left-right',

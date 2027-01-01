@@ -1,0 +1,287 @@
+<app-stage class="stage" scene="room">
+  <div class="g-page on-stage">
+    <a class="g-back" [routerLink]="nav.to.bike(bikeId)">
+      <app-icon name="chevron-left" [size]="16" />
+      @if (bikeName(); as name) {
+        {{ name }}
+      } @else {
+        <ng-container i18n>Showroom</ng-container>
+      }
+    </a>
+    <header class="head">
+      <h1 class="g-stage-title" i18n>Rad-Pass</h1>
+      <p class="g-lead" i18n>
+        Was an deinem Rad gemacht wurde, zum Herzeigen und beim Verkauf zum Mitgeben.
+      </p>
+    </header>
+  </div>
+</app-stage>
+
+<div class="g-page below-stage">
+  @if (failure(); as reason) {
+    <app-load-error
+      class="first"
+      title="Der Rad-Pass ließ sich nicht laden."
+      i18n-title
+      [failure]="reason"
+      (retry)="load()"
+    />
+  } @else if (pass(); as data) {
+    @if (data.handed_over_at) {
+      <section class="g-section sold" aria-live="polite">
+        <h2 class="g-verdict" i18n>
+          Übergeben am {{ data.handed_over_at.slice(0, 10) | day: 'long' }}
+        </h2>
+        <p class="g-lead" i18n>
+          Das Rad und seine Geschichte gehören jetzt dem Käufer. Bei dir steht es im Ruhestand, und
+          deine Fahrten bleiben bei dir.
+        </p>
+        <div class="g-actions start">
+          <a class="g-btn" [routerLink]="nav.to.bikes()" i18n>Zu meinen Rädern</a>
+        </div>
+      </section>
+    } @else {
+      <div class="g-split">
+        <div>
+          <section class="g-section" aria-labelledby="show-title">
+            <div class="g-section-head">
+              <h2 class="g-section-title" id="show-title" i18n>Herzeigen</h2>
+            </div>
+            @if (link(); as url) {
+              <p class="g-text" i18n>
+                Diesen Link kannst du in die Anzeige setzen. Er zeigt immer den heutigen Stand.
+              </p>
+              <input
+                class="g-input link"
+                readonly
+                aria-label="Link zum Rad-Pass"
+                i18n-aria-label
+                [value]="url"
+                (focus)="address.select()"
+                #address
+              />
+              <div class="g-actions start">
+                @if (canShare) {
+                  <button
+                    type="button"
+                    class="g-btn"
+                    [class.primary]="!data.handover"
+                    (click)="share(url)"
+                    i18n
+                  >
+                    Link teilen
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="g-btn"
+                  [class.primary]="!canShare && !data.handover"
+                  (click)="copy(url)"
+                  i18n
+                >
+                  Link kopieren
+                </button>
+                <a class="g-btn ghost" [routerLink]="nav.to.pass(data.token!)" i18n>Ansehen</a>
+              </div>
+            } @else {
+              <p class="g-text" i18n>
+                Mit einem Link sieht jeder diesen Pass, auch ohne App und ohne Konto. Dein Name,
+                deine Strecken und alles, was von Strava kommt, stehen nicht darin.
+              </p>
+              <div class="g-actions start">
+                <button
+                  type="button"
+                  class="g-btn primary"
+                  [disabled]="busy()"
+                  (click)="publish()"
+                  i18n
+                >
+                  Link erstellen
+                </button>
+              </div>
+            }
+          </section>
+
+          <section class="g-section" aria-labelledby="hand-title">
+            <div class="g-section-head">
+              <h2 class="g-section-title" id="hand-title" i18n>Übergeben</h2>
+            </div>
+            @if (data.handover; as handover) {
+              <div class="ticket">
+                <app-qr-code
+                  class="code"
+                  [text]="handoverLink()"
+                  label="Code für die Übergabe an den Käufer"
+                  i18n-label
+                />
+                <div class="ticket-text">
+                  <p class="ticket-title" i18n>Der Käufer scannt diesen Code</p>
+                  <p class="g-text" i18n>
+                    Dann steht das Rad in seinem Konto. Zeig ihn nur dem Käufer: Der Code gilt ein
+                    einziges Mal, bis {{ handover.until.slice(0, 10) | day: 'long' }}.
+                  </p>
+                  <div class="g-actions start">
+                    @if (canShare) {
+                      <button
+                        type="button"
+                        class="g-btn primary"
+                        (click)="share(handoverLink())"
+                        i18n
+                      >
+                        An den Käufer schicken
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="g-btn primary"
+                        (click)="copy(handoverLink())"
+                        i18n
+                      >
+                        Link für den Käufer kopieren
+                      </button>
+                    }
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="g-link-btn"
+                [disabled]="busy()"
+                (click)="closeHandover()"
+                i18n
+              >
+                Übergabe abbrechen
+              </button>
+            } @else {
+              <p class="g-text" i18n>
+                Ist das Rad verkauft, bekommt der Käufer es mit allen Teilen, Prüfungen und Terminen
+                in sein Konto. Du zeigst ihm dafür einen Code. Bei dir geht das Rad in den
+                Ruhestand, deine Fahrten bleiben dir.
+              </p>
+              <div class="g-actions start">
+                <button
+                  type="button"
+                  class="g-btn"
+                  [disabled]="busy()"
+                  (click)="openHandover()"
+                  i18n
+                >
+                  Code für den Käufer zeigen
+                </button>
+              </div>
+            }
+          </section>
+        </div>
+
+        <section class="g-section" aria-labelledby="facts-title">
+          <div class="g-section-head">
+            <h2 class="g-section-title" id="facts-title" i18n>Deine Angaben</h2>
+          </div>
+          <form class="g-form" (ngSubmit)="save()">
+            <label class="g-field">
+              <span class="g-label" i18n>Marke und Modell</span>
+              <input
+                class="g-input"
+                name="title"
+                maxlength="80"
+                autocomplete="off"
+                placeholder="z. B. Canyon Grizl CF 7"
+                i18n-placeholder
+                [attr.aria-invalid]="titleMissing()"
+                aria-describedby="title-hint"
+                [(ngModel)]="title"
+                #titleField
+              />
+              <span class="g-hint" id="title-hint" [class.missing]="titleMissing()">
+                @if (titleMissing()) {
+                  <ng-container i18n>Trag das zuerst ein, es ist die Überschrift.</ng-container>
+                } @else {
+                  <ng-container i18n>Die Überschrift des Passes.</ng-container>
+                }
+              </span>
+            </label>
+            <label class="g-field">
+              <span class="g-label" i18n>Kilometerstand ({{ 'distance' | unit }}, optional)</span>
+              <input
+                class="g-input g-num"
+                type="number"
+                name="km"
+                inputmode="numeric"
+                min="0"
+                max="500000"
+                step="1"
+                [(ngModel)]="km"
+              />
+              <span class="g-hint" i18n>
+                Was das Rad insgesamt gefahren ist. Steht im Pass als deine Angabe neben dem, was
+                aufgezeichnet ist.
+              </span>
+            </label>
+            <label class="g-field">
+              <span class="g-label" i18n>Rahmennummer (optional)</span>
+              <input
+                class="g-input"
+                name="frame"
+                maxlength="40"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                [(ngModel)]="frameNumber"
+              />
+              <span class="g-hint" i18n>
+                Jeder sieht nur die letzten vier Zeichen. Damit kann der Käufer prüfen, ob der Pass
+                zum Rad gehört.
+              </span>
+            </label>
+            @if (data.has_cellar) {
+              <label class="g-check">
+                <input type="checkbox" name="cellar" [(ngModel)]="withCellar" />
+                <span>
+                  <ng-container i18n>Teile aus dem Keller gehören dazu</ng-container>
+                  <span class="g-row-sub" i18n
+                    >Laufräder und Einzelteile, die gerade nicht am Rad sind.</span
+                  >
+                </span>
+              </label>
+            }
+            <div class="g-actions start">
+              <button type="submit" class="g-btn" [disabled]="busy() || !changed()" i18n>
+                Angaben speichern
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <section class="g-section preview" aria-labelledby="preview-title">
+        <div class="g-section-head">
+          <h2 class="g-section-title" id="preview-title" i18n>So sehen ihn andere</h2>
+        </div>
+        <app-pass-sheet [sheet]="data.sheet" [embedded]="true" />
+      </section>
+
+      @if (data.token) {
+        <section class="g-section end">
+          <app-confirm-action
+            label="Link zurückziehen"
+            i18n-label
+            confirmLabel="Zurückziehen"
+            i18n-confirmLabel
+            [busy]="busy()"
+            (confirmed)="withdraw()"
+          >
+            <ng-container i18n
+              >Wer den Link schon hat, sieht den Pass dann nicht mehr. Erstellst du später einen
+              neuen, hat er eine andere Adresse.</ng-container
+            >
+          </app-confirm-action>
+        </section>
+      }
+    }
+  } @else {
+    <div class="loading" aria-busy="true">
+      <app-skeleton height="11rem" />
+      <app-skeleton height="24rem" />
+    </div>
+  }
+</div>

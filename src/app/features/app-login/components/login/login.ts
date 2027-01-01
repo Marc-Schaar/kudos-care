@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
 import { StravaService } from '../../../../shared/services/strava-service/strava-service';
 import { Workshop } from '../../../../shared/components/workshop/workshop';
+import { Takeover } from '../../../app-pass/services/takeover';
 import { CameraPan, isPlainClick } from '../../../../shared/services/camera-pan/camera-pan';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { Icon } from '../../../../shared/components/icon/icon';
@@ -39,6 +40,9 @@ export class Login implements OnInit {
   private readonly pan = inject(CameraPan);
 
   readonly registering = inject(ActivatedRoute).snapshot.data['register'] === true;
+
+  /** Wer vom Rad-Pass kommt, will sein neues Rad: das steht hier, damit der Umweg Sinn ergibt. */
+  readonly waitingBike = inject(Takeover).pending()?.title ?? null;
 
   /** Kommt die Seite im Schwenk von der Landing-Page herein? */
   readonly arriving = this.pan.running();

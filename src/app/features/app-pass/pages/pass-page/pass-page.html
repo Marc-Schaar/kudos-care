@@ -1,0 +1,75 @@
+<div class="page">
+  <header class="bar">
+    <a class="wordmark" [routerLink]="nav.to.landing()">Kudos <span>Care</span></a>
+    <span class="doc" i18n>Rad-Pass</span>
+  </header>
+
+  <main>
+    @if (failure(); as reason) {
+      <div class="lone">
+        @if (reason === 'missing') {
+          <h1 class="lone-title" i18n>Diesen Pass gibt es nicht mehr</h1>
+          <p class="g-lead" i18n>
+            Der Besitzer hat den Link zurückgezogen, oder ein Stück davon fehlt. Frag ihn nach einem
+            neuen.
+          </p>
+        } @else {
+          <app-load-error title="Der Rad-Pass ließ sich nicht laden." i18n-title (retry)="load()" />
+        }
+      </div>
+    } @else if (pass(); as data) {
+      @if (data.state === 'open') {
+        <app-pass-sheet [sheet]="data.sheet">
+          @if (canTakeOver()) {
+            <div passAction class="takeover">
+              <p i18n>
+                Dein neues Rad? Übernimm es mit allen Teilen und seiner ganzen Geschichte in dein
+                Konto.
+              </p>
+              <button
+                type="button"
+                class="g-btn primary"
+                [disabled]="starting()"
+                (click)="takeOver()"
+                i18n
+              >
+                Rad übernehmen
+              </button>
+            </div>
+          } @else if (tooLate()) {
+            <p passAction class="g-note warn takeover-closed" i18n>
+              Übernehmen geht mit diesem Link nicht mehr. Bitte den Besitzer, die Übergabe in seinem
+              Rad-Pass noch einmal zu öffnen.
+            </p>
+          }
+        </app-pass-sheet>
+
+        @if (!canTakeOver()) {
+          <aside class="invite" aria-labelledby="pass-invite">
+            <h2 class="invite-title" id="pass-invite" i18n>
+              Auch dein Rad schreibt gerade seine Geschichte
+            </h2>
+            <p i18n>
+              Kudos Care merkt sich Teile, Prüfungen und Pflege und sagt dir, wann etwas fällig ist.
+            </p>
+            <a class="g-btn primary" [routerLink]="nav.to.register()" i18n>Kostenlos starten</a>
+          </aside>
+        }
+      } @else {
+        <div class="lone">
+          <h1 class="lone-title" i18n>Dieses Rad hat einen neuen Besitzer</h1>
+          <p class="g-lead" i18n>
+            Seit {{ data.handed_over_on | day: 'long' }} geht seine Geschichte dort weiter. Diese
+            Seite gibt es deshalb nicht mehr.
+          </p>
+        </div>
+      }
+    } @else {
+      <div class="lone" aria-busy="true">
+        <app-skeleton height="4rem" />
+        <app-skeleton height="18rem" />
+        <app-skeleton height="22rem" />
+      </div>
+    }
+  </main>
+</div>

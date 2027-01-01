@@ -51,6 +51,17 @@ describe('buildTodo', () => {
     expect(todo.next!.item.title).toBe('Teil 1');
   });
 
+  it('stellt ganz nach hinten, was ohne km vom Vorbesitzer kam', () => {
+    const taken = {
+      ...part(1, 'unknown'),
+      ratio: null,
+      left: null,
+      component: { id: 1, km_gap: true },
+    } as DueItem;
+    const todo = todoOf([taken, part(2, 'warn'), { ...part(3, 'unknown'), ratio: null }]);
+    expect(todo.entries.map((entry) => entry.item.title)).toEqual(['Teil 2', 'Teil 1']);
+  });
+
   it('nennt das Rad nur, wenn der Satz darüber es nicht tut', () => {
     const source = (id: number, status: WarnStatus) => ({
       bike: { id, name: `Rad ${id}` },

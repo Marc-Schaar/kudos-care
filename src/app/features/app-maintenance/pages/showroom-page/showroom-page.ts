@@ -19,6 +19,7 @@ import { BikeYearStats, HistoryEvent, NextRideForecast } from '../../models/main
 import { BikeGarage } from '../../services/bike-garage/bike-garage';
 import { BikeService } from '../../services/bike-service/bike-service';
 import { collapseSwitches, describeEvent, eventDetail } from '../../shared/utils/history';
+import { needsFirstCheck } from '../../shared/utils/utils';
 import { bikeVerdict, weatherBalance } from '../../shared/utils/showroom';
 
 /** Mehr Einträge zeigt der Showroom nicht: der ganze Verlauf hat seine eigene Seite. */
@@ -78,6 +79,9 @@ export class ShowroomPage {
   verdict = computed(() => bikeVerdict(this.g.allDue(), this.g.kmPerDay()));
   /** Eine Lampe je Teil und Pflege am Rad. */
   statuses = computed(() => this.g.allDue().map((item) => item.status));
+  unknownLabel = computed(() =>
+    this.g.allDue().some(needsFirstCheck) ? $localize`Stand unbekannt` : $localize`ohne Grenze`,
+  );
   balance = computed(() => {
     const stats = this.stats();
     return stats ? weatherBalance(stats) : null;

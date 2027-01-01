@@ -5,6 +5,7 @@ import { NavigationService } from '../../../../shared/services/navigation-servic
 import { BikeAssembly, BikeBrakes, BikeType, defaultBrakes } from '../../models/maintenance.models';
 import { WarnClassPipe } from '../../pipes/warn-class/warn-class-pipe';
 import { buildCallouts } from '../../shared/utils/blueprint';
+import { buildDueList, needsFirstCheck } from '../../shared/utils/utils';
 
 /**
  * Die Liste zur Werkstattzeichnung (`BikeBlueprint`), wenn neben dem Rad kein Platz für die
@@ -39,7 +40,11 @@ import { buildCallouts } from '../../shared/utils/blueprint';
           @if (showAll()) {
             <ng-container i18n>Nur Auffälliges zeigen</ng-container>
           } @else {
-            <ng-container i18n>{{ quietCount() }} weitere in Ordnung</ng-container>
+            @if (anyUnknown()) {
+              <ng-container i18n>{{ quietCount() }} weitere, dort ist nichts fällig</ng-container>
+            } @else {
+              <ng-container i18n>{{ quietCount() }} weitere in Ordnung</ng-container>
+            }
           }
         </button>
       </div>
@@ -147,6 +152,10 @@ export class BlueprintLegend {
     if (this.showAll() || this.attention().length === 0) return this.callouts();
     return this.attention();
   });
+  /** Fehlt irgendwo der Stand (Rad-Pass), ist „in Ordnung“ zu viel gesagt. */
+  anyUnknown = computed(() =>
+    buildDueList(this.assemblies()).some((item) => needsFirstCheck(item)),
+  );
   quietCount = computed(() =>
     this.attention().length === 0 ? 0 : this.callouts().length - this.attention().length,
   );

@@ -41,7 +41,8 @@ export function lampGroups(statuses: readonly WarnStatus[]): LampGroup[] {
         </span>
         @if (labels()) {
           <span class="label"
-            ><b>{{ group.lamps.length }}</b> {{ group.label }}</span
+            ><b>{{ group.lamps.length }}</b>
+            {{ group.status === 'unknown' ? unknownLabel() : group.label }}</span
           >
         }
       </span>
@@ -146,6 +147,8 @@ export function lampGroups(statuses: readonly WarnStatus[]): LampGroup[] {
 export class StatusLamps {
   statuses = input.required<readonly WarnStatus[]>();
   labels = input(false);
+  /** Warum grau: meist fehlt die Grenze, nach einer Übernahme der Kilometerstand. */
+  unknownLabel = input($localize`ohne Grenze`);
 
   groups = computed(() => lampGroups(this.statuses()));
 }

@@ -35,6 +35,13 @@ describe('buildVerdict', () => {
     expect(verdict.tone).toBe('unknown');
   });
 
+  it('schickt ein übernommenes Rad ohne km erst durch die Prüfung', () => {
+    const open = { ...item('unknown', null), component: { km_gap: true } } as DueItem;
+    const verdict = buildVerdict([entry('Grizl', item('ok', 0.1), open)]);
+    expect(verdict.headline).toBe('Prüf Grizl einmal durch.');
+    expect(verdict.tone).toBe('unknown');
+  });
+
   it('zählt Dinge, nicht Räder', () => {
     const verdict = buildVerdict([
       entry('Renner', item('critical', 3), item('critical', 2), item('warn', 0.9), item('ok', 0.1)),

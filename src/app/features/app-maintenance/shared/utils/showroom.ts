@@ -1,7 +1,7 @@
 import { listOf } from '../../../../core/i18n/list-of';
 import { measure } from '../../../../shared/units/units';
 import { BikeYearStats, WarnStatus, WeatherDriver } from '../../models/maintenance.models';
-import { describeDue, DueItem, sortByUrgency } from './utils';
+import { describeDue, DueItem, needsFirstCheck, sortByUrgency } from './utils';
 
 export interface BikeVerdict {
   headline: string;
@@ -70,6 +70,15 @@ export function bikeVerdict(allDue: DueItem[], kmPerDay = 0): BikeVerdict {
           : $localize`Bald werden ${warn.length}:warnCount: Dinge fällig.`,
       lead: $localize`Zuerst: ${describeDue(warn[0])}:warn:.`,
       tone: 'warn',
+    };
+  }
+
+  const unknown = sorted.filter(needsFirstCheck);
+  if (unknown.length > 0) {
+    return {
+      headline: $localize`Nichts ist überfällig, aber nicht alles ist bekannt.`,
+      lead: $localize`Vom Vorbesitzer fehlen Kilometer. Was in der Werkstatt steht, prüfst du einmal, dann zählt es ab da.`,
+      tone: 'unknown',
     };
   }
 

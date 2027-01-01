@@ -1,0 +1,160 @@
+<div class="sheet-column">
+  <div class="head" #head>
+    @if (leaders(); as drawing) {
+      <svg
+        class="leaders"
+        aria-hidden="true"
+        [attr.width]="drawing.width"
+        [attr.height]="drawing.height"
+      >
+        @for (line of drawing.lines; track line.place.key; let i = $index) {
+          <svg:path
+            pathLength="1"
+            [attr.d]="line.path"
+            [class.hot]="now().places.has(line.place.key)"
+            [style.--i]="i"
+          />
+          <svg:circle
+            r="3"
+            [attr.cx]="line.x"
+            [attr.cy]="line.y"
+            [class.hot]="now().places.has(line.place.key)"
+          />
+        }
+      </svg>
+    }
+
+    <div class="bike" #bike role="img" [attr.aria-label]="summary()">
+      <app-bike-art [type]="sheet().bike_type" [brakes]="sheet().brakes" />
+      @if (mileage(); as km) {
+        <div class="dimension">
+          <span class="line">
+            <span class="recorded" [style.width.%]="km.recorded * 100"></span>
+            <span class="wet" [style.width.%]="km.wet * 100"></span>
+          </span>
+          <span class="dimension-text g-num"
+            ><b>{{ km.text }}</b> {{ km.detail }}</span
+          >
+        </div>
+      }
+    </div>
+
+    <ol class="marks" [style.margin-top.px]="fan()" [style.grid-template-columns]="markColumns()">
+      @for (mark of marks(); track mark.place.key) {
+        <li>
+          <button
+            type="button"
+            [class.hot]="now().places.has(mark.place.key)"
+            (click)="show.emit(mark.place)"
+          >
+            <span class="number" aria-hidden="true">{{ mark.place.number }}</span>
+            <span class="name">{{ mark.place.title || restTitle }}</span>
+          </button>
+        </li>
+      }
+    </ol>
+  </div>
+
+  @if (timeline(); as time) {
+    <div class="tape" #tape aria-hidden="true" [style.height.px]="tapeHeight()">
+      @for (tick of time.ticks; track tick) {
+        <span class="tick" [style.top.%]="tick * 100"></span>
+      }
+      @for (year of time.years; track year.label) {
+        <span class="year" [style.top.%]="year.at * 100">
+          <span class="g-num">{{ year.label }}</span>
+        </span>
+      }
+      <div class="lanes">
+        @for (lane of time.lanes; track lane.place.key) {
+          <div
+            class="lane"
+            [class.hot]="now().places.has(lane.place.key)"
+            [style.left.%]="lane.left * 100"
+            [style.width.%]="lane.width * 100"
+          >
+            @for (thread of lane.threads; track thread.key) {
+              <div class="thread" [class]="thread.kind" [class.flagged]="isFlagged(thread)">
+                @for (bar of thread.bars; track bar.start + bar.product) {
+                  <span
+                    class="bar"
+                    [class.current]="!bar.end"
+                    [class.picked]="picked() === bar"
+                    [style.top.%]="bar.top * 100"
+                    [style.height.%]="bar.height * 100"
+                    (click)="picked.set(thread.kind === 'part' ? bar : null)"
+                  >
+                    @if (barText(thread, bar); as label) {
+                      <span class="bar-text g-num" [style.top.px]="label.offset">{{
+                        label.text
+                      }}</span>
+                    }
+                  </span>
+                }
+                @for (mark of thread.marks; track $index) {
+                  <span class="mark" [class.late]="mark.late" [style.top.%]="mark.at * 100"></span>
+                }
+                @if (isFlagged(thread)) {
+                  <span class="g-dot" [class]="thread.status | warnClass"></span>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+    <ng-container [ngTemplateOutlet]="legend" />
+  }
+</div>
+
+@if (timeline()) {
+  <div class="readout" aria-hidden="true">
+    <div class="readout-body">
+      @if (picked(); as bar) {
+        <p class="month">{{ bar.name }}</p>
+        <div class="entries">
+          <p class="entry">
+            <span class="entry-text">{{ bar.product }}</span>
+            <span class="entry-detail g-num">{{ lifeOf(bar) }}</span>
+          </p>
+        </div>
+      } @else {
+        <p class="month">{{ now().label }}</p>
+        <div class="entries">
+          @for (entry of now().entries; track $index) {
+            <p class="entry" [class]="entry.kind">
+              @if (entry.place; as place) {
+                <span class="number">{{ number().get(place) }}</span>
+              }
+              <span class="entry-text">{{ entry.text }}</span>
+              @if (entry.detail) {
+                <span class="entry-detail g-num">{{ entry.detail }}</span>
+              }
+            </p>
+          } @empty {
+            <p class="entry nothing">
+              @if (now().isToday) {
+                <ng-container i18n>Scroll, und das Rad fährt zurück in der Zeit.</ng-container>
+              } @else {
+                <ng-container i18n>In diesem Monat steht nichts im Pass.</ng-container>
+              }
+            </p>
+          }
+        </div>
+      }
+    </div>
+    <ng-container [ngTemplateOutlet]="legend" />
+  </div>
+}
+
+<ng-template #legend>
+  <ul class="legend" aria-hidden="true">
+    <li><span class="sample current"></span><ng-container i18n>jetzt am Rad</ng-container></li>
+    <li><span class="sample past"></span><ng-container i18n>war vorher dran</ng-container></li>
+    <li><span class="sample care"></span><ng-container i18n>gepflegt</ng-container></li>
+    <li><span class="sample check"></span><ng-container i18n>geprüft</ng-container></li>
+    @if (sheet().entries.on_time < sheet().entries.total) {
+      <li><span class="sample late"></span><ng-container i18n>nachgetragen</ng-container></li>
+    }
+  </ul>
+</ng-template>

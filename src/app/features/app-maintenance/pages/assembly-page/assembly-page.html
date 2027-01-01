@@ -238,7 +238,7 @@
                         <span class="g-row-title">{{ spare.label }}</span>
                         <span class="g-row-sub" i18n>
                           Im Keller ·
-                          <span class="g-num">{{ spare.wear_km | measure: 'distance' }}</span>
+                          <span class="g-num">{{ mileage(spare) }}</span>
                         </span>
                       </span>
                     </button>
@@ -277,8 +277,8 @@
                       <span class="g-row-main">
                         <span class="g-row-title">{{ old.label }}</span>
                         <span class="g-row-sub" i18n>
-                          <span class="g-num">{{ old.wear_km | measure: 'distance' }}</span> ·
-                          ausgemustert {{ old.retired_at | day: 'medium' }}
+                          <span class="g-num">{{ mileage(old) }}</span> · ausgemustert
+                          {{ old.retired_at | day: 'medium' }}
                         </span>
                       </span>
                     </button>

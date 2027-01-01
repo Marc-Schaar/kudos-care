@@ -35,7 +35,9 @@ import { WearMeter } from '../wear-meter/wear-meter';
         }
         {{ where() }} · {{ detail() }}
       </span>
-      @if (item().component; as part) {
+      @if (item().ratio === null) {
+        <!-- Ohne Stand gibt es nichts zu zeichnen. -->
+      } @else if (item().component; as part) {
         <app-wear-meter class="meter" [part]="part" [limitLabel]="lead()" />
       } @else {
         <app-wear-meter class="meter" [ratio]="item().ratio" [limitLabel]="lead()" />
@@ -228,7 +230,11 @@ export class DueRow {
     return {
       value: left.unit === 'km' ? figure(value, 'distance') : formatNumber(value),
       unit:
-        left.unit === 'km' ? unitOf('distance') : value === 1 ? $localize`:Einheit|Einheit:Tag` : $localize`:Einheit|Einheit:Tage`,
+        left.unit === 'km'
+          ? unitOf('distance')
+          : value === 1
+            ? $localize`:Einheit|Einheit:Tag`
+            : $localize`:Einheit|Einheit:Tage`,
       over: left.value < 0,
     };
   });

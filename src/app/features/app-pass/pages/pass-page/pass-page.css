@@ -1,0 +1,122 @@
+.page {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.5rem;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.wordmark,
+.doc {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.wordmark {
+  display: inline-flex;
+  gap: 0.35em;
+  align-items: center;
+  min-height: 2.75rem;
+  letter-spacing: 0.14em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.wordmark span {
+  color: var(--accent);
+}
+
+.wordmark:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.doc {
+  font-size: var(--t-lg);
+}
+
+/* ── Übernehmen ────────────────────────────────────────────────────────────── */
+
+.takeover {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 2rem;
+  margin-block: 1.25rem 1.5rem;
+  padding-block: 1rem;
+  border-block: 1px solid var(--text);
+}
+
+.takeover p {
+  flex: 1 1 18rem;
+  max-width: 46ch;
+  text-wrap: pretty;
+}
+
+.takeover-closed {
+  max-width: 62ch;
+  margin-block: 1.25rem;
+}
+
+/* ── Unter dem Blatt ───────────────────────────────────────────────────────── */
+
+.invite {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  padding-block: 3rem 1.5rem;
+}
+
+.invite-title,
+.lone-title {
+  font-family: var(--font-display);
+  font-size: var(--t-3xl);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.invite p {
+  max-width: 52ch;
+  color: var(--muted);
+}
+
+.invite .g-btn {
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 960px) {
+  .invite {
+    padding-block: 4.5rem 3rem;
+  }
+
+  .invite-title {
+    max-width: 22ch;
+  }
+}
+
+.lone {
+  display: grid;
+  gap: 1rem;
+  padding-block: 2rem 4rem;
+}
+
+.lone-title {
+  max-width: 20ch;
+}
+
+@media print {
+  .bar,
+  .invite,
+  .takeover {
+    display: none;
+  }
+}

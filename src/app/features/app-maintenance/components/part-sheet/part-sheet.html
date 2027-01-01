@@ -213,6 +213,13 @@
           </div>
         }
 
+        @if (firstCheck()) {
+          <p class="g-note" i18n>
+            Das Teil kam vom Vorbesitzer, und wie weit es gefahren ist, weiß niemand. Prüf es
+            einmal, dann zählen die Kilometer ab da.
+          </p>
+        }
+
         <!-- Die Hauptaktion folgt dem Zustand. Ist nichts zu tun, gibt es keine. -->
         <div class="g-actions">
           @switch (component().status) {
@@ -226,7 +233,7 @@
                 <button
                   type="button"
                   class="g-btn"
-                  [class.primary]="component().warn_status_overall === 'warn'"
+                  [class.primary]="component().warn_status_overall === 'warn' || firstCheck()"
                   (click)="view.set('check')"
                   i18n
                 >
@@ -291,7 +298,7 @@
                   <ng-container i18n>Gefahren</ng-container>
                 }
               </dt>
-              <dd class="g-num">{{ component().wear_km | measure: 'distance' }}</dd>
+              <dd class="g-num">{{ mileage(component()) }}</dd>
             </div>
           }
           @if (weatherExtra() > 0 && (sinceCheck() || !weatherShare())) {

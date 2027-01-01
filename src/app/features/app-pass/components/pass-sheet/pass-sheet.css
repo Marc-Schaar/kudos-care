@@ -1,0 +1,218 @@
+/* Das Blatt liegt auf dem Raster der Seite: heller, ohne Linien, mit dem Rand einer Zeichnung. */
+:host {
+  display: block;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 1.25rem var(--gutter) 0;
+  background: var(--surface);
+}
+
+@media (min-width: 960px) {
+  :host {
+    --gutter: 3rem;
+    margin-inline: 0;
+    padding-top: 2.5rem;
+    border: 2px solid var(--text);
+  }
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--t-stage);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.kind {
+  margin-top: 0.4rem;
+  font-size: var(--t-md);
+  color: var(--muted);
+}
+
+.verdict {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+  margin-top: 0.9rem;
+  list-style: none;
+  font-weight: 500;
+}
+
+.verdict li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.block {
+  padding-block: 1.75rem;
+}
+
+.heading {
+  margin-bottom: 1.1rem;
+  font-family: var(--font-display);
+  font-size: var(--t-2xl);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* ── Verlauf ───────────────────────────────────────────────────────────────── */
+
+.history {
+  border-top: 1px solid var(--text);
+  border-bottom: 1px solid var(--border);
+}
+
+.month {
+  display: grid;
+  gap: 0.35rem 2rem;
+  padding-block: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+
+.month-title {
+  font-family: var(--font-display);
+  font-size: var(--t-lg);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.month ul {
+  list-style: none;
+}
+
+.month li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  padding-block: 0.2rem;
+}
+
+.entry-number {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.month b {
+  font-weight: 500;
+}
+
+.detail {
+  color: var(--muted);
+}
+
+@media (min-width: 720px) {
+  .month {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+}
+
+/* ── Fuß: Text links, Schriftfeld rechts unten in der Ecke ─────────────────── */
+
+.foot {
+  display: grid;
+  gap: 2rem;
+  padding-top: 1.75rem;
+}
+
+.trust p {
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+.trust p + p {
+  margin-top: 0.75rem;
+}
+
+/* Das Schriftfeld einer Zeichnung: Felder ohne Abstand, von Linien getrennt. */
+.plate {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin-inline: calc(-1 * var(--gutter));
+  padding-block: 1px;
+  background: var(--text);
+}
+
+.plate > div {
+  padding: 0.55rem var(--gutter) 0.6rem;
+  background: var(--surface);
+}
+
+/* Eine ungerade Zahl von Feldern ließe ein schwarzes Loch. */
+.plate > div:nth-last-child(2):nth-child(even) {
+  grid-column: 1 / -1;
+}
+
+.plate > .wide {
+  grid-column: 1 / -1;
+}
+
+.plate dt {
+  font-family: var(--font-data);
+  font-size: var(--t-xs);
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.plate dd {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.plate .name dd {
+  font-family: var(--font-display);
+  font-size: var(--t-xl);
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.maker dd {
+  font-family: var(--font-display);
+  font-size: var(--t-lg);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.maker span {
+  color: var(--accent);
+}
+
+@media (min-width: 960px) {
+  .foot {
+    grid-template-columns: minmax(0, 1fr) 27rem;
+    align-items: end;
+    gap: 3rem;
+  }
+
+  .trust {
+    padding-bottom: 2.5rem;
+  }
+
+  .plate {
+    margin: 0 calc(-1 * var(--gutter)) 0 0;
+    padding: 2px 0 0 2px;
+  }
+
+  .plate > div {
+    padding-inline: 1rem;
+  }
+}
+
+/* Auf Papier steht das Blatt für sich, mit offenem Verlauf lässt es sich nicht besser lesen. */
+@media print {
+  :host {
+    border: 0;
+    padding: 0;
+  }
+
+  .history {
+    display: none;
+  }
+}

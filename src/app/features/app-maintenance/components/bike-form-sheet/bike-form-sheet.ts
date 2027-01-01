@@ -2,7 +2,9 @@ import { UnitPipe } from '../../../../shared/units/measure-pipe';
 import { figure, measure } from '../../../../shared/units/units';
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
+import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { NotificationService } from '../../../../shared/services/notification-service/notification-service';
 import {
   BIKE_TYPE_LABELS,
@@ -21,7 +23,7 @@ import { ConfirmAction } from '../../../../shared/components/confirm-action/conf
 /** Rad anlegen oder bearbeiten: Name, Art, Bremsen, Gewicht, Ruhestand, Einbaudatum für alles, löschen. */
 @Component({
   selector: 'app-bike-form-sheet',
-  imports: [ConfirmAction, BrakeFields, BottomSheet, FormsModule, UnitPipe],
+  imports: [ConfirmAction, BrakeFields, BottomSheet, FormsModule, RouterLink, UnitPipe],
   templateUrl: './bike-form-sheet.html',
 })
 export class BikeFormSheet implements OnInit {
@@ -33,6 +35,7 @@ export class BikeFormSheet implements OnInit {
   saved = output<number | null>();
   deleted = output<void>();
 
+  readonly nav = inject(NavigationService);
   private readonly bikeService = inject(BikeService);
   private readonly notifications = inject(NotificationService);
 

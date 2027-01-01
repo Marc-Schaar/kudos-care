@@ -9,7 +9,13 @@ import { StageState } from '../stage/stage-state';
 import { UserMenu } from '../user-menu/user-menu';
 
 /** Routen ohne App-Chrome: alles davor liegt vor dem Login. */
-const PUBLIC_ROUTES = ['/app/login', '/app/strava-callback', '/impressum', '/datenschutz'];
+const PUBLIC_ROUTES = [
+  '/app/login',
+  '/app/strava-callback',
+  '/impressum',
+  '/datenschutz',
+  '/pass/',
+];
 
 /** Bereiche, die den ganzen Bildschirm brauchen und ihre eigene Bedienung mitbringen. */
 const FULLSCREEN_ROUTES = ['/app/radcomputer'];
@@ -74,7 +80,7 @@ export class MainNav {
   readonly area = computed<'rides' | 'bikes' | null>(() => {
     const path = this.url().split(/[?#]/)[0];
     if (path.startsWith('/app/activit')) return 'rides';
-    if (path.startsWith('/app/maintenance')) return 'bikes';
+    if (/^\/app\/(maintenance|rad-uebernehmen)/.test(path)) return 'bikes';
     return null;
   });
 

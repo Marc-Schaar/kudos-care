@@ -21,7 +21,9 @@ import {
   dayParam,
   liveAssemblies,
   moveTargets,
+  needsFirstCheck,
   partDetail,
+  partMileage,
   tachoKm,
   partRemaining,
   todayIso,
@@ -213,6 +215,12 @@ export class PartSheet implements OnInit {
       ? { detail: partDetail(component), remaining: partRemaining(component) }
       : null;
   });
+
+  /** Kam ohne km vom Vorbesitzer und ist seitdem nicht geprüft. */
+  firstCheck = computed(() =>
+    needsFirstCheck({ status: this.component().warn_status_overall, component: this.component() }),
+  );
+  readonly mileage = partMileage;
 
   sinceCheck = computed(() => !!this.component().wear_basis?.since_check);
 

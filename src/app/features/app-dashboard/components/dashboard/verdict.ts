@@ -1,6 +1,6 @@
 import { listOf } from '../../../../core/i18n/list-of';
 import { BikeList, WarnStatus } from '../../../app-maintenance/models/maintenance.models';
-import { describeDue, DueItem } from '../../../app-maintenance/shared/utils/utils';
+import { describeDue, DueItem, needsFirstCheck } from '../../../app-maintenance/shared/utils/utils';
 
 /** Ein Rad mit allem, was daran gerade Lebensdauer verbraucht. */
 export interface BikeDue {
@@ -107,6 +107,16 @@ export function buildVerdict(entries: BikeDue[], missing = 0, retired = 0): Verd
           : $localize`An deinen Rädern wird bald etwas fällig.`,
       lead: start,
       tone: 'warn',
+    };
+  }
+
+  // Ein übernommenes Rad ohne km des Vorbesitzers: „alles in Ordnung“ weiß hier niemand.
+  const unchecked = withParts.filter((entry) => entry.due.some(needsFirstCheck));
+  if (unchecked.length > 0) {
+    return {
+      headline: $localize`Prüf ${names(unchecked)}:bikes: einmal durch.`,
+      lead: $localize`Vom Vorbesitzer fehlen Kilometer. Ab der Prüfung rechnet Kudos Care mit.`,
+      tone: 'unknown',
     };
   }
 

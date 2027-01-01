@@ -6,6 +6,7 @@ import { Icon } from '../../../../shared/components/icon/icon';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
 import { Stage } from '../../../../shared/components/stage/stage';
+import { partMileage } from '../../shared/utils/utils';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { GarageSheets } from '../../components/garage-sheets/garage-sheets';
 import { SpareWheels } from '../../components/spare-wheels/spare-wheels';
@@ -35,6 +36,7 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
 })
 export class CellarPage {
   readonly nav = inject(NavigationService);
+  readonly mileage = partMileage;
   readonly g = inject(BikeGarage);
 
   showRetired = signal(false);
