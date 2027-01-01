@@ -1,0 +1,206 @@
+import { Component, computed, effect, inject, untracked } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+import { NavigationService } from '../../../shared/services/navigation-service/navigation-service';
+import { BikeCheck } from '../core/bike-check';
+import { fmtDistance } from '../core/format';
+import { Gps } from '../core/gps';
+import { RC } from '../core/paths';
+import { RideBike } from '../core/ride-bike';
+import { RideView } from '../core/ride-view';
+import { sunTimes } from '../core/sun';
+import { Ticker } from '../core/ticker';
+import { Wind } from '../core/wind';
+import { RouteGuide } from '../nav/route-guide';
+import { bikeLine, daylightLine, weatherHeadline, windSentence } from './departure';
+
+/**
+ * Die Seite vor dem Start. Steht dort, wo vor der Fahrt nur leere Felder wären, und beantwortet,
+ * was man sonst an drei Stellen nachsieht: Steht am Rad etwas an, wie ist der Wind, wie lange ist
+ * es hell. Mit „Start“ verschwindet sie, geblättert wird wie immer.
+ *
+ * Das hier gewählte Rad gilt für die ganze Fahrt, beim Speichern fragt dann niemand mehr.
+ */
+@Component({
+  selector: 'rc-start-check',
+  imports: [RouterLink],
+  template: `
+    <h2 class="sr-only">Vor der Fahrt</h2>
+
+    <section class="row">
+      <h3 class="label">Rad</h3>
+      <div class="says">
+        @if (bikes().length > 1) {
+          <select class="pick" aria-label="Rad wählen" (change)="pick($event)">
+            @if (!bike()) {
+              <option value="" selected disabled>Welches Rad?</option>
+            }
+            @for (b of bikes(); track b.id) {
+              <option [value]="b.id" [selected]="b.id === bike()?.id">{{ b.name }}</option>
+            }
+          </select>
+        } @else if (bike()) {
+          <p class="name">{{ bike()?.name }}</p>
+        }
+
+        @if (bike(); as b) {
+          @if (verdict(); as v) {
+            <a class="verdict" [routerLink]="nav.to.workshop(b.id)">
+              <span class="headline big">
+                <span class="mark" [attr.data-tone]="v.tone" aria-hidden="true"></span>
+                {{ v.headline }}
+              </span>
+              @for (line of v.detail; track $index) {
+                <span class="detail">{{ line }}</span>
+              }
+              <span class="sr-only">Zur Werkstatt</span>
+            </a>
+            @if (staleText(); as stale) {
+              <p class="hint">{{ stale }}</p>
+            }
+          } @else if (check.unknown()) {
+            <p class="detail">Was ansteht, lässt sich gerade nicht laden.</p>
+          } @else {
+            <p class="headline big wait">Sieht nach …</p>
+          }
+        } @else if (!bikes().length) {
+          @switch (rideBike.state()) {
+            @case ('ok') {
+              <p class="headline big">Noch kein Rad</p>
+              <p class="detail">
+                Aufzeichnen geht trotzdem. Mit einem Rad zählt Kudos Care den Verschleiß mit.
+              </p>
+            }
+            @case ('failed') {
+              <p class="detail">Deine Räder lassen sich gerade nicht laden.</p>
+            }
+          }
+        }
+      </div>
+    </section>
+
+    @if (here()) {
+      <section class="row">
+        <h3 class="label">Wetter</h3>
+        <div class="says">
+          @if (weather(); as w) {
+            @if (w.headline) {
+              <p class="headline">{{ w.headline }}</p>
+            }
+            <p class="detail">{{ w.wind }}</p>
+          } @else if (wind.state() === 'consent') {
+            <p class="detail">Ohne Freigabe fragt die App kein Wetter ab.</p>
+            <a class="btn" [routerLink]="nav.to.dataSettings()">Wetter freigeben</a>
+          } @else {
+            <p class="detail">{{ weatherWait() }}</p>
+          }
+        </div>
+      </section>
+      @if (light(); as l) {
+        <section class="row">
+          <h3 class="label">Licht</h3>
+          <div class="says">
+            <p class="headline">{{ l.headline }}</p>
+            <p class="detail">{{ l.detail }}</p>
+          </div>
+        </section>
+      }
+    } @else {
+      <section class="row">
+        <h3 class="label">Wetter</h3>
+        <div class="says">
+          @if (gps.state() === 'busy' || gps.state() === 'on') {
+            <p class="detail">Standort wird gesucht …</p>
+          } @else {
+            <p class="detail">Mit deinem Standort stehen hier Wind, Regen und Tageslicht.</p>
+            <button type="button" class="btn" (click)="gps.start()">Standort an</button>
+          }
+        </div>
+      </section>
+    }
+
+    <section class="row">
+      <h3 class="label">Route</h3>
+      <div class="says side">
+        @if (route(); as r) {
+          <div>
+            <p class="headline">{{ r.name }}</p>
+            <p class="detail">{{ r.length }}</p>
+          </div>
+          <button type="button" class="btn" (click)="view.show('map')">Karte</button>
+        } @else {
+          <p class="headline">Ohne Route</p>
+          <a class="btn" [routerLink]="rc.route">Wählen</a>
+        }
+      </div>
+    </section>
+  `,
+  styleUrl: './start-check.css',
+})
+export class StartCheck {
+  protected readonly rc = RC;
+  protected readonly nav = inject(NavigationService);
+  protected readonly gps = inject(Gps);
+  protected readonly wind = inject(Wind);
+  protected readonly view = inject(RideView);
+  protected readonly check = inject(BikeCheck);
+  protected readonly rideBike = inject(RideBike);
+  private readonly guide = inject(RouteGuide);
+  private readonly ticker = inject(Ticker);
+
+  protected readonly bikes = this.rideBike.bikes;
+  protected readonly bike = this.rideBike.current;
+  private readonly bikeId = computed(() => this.bike()?.id ?? null);
+
+  protected readonly verdict = computed(() => {
+    const state = this.check.state();
+    return state ? bikeLine(state) : null;
+  });
+  protected readonly staleText = computed(() => {
+    const at = this.check.staleSince();
+    if (at == null) return null;
+    const day = new Date(at).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' });
+    return `Gerade kein Netz, Stand vom ${day}.`;
+  });
+
+  /** Der letzte bekannte Standort reicht: vor dem Start steht man. */
+  protected readonly here = this.gps.fix;
+  protected readonly weather = computed(() => {
+    const reading = this.wind.current();
+    return reading
+      ? {
+          headline: weatherHeadline(reading),
+          wind: windSentence(reading, this.guide.route()?.points ?? null),
+        }
+      : null;
+  });
+  protected readonly weatherWait = computed(() => {
+    const state = this.wind.state();
+    return state === 'offline' || state === 'error'
+      ? 'Das Wetter lässt sich gerade nicht laden.'
+      : 'Wetter wird geladen …';
+  });
+  protected readonly light = computed(() => {
+    const at = this.here();
+    const now = this.ticker.now();
+    const sun = at ? sunTimes(new Date(now), at.lat, at.lon) : null;
+    return sun ? daylightLine(now, sun) : null;
+  });
+
+  protected readonly route = computed(() => {
+    const route = this.guide.route();
+    return route ? { name: route.name, length: fmtDistance(route.lengthM) } : null;
+  });
+
+  constructor() {
+    effect(() => {
+      const id = this.bikeId();
+      if (id != null) untracked(() => void this.check.load(id));
+    });
+    void this.gps.startIfAllowed();
+  }
+
+  protected pick(event: Event): void {
+    this.rideBike.use(Number((event.target as HTMLSelectElement).value));
+  }
+}

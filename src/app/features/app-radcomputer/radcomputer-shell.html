@@ -120,10 +120,23 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
       </a>
     }
-    <!-- Pausiert: Runde geht ohnehin nicht, die Taste wird zu „Weiter“, die Hauptaste zu „Stop“. -->
+    <!-- Pausiert: Runde geht ohnehin nicht, die Taste wird zu „Weiter“, die Hauptaste zu „Stop“,
+         auf der Speichern-Seite zu „Speichern“. -->
     @if (ride.status() === 'paused') {
       <button type="button" class="btn" (click)="onMain()">Weiter</button>
-      <button type="button" class="btn primary stop" (click)="stop()">Stop</button>
+      @if (onSave()) {
+        <!-- Auf der Speichern-Seite wäre „Stop“ ohne Wirkung: die Hauptaste schickt ihr Formular ab. -->
+        <button
+          type="submit"
+          form="rc-save"
+          class="btn primary"
+          [disabled]="!ride.hasData() || sync.saving()"
+        >
+          {{ sync.saving() ? 'Speichert …' : 'Speichern' }}
+        </button>
+      } @else {
+        <button type="button" class="btn primary stop" (click)="stop()">Stop</button>
+      }
     } @else {
       <button
         type="button"

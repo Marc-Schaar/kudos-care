@@ -11,6 +11,8 @@
   width: 100%;
   max-width: 560px;
   height: auto;
+  /* Die Zusammenfassung darunter soll ohne Scrollen zu sehen sein. */
+  max-height: 24vh;
   margin: -4px auto 0;
 }
 .route .line {
@@ -98,8 +100,33 @@
   padding: 4px 0 8px;
 }
 
+.ask {
+  margin-bottom: 20px;
+}
 .strava {
-  margin-top: 24px;
+  margin-top: 16px;
+}
+/* Was gleich gespeichert wird, in zwei Zeilen. */
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.sum-title {
+  font-family: var(--digits);
+  font-size: var(--d-xl);
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.sum-line {
+  margin-top: 4px;
+  font-size: var(--t-m);
+  line-height: 1.4;
+  color: var(--muted);
 }
 /* Während des Sendens bleibt der Knopf lesbar statt grau: Es passiert gerade etwas. */
 .btn.send.busy:disabled {

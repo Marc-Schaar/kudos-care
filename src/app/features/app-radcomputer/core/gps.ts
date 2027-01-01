@@ -104,6 +104,21 @@ export class Gps {
     );
   }
 
+  /**
+   * Startet ohne Rückfrage, wenn der Standort im Browser schon erlaubt ist: Wer vor der Fahrt nur
+   * nachsieht, soll nichts gefragt werden. In der Store-App nicht, dort meldet der
+   * Hintergrunddienst sofort eine laufende Aufnahme.
+   */
+  async startIfAllowed(): Promise<void> {
+    if (isNativeApp() || !navigator.permissions) return;
+    try {
+      const permission = await navigator.permissions.query({ name: 'geolocation' });
+      if (permission.state === 'granted') this.start();
+    } catch {
+      /* Abfrage nicht unterstützt: dann eben auf Tipp */
+    }
+  }
+
   setBlocked(blocked: boolean): void {
     this.blocked = blocked;
     if (blocked) this.stop();

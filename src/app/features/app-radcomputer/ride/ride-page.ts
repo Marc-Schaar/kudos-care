@@ -11,6 +11,7 @@ import { WindTile } from '../wind/wind-tile';
 import { BellButton } from './bell-button';
 import { DataField } from './data-field';
 import { PositionTile } from './position-tile';
+import { StartCheck } from './start-check';
 import {
   FieldDef,
   FieldSize,
@@ -45,11 +46,14 @@ const STATE_TEXT: Record<RideDisplayState, string> = {
 
 @Component({
   selector: 'rc-ride-page',
-  imports: [DataField, MapView, WorkoutLive, WindTile, BellButton, PositionTile],
+  imports: [DataField, MapView, WorkoutLive, WindTile, BellButton, PositionTile, StartCheck],
   template: `
     @let current = page();
     <div class="body">
       @switch (current.key) {
+        @case ('start') {
+          <rc-start-check />
+        }
         @case ('map') {
           <rc-map-view />
         }
@@ -130,7 +134,8 @@ export class RidePage {
 
   /**
    * Eigene Datenseiten aus den Einstellungen, dahinter Karte und – solange ein Training
-   * geladen ist – die Trainingsseite. Auf der Rolle ohne Karte und ohne Felder für draußen. Die Datenseiten heißen intern `data`, `data-1` …
+   * geladen ist – die Trainingsseite. Auf der Rolle ohne Karte und ohne Felder für draußen. Vor
+   * einer Fahrt draußen steht die Startseite davor. Die Datenseiten heißen intern `data`, `data-1` …
    */
   protected readonly pages = computed<RidePageDef[]>(() => {
     const indoor = this.ride.indoor();
@@ -149,18 +154,16 @@ export class RidePage {
         rows: layout.rows,
       };
     });
+    const before: RidePageDef[] =
+      !indoor && this.ride.status() === 'idle' ? [{ key: 'start', name: 'Vor der Fahrt' }] : [];
     const extra: RidePageDef[] = indoor ? [] : [{ key: 'map', name: 'Karte' }];
     if (this.player.workout() != null) extra.push({ key: 'workout', name: 'Training' });
-    return [...data, ...extra];
+    return [...before, ...data, ...extra];
   });
   protected readonly page = computed(
     () => this.pages().find((p) => p.key === this.view.page()) ?? this.pages()[0],
   );
-  protected readonly stateText = computed(() => {
-    const state = this.ride.displayState();
-    const hidden = !this.settings.value().showControls && !this.view.revealed();
-    return state === 'idle' && hidden ? 'Bereit – tippen für Start' : STATE_TEXT[state];
-  });
+  protected readonly stateText = computed(() => STATE_TEXT[this.ride.displayState()]);
 
   private step(delta: number): void {
     const pages = this.pages();
@@ -174,7 +177,7 @@ export class RidePage {
    * schalten die Leiste nicht mit, sonst verschwände sie beim Blättern.
    */
   protected onTap(event: MouseEvent): void {
-    if (this.settings.value().showControls) return;
+    if (this.settings.value().showControls || this.ride.status() === 'idle') return;
     if ((event.target as Element | null)?.closest('button, a, input, select')) return;
     this.view.toggle();
   }

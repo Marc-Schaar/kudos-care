@@ -1,0 +1,168 @@
+/* Scrollt selbst: die Fahrtseite verbietet alle Browsergesten, hier ist nur das Blättern nach
+   unten erlaubt, falls Schrift und Fenster nicht zusammenpassen. */
+:host {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Wie ein Aushang: links, worum es geht, rechts, was gilt. Die Zeilen teilen sich den Platz. */
+.row {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  gap: 0 12px;
+  align-content: center;
+  padding: 10px var(--gutter);
+}
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+.label {
+  padding-top: 4px;
+  font-family: var(--digits);
+  font-size: var(--d-m);
+  line-height: 1.2;
+  color: var(--muted);
+}
+.says {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.says.side {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.says .btn {
+  min-height: 52px;
+  margin-top: 6px;
+}
+.says.side .btn {
+  margin-top: 0;
+}
+
+.headline {
+  font-family: var(--digits);
+  font-size: var(--d-xl);
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.headline.big {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 31px;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+}
+.headline.wait {
+  color: var(--muted);
+}
+.detail {
+  font-size: var(--t-l);
+  line-height: 1.35;
+}
+
+/* Name des Rads. Bei mehreren ist er die Auswahl; die Liste öffnet das System, die trifft man
+   auch mit Handschuhen. */
+.name,
+.pick {
+  font-family: var(--digits);
+  font-size: var(--d-l);
+  font-weight: 700;
+}
+.pick {
+  max-width: 100%;
+  min-height: 48px;
+  margin: -6px 0 6px;
+  padding: 0 38px 0 12px;
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r);
+  -webkit-appearance: none;
+  appearance: none;
+  text-overflow: ellipsis;
+  /* Ein Winkel aus zwei Verläufen: ein Bild als Hintergrund kennt die Farben des Farbmodus nicht. */
+  background:
+    linear-gradient(45deg, transparent 50%, var(--fg) 50%) calc(100% - 19px) 52% / 7px 7px no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--fg) 50%) calc(100% - 13px) 52% / 7px 7px
+      no-repeat,
+    var(--key);
+}
+.pick option {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.verdict {
+  min-height: 48px;
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  text-decoration: none;
+}
+.verdict:active {
+  opacity: 0.7;
+}
+
+/* Zustand als Form und Farbe, dieselben Formen wie in der Werkstatt. In Ordnung bleibt ohne
+   Farbe: Grün heißt am Lenker Rückenwind. */
+.mark {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  background: var(--fg);
+}
+.mark[data-tone='ok'] {
+  border-radius: 50%;
+}
+.mark[data-tone='warn'] {
+  background: var(--hold);
+  clip-path: polygon(50% 4%, 100% 96%, 0 96%);
+}
+.mark[data-tone='critical'] {
+  background: var(--warn);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.mark[data-tone='unknown'] {
+  background: none;
+  border: 3px solid var(--muted);
+  border-radius: 50%;
+}
+
+@media (max-width: 359px) {
+  .pick {
+    margin-top: 0;
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .headline.big {
+    font-size: 28px;
+  }
+}
+/* Telefon quer: zwei Spalten, sonst sähe man nur das Rad. */
+@media (orientation: landscape) and (max-height: 500px) {
+  :host {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+  }
+  .row + .row {
+    border-top: 0;
+  }
+  .row:nth-of-type(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .row:nth-of-type(even) {
+    border-left: 1px solid var(--line);
+  }
+}

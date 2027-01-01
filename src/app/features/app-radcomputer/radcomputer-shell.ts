@@ -12,6 +12,7 @@ import { Heading } from './core/heading';
 import { RC } from './core/paths';
 import { SensorState } from './core/models';
 import { RideRecorder } from './core/ride-recorder';
+import { RideSync } from './core/ride-sync';
 import { RidePageKey, RideView } from './core/ride-view';
 import { Sensors } from './core/sensors';
 import { SettingsStore } from './core/settings-store';
@@ -76,6 +77,7 @@ interface NavStrip {
 export class RadcomputerShell {
   protected readonly rc = RC;
   protected readonly ride = inject(RideRecorder);
+  protected readonly sync = inject(RideSync);
   protected readonly gps = inject(Gps);
   protected readonly sensors = inject(Sensors);
   protected readonly toasts = inject(Toasts);
@@ -127,9 +129,13 @@ export class RadcomputerShell {
   });
 
   protected readonly onRide = computed(() => this.url().startsWith(RC.ride));
-  /** Ausgeblendete Leiste: nur auf der Fahrt, und nach einem Tipp kurz eingeklappt darunter. */
+  protected readonly onSave = computed(() => this.url().startsWith(RC.save));
+  /**
+   * Ausgeblendete Leiste: nur während der Fahrt, und nach einem Tipp kurz eingeklappt darunter. Vor
+   * dem Start bleibt sie stehen, sonst müsste man „Start“ erst suchen.
+   */
   protected readonly controlsFloating = computed(
-    () => this.onRide() && !this.settings.value().showControls,
+    () => this.onRide() && !this.settings.value().showControls && this.ride.status() !== 'idle',
   );
   protected readonly controlsVisible = computed(
     () => !this.controlsFloating() || this.view.revealed(),
@@ -147,9 +153,18 @@ export class RadcomputerShell {
       (this.onRide() ? this.view.page() === 'workout' : this.url().startsWith(RC.training)),
   );
 
+  /** Die Seite vor dem Start: sie sagt Wind und Route selbst, Balken und Streifen kämen doppelt. */
+  private readonly beforeRide = computed(
+    () =>
+      this.onRide() &&
+      this.ride.status() === 'idle' &&
+      !this.ride.indoor() &&
+      this.view.page() === 'start',
+  );
+
   /** Windbalken am Rand: auf allen Fahrtseiten, sobald Winddaten vorliegen. */
   protected readonly showWindBar = computed(
-    () => this.onRide() && !this.ride.indoor() && this.wind.current() != null,
+    () => this.onRide() && !this.beforeRide() && !this.ride.indoor() && this.wind.current() != null,
   );
   /**
    * Aero-Balken nur mit Bezug zur Grundposition in der aktuellen Richtung (`ok`) oder kurz
@@ -168,10 +183,12 @@ export class RadcomputerShell {
     };
   });
 
-  /** Nächster Abbiegehinweis, sichtbar überall außer auf der Kartenseite. */
+  /** Nächster Abbiegehinweis, sichtbar überall außer auf der Karte, vor dem Start und beim Abschließen. */
   protected readonly navStrip = computed<NavStrip | null>(() => {
     const p = this.guide.progress();
-    if (!p || this.ride.indoor() || (this.onRide() && this.view.page() === 'map')) return null;
+    if (!p || this.ride.indoor() || this.beforeRide()) return null;
+    if (this.onSave() && this.ride.status() === 'paused') return null;
+    if (this.onRide() && this.view.page() === 'map') return null;
     if (p.offRoute)
       return { kind: 'uturn', distance: fmtDistance(p.offM), text: 'Route verlassen', off: true };
     if (!p.nextCue || p.cueDistM == null) return null;

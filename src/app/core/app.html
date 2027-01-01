@@ -1,7 +1,9 @@
 <app-notification-component></app-notification-component>
 <!-- Fragt einmalig nach der E-Mail-Adresse, wenn keine hinterlegt ist. Liegt hier in
-     der Shell, damit er unabhängig von der Landing-Route erscheint. -->
-<app-email-prompt-dialog></app-email-prompt-dialog>
+     der Shell, damit er unabhängig von der Landing-Route erscheint, nur nicht über dem Radcomputer. -->
+@if (mayAskForEmail()) {
+  <app-email-prompt-dialog></app-email-prompt-dialog>
+}
 <app-ai-consent-dialog />
 
 <!-- Liegt in der Shell und nicht im Wartungsbereich, damit sie beim Wechsel auf Fahrten oder Start

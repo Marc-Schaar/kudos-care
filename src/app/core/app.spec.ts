@@ -1,23 +1,34 @@
+import { Component } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { describe, expect, it } from 'vitest';
 import { App } from './app';
 
+@Component({ template: '' })
+class Page {}
+
 describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    }).compileComponents();
-  });
-
-  it('should create the app', () => {
+  async function open(url: string): Promise<HTMLElement> {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: Page }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
+    });
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
+    await TestBed.inject(Router).navigateByUrl(url);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
 
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, kudos-care');
+  it('fragt in der App nach der E-Mail-Adresse, aber nie über dem Radcomputer', async () => {
+    expect((await open('/app/dashboard')).querySelector('app-email-prompt-dialog')).not.toBeNull();
+    TestBed.resetTestingModule();
+    expect(
+      (await open('/app/radcomputer/fahrt')).querySelector('app-email-prompt-dialog'),
+    ).toBeNull();
   });
 });
