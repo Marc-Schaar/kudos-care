@@ -1,5 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Icon } from '../../../shared/components/icon/icon';
+import { NavigationService } from '../../../shared/services/navigation-service/navigation-service';
 import { NotificationService } from '../../../shared/services/notification-service/notification-service';
 import { StravaService } from '../../../shared/services/strava-service/strava-service';
 import { AccountSettings } from '../account-settings';
@@ -11,13 +13,14 @@ import { SettingSwitch } from '../components/setting-switch/setting-switch';
  */
 @Component({
   selector: 'app-strava-page',
-  imports: [Icon, SettingSwitch],
+  imports: [Icon, RouterLink, SettingSwitch],
   templateUrl: './strava-page.html',
   styleUrl: '../account.css',
 })
 export class StravaPage {
   private readonly kudos = inject(StravaService);
   private readonly notifications = inject(NotificationService);
+  readonly nav = inject(NavigationService);
   readonly settings = inject(AccountSettings);
 
   readonly user = this.kudos.user;

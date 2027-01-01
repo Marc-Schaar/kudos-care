@@ -69,7 +69,7 @@
             <ng-container i18n>· auf der Rolle</ng-container>
           }
           · {{ sourceText(data.source) }}
-          @if (garminDevice(data); as device) {
+          @if (recordedWith(data); as device) {
             · {{ device }}
           }
         </p>

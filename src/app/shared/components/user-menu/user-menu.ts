@@ -104,14 +104,14 @@ export class UserMenu implements OnDestroy {
         to: this.nav.to.radcomputerSettings(),
       },
       {
-        label: 'Strava',
+        label: $localize`Verbindungen`,
         sub: !u.strava_connected
-          ? $localize`Nicht verbunden`
+          ? $localize`Strava und andere Quellen`
           : u.can_upload
-            ? $localize`Verbunden`
-            : $localize`Verbunden, Hochladen nicht erlaubt`,
+            ? $localize`Mit Strava verbunden`
+            : $localize`Strava verbunden, Hochladen nicht erlaubt`,
         icon: 'link',
-        to: this.nav.to.stravaSettings(),
+        to: this.nav.to.connections(),
       },
       {
         label: $localize`Daten`,

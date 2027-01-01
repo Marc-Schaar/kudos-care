@@ -20,7 +20,13 @@ export const STRAVA_SCOPE = 'profile:read_all,activity:read_all,activity:write,r
 export type StravaAuthState = 'radcomputer' | 'account';
 
 /** Herkunft einer Fahrt, wie das Backend sie speichert (`RideSource`). */
-export type RideSource = 'strava' | 'recorder' | 'file' | 'manual';
+export type RideSource =
+  | 'strava'
+  | 'recorder'
+  | 'file'
+  | 'manual'
+  | 'apple_health'
+  | 'health_connect';
 
 /** Stand des Uploads einer selbst erfassten Fahrt zu Strava. */
 export type StravaUploadStatus = 'pending' | 'processing' | 'done' | 'failed';
@@ -108,6 +114,8 @@ export interface SyncProgress {
  * den Dialog beim nächsten Login: ohne Adresse verschickt das Backend gar nichts.
  */
 export interface CurrentUser {
+  /** Dieselbe Nummer, solange es das Konto gibt. Für Einstellungen, die auf dem Gerät liegen. */
+  profile_id?: number;
   /** Strava-Athleten-Id, `null` ohne Strava-Verbindung. */
   athlete_id: number | null;
   strava_connected: boolean;
@@ -473,10 +481,15 @@ export class StravaService {
   // ── Fahrten ohne Strava ────────────────────────────────────────────────────
 
   /** GPX/TCX/FIT aus dem Radcomputer (`source=recorder`) oder vom Gerät (`file`). */
+  /** Lädt die Liste nicht neu: wer mehrere schickt, tut das einmal am Ende. */
+  public sendRide(form: FormData, context?: HttpContext) {
+    return this.http.post<RideCreated>(`${this.baseUrl}/activities/import/`, form, { context });
+  }
+
   public importRide(form: FormData, context?: HttpContext) {
-    return this.http
-      .post<RideCreated>(`${this.baseUrl}/activities/import/`, form, { context })
-      .pipe(tap(() => this.fetchActivities().subscribe({ error: () => undefined })));
+    return this.sendRide(form, context).pipe(
+      tap(() => this.fetchActivities().subscribe({ error: () => undefined })),
+    );
   }
 
   public addManualRide(ride: ManualRide, context?: HttpContext) {

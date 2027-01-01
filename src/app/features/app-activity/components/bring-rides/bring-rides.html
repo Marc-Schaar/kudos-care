@@ -10,15 +10,26 @@
 
     @if (phase === 'empty') {
       <h1 class="g-stage-title" i18n>Alte Fahrten mitbringen</h1>
-      <p class="g-lead" i18n>
-        Garmin, Strava und andere geben dir auf Wunsch ein Archiv mit allem, was du je aufgezeichnet
-        hast. Hier kommen alle Radfahrten daraus auf einmal an.
+      <p class="g-lead">
+        @if (health.state()?.available === 'yes') {
+          <ng-container i18n
+            >Ob mit der Uhr, mit Garmin oder mit Strava: Was du bisher aufgezeichnet hast, kommt
+            hier auf einmal an.</ng-container
+          >
+        } @else {
+          <ng-container i18n
+            >Garmin, Strava und andere geben dir auf Wunsch ein Archiv mit allem, was du je
+            aufgezeichnet hast. Hier kommen alle Radfahrten daraus auf einmal an.</ng-container
+          >
+        }
       </p>
     } @else {
       <h1 #headline class="g-stage-title" tabindex="-1">
         @switch (phase) {
           @case ('reading') {
-            @if (total === 1) {
+            @if (source() && total === 0) {
+              <ng-container i18n>Radfahrten werden gesucht</ng-container>
+            } @else if (total === 1) {
               <ng-container i18n>1 Radfahrt gefunden</ng-container>
             } @else {
               <ng-container i18n>{{ total | count }} Radfahrten gefunden</ng-container>
@@ -53,13 +64,27 @@
       <p class="g-lead">
         @switch (phase) {
           @case ('reading') {
-            <ng-container i18n
-              >{{ archive.filesRead() | count }} von {{ archive.filesFound() | count }} Dateien
-              gelesen</ng-container
-            >
+            @if (source()) {
+              <ng-container i18n>In {{ source() }}.</ng-container>
+            } @else {
+              <ng-container i18n
+                >{{ archive.filesRead() | count }} von {{ archive.filesFound() | count }} Dateien
+                gelesen</ng-container
+              >
+            }
           }
           @case ('ready') {
-            @if (total === 0) {
+            @if (total === 0 && archive.source() === 'apple_health') {
+              <ng-container i18n
+                >Entweder ist in Apple Health keine, oder Kudos Care darf sie nicht lesen. Das
+                änderst du in der Health-App: Profilbild, Apps, Kudos Care.</ng-container
+              >
+            } @else if (total === 0 && archive.source() === 'health_connect') {
+              <ng-container i18n
+                >In Health Connect ist keine. Viele Apps legen Fahrten dort erst ab, wenn du es in
+                ihren Einstellungen erlaubst.</ng-container
+              >
+            } @else if (total === 0) {
               <ng-container i18n
                 >Gesucht habe ich nach Aufzeichnungen als FIT, GPX oder TCX.</ng-container
               >
@@ -95,6 +120,12 @@
                   einmal.</ng-container
                 >
               }
+              @case ('health') {
+                <ng-container i18n
+                  >{{ source() }} gibt gerade nichts her. Lass die App offen und versuch es in einer
+                  Viertelstunde noch einmal.</ng-container
+                >
+              }
               @case ('signed-out') {
                 <ng-container i18n
                   >Deine Anmeldung ist abgelaufen. Melde dich neu an und wähl dasselbe Archiv noch
@@ -102,9 +133,16 @@
                 >
               }
               @default {
-                <ng-container i18n
-                  >Angehalten. Auch später geht es mit demselben Archiv hier weiter.</ng-container
-                >
+                @if (source()) {
+                  <ng-container i18n
+                    >Angehalten. Auch später geht es hier weiter, doppelt wird dabei
+                    nichts.</ng-container
+                  >
+                } @else {
+                  <ng-container i18n
+                    >Angehalten. Auch später geht es mit demselben Archiv hier weiter.</ng-container
+                  >
+                }
               }
             }
           }
@@ -117,6 +155,12 @@
             }
             @if (withWeather()) {
               <ng-container i18n>Das Wetter von damals kommt nach und nach dazu.</ng-container>
+              &ngsp;
+            }
+            @if (source() && health.on()) {
+              <ng-container i18n
+                >Neue Fahrten kommen ab jetzt von selbst, sobald du die App öffnest.</ng-container
+              >
             }
           }
         }
@@ -136,7 +180,58 @@
   </p>
   @switch (phase) {
     @case ('empty') {
-      <section class="first">
+      <section class="first sources">
+        @switch (health.state()?.available) {
+          @case ('yes') {
+            <button type="button" class="g-card source" (click)="openHealth()">
+              <app-icon name="heart-pulse" [size]="26" />
+              <span class="text">
+                <span class="drop-title" i18n>Aus {{ health.name }}</span>
+                <span class="g-hint" i18n
+                  >Was deine Uhr und andere Apps dort abgelegt haben. Übernommen werden nur
+                  Radfahrten.</span
+                >
+              </span>
+              <app-icon class="go-on" name="chevron-right" [size]="18" />
+            </button>
+          }
+          @case ('update') {
+            <a class="g-card source" [href]="healthConnectApp" target="_blank" rel="noopener">
+              <app-icon name="heart-pulse" [size]="26" />
+              <span class="text">
+                <span class="drop-title" i18n>Aus {{ health.name }}</span>
+                <span class="g-hint" i18n
+                  >Dafür braucht dein Telefon die aktuelle App Health Connect. Hier geht es in den
+                  Play Store.</span
+                >
+              </span>
+              <app-icon class="go-on" name="chevron-right" [size]="18" />
+            </a>
+          }
+        }
+        @if (healthProblem(); as problem) {
+          <p class="error" role="alert">
+            @switch (problem) {
+              @case ('denied') {
+                <ng-container i18n
+                  >Ohne deine Erlaubnis kann Kudos Care dort nichts lesen. Erteilen kannst du sie
+                  auch in den Einstellungen von {{ health.name }}.</ng-container
+                >
+              }
+              @case ('busy') {
+                <ng-container i18n
+                  >{{ health.name }} gibt gerade nichts her. Versuch es in einer Viertelstunde noch
+                  einmal.</ng-container
+                >
+              }
+              @default {
+                <ng-container i18n
+                  >{{ health.name }} ließ sich nicht lesen. Versuch es noch einmal.</ng-container
+                >
+              }
+            }
+          </p>
+        }
         <app-ride-drop describedBy="on-device" (picked)="open($event)">
           <span class="drop-title" i18n>Archiv oder Dateien wählen</span>
           <span class="g-hint" i18n>ZIP, FIT, GPX oder TCX, auch viele zugleich.</span>
@@ -223,6 +318,46 @@
     }
 
     @case ('ready') {
+      @if (toBring() > 0 && source()) {
+        @if (health.lockedRoute()) {
+          <section class="first g-card notice">
+            <h2 class="g-row-title" i18n>Die Strecken sind noch gesperrt</h2>
+            <p class="g-hint" i18n>
+              Ohne sie fehlen Karte und Wetter, und später lassen sie sich nicht ergänzen. Wähl im
+              nächsten Fenster die Freigabe für alle Strecken, nicht nur für eine.
+            </p>
+            <button type="button" class="g-btn" (click)="allowRoutes()" i18n>
+              Strecken freigeben
+            </button>
+          </section>
+        }
+        @if (unmapped() > 0 || !health.state()?.history) {
+          <ul class="first g-hint left">
+            @if (unmapped() === 1) {
+              <li i18n>
+                1 Fahrt liegt dort ohne Strecke. Ihre Kilometer zählen, Karte und Wetter fehlen.
+              </li>
+            } @else if (unmapped() > 1) {
+              <li i18n>
+                {{ unmapped() | count }} Fahrten liegen dort ohne Strecke. Ihre Kilometer zählen,
+                Karte und Wetter fehlen.
+              </li>
+            }
+            @if (unmapped() >= manyUnmapped) {
+              <li i18n>
+                Im Archiv von Garmin oder Strava sind die Strecken dabei. Willst du sie haben, nimm
+                zuerst das Archiv und danach {{ source() }}.
+              </li>
+            }
+            @if (!health.state()?.history) {
+              <li i18n>
+                Health Connect zeigt nur die letzten 30 Tage. Ältere gibt es, wenn du dort auch den
+                Zugriff auf frühere Daten erlaubst.
+              </li>
+            }
+          </ul>
+        }
+      }
       @if (toBring() > 0) {
         <section class="first">
           <h2 class="g-section-title" i18n>Auf welches Rad?</h2>
@@ -299,6 +434,18 @@
               }
             </ul>
           }
+          @if (source()) {
+            <div class="g-card g-rows also">
+              <app-setting-switch
+                label="Neue Fahrten von selbst übernehmen"
+                i18n-label
+                [on]="alsoNew()"
+                (toggled)="toggleNew()"
+                i18n
+                >Auf dasselbe Rad, immer wenn du die App öffnest.</app-setting-switch
+              >
+            </div>
+          }
           @if (error(); as message) {
             <p class="error" role="alert">{{ message }}</p>
           }
@@ -316,12 +463,32 @@
           </button>
         </section>
       } @else {
+        @if (source()) {
+          <div class="first g-card g-rows">
+            <app-setting-switch
+              label="Neue Fahrten von selbst übernehmen"
+              i18n-label
+              [on]="health.on()"
+              (toggled)="toggleNew()"
+              ><ng-container i18n>Immer wenn du die App öffnest.</ng-container>&ngsp;<a
+                class="g-link-btn"
+                [routerLink]="nav.to.connections()"
+                i18n
+                >Auf welches Rad?</a
+              ></app-setting-switch
+            >
+          </div>
+        }
         <div class="first g-actions start">
           @if (total > 0) {
             <a class="g-btn primary" [routerLink]="nav.to.activities()" i18n>Alle Fahrten</a>
           }
-          <button type="button" class="g-btn" (click)="archive.reset()" i18n>
-            Andere Dateien wählen
+          <button type="button" class="g-btn" (click)="archive.reset()">
+            @if (source()) {
+              <ng-container i18n>Zurück</ng-container>
+            } @else {
+              <ng-container i18n>Andere Dateien wählen</ng-container>
+            }
           </button>
         </div>
       }

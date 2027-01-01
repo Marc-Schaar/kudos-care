@@ -4,9 +4,15 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { HEALTH } from '../../../../core/native/health';
+import {
+  CurrentUser,
+  StravaService,
+} from '../../../../shared/services/strava-service/strava-service';
 import { BikeService } from '../../../app-maintenance/services/bike-service/bike-service';
+import { HealthRides } from '../../services/health-rides/health-rides';
 import { FoundRide, RideArchive } from '../../services/ride-archive/ride-archive';
 import { BringRides } from './bring-rides';
 
@@ -26,6 +32,16 @@ const ride = (id: string, gear: string, km = 30): FoundRide => ({
   read: async () => new Blob(),
 });
 
+const plugin = {
+  status: vi.fn(),
+  connect: vi.fn(),
+  rides: vi.fn(),
+  route: vi.fn(),
+  allowRoutes: vi.fn(),
+};
+/** `null`: im Browser. */
+let phone: { kind: string; plugin: typeof plugin } | null = null;
+
 describe('BringRides', () => {
   let fixture: ComponentFixture<BringRides>;
   let page: BringRides;
@@ -42,6 +58,7 @@ describe('BringRides', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
+        { provide: HEALTH, useFactory: () => phone },
         { provide: BikeService, useValue: { bikes, createBike, fetchBikes: () => of([]) } },
       ],
     });
@@ -130,5 +147,73 @@ describe('BringRides', () => {
       expect(element.querySelectorAll('.g-btn.primary').length).toBeLessThanOrEqual(1);
       expect(element.querySelectorAll('h1')).toHaveLength(1);
     }
+  });
+
+  describe('aus Apple Health', () => {
+    const state = { available: 'yes', allowed: true, history: true };
+    const health = { kind: 'apple_health' as const, recorder: 'Uhr', seconds: 3600 };
+    const text = () => (fixture.nativeElement as HTMLElement).textContent!;
+    const button = (label: string) =>
+      [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find((b) =>
+        b.textContent!.includes(label),
+      );
+
+    beforeAll(() => (phone = { kind: 'apple_health', plugin }));
+    afterAll(() => (phone = null));
+    beforeEach(() => {
+      localStorage.clear();
+      plugin.status.mockResolvedValue(state);
+      plugin.connect.mockResolvedValue(state);
+      plugin.rides.mockResolvedValue({ rides: [] });
+    });
+
+    it('steht als erste Quelle da', async () => {
+      await TestBed.inject(HealthRides).check();
+      fixture.detectChanges();
+      expect(button('Aus Apple Health')).toBeDefined();
+    });
+
+    it('sagt, woran es liegt, wenn nichts zu lesen ist', async () => {
+      plugin.connect.mockResolvedValueOnce({ ...state, allowed: false });
+      await page.openHealth();
+      fixture.detectChanges();
+      expect(text()).toContain('Ohne deine Erlaubnis');
+
+      archive.source.set('apple_health');
+      await show([]);
+      expect(text()).toContain('Profilbild, Apps, Kudos Care');
+    });
+
+    it('nennt Fahrten ohne Strecke vor dem Knopf', async () => {
+      archive.source.set('apple_health');
+      await show([
+        { ...ride('a', ''), health: { ...health, unmapped: true } },
+        { ...ride('b', ''), health: { ...health, unmapped: false } },
+      ]);
+      expect(text()).toContain('1 Fahrt liegt dort ohne Strecke');
+    });
+
+    it('übernimmt neue Fahrten von selbst, außer man schaltet es ab', async () => {
+      bikes.set([{ id: 5, name: 'Grail', retired: false }]);
+      TestBed.inject(StravaService).user.set({ profile_id: 1 } as CurrentUser);
+      const rides = TestBed.inject(HealthRides);
+      archive.source.set('apple_health');
+      await show([{ ...ride('a', ''), health: { ...health, unmapped: false } }]);
+
+      await startWith();
+      expect(rides.on()).toBe(true);
+      expect(rides.bike()).toBe(5);
+
+      page.toggleNew();
+      await startWith();
+      expect(rides.on()).toBe(false);
+    });
+
+    it('schaltet bei Dateien nichts ein', async () => {
+      bikes.set([{ id: 5, name: 'Grail', retired: false }]);
+      await show([ride('a', '')]);
+      await startWith();
+      expect(TestBed.inject(HealthRides).on()).toBe(false);
+    });
   });
 });

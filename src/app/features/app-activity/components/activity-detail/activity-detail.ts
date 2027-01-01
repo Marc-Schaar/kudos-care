@@ -58,6 +58,8 @@ const SOURCE_TEXT: Record<string, string> = {
   recorder: $localize`mit dem Radcomputer aufgezeichnet`,
   file: $localize`aus einer Datei importiert`,
   manual: $localize`von Hand eingetragen`,
+  apple_health: $localize`aus Apple Health`,
+  health_connect: $localize`aus Health Connect`,
 };
 
 /** Warum statt der Zahlen zum Verschleiß etwas anderes dasteht. */
@@ -222,10 +224,15 @@ export class ActivityDetail implements OnInit {
   /** Stravas API Policy §5.3: keine KI auf Strava-Daten, auch nicht mit Einwilligung. */
   public readonly stravaNoAi = $localize`Für Fahrten aus Strava schreibt Kudo keine Texte: Stravas Regeln erlauben keine KI auf Strava-Daten. Die Zahlen rechnet die App selbst, die bleiben.`;
 
-  /** Stravas API Policy §4.4: Daten von Garmin-Geräten als solche kennzeichnen. */
-  public garminDevice(data: ActivityDetailModel): string | null {
+  /**
+   * Womit aufgezeichnet wurde. Aus Strava nur Garmin, das verlangt deren API Policy §4.4; aus den
+   * Gesundheitsdaten immer, denn dort landet vieles.
+   */
+  public recordedWith(data: ActivityDetailModel): string | null {
     const device = data.device_name?.trim();
-    return device && /^garmin\b/i.test(device) ? device : null;
+    if (!device) return null;
+    const fromHealth = data.source === 'apple_health' || data.source === 'health_connect';
+    return fromHealth || /^garmin\b/i.test(device) ? device : null;
   }
 
   /** Name, Rad oder Rolle geändert: Kennzahlen, Wetter und Verschleiß können andere sein. */

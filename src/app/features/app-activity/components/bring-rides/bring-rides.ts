@@ -15,6 +15,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { DayPipe } from '../../../../core/i18n/day-pipe';
+import { HEALTH_NAME } from '../../../../core/native/health';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { Stage } from '../../../../shared/components/stage/stage';
 import { IncomingFiles } from '../../../../shared/services/incoming-files/incoming-files';
@@ -29,7 +30,9 @@ import {
 } from '../../../app-maintenance/models/maintenance.models';
 import { BikeService } from '../../../app-maintenance/services/bike-service/bike-service';
 import { baseName } from '../../models/archive-notes';
+import { HealthRides, isBusy } from '../../services/health-rides/health-rides';
 import { FoundRide, RideArchive } from '../../services/ride-archive/ride-archive';
+import { SettingSwitch } from '../../../app-account/components/setting-switch/setting-switch';
 import { RideDrop } from '../ride-drop/ride-drop';
 import { RideYears } from '../ride-years/ride-years';
 
@@ -47,6 +50,13 @@ interface GearGroup {
   km: number;
 }
 
+/** Bis Android 13 ist Health Connect eine eigene App. */
+const HEALTH_CONNECT_APP =
+  'https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata';
+
+/** Ab so vielen Fahrten ohne Strecke lohnt es sich, doch das Archiv zu holen. */
+const MANY_UNMAPPED = 10;
+
 /**
  * Alte Fahrten mitbringen. Vier Schritte auf einer Seite: Dateien wählen, ansehen, was darin ist,
  * hochladen, fertig. Das Bild der Jahre bleibt dabei stehen und füllt sich (`ride-years`).
@@ -62,6 +72,7 @@ interface GearGroup {
     RideDrop,
     RideYears,
     RouterLink,
+    SettingSwitch,
     Stage,
   ],
   templateUrl: './bring-rides.html',
@@ -70,6 +81,7 @@ interface GearGroup {
 export class BringRides {
   readonly nav = inject(NavigationService);
   readonly archive = inject(RideArchive);
+  readonly health = inject(HealthRides);
   private readonly bikeService = inject(BikeService);
   private readonly kudos = inject(StravaService);
 
@@ -118,6 +130,21 @@ export class BringRides {
       .map((ride) => ({ file: baseName(ride.file), why: why.get(ride.id)! }));
   });
 
+  // ── Aus Apple Health oder Health Connect (nur in der Store-App) ─────────────────────────────
+  readonly healthConnectApp = HEALTH_CONNECT_APP;
+  readonly manyUnmapped = MANY_UNMAPPED;
+  readonly healthProblem = signal<'denied' | 'busy' | 'failed' | null>(null);
+  /** Name der Quelle, leer bei Dateien. */
+  readonly source = computed(() => {
+    const kind = this.archive.source();
+    return kind ? HEALTH_NAME[kind] : '';
+  });
+  readonly unmapped = computed(
+    () => this.archive.missing().filter((ride) => ride.health?.unmapped).length,
+  );
+  /** Neue Fahrten künftig von selbst? Vorgabe ist ja, abwählen kann man es vor dem Knopf. */
+  readonly alsoNew = signal(true);
+
   /** Das Rad mit den meisten mitgebrachten Kilometern: dort geht es danach weiter. */
   readonly mainBike = signal<number | null>(null);
 
@@ -132,6 +159,7 @@ export class BringRides {
       next: () => this.bikesLoaded.set(true),
       error: () => this.bikesLoaded.set(true),
     });
+    void this.health.check();
     const incoming = inject(IncomingFiles);
     effect(() => {
       // Was gerade läuft, geht vor.
@@ -156,6 +184,32 @@ export class BringRides {
     this.chosen.set({});
     this.error.set(null);
     void this.archive.open(files);
+  }
+
+  async openHealth() {
+    const { kind } = this.health;
+    if (!kind) return;
+    this.chosen.set({});
+    this.error.set(null);
+    this.healthProblem.set(null);
+    try {
+      if (!(await this.health.connect())) this.healthProblem.set('denied');
+      else await this.archive.openHealth(kind, () => this.health.all());
+    } catch (err) {
+      this.healthProblem.set(isBusy(err) ? 'busy' : 'failed');
+    }
+  }
+
+  /** Ein geschlossenes Fenster ist keine Störung: dann bleibt der Hinweis einfach stehen. */
+  allowRoutes() {
+    this.health.allowRoutes().catch(() => undefined);
+  }
+
+  /** Ist nichts mitzubringen, gilt der Schalter sofort. Das Rad steht unter „Verbindungen“. */
+  toggleNew() {
+    if (this.toBring() > 0) this.alsoNew.update((on) => !on);
+    else if (this.health.on()) this.health.turnOff();
+    else this.health.turnOn(this.onlyBike()?.id ?? null);
   }
 
   choice(group: GearGroup): BikeChoice {
@@ -191,6 +245,10 @@ export class BringRides {
         if (choice.bike === 'new' && id != null) this.choose(group, { bike: id });
       }
       this.mainBike.set(choices.map(({ group }) => bikeOf.get(group.gear)).find(Boolean) ?? null);
+      if (this.archive.source()) {
+        if (this.alsoNew()) this.health.turnOn(this.mainBike());
+        else this.health.turnOff();
+      }
       void this.archive.bring((ride: FoundRide) => bikeOf.get(ride.gear) ?? null);
     } catch {
       this.error.set($localize`Das Rad ließ sich nicht anlegen. Versuch es noch einmal.`);
@@ -201,6 +259,11 @@ export class BringRides {
 
   resume() {
     void this.start();
+  }
+
+  private onlyBike() {
+    const active = this.bikes().filter((bike) => !bike.retired);
+    return active.length === 1 ? active[0] : undefined;
   }
 
   private async bikeFor(choice: BikeChoice): Promise<number | null> {
@@ -226,9 +289,8 @@ export class BringRides {
    */
   private proposal({ gear }: GearGroup): BikeChoice {
     const bikes = this.bikes();
-    const active = bikes.filter((bike) => !bike.retired);
     const same = gear ? bikes.find((bike) => sameName(bike.name, gear)) : undefined;
-    const only = !gear && active.length === 1 ? active[0] : undefined;
+    const only = gear ? undefined : this.onlyBike();
     const unknown = gear || bikes.length === 0 ? 'new' : '';
     return {
       bike: same?.id ?? only?.id ?? unknown,

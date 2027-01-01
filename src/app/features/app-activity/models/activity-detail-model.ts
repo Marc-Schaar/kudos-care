@@ -1,3 +1,4 @@
+import { RideSource } from '../../../shared/services/strava-service/strava-service';
 import { ActivityFeature } from './activity-feature';
 import { WeatherTimeline } from './weather-timeline';
 import { WindSegmentCollection } from './wind-segments';
@@ -19,7 +20,7 @@ export interface ActivityDetailModel {
   bike_name: string | null;
   bike?: number | null;
   /** Woher die Fahrt stammt; beim Trennen von Strava wird nur `strava` gelöscht. */
-  source?: 'strava' | 'recorder' | 'file' | 'manual';
+  source?: RideSource;
   strava_id?: number | null;
   /** Auf der Rolle gefahren und wie; leer = draußen. */
   indoor?: IndoorMount;

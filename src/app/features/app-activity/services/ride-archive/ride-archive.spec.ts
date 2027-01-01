@@ -113,7 +113,7 @@ describe('RideArchive', () => {
     expect(forms.map((form) => form.get('external_id'))).toEqual([ids[0], ids[2]]);
     expect(forms[0].get('bulk')).toBe('true');
     expect(forms[0].get('bike')).toBe('5');
-    expect(forms[0].get('upload_to_strava')).toBeNull();
+    expect(forms[0].get('upload_to_strava')).toBe('false');
     sent.forEach((request, i) => answer(request, i));
     await done;
     expect(archive.phase()).toBe('done');

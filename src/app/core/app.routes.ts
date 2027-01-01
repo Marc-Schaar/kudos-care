@@ -144,6 +144,15 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'konto/verbindungen',
+        title: $localize`Verbindungen`,
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('../features/app-account/connections-page/connections-page').then(
+            (m) => m.ConnectionsPage,
+          ),
+      },
+      {
         path: 'konto/strava',
         title: 'Strava',
         canActivate: [authGuard],

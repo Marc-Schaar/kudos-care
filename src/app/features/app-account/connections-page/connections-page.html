@@ -1,0 +1,127 @@
+@if (user(); as u) {
+  <div class="g-page account">
+    <h1 class="g-title" i18n>Verbindungen</h1>
+    <p class="g-hint" i18n>Was du woanders aufzeichnest, kommt von hier dazu.</p>
+
+    <section class="g-section">
+      <div class="g-card g-rows">
+        <a class="g-row link-row" [routerLink]="nav.to.stravaSettings()">
+          <span class="g-row-main">
+            <span class="g-row-title">Strava</span>
+            <span class="g-row-sub">
+              @if (!u.strava_connected) {
+                <ng-container i18n>Nicht verbunden</ng-container>
+              } @else if (u.can_upload) {
+                <ng-container i18n>Verbunden</ng-container>
+              } @else {
+                <ng-container i18n>Verbunden, Hochladen nicht erlaubt</ng-container>
+              }
+            </span>
+          </span>
+          <app-icon name="chevron-right" [size]="16" />
+        </a>
+      </div>
+    </section>
+
+    @if (health.kind && health.state()?.available === 'yes') {
+      <section class="g-section">
+        <h2 class="group">{{ health.name }}</h2>
+        <p class="g-hint group-hint" i18n>
+          Dort legen Uhren und andere Apps ab, was sie aufzeichnen. Übernommen werden nur
+          Radfahrten.
+        </p>
+        <div class="g-card g-rows">
+          <app-setting-switch
+            label="Neue Fahrten von selbst übernehmen"
+            i18n-label
+            [on]="health.on()"
+            [disabled]="busy()"
+            (toggled)="toggleHealth()"
+            i18n
+          >
+            Immer wenn du die App öffnest.
+          </app-setting-switch>
+          @if (health.on()) {
+            <div class="g-row choice">
+              <label class="g-row-main" for="health-bike">
+                <span class="g-row-title" i18n>Auf welches Rad?</span>
+                <span class="g-row-sub" i18n>Bei einer einzelnen Fahrt kannst du es ändern.</span>
+              </label>
+              <select
+                class="g-input"
+                id="health-bike"
+                name="health-bike"
+                [ngModel]="health.bike()"
+                (ngModelChange)="health.setBike($event)"
+              >
+                @for (bike of bikes(); track bike.id) {
+                  <option [ngValue]="bike.id">{{ bike.name }}</option>
+                }
+                <option [ngValue]="null" i18n>Kein Rad</option>
+              </select>
+            </div>
+            <div class="g-row">
+              <span class="g-row-main g-row-sub" role="status">
+                @if (health.looking()) {
+                  <ng-container i18n>Ich sehe nach …</ng-container>
+                } @else if (lookResult() === 'waiting') {
+                  <ng-container i18n
+                    >Erst ist noch eine andere Fahrt dran: im Radcomputer oder beim
+                    Mitbringen.</ng-container
+                  >
+                } @else if (lookResult() === 'failed') {
+                  <ng-container i18n
+                    >{{ health.name }} ließ sich nicht lesen. Versuch es noch einmal.</ng-container
+                  >
+                } @else if (health.lastLook(); as look) {
+                  @if (look.brought === 0) {
+                    <ng-container i18n>Nachgesehen um {{ lookedAt() }}: nichts Neues.</ng-container>
+                  } @else if (look.brought === 1) {
+                    <ng-container i18n>Nachgesehen um {{ lookedAt() }}: 1 neue Fahrt.</ng-container>
+                  } @else {
+                    <ng-container i18n
+                      >Nachgesehen um {{ lookedAt() }}: {{ look.brought }} neue
+                      Fahrten.</ng-container
+                    >
+                  }
+                } @else {
+                  <ng-container i18n>Noch nicht nachgesehen.</ng-container>
+                }
+              </span>
+              <button
+                type="button"
+                class="g-btn"
+                [disabled]="health.looking()"
+                (click)="lookNow()"
+                i18n
+              >
+                Jetzt nachsehen
+              </button>
+            </div>
+          }
+        </div>
+        @if (denied()) {
+          <p class="error" role="alert" i18n>
+            Ohne deine Erlaubnis kann Kudos Care dort nichts lesen. Erteilen kannst du sie auch in
+            den Einstellungen von {{ health.name }}.
+          </p>
+        }
+      </section>
+    }
+
+    <section class="g-section">
+      <h2 class="group" i18n>Was du schon gefahren bist</h2>
+      <div class="g-card g-rows">
+        <a class="g-row link-row" [routerLink]="nav.to.bringRides()">
+          <span class="g-row-main">
+            <span class="g-row-title" i18n>Alte Fahrten mitbringen</span>
+            <span class="g-row-sub" i18n
+              >Auf einmal, aus deinem Archiv von Garmin oder Strava.</span
+            >
+          </span>
+          <app-icon name="chevron-right" [size]="16" />
+        </a>
+      </div>
+    </section>
+  </div>
+}

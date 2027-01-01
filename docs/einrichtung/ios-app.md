@@ -15,7 +15,9 @@ installierst du sie auf deinem iPhone.
 3. **Bundle-ID registrieren:** Certificates, Identifiers & Profiles → Identifiers → „+“ →
    App IDs → App.
    - Bundle-ID: `com.marcschaar.kudoscare`, explizit.
-   - Capabilities erst einmal keine.
+   - Capability **HealthKit** anhaken (Fahrten aus Apple Health). „Clinical Health Records“ und
+     „Background Delivery“ bleiben aus. Gibt es die Bundle-ID schon: dort anklicken, HealthKit
+     anhaken, speichern. Fehlt der Haken, scheitert das Archivieren mit einer Meldung zum Profil.
 4. **App in App Store Connect anlegen:** https://appstoreconnect.apple.com → Apps → „+“ → Neue
    App.
    - Plattform: iOS
@@ -77,9 +79,15 @@ Dieselbe Liste wie in `android-app.md`, „Auf dem Handy prüfen“. Speziell f�
   Strecke mit gesperrtem Bildschirm lückenlos bleibt, ist der wichtigste Test.
 - **Bluetooth:** Leistungsmesser verbinden. Im Browser ging das auf dem iPhone bisher gar
   nicht, das ist der Hauptgewinn der App.
+- **Apple Health:** Fahrten → Alte Fahrten mitbringen → „Aus Apple Health“. Im Fenster von Apple
+  alles erlauben. Prüfen: Stimmen Zahl und Kilometer, haben Fahrten der Apple Watch eine Karte? Danach
+  eine neue Fahrt mit der Uhr aufzeichnen und die App öffnen: Sie kommt von selbst.
 
 ## Noch offen
 
+- **App-Datenschutz in App Store Connect** (vor dem Eintrag im Store): unter „Gesundheit und
+  Fitness“ die Fitnessdaten angeben, verknüpft mit dem Konto, nur für die Funktion der App, kein
+  Tracking.
 - **Universal Links** (Strava-Login und Mail-Links öffnen die App). Dafür braucht es die
   Capability „Associated Domains“ an der Bundle-ID, die Datei
   `/.well-known/apple-app-site-association` auf der Domain (mit Team-ID) und eine

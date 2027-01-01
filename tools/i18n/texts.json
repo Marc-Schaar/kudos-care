@@ -85,6 +85,11 @@
   "it": "Configura ciclocomputer"
  },
  {
+  "de": "Verbindungen",
+  "en": "Connections",
+  "it": "Collegamenti"
+ },
+ {
   "de": "Daten",
   "en": "Data",
   "it": "Dati"
@@ -463,6 +468,111 @@
   "de": "AUS",
   "en": "OFF",
   "it": "OFF"
+ },
+ {
+  "de": "Was du woanders aufzeichnest, kommt von hier dazu.",
+  "en": "What you record elsewhere comes in from here.",
+  "it": "Quello che registri altrove arriva da qui."
+ },
+ {
+  "de": "Nicht verbunden",
+  "en": "Not connected",
+  "it": "Non collegato"
+ },
+ {
+  "de": "Verbunden",
+  "en": "Connected",
+  "it": "Collegato"
+ },
+ {
+  "de": "Verbunden, Hochladen nicht erlaubt",
+  "en": "Connected, uploads not allowed",
+  "it": "Collegato, caricamento non consentito"
+ },
+ {
+  "de": "Dort legen Uhren und andere Apps ab, was sie aufzeichnen. Übernommen werden nur Radfahrten.",
+  "en": "Watches and other apps store what they record there. Only bike rides are brought in.",
+  "it": "È lì che orologi e altre app salvano ciò che registrano. Si importano solo le uscite in bici."
+ },
+ {
+  "de": "Neue Fahrten von selbst übernehmen",
+  "en": "Bring in new rides automatically",
+  "it": "Importa da sola le nuove uscite"
+ },
+ {
+  "de": "Immer wenn du die App öffnest.",
+  "en": "Every time you open the app.",
+  "it": "Ogni volta che apri l’app."
+ },
+ {
+  "de": "Auf welches Rad?",
+  "en": "Onto which bike?",
+  "it": "Su quale bici?"
+ },
+ {
+  "de": "Bei einer einzelnen Fahrt kannst du es ändern.",
+  "en": "You can change it for any single ride.",
+  "it": "Puoi cambiarla per ogni singola uscita."
+ },
+ {
+  "de": "Kein Rad",
+  "en": "No bike",
+  "it": "Nessuna bici"
+ },
+ {
+  "de": "Ich sehe nach …",
+  "en": "Checking …",
+  "it": "Sto controllando …"
+ },
+ {
+  "de": "Erst ist noch eine andere Fahrt dran: im Radcomputer oder beim Mitbringen.",
+  "en": "Another ride comes first: in the bike computer or among those being brought over.",
+  "it": "Prima c’è un’altra uscita in corso: nel ciclocomputer o tra quelle da portare qui."
+ },
+ {
+  "de": "{0} ließ sich nicht lesen. Versuch es noch einmal.",
+  "en": "{0} couldn’t be read. Try again.",
+  "it": "Impossibile leggere {0}. Riprova."
+ },
+ {
+  "de": "Nachgesehen um {0}: nichts Neues.",
+  "en": "Checked at {0}: nothing new.",
+  "it": "Controllo delle {0}: niente di nuovo."
+ },
+ {
+  "de": "Nachgesehen um {0}: 1 neue Fahrt.",
+  "en": "Checked at {0}: 1 new ride.",
+  "it": "Controllo delle {0}: 1 nuova uscita."
+ },
+ {
+  "de": "Nachgesehen um {0}: {1} neue Fahrten.",
+  "en": "Checked at {0}: {1} new rides.",
+  "it": "Controllo delle {0}: {1} nuove uscite."
+ },
+ {
+  "de": "Noch nicht nachgesehen.",
+  "en": "Not checked yet.",
+  "it": "Nessun controllo finora."
+ },
+ {
+  "de": "Jetzt nachsehen",
+  "en": "Check now",
+  "it": "Controlla ora"
+ },
+ {
+  "de": "Ohne deine Erlaubnis kann Kudos Care dort nichts lesen. Erteilen kannst du sie auch in den Einstellungen von {0}.",
+  "en": "Without your permission Kudos Care can’t read anything there. You can also grant it in the settings of {0}.",
+  "it": "Senza il tuo permesso Kudos Care non può leggere nulla. Puoi concederlo anche nelle impostazioni di {0}."
+ },
+ {
+  "de": "Was du schon gefahren bist",
+  "en": "What you’ve already ridden",
+  "it": "Quello che hai già pedalato"
+ },
+ {
+  "de": "Auf einmal, aus deinem Archiv von Garmin oder Strava.",
+  "en": "All in one go, from your Garmin or Strava archive.",
+  "it": "Tutte insieme, dal tuo archivio Garmin o Strava."
  },
  {
   "de": "An Dritte",
@@ -1170,11 +1280,6 @@
   "it": "Strava"
  },
  {
-  "de": "Nicht verbunden",
-  "en": "Not connected",
-  "it": "Non collegato"
- },
- {
   "de": "Verbunden kommen deine Strava-Fahrten dazu, gleichnamige Räder werden zugeordnet, und was du hier aufzeichnest, lädt Kudos Care zu Strava hoch. Doppelt wird dabei nichts.",
   "en": "Once connected, your Strava rides are added, bikes with the same name are matched, and Kudos Care uploads what you record here to Strava. Nothing ends up twice.",
   "it": "Una volta collegato, si aggiungono le tue uscite di Strava, le bici con lo stesso nome vengono abbinate e Kudos Care carica su Strava ciò che registri qui. Niente viene duplicato."
@@ -1183,11 +1288,6 @@
   "de": "Connect with Strava",
   "en": "Connect with Strava",
   "it": "Connect with Strava"
- },
- {
-  "de": "Verbunden",
-  "en": "Connected",
-  "it": "Collegato"
  },
  {
   "de": "Athlet {0}",
@@ -1318,11 +1418,6 @@
   "de": "Bearbeiten",
   "en": "Edit",
   "it": "Modifica"
- },
- {
-  "de": "Kein Rad",
-  "en": "No bike",
-  "it": "Nessuna bici"
  },
  {
   "de": "· auf der Rolle",
@@ -1543,6 +1638,16 @@
   "de": "von Hand eingetragen",
   "en": "entered by hand",
   "it": "inserita a mano"
+ },
+ {
+  "de": "aus Apple Health",
+  "en": "from Apple Health",
+  "it": "da Apple Health"
+ },
+ {
+  "de": "aus Health Connect",
+  "en": "from Health Connect",
+  "it": "da Health Connect"
  },
  {
   "de": "Diese Fahrt gibt es nicht.",
@@ -1955,9 +2060,19 @@
   "it": "tutta l’uscita così: circa {time_s} min più lento"
  },
  {
+  "de": "Ob mit der Uhr, mit Garmin oder mit Strava: Was du bisher aufgezeichnet hast, kommt hier auf einmal an.",
+  "en": "Whether with your watch, Garmin or Strava: everything you’ve recorded so far arrives here in one go.",
+  "it": "Con l’orologio, con Garmin o con Strava: quello che hai registrato finora arriva qui in una volta sola."
+ },
+ {
   "de": "Garmin, Strava und andere geben dir auf Wunsch ein Archiv mit allem, was du je aufgezeichnet hast. Hier kommen alle Radfahrten daraus auf einmal an.",
   "en": "On request, Garmin, Strava and others give you an archive of everything you have ever recorded. Here, all the bike rides in it arrive at once.",
   "it": "Su richiesta, Garmin, Strava e altri ti danno un archivio con tutto ciò che hai registrato. Qui arrivano in una volta sola tutte le uscite in bici che contiene."
+ },
+ {
+  "de": "Radfahrten werden gesucht",
+  "en": "Looking for rides",
+  "it": "Ricerca delle uscite"
  },
  {
   "de": "1 Radfahrt gefunden",
@@ -2000,9 +2115,24 @@
   "it": "{0} uscite su {1} sono qui"
  },
  {
+  "de": "In {0}.",
+  "en": "In {0}.",
+  "it": "In {0}."
+ },
+ {
   "de": "{0} von {1} Dateien gelesen",
   "en": "{0} of {1} files read",
   "it": "{0} file letti su {1}"
+ },
+ {
+  "de": "Entweder ist in Apple Health keine, oder Kudos Care darf sie nicht lesen. Das änderst du in der Health-App: Profilbild, Apps, Kudos Care.",
+  "en": "Either there are none in Apple Health, or Kudos Care isn’t allowed to read them. You can change that in the Health app: profile picture, Apps, Kudos Care.",
+  "it": "O in Apple Health non ce ne sono, o Kudos Care non può leggerle. Puoi cambiarlo nell’app Salute: immagine del profilo, App, Kudos Care."
+ },
+ {
+  "de": "In Health Connect ist keine. Viele Apps legen Fahrten dort erst ab, wenn du es in ihren Einstellungen erlaubst.",
+  "en": "There are none in Health Connect. Many apps only store rides there once you allow it in their settings.",
+  "it": "In Health Connect non ce ne sono. Molte app vi salvano le uscite solo dopo che lo consenti nelle loro impostazioni."
  },
  {
   "de": "Gesucht habe ich nach Aufzeichnungen als FIT, GPX oder TCX.",
@@ -2045,9 +2175,19 @@
   "it": "Kudos Care al momento non risponde. Riprova tra qualche minuto."
  },
  {
+  "de": "{0} gibt gerade nichts her. Lass die App offen und versuch es in einer Viertelstunde noch einmal.",
+  "en": "{0} isn’t giving anything out right now. Keep the app open and try again in a quarter of an hour.",
+  "it": "{0} al momento non fornisce dati. Lascia l’app aperta e riprova tra un quarto d’ora."
+ },
+ {
   "de": "Deine Anmeldung ist abgelaufen. Melde dich neu an und wähl dasselbe Archiv noch einmal, dann geht es hier weiter.",
   "en": "Your session has expired. Sign in again and choose the same archive once more, and it continues from here.",
   "it": "La sessione è scaduta. Accedi di nuovo e scegli ancora lo stesso archivio: si riprende da qui."
+ },
+ {
+  "de": "Angehalten. Auch später geht es hier weiter, doppelt wird dabei nichts.",
+  "en": "Stopped. You can carry on here later, nothing will be added twice.",
+  "it": "In pausa. Puoi riprendere da qui anche più tardi, nulla verrà aggiunto due volte."
  },
  {
   "de": "Angehalten. Auch später geht es mit demselben Archiv hier weiter.",
@@ -2065,9 +2205,34 @@
   "it": "Il meteo di allora arriva poco a poco."
  },
  {
+  "de": "Neue Fahrten kommen ab jetzt von selbst, sobald du die App öffnest.",
+  "en": "From now on, new rides arrive by themselves as soon as you open the app.",
+  "it": "D’ora in poi le nuove uscite arrivano da sole appena apri l’app."
+ },
+ {
   "de": "Fertig",
   "en": "Done",
   "it": "Fatto"
+ },
+ {
+  "de": "Aus {0}",
+  "en": "From {0}",
+  "it": "Da {0}"
+ },
+ {
+  "de": "Was deine Uhr und andere Apps dort abgelegt haben. Übernommen werden nur Radfahrten.",
+  "en": "What your watch and other apps have stored there. Only bike rides are brought in.",
+  "it": "Ciò che l’orologio e altre app hanno salvato lì. Si importano solo le uscite in bici."
+ },
+ {
+  "de": "Dafür braucht dein Telefon die aktuelle App Health Connect. Hier geht es in den Play Store.",
+  "en": "Your phone needs the current Health Connect app for this. This takes you to the Play Store.",
+  "it": "Per questo al telefono serve la versione attuale di Health Connect. Da qui vai al Play Store."
+ },
+ {
+  "de": "{0} gibt gerade nichts her. Versuch es in einer Viertelstunde noch einmal.",
+  "en": "{0} isn’t giving anything out right now. Try again in a quarter of an hour.",
+  "it": "{0} al momento non fornisce dati. Riprova tra un quarto d’ora."
  },
  {
   "de": "Archiv oder Dateien wählen",
@@ -2140,9 +2305,39 @@
   "it": "Molte app esportano le singole uscite come GPX, TCX o FIT. Puoi selezionare insieme anche quelle."
  },
  {
-  "de": "Auf welches Rad?",
-  "en": "Onto which bike?",
-  "it": "Su quale bici?"
+  "de": "Die Strecken sind noch gesperrt",
+  "en": "The routes are still locked",
+  "it": "I percorsi sono ancora bloccati"
+ },
+ {
+  "de": "Ohne sie fehlen Karte und Wetter, und später lassen sie sich nicht ergänzen. Wähl im nächsten Fenster die Freigabe für alle Strecken, nicht nur für eine.",
+  "en": "Without them there is no map and no weather, and they can’t be added later. In the next window, choose to allow all routes, not just one.",
+  "it": "Senza percorsi mancano mappa e meteo, e non si possono aggiungere dopo. Nella prossima finestra consenti tutti i percorsi, non solo uno."
+ },
+ {
+  "de": "Strecken freigeben",
+  "en": "Allow routes",
+  "it": "Consenti i percorsi"
+ },
+ {
+  "de": "1 Fahrt liegt dort ohne Strecke. Ihre Kilometer zählen, Karte und Wetter fehlen.",
+  "en": "1 ride is stored there without a route. Its distance counts, but map and weather are missing.",
+  "it": "1 uscita è salvata lì senza percorso. I chilometri contano, ma mancano mappa e meteo."
+ },
+ {
+  "de": "{0} Fahrten liegen dort ohne Strecke. Ihre Kilometer zählen, Karte und Wetter fehlen.",
+  "en": "{0} rides are stored there without a route. Their distance counts, but map and weather are missing.",
+  "it": "{0} uscite sono salvate lì senza percorso. I chilometri contano, ma mancano mappa e meteo."
+ },
+ {
+  "de": "Im Archiv von Garmin oder Strava sind die Strecken dabei. Willst du sie haben, nimm zuerst das Archiv und danach {0}.",
+  "en": "The Garmin or Strava archive includes the routes. If you want them, start with the archive and use {0} afterwards.",
+  "it": "Nell’archivio di Garmin o Strava i percorsi ci sono. Se li vuoi, parti dall’archivio e usa {0} dopo."
+ },
+ {
+  "de": "Health Connect zeigt nur die letzten 30 Tage. Ältere gibt es, wenn du dort auch den Zugriff auf frühere Daten erlaubst.",
+  "en": "Health Connect only shows the last 30 days. For older rides, also allow access to past data there.",
+  "it": "Health Connect mostra solo gli ultimi 30 giorni. Per le uscite più vecchie consenti lì anche l’accesso ai dati passati."
  },
  {
   "de": "Dessen Teile bekommen die Kilometer, ab ihrem Einbaudatum.",
@@ -2175,6 +2370,11 @@
   "it": "Tipo"
  },
  {
+  "de": "Auf dasselbe Rad, immer wenn du die App öffnest.",
+  "en": "On the same bike, every time you open the app.",
+  "it": "Sulla stessa bici, ogni volta che apri l’app."
+ },
+ {
   "de": "1 Fahrt mitbringen",
   "en": "Bring 1 ride",
   "it": "Porta 1 uscita"
@@ -2183,6 +2383,11 @@
   "de": "{0} Fahrten mitbringen",
   "en": "Bring {0} rides",
   "it": "Porta {0} uscite"
+ },
+ {
+  "de": "Zurück",
+  "en": "Back",
+  "it": "Indietro"
  },
  {
   "de": "Andere Dateien wählen",
@@ -2713,6 +2918,21 @@
   "de": "Am stärksten gegen dich ab {startKm}: {speed}.",
   "en": "Strongest headwind from {startKm}: {speed}.",
   "it": "Vento contrario più forte da {startKm}: {speed}."
+ },
+ {
+  "de": "Neue Fahrt aus {source}.",
+  "en": "New ride from {source}.",
+  "it": "Nuova uscita da {source}."
+ },
+ {
+  "de": "{count} neue Fahrten aus {source}.",
+  "en": "{count} new rides from {source}.",
+  "it": "{count} nuove uscite da {source}."
+ },
+ {
+  "de": "Ansehen",
+  "en": "View",
+  "it": "Vedi"
  },
  {
   "de": "{count} Fahrten mitgebracht.",
@@ -3905,6 +4125,21 @@
   "it": "Si aggiungono le uscite che registri con il ciclocomputer, inserisci a mano o carichi come file, con il tracciato GPS, i valori misurati come frequenza cardiaca e potenza e il file originale. L’app legge un archivio di Garmin o Strava sul tuo dispositivo: a noi arrivano solo le uscite in bici che contiene."
  },
  {
+  "de": "Apple Health und Health Connect",
+  "en": "Apple Health and Health Connect",
+  "it": "Apple Health e Health Connect"
+ },
+ {
+  "de": "Erlaubst du es in der App auf deinem Telefon, liest sie aus Apple Health oder Health Connect deine Radfahrten: Beginn, Ende, Fahrzeit, Distanz, Titel, Strecke und womit sie aufgezeichnet wurden. Andere Trainings und Gesundheitswerte wie Puls oder Gewicht übernimmt sie nicht, und geschrieben wird dort nichts. Die Fahrten liegen danach wie alle anderen in deinem Konto, bis du sie oder das Konto löschst.",
+  "en": "If you allow it in the app on your phone, it reads your bike rides from Apple Health or Health Connect: start, end, moving time, distance, title, route and what they were recorded with. It doesn’t take over other workouts or health values such as heart rate or weight, and it writes nothing there. The rides are then stored in your account like all others, until you delete them or the account.",
+  "it": "Se lo consenti nell’app sul telefono, l’app legge da Apple Health o Health Connect le tue uscite in bici: inizio, fine, tempo in movimento, distanza, titolo, percorso e con che cosa sono state registrate. Non importa altri allenamenti né valori di salute come frequenza cardiaca o peso, e lì non scrive nulla. Le uscite restano poi nel tuo account come tutte le altre, finché non elimini loro o l’account."
+ },
+ {
+  "de": "Neue Fahrten kommen nur von selbst, wenn du es einschaltest. Die Erlaubnis kannst du jederzeit in den Einstellungen des Telefons zurücknehmen. Wir nutzen diese Daten nicht für Werbung. Weiter gehen sie nur, wenn du dem Wetter oder den KI-Texten zugestimmt hast oder eine Fahrt selbst teilst (Art. 6 Abs. 1 lit. a, Art. 9 Abs. 2 lit. a DSGVO).",
+  "en": "New rides only arrive automatically if you switch this on. You can withdraw the permission in your phone’s settings at any time. We don’t use this data for advertising. It is only passed on if you have agreed to the weather or the AI texts, or if you share a ride yourself (Art. 6(1)(a) and Art. 9(2)(a) GDPR).",
+  "it": "Le nuove uscite arrivano da sole solo se attivi questa funzione. Puoi revocare il permesso in qualsiasi momento nelle impostazioni del telefono. Non usiamo questi dati per la pubblicità. Vengono trasmessi solo se hai acconsentito al meteo o ai testi IA, o se sei tu a condividere un’uscita (art. 6, par. 1, lett. a e art. 9, par. 2, lett. a GDPR)."
+ },
+ {
   "de": "Erstellst du für ein Rad einen Link zum Rad-Pass, kann jeder mit dem Link ihn ansehen: Marke und Modell, Teile, Prüfungen und Pflege mit Datum, Kilometer aus selbst aufgezeichneten Fahrten oder nach deiner Angabe und die letzten vier Zeichen der Rahmennummer, wenn du sie einträgst. Dein Name, deine Strecken, Notizen und alles, was von Strava kommt, stehen nicht darin. Den Link kannst du jederzeit zurückziehen.",
   "en": "If you create a link to a bike’s passport, anyone with the link can view it: make and model, parts, checks and care with dates, distance from rides you recorded yourself or as stated by you, and the last four characters of the frame number if you enter it. Your name, your routes, notes and anything that comes from Strava are not in it. You can withdraw the link at any time.",
   "it": "Se crei un link al passaporto di una bici, chiunque abbia il link può vederlo: marca e modello, componenti, controlli e cura con data, chilometri dalle uscite registrate da te o indicati da te e gli ultimi quattro caratteri del numero di telaio, se lo inserisci. Il tuo nome, i tuoi percorsi, le note e tutto ciò che viene da Strava non ci sono. Puoi ritirare il link in qualsiasi momento."
@@ -4488,11 +4723,6 @@
   "de": "Wir verbinden dich mit Strava …",
   "en": "Connecting you with Strava…",
   "it": "Ti stiamo collegando a Strava…"
- },
- {
-  "de": "Zurück",
-  "en": "Back",
-  "it": "Indietro"
  },
  {
   "de": "Das hat geklappt",
@@ -7148,11 +7378,6 @@
   "de": "Link kopieren",
   "en": "Copy link",
   "it": "Copia link"
- },
- {
-  "de": "Ansehen",
-  "en": "View",
-  "it": "Vedi"
  },
  {
   "de": "Mit einem Link sieht jeder diesen Pass, auch ohne App und ohne Konto. Dein Name, deine Strecken und alles, was von Strava kommt, stehen nicht darin.",
@@ -12080,9 +12305,19 @@
   "it": "Campanello, pausa automatica, percorsi"
  },
  {
-  "de": "Verbunden, Hochladen nicht erlaubt",
-  "en": "Connected, uploads not allowed",
-  "it": "Collegato, caricamento non consentito"
+  "de": "Strava und andere Quellen",
+  "en": "Strava and other sources",
+  "it": "Strava e altre fonti"
+ },
+ {
+  "de": "Mit Strava verbunden",
+  "en": "Connected to Strava",
+  "it": "Collegato a Strava"
+ },
+ {
+  "de": "Strava verbunden, Hochladen nicht erlaubt",
+  "en": "Strava connected, uploads not allowed",
+  "it": "Strava collegato, caricamento non consentito"
  },
  {
   "de": "Wetter, KI, Export",
