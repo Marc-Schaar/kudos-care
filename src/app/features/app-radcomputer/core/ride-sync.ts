@@ -136,7 +136,7 @@ export class RideSync {
    */
   async save(name: string, draft: UploadDraft): Promise<SaveResult> {
     const file = this.buildFile();
-    if (!file) throw new Error('Noch nichts aufgezeichnet.');
+    if (!file) throw new Error($localize`Noch nichts aufgezeichnet.`);
     const { stats } = this.ride.snapshot();
     const ride = {
       id: this.rideId(),
@@ -175,8 +175,8 @@ export class RideSync {
     } catch {
       throw new Error(
         why === 'offline'
-          ? 'Keine Verbindung zu Kudos Care. Netz prüfen.'
-          : 'Dieses Gerät gibt keinen Speicher frei. Sichere die Fahrt als Datei.',
+          ? $localize`Keine Verbindung zu Kudos Care. Netz prüfen.`
+          : $localize`Dieses Gerät gibt keinen Speicher frei. Sichere die Fahrt als Datei.`,
       );
     }
   }

@@ -1,8 +1,8 @@
 @if (category(); as cat) {
   <div class="head">
-    <h3 class="title">Wo der Aufschlag entstand</h3>
+    <h3 class="title" i18n>Wo der Aufschlag entstand</h3>
     @if (categories().length > 1) {
-      <div class="g-switch" role="group" aria-label="Bereich für den Verlauf">
+      <div class="g-switch" role="group" aria-label="Bereich für den Verlauf" i18n-aria-label>
         @for (c of categories(); track c.category) {
           <button
             type="button"
@@ -20,8 +20,8 @@
 
   <div class="frame">
     <div class="axis" aria-hidden="true">
-      <span class="side top"
-        >verschlissen<b class="g-num">{{ totalWear() | number: '1.1-1' }} km</b></span
+      <span class="side top" i18n
+        >verschlissen<b class="g-num">{{ totalWear() | measure: 'distance' : 1 : 1 }}</b></span
       >
     </div>
 
@@ -30,7 +30,8 @@
       class="plot"
       tabindex="0"
       role="slider"
-      [attr.aria-label]="'Verschleiß ' + cat.category_display + ' entlang der Strecke'"
+      ariaLabel="Verschleiß {{ cat.category_display }} entlang der Strecke"
+      i18n-ariaLabel
       aria-valuemin="0"
       [attr.aria-valuemax]="points().length - 1"
       [attr.aria-valuenow]="active() ?? 0"
@@ -61,21 +62,21 @@
     </div>
 
     <div class="ruler" aria-hidden="true">
-      @for (tick of ticks(); track tick.km) {
+      @for (tick of ticks(); track tick.label) {
         <span
           class="tick g-num"
           [style.left.%]="tick.x"
           [class.first]="$first"
           [class.late]="tick.x > 68"
         >
-          {{ tick.km | number: '1.0-0' }}
+          {{ tick.label }}
         </span>
       }
-      <span class="tick g-num end">{{ totalKm() | number: '1.0-1' }} km</span>
+      <span class="tick g-num end">{{ totalKm() | measure: 'distance' : 1 }}</span>
     </div>
   </div>
 
-  <p class="g-hint key">
+  <p class="g-hint key" i18n>
     Die dünne Linie sind die gefahrenen Kilometer, die kräftige der Verschleiß. Wo sie
     auseinanderlaufen, hat das Wetter etwas gekostet.
   </p>

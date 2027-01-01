@@ -1,13 +1,14 @@
 @if (!hidden()) {
   <section class="g-section">
     <div class="g-section-head">
-      <h2 class="g-section-title">Aerodynamik</h2>
+      <h2 class="g-section-title" i18n>Aerodynamik</h2>
       @if (result()) {
         <button
           type="button"
           class="g-link-btn quiet"
           [disabled]="loading()"
           (click)="load(rideId(), true)"
+          i18n
         >
           Neu berechnen
         </button>
@@ -17,18 +18,19 @@
     @if (result(); as r) {
       @switch (r.status) {
         @case ('no_altitude') {
-          <p class="g-hint">Ohne Höhendaten lässt sich die Steigung nicht herausrechnen.</p>
+          <p class="g-hint" i18n>Ohne Höhendaten lässt sich die Steigung nicht herausrechnen.</p>
         }
         @case ('too_few_segments') {
-          <p class="g-hint">
+          <p class="g-hint" i18n>
             Zu wenig gleichmäßige Abschnitte ({{ de(r.calm_minutes ?? 0, 1) }} min): gezählt wird
-            nur, was flach, gerade und ab 22 km/h mit mindestens 100 W gefahren ist.
+            nur, was flach, gerade und ab {{ 22 | measure: 'speed' }} mit mindestens 100 W gefahren
+            ist.
           </p>
         }
         @default {
           @if (r.at_speed; as s) {
-            <p class="verdict">
-              Bei <span class="num">{{ de(s.kmh) }} km/h</span> gehen
+            <p class="verdict" i18n>
+              Bei <span class="num">{{ s.kmh | measure: 'speed' }}</span> gehen
               <span class="num">{{ s.air_pct }} %</span> deiner Leistung in den Luftwiderstand, rund
               <span class="num">{{ s.air_watts }} W</span>.
             </p>
@@ -37,9 +39,9 @@
           @if (comparisons().length) {
             <div class="compare" role="list">
               <p class="axis" aria-hidden="true">
-                <span>aerodynamischer</span>
+                <span i18n>aerodynamischer</span>
                 <span>{{ r.base?.name }}</span>
-                <span>mehr Widerstand</span>
+                <span i18n>mehr Widerstand</span>
               </p>
               @for (row of comparisons(); track row.name) {
                 <div class="row" role="listitem">
@@ -63,7 +65,7 @@
                     </div>
                     <p class="g-hint">{{ savingText(row.comparison, r.speed_ref_kmh) }}</p>
                   } @else {
-                    <p class="g-hint">
+                    <p class="g-hint" i18n>
                       Nur in anderer Richtung gefahren als {{ r.base?.name }}: kein fairer
                       Vergleich, der Fehler des Wettermodells wirkt hin und zurück entgegengesetzt.
                       Beide Positionen auf demselben Stück fahren, oder den Positionstest im
@@ -73,13 +75,13 @@
                 </div>
               }
             </div>
-            <p class="g-hint">
+            <p class="g-hint" i18n>
               Verglichen nur in derselben Richtung und zeitlich nah: dort kürzen sich Windmodell,
               Leistungsmesser und Gewicht heraus. ± ist die Spanne, in der der wahre Wert sehr
               wahrscheinlich liegt.
             </p>
           } @else if (!r.base) {
-            <p class="g-hint">
+            <p class="g-hint" i18n>
               Diese Fahrt hat keine Positionsmarken. Mit der Positionstaste im Radcomputer
               vergleichst du Sitzpositionen direkt.
             </p>
@@ -91,6 +93,7 @@
                 [attr.viewBox]="'0 0 ' + t.width + ' ' + t.height"
                 role="img"
                 aria-label="Strecke nach Position"
+                i18n-aria-label
               >
                 @for (p of t.paths; track $index) {
                   <path [attr.d]="p.d" [attr.stroke]="p.color" />
@@ -107,7 +110,7 @@
           <dl class="facts">
             @if (r.cda != null) {
               <div>
-                <dt>CdA {{ basePosition()?.name ?? '' }}</dt>
+                <dt i18n>CdA {{ basePosition()?.name ?? '' }}</dt>
                 <dd>
                   {{ de(r.cda, 3) }} m²
                   @if (r.cda_range) {
@@ -117,20 +120,24 @@
               </div>
               @if (windErrorText(); as w) {
                 <div>
-                  <dt>Windmodell daneben</dt>
+                  <dt i18n>Windmodell daneben</dt>
                   <dd>{{ w }}</dd>
                 </div>
               }
             }
             @if (r.share; as sh) {
               <div>
-                <dt>Ganze Fahrt</dt>
-                <dd>Luft {{ sh.air }} % · Rollen {{ sh.roll }} % · Steigung {{ sh.climb }} %</dd>
+                <dt i18n>Ganze Fahrt</dt>
+                <dd i18n>
+                  Luft {{ sh.air }} % · Rollen {{ sh.roll }} % · Steigung {{ sh.climb }} %
+                </dd>
               </div>
             }
             <div>
-              <dt>Ausgewertet</dt>
-              <dd>{{ de(r.calm_minutes ?? 0, 0) }} von {{ de(r.moving_minutes ?? 0, 0) }} min</dd>
+              <dt i18n>Ausgewertet</dt>
+              <dd i18n>
+                {{ de(r.calm_minutes ?? 0, 0) }} von {{ de(r.moving_minutes ?? 0, 0) }} min
+              </dd>
             </div>
           </dl>
 
@@ -138,30 +145,39 @@
             <p class="g-hint">
               @switch (r.fit_status) {
                 @case ('one_direction') {
-                  Einen absoluten CdA gibt es erst, wenn dieselbe Position in mehreren Richtungen
-                  gefahren wurde (ohne Positionsmarken in mindestens drei). Erst dann lässt sich der
-                  Fehler des Wettermodells herausrechnen.
+                  <ng-container i18n
+                    >Einen absoluten CdA gibt es erst, wenn dieselbe Position in mehreren Richtungen
+                    gefahren wurde (ohne Positionsmarken in mindestens drei). Erst dann lässt sich
+                    der Fehler des Wettermodells herausrechnen.</ng-container
+                  >
                 }
                 @case ('positions_unclear') {
-                  Die Fahrt hat erkannte Positionswechsel. Solange sie nicht zugeordnet sind, gibt
-                  es keinen einzelnen CdA.
+                  <ng-container i18n
+                    >Die Fahrt hat erkannte Positionswechsel. Solange sie nicht zugeordnet sind,
+                    gibt es keinen einzelnen CdA.</ng-container
+                  >
                 }
                 @case ('implausible') {
-                  Ein absoluter Wert käme hier unplausibel heraus, vermutlich hat sich die Position
-                  zusammen mit der Richtung geändert. Mit Positionsmarken lässt sich das trennen.
+                  <ng-container i18n
+                    >Ein absoluter Wert käme hier unplausibel heraus, vermutlich hat sich die
+                    Position zusammen mit der Richtung geändert. Mit Positionsmarken lässt sich das
+                    trennen.</ng-container
+                  >
                 }
                 @case ('wind_unclear') {
-                  Der Fehler des Wettermodells ließ sich nicht eingrenzen, deshalb kein absoluter
-                  Wert.
+                  <ng-container i18n
+                    >Der Fehler des Wettermodells ließ sich nicht eingrenzen, deshalb kein absoluter
+                    Wert.</ng-container
+                  >
                 }
               }
             </p>
           } @else if (!r.base) {
-            <p class="g-hint">Angenommen ist, dass du die ganze Fahrt gleich gesessen hast.</p>
+            <p class="g-hint" i18n>Angenommen ist, dass du die ganze Fahrt gleich gesessen hast.</p>
           }
           @if (r.mass_assumed) {
-            <p class="g-hint">
-              Gerechnet mit {{ de(r.mass_kg ?? 0) }} kg geschätzt.
+            <p class="g-hint" i18n>
+              Gerechnet mit {{ r.mass_kg | measure: 'weight' }} geschätzt.
               <a [routerLink]="nav.to.riderSettings()">Dein Gewicht</a> und das des Rads machen den
               absoluten Wert genauer; für den Vergleich der Positionen spielt es kaum eine Rolle.
             </p>
@@ -169,12 +185,12 @@
 
           @if (r.suggestions?.length) {
             <form class="assign" (ngSubmit)="saveAssignments()">
-              <p class="g-text">
+              <p class="g-text" i18n>
                 Hier hast du vermutlich umgesessen. Ordne die Abschnitte zu, dann vergleicht die
                 Auswertung die Positionen.
               </p>
               <label class="g-field">
-                <span class="g-label">Ab Start</span>
+                <span class="g-label" i18n>Ab Start</span>
                 <select class="g-input" name="a0" [(ngModel)]="assignments[0]">
                   @for (c of positionChoices; track c[0]) {
                     <option [value]="c[0]">{{ c[1] }}</option>
@@ -183,7 +199,7 @@
               </label>
               @for (s of r.suggestions; track s.t; let i = $index) {
                 <label class="g-field">
-                  <span class="g-label">
+                  <span class="g-label" i18n>
                     Ab {{ mmss(s.t) }} ({{ signedPct(s.change_pct) }} Luftwiderstand)
                   </span>
                   <select class="g-input" [name]="'a' + (i + 1)" [(ngModel)]="assignments[i + 1]">
@@ -193,17 +209,17 @@
                   </select>
                 </label>
               }
-              <button type="submit" class="g-btn" [disabled]="saving()">Übernehmen</button>
+              <button type="submit" class="g-btn" [disabled]="saving()" i18n>Übernehmen</button>
             </form>
           }
 
           @if (history().length > 1) {
             <div class="history">
-              <h3 class="g-label">Grundposition, letzte Fahrten mit diesem Rad</h3>
+              <h3 class="g-label" i18n>Grundposition, letzte Fahrten mit diesem Rad</h3>
               <ol>
                 @for (h of history(); track h.id) {
                   <li [class.current]="h.id === rideId()">
-                    <span class="date">{{ h.start_date | date: 'dd.MM.' : 'UTC' }}</span>
+                    <span class="date">{{ h.start_date | day: 'short' : 'UTC' }}</span>
                     <span class="num">{{ de(h.cda!, 3) }}</span>
                     <span class="rest">
                       @for (p of h.positions; track p.key) {
@@ -220,10 +236,10 @@
         }
       }
     } @else if (loading()) {
-      <p class="g-hint">Wird berechnet …</p>
+      <p class="g-hint" i18n>Wird berechnet …</p>
     } @else if (failed()) {
-      <p class="g-hint caution">Die Aerodynamik ließ sich gerade nicht berechnen.</p>
-      <button type="button" class="g-btn small" (click)="load()">Nochmal versuchen</button>
+      <p class="g-hint caution" i18n>Die Aerodynamik ließ sich gerade nicht berechnen.</p>
+      <button type="button" class="g-btn small" (click)="load()" i18n>Nochmal versuchen</button>
     }
   </section>
 }

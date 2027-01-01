@@ -1,5 +1,6 @@
+import { MeasurePipe } from '../../../../shared/units/measure-pipe';
+import { measureRain } from '../../../../shared/units/units';
 import { Component, computed, input, model } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 import { WindSegmentCollection } from '../../models/wind-segments';
 import {
   idleSentence,
@@ -35,11 +36,16 @@ interface Bar {
  */
 @Component({
   selector: 'app-wind-profile',
-  imports: [DecimalPipe],
+  imports: [MeasurePipe],
   templateUrl: './wind-profile.html',
   styleUrl: './wind-profile.css',
 })
 export class WindProfile {
+  protected readonly labels = {
+    rain: $localize`Regenprofil der Fahrt`,
+    wind: $localize`Windprofil der Fahrt`,
+  };
+
   segments = input<WindSegmentCollection | null>(null);
   mode = input<ProfileMode>('wind');
   /** Distanz laut Strava, auf die die Achse gestreckt wird (siehe `profileSegments`). */
@@ -88,10 +94,8 @@ export class WindProfile {
   });
 
   readonly ticks = computed(() =>
-    rulerTicks(this.totalKm())
-      .map((km) => ({ km, x: (km / this.totalKm()) * 100 }))
-      // Platz für die Gesamtlänge am Ende des Lineals.
-      .filter((tick) => tick.x <= 86),
+    // Platz für die Gesamtlänge am Ende des Lineals.
+    rulerTicks(this.totalKm()).filter((tick) => tick.x <= 86),
   );
 
   readonly activeRow = computed<ProfileSegment | null>(() => {
@@ -111,7 +115,7 @@ export class WindProfile {
     return row ? segmentSentence(row, this.mode()) : idleSentence(this.rows(), this.mode());
   });
 
-  readonly unit = computed(() => (this.mode() === 'rain' ? 'mm/h' : 'km/h'));
+  protected readonly measureRain = measureRain;
 
   private fill(value: number | null, intensity: number): string {
     if (value == null) return 'var(--border)';

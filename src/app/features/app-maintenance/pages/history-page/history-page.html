@@ -2,17 +2,24 @@
   <div class="g-page on-stage">
     <a class="g-back" [routerLink]="nav.to.workshop(bikeId())">
       <app-icon name="chevron-left" [size]="16" />
-      Werkstatt
+      <ng-container i18n>Werkstatt</ng-container>
     </a>
     <header class="head">
-      <h1 class="g-stage-title">Verlauf</h1>
+      <h1 class="g-stage-title" i18n>Verlauf</h1>
       <p class="g-lead">
-        Was {{ bikeName() ? 'am ' + bikeName() : 'am Rad' }} wann passiert ist: getauscht, geprüft,
-        gepflegt.
+        @if (bikeName()) {
+          <ng-container i18n
+            >Was am {{ bikeName() }} wann passiert ist: getauscht, geprüft, gepflegt.</ng-container
+          >
+        } @else {
+          <ng-container i18n
+            >Was am Rad wann passiert ist: getauscht, geprüft, gepflegt.</ng-container
+          >
+        }
       </p>
     </header>
 
-    <div class="g-seg filter" role="group" aria-label="Verlauf filtern">
+    <div class="g-seg filter" role="group" aria-label="Verlauf filtern" i18n-aria-label>
       @for (option of filters; track option.value) {
         <button
           type="button"
@@ -28,16 +35,23 @@
 
 <div class="g-page below-stage">
   @if (failed()) {
-    <app-load-error class="first" title="Der Verlauf ließ sich nicht laden." (retry)="load()" />
+    <app-load-error
+      class="first"
+      title="Der Verlauf ließ sich nicht laden."
+      i18n-title
+      (retry)="load()"
+    />
   } @else if (events() === null) {
     <app-skeleton class="first" [count]="4" height="56px" />
   } @else if (months().length === 0) {
     <p class="g-empty first">
       @if (filter() === 'all') {
-        Noch nichts passiert. Sobald du in der Werkstatt etwas einbaust, prüfst oder erledigst,
-        steht es hier.
+        <ng-container i18n
+          >Noch nichts passiert. Sobald du in der Werkstatt etwas einbaust, prüfst oder erledigst,
+          steht es hier.</ng-container
+        >
       } @else {
-        Dazu gibt es noch keinen Eintrag.
+        <ng-container i18n>Dazu gibt es noch keinen Eintrag.</ng-container>
       }
     </p>
   } @else {
@@ -79,5 +93,5 @@
       <span class="g-row-sub">{{ text }}</span>
     }
   </span>
-  <time class="g-num when" [attr.datetime]="event.date">{{ event.date | date: 'dd.MM.' }}</time>
+  <time class="g-num when" [attr.datetime]="event.date">{{ event.date | day: 'short' }}</time>
 </ng-template>

@@ -379,6 +379,14 @@ Deutsch, Du, aktiv, kurze Sätze. Beschreibe, was passiert, nicht wie das System
 
 Fachwörter, die am Rad üblich sind, bleiben: Kassette, Umwerfer, Tubeless.
 
+### Drei Sprachen
+
+Jeder Text steht deutsch im Code und wird übersetzt (`i18n`, `$localize`, dann `npm run i18n`).
+Wie das geht, was dabei schiefläuft und welche Wörter auf Englisch und Italienisch gelten:
+`tools/i18n/README.md`. Italienisch ist oft ein Drittel länger: Knöpfe und Überschriften bei 390 px
+auch darin ansehen. Strecken, Tempo, Höhe, Temperatur, Regen und Gewicht gehen durch
+`shared/units`, denn wer in den USA fährt, sieht Meilen.
+
 ### Regeln
 
 - **Ein Name von Anfang bis Ende.** „Ersetzen“ an der Zeile, „Kette ersetzen“ als Titel,
@@ -468,5 +476,6 @@ Nicht als Vorbild nehmen. Wer die Datei ohnehin umbaut, räumt sie mit auf.
 - [ ] höchstens ein Lime-Knopf, Farben nur aus Tokens, Status mit Form
 - [ ] mit der Tastatur bedienbar, Trefferflächen 44 px
 - [ ] Wörter aus der Wortliste, ein Name von Knopf bis Toast
+- [ ] Auf Englisch und Italienisch angesehen, `npm run i18n` meldet „0 offen“
 - [ ] Zahlen stimmen mit denen auf den anderen Seiten überein
 - [ ] neuer Baustein oder neue Regel steht in dieser Datei

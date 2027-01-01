@@ -21,6 +21,17 @@
   width: auto;
 }
 
+/* Auswahl mit langen Namen: am Telefon unter dem Text, sonst bliebe dem eine schmale Spalte. */
+@media (max-width: 559px) {
+  .g-row.choice {
+    flex-wrap: wrap;
+  }
+  .choice .g-row-main,
+  .g-row.choice .g-input {
+    flex: 1 1 100%;
+  }
+}
+
 .pad {
   padding: 1rem 0.9rem;
 }

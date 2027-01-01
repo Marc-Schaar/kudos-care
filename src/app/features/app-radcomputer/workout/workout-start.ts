@@ -12,11 +12,17 @@ import { WorkoutPlayer } from './workout-player';
   selector: 'rc-workout-start',
   template: `
     @if (choose()) {
-      <button type="button" class="btn primary" (click)="start(true)">Auf der Rolle starten</button>
-      <button type="button" class="btn" (click)="start(false)">Draußen starten</button>
+      <button type="button" class="btn primary" (click)="start(true)" i18n>
+        Auf der Rolle starten
+      </button>
+      <button type="button" class="btn" (click)="start(false)" i18n>Draußen starten</button>
     } @else {
       <button type="button" class="btn primary" (click)="start(ride.indoor())">
-        {{ player.status() === 'done' ? 'Noch einmal starten' : 'Training starten' }}
+        @if (player.status() === 'done') {
+          <ng-container i18n>Noch einmal starten</ng-container>
+        } @else {
+          <ng-container i18n>Training starten</ng-container>
+        }
       </button>
     }
   `,

@@ -20,17 +20,19 @@ import { BrakeSheet } from '../brake-sheet/brake-sheet';
   template: `
     <button type="button" class="g-card g-row" (click)="editing.set(true)">
       <span class="g-row-main">
-        <span class="g-row-title">Bremsart: {{ label() }}</span>
+        <span class="g-row-title" i18n>Bremsart: {{ label() }}</span>
         <span class="g-row-sub">
           @if (misfits().length > 0) {
-            Dazu passt nicht: {{ misfits().join(', ') }}. Unten austauschen oder die Bremsart
-            ändern.
+            <ng-container i18n
+              >Dazu passt nicht: {{ misfits().join(', ') }}. Unten austauschen oder die Bremsart
+              ändern.</ng-container
+            >
           } @else {
-            Bestimmt das Bild und welche Teile zur Auswahl stehen.
+            <ng-container i18n>Bestimmt das Bild und welche Teile zur Auswahl stehen.</ng-container>
           }
         </span>
       </span>
-      <span class="change">Ändern</span>
+      <span class="change" i18n>Ändern</span>
       <app-icon class="g-chevron" name="chevron-right" [size]="18" />
     </button>
     @if (editing()) {
@@ -69,7 +71,7 @@ export class BrakeRow {
     const side = this.side();
     if (side) return BRAKE_LABELS[this.brakes()[side]];
     if (front === rear) return BRAKE_LABELS[front];
-    return `hinten ${BRAKE_LABELS[rear]}, vorne ${BRAKE_LABELS[front]}`;
+    return $localize`hinten ${BRAKE_LABELS[rear]}:BRAKE_LABELS:, vorne ${BRAKE_LABELS[front]}:BRAKE_LABELS2:`;
   });
 
   protected readonly misfits = computed(() => {

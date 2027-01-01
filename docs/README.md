@@ -4,6 +4,8 @@
 
 **Wie die App aussieht und spricht:** [design.md](design.md) — Regeln, Bausteine, Rezepte, Wortliste. Vor jeder Änderung an der Oberfläche lesen.
 
+**Texte und Übersetzungen:** [tools/i18n/README.md](../tools/i18n/README.md) — neue Texte eintragen, Stolperfallen, Wörter auf Englisch und Italienisch.
+
 | Ordner | Inhalt |
 | --- | --- |
 | `plaene/` | Pläne für größere Vorhaben, mit Stand der Umsetzung am Anfang |

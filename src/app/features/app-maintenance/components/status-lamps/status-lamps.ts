@@ -3,10 +3,10 @@ import { WarnStatus } from '../../models/maintenance.models';
 
 /** Von links nach rechts wie das Verschleiß-Lineal: erst grün, am Ende rot. */
 const ORDER: { status: WarnStatus; label: string }[] = [
-  { status: 'unknown', label: 'ohne Grenze' },
-  { status: 'ok', label: 'in Ordnung' },
-  { status: 'warn', label: 'bald fällig' },
-  { status: 'critical', label: 'überfällig' },
+  { status: 'unknown', label: $localize`ohne Grenze` },
+  { status: 'ok', label: $localize`in Ordnung` },
+  { status: 'warn', label: $localize`bald fällig` },
+  { status: 'critical', label: $localize`überfällig` },
 ];
 
 export interface LampGroup {

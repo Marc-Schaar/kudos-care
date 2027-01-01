@@ -28,7 +28,7 @@ export function buildRoute(
     }
     points.push(ele != null && Number.isFinite(ele) ? { lat, lon, dist, ele } : { lat, lon, dist });
   }
-  if (points.length < 2) throw new Error('Die Route enthält zu wenige Punkte.');
+  if (points.length < 2) throw new Error($localize`Die Route enthält zu wenige Punkte.`);
 
   const cues = opts.cues ? snapCues(points, opts.cues) : deriveCues(points);
   cues.push({ index: points.length - 1, dist, kind: 'arrive', text: CUE_TEXT.arrive });

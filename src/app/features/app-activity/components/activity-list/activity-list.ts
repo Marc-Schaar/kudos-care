@@ -1,4 +1,4 @@
-import { DecimalPipe } from '@angular/common';
+import { MeasurePipe } from '../../../../shared/units/measure-pipe';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -24,7 +24,6 @@ const NO_BIKE = 'ohne';
 @Component({
   selector: 'app-activity-list',
   imports: [
-    DecimalPipe,
     FormsModule,
     Icon,
     LoadError,
@@ -33,6 +32,7 @@ const NO_BIKE = 'ohne';
     RouterLink,
     Skeleton,
     Stage,
+    MeasurePipe,
   ],
   templateUrl: './activity-list.html',
   styleUrl: './activity-list.css',

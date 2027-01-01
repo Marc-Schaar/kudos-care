@@ -53,5 +53,5 @@ import { RC } from '../core/paths';
 export class SubHeader {
   readonly title = input.required<string>();
   readonly back = input<string>(RC.menu);
-  readonly backLabel = input('Menü');
+  readonly backLabel = input($localize`Menü`);
 }

@@ -1,3 +1,4 @@
+import { LANGUAGE, LOCALE } from '../../../core/i18n/language';
 import { Injectable, effect, inject, signal } from '@angular/core';
 
 import { BELL_SAMPLES, BellShape, shapeFor } from './bell-sounds';
@@ -20,6 +21,9 @@ const TONES: Record<Tone, ToneShape> = {
   info: { hz: 990, ms: 110, gapMs: 90, count: 2 }, // Hinweis
   alert: { hz: 440, ms: 160, gapMs: 90, count: 3 }, // Warnung
 };
+
+/** Aufnahmen gibt es nur auf Deutsch, in den anderen Sprachen spricht die Stimme des Geräts. */
+const HAS_CLIPS = LANGUAGE === 'de';
 
 /** So lange wartet ein Tipp auf die Aufnahme, dann klingelt der erzeugte Klang. */
 const SAMPLE_WAIT_MS = 500;
@@ -90,7 +94,8 @@ export class AudioFeedback {
       if (BELL_SAMPLES.has(sound)) void this.download(sound);
     });
     effect(() => {
-      if (this.onBike() && this.settings.value().audio === 'speech') void this.loadVoice();
+      if (HAS_CLIPS && this.onBike() && this.settings.value().audio === 'speech')
+        void this.loadVoice();
     });
   }
 
@@ -140,6 +145,7 @@ export class AudioFeedback {
     short: string | undefined,
     speech: number,
   ): Promise<boolean> {
+    if (!HAS_CLIPS) return false;
     const pack = this.voicePack;
     if (!pack) {
       void this.loadVoice();
@@ -176,9 +182,9 @@ export class AudioFeedback {
 
   private async speakSystem(synth: SpeechSynthesis, text: string): Promise<void> {
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'de-DE';
+    utterance.lang = LOCALE;
     utterance.rate = 1.05;
-    const voice = this.germanVoice();
+    const voice = this.systemVoice();
     if (voice) utterance.voice = voice;
     const done = this.waitFor(SYNTH_MAX_MS);
     utterance.onend = utterance.onerror = () => this.stopWaiting?.();
@@ -311,10 +317,10 @@ export class AudioFeedback {
     }
   }
 
-  private germanVoice(): SpeechSynthesisVoice | null {
+  private systemVoice(): SpeechSynthesisVoice | null {
     // Stimmen laden manche Browser verzögert: so lange suchen, bis eine da ist.
     this.voice ??=
-      this.synth?.getVoices().find((v) => v.lang.toLowerCase().startsWith('de')) ?? null;
+      this.synth?.getVoices().find((v) => v.lang.toLowerCase().startsWith(LANGUAGE)) ?? null;
     return this.voice;
   }
 

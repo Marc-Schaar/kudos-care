@@ -1,4 +1,4 @@
-import { DecimalPipe } from '@angular/common';
+import { FigurePipe, UnitPipe } from '../../../../shared/units/measure-pipe';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { RouteCommands } from '../../../../shared/services/navigation-service/navigation-service';
@@ -13,7 +13,7 @@ import { StatusLamps } from '../status-lamps/status-lamps';
  */
 @Component({
   selector: 'app-bike-tile',
-  imports: [BikeArt, DecimalPipe, RouterLink, StatusLamps, WarnClassPipe],
+  imports: [BikeArt, RouterLink, StatusLamps, WarnClassPipe, FigurePipe, UnitPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="g-tile g-dark g-photo tile" [routerLink]="link()">
@@ -29,7 +29,9 @@ import { StatusLamps } from '../status-lamps/status-lamps';
       <span class="g-tile-title name">{{ bike().name }}</span>
       <span class="g-sub">{{ bike().bike_type_display }}</span>
       @if (bike().total_distance_km; as km) {
-        <span class="g-figure km">{{ km | number: '1.0-0' }} <small>km</small></span>
+        <span class="g-figure km"
+          >{{ km | figure: 'distance' }} <small>{{ 'distance' | unit }}</small></span
+        >
       }
       @if (statuses().length > 0) {
         <app-status-lamps [statuses]="statuses()" />
@@ -37,8 +39,8 @@ import { StatusLamps } from '../status-lamps/status-lamps';
       @if (label(); as text) {
         <span class="g-pill" [class]="status() | warnClass">{{ text }}</span>
       } @else {
-        <span class="g-sub">Noch keine Teile eingetragen</span>
-        <span class="g-btn small setup">Einrichten</span>
+        <span class="g-sub" i18n>Noch keine Teile eingetragen</span>
+        <span class="g-btn small setup" i18n>Einrichten</span>
       }
     </a>
   `,

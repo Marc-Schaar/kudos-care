@@ -3,6 +3,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { environment } from './../../../../environments/environment';
 import { catchError, interval, map, of, switchMap, takeWhile, tap } from 'rxjs';
 import { SKIP_ERROR_TOAST } from '../../../core/interceptors/error-interceptor/error-interceptor';
+import { UnitRegion } from '../../units/units';
 import { NotificationService } from '../notification-service/notification-service';
 import { isNativeApp } from '../../../core/native/native';
 import { NavigationService } from '../../../shared/services/navigation-service/navigation-service';
@@ -137,6 +138,9 @@ export interface CurrentUser {
   private_routes?: boolean;
   /** Kudos Pro. Solange der Verkauf nicht läuft (`BILLING_ENFORCED` aus), immer true. */
   pro?: boolean;
+  /** Sprache und Einheiten für Mails, setzt `RegionSync`. */
+  language?: string;
+  units?: UnitRegion;
 }
 
 export interface UserSettingsPatch {
@@ -150,6 +154,8 @@ export interface UserSettingsPatch {
   calibration_consent?: boolean;
   auto_upload_to_strava?: boolean;
   rider_weight_kg?: number | null;
+  language?: string;
+  units?: UnitRegion;
 }
 
 /** Antwort auf einen eingelösten Link oder Code aus der Mail. */
@@ -187,7 +193,7 @@ export class StravaService {
   public triggerSync() {
     return this.http.post<{ status: string }>(`${this.baseUrl}/strava/sync/`, {}).pipe(
       tap(() => {
-        this.notificationService.show('Abgleich mit Strava gestartet.', 'info');
+        this.notificationService.show($localize`Abgleich mit Strava gestartet.`, 'info');
         this.startPolling();
       }),
     );
@@ -203,7 +209,10 @@ export class StravaService {
     return this.fetchSyncStatus().pipe(
       tap((res) => {
         if (res.sync_status === 'running') {
-          this.notificationService.show('Der Abgleich mit Strava läuft im Hintergrund.', 'info');
+          this.notificationService.show(
+            $localize`Der Abgleich mit Strava läuft im Hintergrund.`,
+            'info',
+          );
           this.startPolling();
         }
       }),
@@ -239,23 +248,23 @@ export class StravaService {
 
         if (res.sync_status === 'success') {
           this.notificationService.show(
-            `Synchronisierung abgeschlossen (${res.last_sync_count ?? 0} Aktivitäten)`,
+            $localize`Synchronisierung abgeschlossen (${res.last_sync_count ?? 0}:last_sync_count: Aktivitäten)`,
             'success',
           );
           this.fetchActivities().subscribe({
             error: () =>
               this.notificationService.show(
-                'Abgeglichen, aber die Fahrten ließen sich nicht neu laden.',
+                $localize`Abgeglichen, aber die Fahrten ließen sich nicht neu laden.`,
                 'error',
               ),
           });
         } else if (res.sync_status === 'error') {
           this.notificationService.show(
-            res.sync_error || 'Synchronisierung fehlgeschlagen',
+            res.sync_error || $localize`Synchronisierung fehlgeschlagen`,
             'error',
           );
         } else if (res.sync_status === 'cancelled') {
-          this.notificationService.show('Synchronisierung abgebrochen', 'info');
+          this.notificationService.show($localize`Synchronisierung abgebrochen`, 'info');
         }
       });
   }
@@ -305,9 +314,9 @@ export class StravaService {
   }
 
   /** E-Mail und/oder Benachrichtigungs-Schalter aendern (Usermenue, E-Mail-Dialog). */
-  public updateSettings(patch: UserSettingsPatch) {
+  public updateSettings(patch: UserSettingsPatch, context?: HttpContext) {
     return this.http
-      .patch<Omit<CurrentUser, 'firstname'>>(`${this.baseUrl}/strava/me/`, patch)
+      .patch<Omit<CurrentUser, 'firstname'>>(`${this.baseUrl}/strava/me/`, patch, { context })
       .pipe(
         tap((userData) =>
           this.user.update((current) => ({

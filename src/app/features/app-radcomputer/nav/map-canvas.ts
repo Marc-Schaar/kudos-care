@@ -140,7 +140,7 @@ export class MapCanvas {
   readonly showTiles = input(true);
   readonly tileStyle = input<MapStyle>('cyclosm');
   readonly theme = input<Theme>('night');
-  readonly label = input('Karte');
+  readonly label = input($localize`Karte`);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly tilesRef = viewChild.required<ElementRef<HTMLCanvasElement>>('tiles');

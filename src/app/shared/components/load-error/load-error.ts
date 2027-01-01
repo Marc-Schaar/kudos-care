@@ -26,7 +26,11 @@ export function loadFailure(err: unknown): LoadFailure {
         @if (failure() === 'error') {
           <p class="g-hint">{{ text() }}</p>
           <button type="button" class="g-btn small" [disabled]="busy()" (click)="retry.emit()">
-            {{ busy() ? 'Lädt …' : 'Nochmal versuchen' }}
+            @if (busy()) {
+              <ng-container i18n>Lädt …</ng-container>
+            } @else {
+              <ng-container i18n>Nochmal versuchen</ng-container>
+            }
           </button>
         }
       </div>
@@ -70,7 +74,7 @@ export class LoadError {
   /** Was fehlt: „Die Fahrten ließen sich nicht laden.“ */
   title = input.required<string>();
   text = input(
-    'Prüf deine Verbindung oder versuch es gleich nochmal. Deine Daten sind gespeichert.',
+    $localize`Prüf deine Verbindung oder versuch es gleich nochmal. Deine Daten sind gespeichert.`,
   );
   failure = input<LoadFailure>('error');
   busy = input(false);

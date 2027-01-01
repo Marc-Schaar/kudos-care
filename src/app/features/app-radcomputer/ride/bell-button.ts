@@ -14,6 +14,7 @@ import { AudioFeedback } from '../core/audio-feedback';
       [class]="variant()"
       [class.ringing]="ringing()"
       aria-label="Klingeln"
+      i18n-aria-label
       (click)="ring()"
     >
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -21,7 +22,7 @@ import { AudioFeedback } from '../core/audio-feedback';
         <path d="M10 20.2a2.1 2.1 0 0 0 4 0M12 3.2v2.4" />
       </svg>
       @if (variant() === 'tile') {
-        <span class="label">Klingel</span>
+        <span class="label" i18n>Klingel</span>
       }
     </button>
   `,

@@ -64,14 +64,14 @@ export class EmailPromptDialog {
       next: () => {
         this.saving.set(false);
         this.visible.set(false);
-        this.notificationService.show('E-Mail-Adresse gespeichert.', 'success');
+        this.notificationService.show($localize`E-Mail-Adresse gespeichert.`, 'success');
       },
       error: (err) => {
         this.saving.set(false);
         this.error.set(
           err?.status === 400
-            ? 'Das sieht nicht nach einer gültigen E-Mail-Adresse aus.'
-            : 'Speichern fehlgeschlagen. Bitte später erneut versuchen.',
+            ? $localize`Das sieht nicht nach einer gültigen E-Mail-Adresse aus.`
+            : $localize`Speichern fehlgeschlagen. Bitte später erneut versuchen.`,
         );
       },
     });

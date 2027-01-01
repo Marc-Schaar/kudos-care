@@ -467,10 +467,10 @@ export interface BikeDetail extends BikeList {
 }
 
 export const BRAKE_LABELS: Record<BrakeType, string> = {
-  disc: 'Scheibe, hydraulisch',
-  disc_cable: 'Scheibe, mit Zug',
-  rim: 'Felge',
-  rim_bb: 'Felge am Tretlager',
+  disc: $localize`Scheibe, hydraulisch`,
+  disc_cable: $localize`Scheibe, mit Zug`,
+  rim: $localize`Felge`,
+  rim_bb: $localize`Felge am Tretlager`,
 };
 
 /** Vorgabe wie `DEFAULT_BRAKE_BY_TYPE` im Backend. */
@@ -480,16 +480,16 @@ export function defaultBrakes(type: BikeType): BikeBrakes {
 }
 
 export const BIKE_TYPE_LABELS: Record<BikeType, string> = {
-  road: 'Rennrad',
-  mtb: 'Mountainbike',
-  gravel: 'Gravel',
-  ebike_road: 'E-Rennrad',
-  ebike_mtb: 'E-MTB',
-  ebike_city: 'E-Stadtrad',
-  city: 'Stadtrad',
-  cx: 'Cyclocross',
-  triathlon: 'Triathlon/Zeitfahrrad',
-  other: 'Sonstiges',
+  road: $localize`Rennrad`,
+  mtb: $localize`Mountainbike`,
+  gravel: $localize`Gravel`,
+  ebike_road: $localize`E-Rennrad`,
+  ebike_mtb: $localize`E-MTB`,
+  ebike_city: $localize`E-Stadtrad`,
+  city: $localize`Stadtrad`,
+  cx: $localize`Cyclocross`,
+  triathlon: $localize`Triathlon/Zeitfahrrad`,
+  other: $localize`Sonstiges`,
 };
 
 // ── "Kudo" — KI-Assistent fürs Bike-Anlegen ──────────────────────────────────

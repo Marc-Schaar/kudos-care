@@ -45,6 +45,10 @@ const SWIPE_CLOSE_PX = 70;
   styleUrl: './user-menu.css',
 })
 export class UserMenu implements OnDestroy {
+  protected readonly menuLabel = computed(() =>
+    this.attention() ? $localize`Benutzermenü, etwas ist zu erledigen` : $localize`Benutzermenü`,
+  );
+
   readonly nav = inject(NavigationService);
   private readonly stravaService = inject(StravaService);
   private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
@@ -69,47 +73,47 @@ export class UserMenu implements OnDestroy {
     if (!u) return [];
     return [
       {
-        label: 'Konto',
+        label: $localize`Konto`,
         sub: !u.email
-          ? 'E-Mail-Adresse fehlt'
+          ? $localize`E-Mail-Adresse fehlt`
           : u.email_verified
-            ? 'Anmeldung, Mails'
-            : 'E-Mail-Adresse bestätigen',
+            ? $localize`Anmeldung, Mails`
+            : $localize`E-Mail-Adresse bestätigen`,
         icon: 'user',
         to: this.nav.to.account(),
         attention: this.attention(),
       },
       {
-        label: 'Fahrer',
-        sub: 'Gewicht, FTP, Sitzpositionen',
+        label: $localize`Fahrer`,
+        sub: $localize`Gewicht, FTP, Sitzpositionen`,
         icon: 'zap',
         to: this.nav.to.riderSettings(),
       },
       {
-        label: 'Radcomputer einrichten',
-        sub: 'Klingel, Auto-Pause, Routen',
+        label: $localize`Radcomputer einrichten`,
+        sub: $localize`Klingel, Auto-Pause, Routen`,
         icon: 'sliders-horizontal',
         to: this.nav.to.radcomputerSettings(),
       },
       {
         label: 'Strava',
         sub: !u.strava_connected
-          ? 'Nicht verbunden'
+          ? $localize`Nicht verbunden`
           : u.can_upload
-            ? 'Verbunden'
-            : 'Verbunden, Hochladen nicht erlaubt',
+            ? $localize`Verbunden`
+            : $localize`Verbunden, Hochladen nicht erlaubt`,
         icon: 'link',
         to: this.nav.to.stravaSettings(),
       },
       {
-        label: 'Daten',
-        sub: 'Wetter, KI, Export',
+        label: $localize`Daten`,
+        sub: $localize`Wetter, KI, Export`,
         icon: 'shield-check',
         to: this.nav.to.dataSettings(),
       },
       {
-        label: 'Kudos Pro',
-        sub: u.pro ? 'Aktiv' : 'Prognose, Laufradsätze, Aerodynamik',
+        label: $localize`Kudos Pro`,
+        sub: u.pro ? $localize`Aktiv` : $localize`Prognose, Laufradsätze, Aerodynamik`,
         icon: 'sparkles',
         to: this.nav.to.pro(),
       },

@@ -20,7 +20,7 @@
 
     @case ('check') {
       <form class="g-form" (ngSubmit)="check()">
-        <p class="g-hint">
+        <p class="g-hint" i18n>
           Ab jetzt zählen die Kilometer neu. Gibst du den Zustand an, rechnet die App nur noch mit
           dem Rest der Lebensdauer, außer du legst unten selbst fest, wann du wieder prüfst.
         </p>
@@ -36,26 +36,30 @@
             [disabled]="instructionsLoading()"
             (click)="loadInstructions()"
           >
-            {{ instructionsLoading() ? 'Kudo schreibt …' : 'Wie prüfe ich das selbst?' }}
+            @if (instructionsLoading()) {
+              <ng-container i18n>Kudo schreibt …</ng-container>
+            } @else {
+              <ng-container i18n>Wie prüfe ich das selbst?</ng-container>
+            }
           </button>
         }
         @if (slot().template_detail.supports_condition_estimate) {
           @switch (slot().template_detail.measure_kind) {
             @case ('chain_wear') {
               <label class="g-field">
-                <span class="g-label">Kettenlehre zeigt</span>
+                <span class="g-label" i18n>Kettenlehre zeigt</span>
                 <select class="g-input" name="chainWear" [(ngModel)]="measureValue">
-                  <option [ngValue]="null">Nicht gemessen</option>
+                  <option [ngValue]="null" i18n>Nicht gemessen</option>
                   @for (reading of chainReadings; track reading.value) {
                     <option [ngValue]="reading.value">{{ reading.label }}</option>
                   }
                 </select>
-                <span class="g-hint">Ab 0,75 % gehört die Kette gewechselt.</span>
+                <span class="g-hint" i18n>Ab 0,75 % gehört die Kette gewechselt.</span>
               </label>
             }
             @case ('pad_mm') {
               <label class="g-field">
-                <span class="g-label">Restbelag (mm)</span>
+                <span class="g-label" i18n>Restbelag (mm)</span>
                 <input
                   class="g-input"
                   type="number"
@@ -66,16 +70,16 @@
                   inputmode="decimal"
                   [(ngModel)]="measureValue"
                 />
-                <span class="g-hint">
+                <span class="g-hint" i18n>
                   Nur der Belag, ohne Trägerplatte. Neu sind es etwa 2 mm, bei 0,5 mm ist Schluss.
                 </span>
               </label>
             }
             @default {
               <label class="g-field">
-                <span class="g-label">Zustand</span>
+                <span class="g-label" i18n>Zustand</span>
                 <select class="g-input" name="condition" [(ngModel)]="conditionPct">
-                  <option [ngValue]="null">Keine Angabe</option>
+                  <option [ngValue]="null" i18n>Keine Angabe</option>
                   @for (stage of stages; track stage.pct) {
                     <option [ngValue]="stage.pct">{{ stage.label }}</option>
                   }
@@ -86,7 +90,7 @@
         }
         <div class="g-two">
           <label class="g-field">
-            <span class="g-label">Wieder prüfen in (km)</span>
+            <span class="g-label" i18n>Wieder prüfen in ({{ 'distance' | unit }})</span>
             <input
               class="g-input"
               type="number"
@@ -97,7 +101,7 @@
             />
           </label>
           <label class="g-field">
-            <span class="g-label">oder in (Tagen)</span>
+            <span class="g-label" i18n>oder in (Tagen)</span>
             <input
               class="g-input"
               type="number"
@@ -109,12 +113,12 @@
           </label>
         </div>
         <label class="g-field">
-          <span class="g-label">Notiz</span>
+          <span class="g-label" i18n>Notiz</span>
           <input class="g-input" name="note" [(ngModel)]="checkNote" autocomplete="off" />
         </label>
         <div class="g-actions">
-          <button type="button" class="g-btn ghost" (click)="cancelCheck()">Abbrechen</button>
-          <button type="submit" class="g-btn primary" [disabled]="busy()">Geprüft</button>
+          <button type="button" class="g-btn ghost" (click)="cancelCheck()" i18n>Abbrechen</button>
+          <button type="submit" class="g-btn primary" [disabled]="busy()" i18n>Geprüft</button>
         </div>
       </form>
     }
@@ -122,7 +126,7 @@
     @case ('move') {
       <form class="g-form" (ngSubmit)="move()">
         <label class="g-field">
-          <span class="g-label">Wohin?</span>
+          <span class="g-label" i18n>Wohin?</span>
           <select class="g-input" name="target" [(ngModel)]="moveSlotId">
             @for (target of targets(); track target.slot.id) {
               <option [ngValue]="target.slot.id">
@@ -133,10 +137,10 @@
         </label>
         <label class="g-check">
           <input type="checkbox" name="moveMount" [(ngModel)]="moveMount" />
-          <span>Dort gleich aufziehen</span>
+          <span i18n>Dort gleich aufziehen</span>
         </label>
         <label class="g-field">
-          <span class="g-label">Umgezogen am</span>
+          <span class="g-label" i18n>Umgezogen am</span>
           <input
             class="g-input"
             type="date"
@@ -145,26 +149,36 @@
             [(ngModel)]="actionDate"
           />
         </label>
-        <p class="g-hint">
-          Die {{ component().wear_km | number: '1.0-0' }} km bleiben beim Teil, sie hängen nicht am
+        <p class="g-hint" i18n>
+          Die {{ component().wear_km | measure: 'distance' }} bleiben beim Teil, sie hängen nicht am
           Platz.
         </p>
         <div class="g-actions">
-          <button type="button" class="g-btn ghost" (click)="view.set('main')">Abbrechen</button>
-          <button type="submit" class="g-btn primary" [disabled]="busy()">Umziehen</button>
+          <button type="button" class="g-btn ghost" (click)="view.set('main')" i18n>
+            Abbrechen
+          </button>
+          <button type="submit" class="g-btn primary" [disabled]="busy()" i18n>Umziehen</button>
         </div>
       </form>
     }
 
     @case ('delete') {
       <div class="g-form">
-        <p class="g-text">
+        <p class="g-text" i18n>
           {{ component().label }} und sein Verlauf werden endgültig gelöscht. Wenn du nur nicht mehr
           damit fährst, ist Ausmustern besser: die Geschichte bleibt dann erhalten.
         </p>
         <div class="g-actions">
-          <button type="button" class="g-btn ghost" (click)="view.set('main')">Abbrechen</button>
-          <button type="button" class="g-btn danger-solid" [disabled]="busy()" (click)="delete()">
+          <button type="button" class="g-btn ghost" (click)="view.set('main')" i18n>
+            Abbrechen
+          </button>
+          <button
+            type="button"
+            class="g-btn danger-solid"
+            [disabled]="busy()"
+            (click)="delete()"
+            i18n
+          >
             Endgültig löschen
           </button>
         </div>
@@ -191,9 +205,9 @@
             </div>
             <app-wear-meter [part]="component()" [limitLabel]="true" />
             @if (weatherShare(); as share) {
-              <p class="g-hint">
-                {{ share.tacho | number: '1.0-0' }} km gefahren +
-                {{ share.extra | number: '1.0-0' }} km Wetter
+              <p class="g-hint" i18n>
+                {{ share.tacho | measure: 'distance' }} gefahren +
+                {{ share.extra | measure: 'distance' }} Wetter
               </p>
             }
           </div>
@@ -204,33 +218,44 @@
           @switch (component().status) {
             @case ('mounted') {
               @if (component().warn_status_overall === 'critical') {
-                <button type="button" class="g-btn primary" (click)="view.set('replace')">
+                <button type="button" class="g-btn primary" (click)="view.set('replace')" i18n>
                   Ersetzen
                 </button>
-                <button type="button" class="g-btn" (click)="view.set('check')">Prüfen</button>
+                <button type="button" class="g-btn" (click)="view.set('check')" i18n>Prüfen</button>
               } @else {
                 <button
                   type="button"
                   class="g-btn"
                   [class.primary]="component().warn_status_overall === 'warn'"
                   (click)="view.set('check')"
+                  i18n
                 >
                   Prüfen
                 </button>
-                <button type="button" class="g-btn" (click)="view.set('replace')">Ersetzen</button>
+                <button type="button" class="g-btn" (click)="view.set('replace')" i18n>
+                  Ersetzen
+                </button>
               }
             }
             @case ('spare') {
               @if (canMountHere()) {
-                <button type="button" class="g-btn primary" (click)="view.set('mount')">
+                <button type="button" class="g-btn primary" (click)="view.set('mount')" i18n>
                   Aufziehen
                 </button>
               } @else if (targets().length > 0) {
-                <button type="button" class="g-btn primary" (click)="startMove()">Umziehen</button>
+                <button type="button" class="g-btn primary" (click)="startMove()" i18n>
+                  Umziehen
+                </button>
               }
             }
             @case ('retired') {
-              <button type="button" class="g-btn primary" [disabled]="busy()" (click)="restore()">
+              <button
+                type="button"
+                class="g-btn primary"
+                [disabled]="busy()"
+                (click)="restore()"
+                i18n
+              >
                 Wiederherstellen
               </button>
             }
@@ -239,10 +264,18 @@
 
         @if (lifeEstimate()?.suggested_warn_km; as km) {
           <div class="g-note">
-            Nach deinen Prüfungen hält dieses Teil bei dir eher {{ km | number: '1.0-0' }} km statt
-            {{ component().effective_warn_km | number: '1.0-0' }} km.
-            <br />
-            <button type="button" class="g-link-btn" [disabled]="busy()" (click)="adoptLife(km)">
+            <ng-container i18n
+              >Nach deinen Prüfungen hält dieses Teil bei dir eher
+              {{ km | measure: 'distance' }} statt
+              {{ component().effective_warn_km | measure: 'distance' }}. <br
+            /></ng-container>
+            <button
+              type="button"
+              class="g-link-btn"
+              [disabled]="busy()"
+              (click)="adoptLife(km)"
+              i18n
+            >
               Übernehmen
             </button>
           </div>
@@ -251,42 +284,63 @@
         <dl class="facts">
           @if (showKm()) {
             <div>
-              <dt>{{ sinceCheck() ? 'Insgesamt gefahren' : 'Gefahren' }}</dt>
-              <dd class="g-num">{{ component().wear_km | number: '1.0-0' }} km</dd>
+              <dt>
+                @if (sinceCheck()) {
+                  <ng-container i18n>Insgesamt gefahren</ng-container>
+                } @else {
+                  <ng-container i18n>Gefahren</ng-container>
+                }
+              </dt>
+              <dd class="g-num">{{ component().wear_km | measure: 'distance' }}</dd>
             </div>
           }
           @if (weatherExtra() > 0 && (sinceCheck() || !weatherShare())) {
             <div>
-              <dt>{{ sinceCheck() ? 'Insgesamt durch Wetter dazu' : 'Durch Wetter dazu' }}</dt>
-              <dd class="g-num">{{ weatherExtra() | number: '1.0-0' }} km</dd>
+              <dt>
+                @if (sinceCheck()) {
+                  <ng-container i18n>Insgesamt durch Wetter dazu</ng-container>
+                } @else {
+                  <ng-container i18n>Durch Wetter dazu</ng-container>
+                }
+              </dt>
+              <dd class="g-num">{{ weatherExtra() | measure: 'distance' }}</dd>
             </div>
           }
           @if (component().installed_at; as day) {
             <div>
-              <dt>Eingebaut</dt>
+              <dt i18n>Eingebaut</dt>
               <dd>
-                {{ day | date: 'd. MMMM y' }}
+                {{ day | day: 'long' }}
                 @if (showDays()) {
-                  <span class="g-sub"
-                    >vor {{ component().wear_days }}
-                    {{ component().wear_days === 1 ? 'Tag' : 'Tagen' }}</span
-                  >
+                  <span class="g-sub">
+                    @if (component().wear_days === 1) {
+                      <ng-container i18n>vor 1 Tag</ng-container>
+                    } @else {
+                      <ng-container i18n>vor {{ component().wear_days }} Tagen</ng-container>
+                    }
+                  </span>
                 }
               </dd>
             </div>
           }
           @if (component().last_check; as check) {
             <div>
-              <dt>Zuletzt geprüft</dt>
+              <dt i18n>Zuletzt geprüft</dt>
               <dd>
-                {{ check.checked_at | date: 'd. MMMM y' }}
+                {{ check.checked_at | day: 'long' }}
                 @if (check.condition_pct != null) {
-                  <span class="g-sub">noch {{ check.condition_pct }} %</span>
+                  <span class="g-sub" i18n>noch {{ check.condition_pct }} %</span>
                 }
                 @if (check.note) {
                   <span class="g-sub">{{ check.note }}</span>
                 }
-                <button type="button" class="g-link-btn" [disabled]="busy()" (click)="undoCheck()">
+                <button
+                  type="button"
+                  class="g-link-btn"
+                  [disabled]="busy()"
+                  (click)="undoCheck()"
+                  i18n
+                >
                   Zurücknehmen
                 </button>
               </dd>
@@ -306,7 +360,11 @@
               [disabled]="weatherLoading()"
               (click)="loadWeatherText()"
             >
-              {{ weatherLoading() ? 'Wird erklärt …' : 'Warum zählt das Wetter mit?' }}
+              @if (weatherLoading()) {
+                <ng-container i18n>Wird erklärt …</ng-container>
+              } @else {
+                <ng-container i18n>Warum zählt das Wetter mit?</ng-container>
+              }
             </button>
           }
         }
@@ -316,12 +374,12 @@
         }
 
         <details class="g-more">
-          <summary>Mehr</summary>
+          <summary i18n>Mehr</summary>
           <div class="g-rows">
             @if (component().status === 'mounted') {
               <button type="button" class="g-row" (click)="view.set('unmount')">
                 <span class="g-row-main">
-                  <span class="g-row-title">Abnehmen</span>
+                  <span class="g-row-title" i18n>Abnehmen</span>
                   <span class="g-row-sub">{{ daySteps.unmount.text }}</span>
                 </span>
               </button>
@@ -330,52 +388,54 @@
               @if (targets().length > 0) {
                 <button type="button" class="g-row" (click)="startMove()">
                   <span class="g-row-main">
-                    <span class="g-row-title">Umziehen</span>
-                    <span class="g-row-sub">Auf ein anderes Laufrad, mit seinen Kilometern</span>
+                    <span class="g-row-title" i18n>Umziehen</span>
+                    <span class="g-row-sub" i18n
+                      >Auf ein anderes Laufrad, mit seinen Kilometern</span
+                    >
                   </span>
                 </button>
               }
               <button type="button" class="g-row" (click)="view.set('retire')">
                 <span class="g-row-main">
-                  <span class="g-row-title">Ausmustern</span>
+                  <span class="g-row-title" i18n>Ausmustern</span>
                   <span class="g-row-sub">{{ daySteps.retire.text }}</span>
                 </span>
               </button>
             }
             <button type="button" class="g-row" (click)="view.set('edit')">
               <span class="g-row-main">
-                <span class="g-row-title">Bearbeiten</span>
-                <span class="g-row-sub">Marke, Modell, Einbautag, Lebensdauer</span>
+                <span class="g-row-title" i18n>Bearbeiten</span>
+                <span class="g-row-sub" i18n>Marke, Modell, Einbautag, Lebensdauer</span>
               </span>
             </button>
             <button type="button" class="g-row" (click)="view.set('delete')">
               <span class="g-row-main">
-                <span class="g-row-title danger">Teil löschen</span>
-                <span class="g-row-sub">Entfernt auch den Verlauf</span>
+                <span class="g-row-title danger" i18n>Teil löschen</span>
+                <span class="g-row-sub" i18n>Entfernt auch den Verlauf</span>
               </span>
             </button>
           </div>
 
           @if (component().periods.length > 0 || component().prior_km) {
-            <h3 class="g-label history-title">Am Rad</h3>
+            <h3 class="g-label history-title" i18n>Am Rad</h3>
             <ul class="history">
               @if (component().prior_km; as prior) {
                 <li>
-                  <span>Vor der Erfassung</span>
-                  <span>{{ prior | number: '1.0-0' }} km</span>
+                  <span i18n>Vor der Erfassung</span>
+                  <span>{{ prior | measure: 'distance' }}</span>
                 </li>
               }
               @for (period of component().periods; track period.id) {
                 <li>
                   <span>
-                    {{ period.started_at | date: 'dd.MM.yy' : 'UTC' }} –
+                    {{ period.started_at | day: 'medium' : 'UTC' }} –
                     @if (period.ended_at) {
-                      {{ period.ended_at | date: 'dd.MM.yy' : 'UTC' }}
+                      {{ period.ended_at | day: 'medium' : 'UTC' }}
                     } @else {
-                      heute
+                      <ng-container i18n>heute</ng-container>
                     }
                   </span>
-                  <span>{{ period.km | number: '1.0-0' }} km</span>
+                  <span>{{ period.km | measure: 'distance' }}</span>
                 </li>
               }
             </ul>
@@ -399,9 +459,15 @@
             />
           </label>
           <div class="g-actions">
-            <button type="button" class="g-btn ghost" (click)="view.set('main')">Abbrechen</button>
+            <button type="button" class="g-btn ghost" (click)="view.set('main')" i18n>
+              Abbrechen
+            </button>
             <button type="submit" class="g-btn primary" [disabled]="busy()">
-              {{ busy() ? 'Speichert …' : step.verb }}
+              @if (busy()) {
+                <ng-container i18n>Speichert …</ng-container>
+              } @else {
+                {{ step.verb }}
+              }
             </button>
           </div>
         </form>

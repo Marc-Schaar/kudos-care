@@ -1,7 +1,7 @@
 <app-bottom-sheet [title]="slot().display_name" (closed)="closed.emit()">
   <form class="g-form" (ngSubmit)="rename()">
     <label class="g-field">
-      <span class="g-label">Eigener Name</span>
+      <span class="g-label" i18n>Eigener Name</span>
       <input
         class="g-input"
         name="name"
@@ -10,22 +10,32 @@
         [(ngModel)]="name"
       />
     </label>
-    <button type="submit" class="g-btn" [disabled]="busy()">Speichern</button>
+    <button type="submit" class="g-btn" [disabled]="busy()" i18n>Speichern</button>
 
-    <button type="button" class="g-btn ghost" (click)="addPart.emit()">
+    <button type="button" class="g-btn ghost" (click)="addPart.emit()" i18n>
       Weiteres Teil eintragen
     </button>
 
     <div class="g-danger-zone">
       <app-confirm-action
         label="Platz entfernen"
+        i18n-label
         confirmLabel="Endgültig entfernen"
+        i18n-confirmLabel
         [busy]="busy()"
         (confirmed)="delete()"
       >
-        Der Platz wird entfernt, samt {{ partCount() }}
-        {{ partCount() === 1 ? 'Teil' : 'Teilen' }} und ihrem Verlauf. Das lässt sich nicht
-        rückgängig machen.
+        @if (partCount() === 1) {
+          <ng-container i18n
+            >Der Platz wird entfernt, samt dem Teil daran und seinem Verlauf. Das lässt sich nicht
+            rückgängig machen.</ng-container
+          >
+        } @else {
+          <ng-container i18n
+            >Der Platz wird entfernt, samt {{ partCount() }} Teilen und ihrem Verlauf. Das lässt
+            sich nicht rückgängig machen.</ng-container
+          >
+        }
       </app-confirm-action>
     </div>
   </form>

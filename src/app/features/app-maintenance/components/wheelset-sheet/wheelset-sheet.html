@@ -1,7 +1,13 @@
 <ng-template #fresh>
   <div class="g-tag preview-tag" [class.keller]="!landsOnBike()">
     <span class="g-tag-name">{{ previewName() }}</span>
-    <span class="g-row-sub">{{ previewSides() || 'Keine Laufräder gewählt' }}</span>
+    <span class="g-row-sub">
+      @if (previewSides()) {
+        {{ previewSides() }}
+      } @else {
+        <ng-container i18n>Keine Laufräder gewählt</ng-container>
+      }
+    </span>
   </div>
 </ng-template>
 
@@ -9,17 +15,23 @@
   @if (currentSet(); as name) {
     <div class="g-tag preview-tag" [class.keller]="landsOnBike()">
       <span class="g-tag-name">{{ name }}</span>
-      <span class="g-row-sub">{{ landsOnBike() ? 'kommt in den Keller' : 'bleibt drauf' }}</span>
+      <span class="g-row-sub">
+        @if (landsOnBike()) {
+          <ng-container i18n>kommt in den Keller</ng-container>
+        } @else {
+          <ng-container i18n>bleibt drauf</ng-container>
+        }
+      </span>
     </div>
   }
 </ng-template>
 
-<app-bottom-sheet title="Neuer Laufradsatz" (closed)="closed.emit()">
+<app-bottom-sheet title="Neuer Laufradsatz" i18n-title (closed)="closed.emit()">
   <form class="g-form" (ngSubmit)="save()">
     <!-- Wohin der Satz kommt, an derselben Linie wie auf der Rad-Seite -->
     <div class="preview" aria-live="polite">
       <div class="preview-side">
-        <span class="g-label">Am Rad</span>
+        <span class="g-label" i18n>Am Rad</span>
         @if (landsOnBike()) {
           <div [class.g-cross-in-left]="moved()"><ng-container [ngTemplateOutlet]="fresh" /></div>
         } @else {
@@ -30,7 +42,7 @@
         <span class="g-axis-knot"><app-icon name="arrow-left-right" [size]="14" /></span>
       </div>
       <div class="preview-side">
-        <span class="g-label">Im Keller</span>
+        <span class="g-label" i18n>Im Keller</span>
         @if (!landsOnBike()) {
           <div [class.g-cross-in-right]="moved()">
             <ng-container [ngTemplateOutlet]="fresh" />
@@ -44,32 +56,33 @@
     </div>
 
     <label class="g-field">
-      <span class="g-label">Name</span>
+      <span class="g-label" i18n>Name</span>
       <input
         class="g-input"
         name="name"
         placeholder="z.B. Carbon, Alu, Winter"
+        i18n-placeholder
         autocomplete="off"
         [(ngModel)]="name"
       />
     </label>
 
     <fieldset class="g-field sides">
-      <legend class="g-label">Welche Laufräder?</legend>
+      <legend class="g-label" i18n>Welche Laufräder?</legend>
       <div class="g-two">
         <label class="side-tile" [class.on]="front()">
           <input type="checkbox" name="front" [(ngModel)]="front" />
-          <span>Vorderrad</span>
+          <span i18n>Vorderrad</span>
         </label>
         <label class="side-tile" [class.on]="rear()">
           <input type="checkbox" name="rear" [(ngModel)]="rear" />
-          <span>Hinterrad</span>
+          <span i18n>Hinterrad</span>
         </label>
       </div>
     </fieldset>
 
     <label class="g-field">
-      <span class="g-label">Seit wann gehört er dir?</span>
+      <span class="g-label" i18n>Seit wann gehört er dir?</span>
       <input
         class="g-input"
         type="date"
@@ -87,22 +100,26 @@
           [ngModel]="mountNow()"
           (ngModelChange)="setMountNow($event)"
         />
-        <span>
+        <span i18n>
           Gleich aufziehen
           <span class="g-row-sub">Sonst kommt er erstmal in den Keller und sammelt keine km.</span>
         </span>
       </label>
     }
 
-    <p class="g-hint">
+    <p class="g-hint" i18n>
       Die üblichen Teile werden mit angelegt. Marken und Modelle trägst du danach direkt am Teil
       ein.
     </p>
 
     <div class="g-actions">
-      <button type="button" class="g-btn ghost" (click)="closed.emit()">Abbrechen</button>
+      <button type="button" class="g-btn ghost" (click)="closed.emit()" i18n>Abbrechen</button>
       <button type="submit" class="g-btn primary" [disabled]="!canSave() || busy()">
-        {{ busy() ? 'Legt an …' : 'Anlegen' }}
+        @if (busy()) {
+          <ng-container i18n>Legt an …</ng-container>
+        } @else {
+          <ng-container i18n>Anlegen</ng-container>
+        }
       </button>
     </div>
   </form>

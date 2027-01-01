@@ -1,3 +1,5 @@
+import { LOCALE } from '../../../core/i18n/language';
+import { measure } from '../../../shared/units/units';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -22,7 +24,7 @@ const ARM_MS = 4000;
   imports: [RouterLink, SaveAccount],
   template: `
     @if (sent().length) {
-      <h3 class="section-title">Jetzt im Konto</h3>
+      <h3 class="section-title" i18n>Jetzt im Konto</h3>
       <ul class="list">
         @for (s of sent(); track s.id) {
           <li>
@@ -31,14 +33,14 @@ const ARM_MS = 4000;
               <span class="name">{{ s.name }}</span>
             </span>
             @if (s.ride; as ride) {
-              <a class="btn" [routerLink]="nav.to.activity(ride.id)">Ansehen</a>
+              <a class="btn" [routerLink]="nav.to.activity(ride.id)" i18n>Ansehen</a>
             }
           </li>
         }
       </ul>
     }
     @if (rides().length) {
-      <h3 class="section-title">Nur auf diesem Handy</h3>
+      <h3 class="section-title" i18n>Nur auf diesem Handy</h3>
       <ul class="list">
         @for (ride of rides(); track ride.id) {
           <li>
@@ -53,20 +55,24 @@ const ARM_MS = 4000;
               <button
                 type="button"
                 class="btn"
-                [attr.aria-label]="ride.name + ' als Datei sichern'"
+                ariaLabel="{{ ride.name }} als Datei sichern"
+                i18n-ariaLabel
                 (click)="share(ride)"
+                i18n
               >
                 Datei
               </button>
               <button
                 type="button"
                 class="btn danger"
-                [attr.aria-label]="
-                  (armed() === ride.id ? 'Wirklich löschen: ' : 'Löschen: ') + ride.name
-                "
+                [attr.aria-label]="deleteLabel(ride)"
                 (click)="remove(ride)"
               >
-                {{ armed() === ride.id ? 'Wirklich?' : 'Löschen' }}
+                @if (armed() === ride.id) {
+                  <ng-container i18n>Wirklich?</ng-container>
+                } @else {
+                  <ng-container i18n>Löschen</ng-container>
+                }
               </button>
             </span>
           </li>
@@ -77,9 +83,13 @@ const ARM_MS = 4000;
       } @else {
         <div class="stack">
           <button type="button" class="btn primary" [disabled]="outbox.busy()" (click)="upload()">
-            {{ outbox.busy() ? 'Lädt hoch …' : 'Jetzt hochladen' }}
+            @if (outbox.busy()) {
+              <ng-container i18n>Lädt hoch …</ng-container>
+            } @else {
+              <ng-container i18n>Jetzt hochladen</ng-container>
+            }
           </button>
-          <p class="hint">
+          <p class="hint" i18n>
             Sonst passiert es von selbst, sobald du Netz hast und Kudos Care offen ist.
           </p>
         </div>
@@ -132,6 +142,12 @@ const ARM_MS = 4000;
   `,
 })
 export class KeptRides {
+  protected deleteLabel(ride: KeptRide): string {
+    return this.armed() === ride.id
+      ? $localize`Wirklich löschen: ${ride.name}:name:`
+      : $localize`Löschen: ${ride.name}:name:`;
+  }
+
   protected readonly outbox = inject(RideOutbox);
   protected readonly strava = inject(Strava);
   protected readonly nav = inject(NavigationService);
@@ -142,10 +158,10 @@ export class KeptRides {
   protected readonly armed = signal<string | null>(null);
 
   protected meta(ride: KeptRide): string {
-    const parts = [`${num(ride.distanceKm, 1)} km`, fmtTime(ride.movingMs)];
+    const parts = [measure(ride.distanceKm, 'distance', 1, 1), fmtTime(ride.movingMs)];
     if (ride.startedAt) {
       parts.unshift(
-        new Date(ride.startedAt).toLocaleDateString('de-DE', {
+        new Date(ride.startedAt).toLocaleDateString(LOCALE, {
           weekday: 'short',
           day: 'numeric',
           month: 'long',
@@ -157,14 +173,14 @@ export class KeptRides {
 
   protected async share(ride: KeptRide): Promise<void> {
     if ((await shareFile(this.outbox.file(ride))) === 'downloaded') {
-      this.toasts.show('Fahrt als TCX-Datei gespeichert.');
+      this.toasts.show($localize`Fahrt als TCX-Datei gespeichert.`);
     }
   }
 
   protected async upload(): Promise<void> {
     await this.outbox.flush();
     if (this.rides().length && !this.rides().some((r) => r.problem)) {
-      this.toasts.show('Keine Verbindung zu Kudos Care. Netz prüfen.');
+      this.toasts.show($localize`Keine Verbindung zu Kudos Care. Netz prüfen.`);
     }
   }
 

@@ -1,4 +1,5 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DayPipe } from '../../../../core/i18n/day-pipe';
+import { MeasurePipe, FigurePipe, UnitPipe } from '../../../../shared/units/measure-pipe';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
@@ -14,23 +15,37 @@ import { buildTally, TallyMark } from '../../models/ride-insights';
  */
 @Component({
   selector: 'app-ride-tally',
-  imports: [DatePipe, DecimalPipe, RouterLink],
+  imports: [DayPipe, RouterLink, MeasurePipe, FigurePipe, UnitPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <figure class="tally">
       <figcaption>
         <dl class="g-stats">
           <div class="g-stat">
-            <dt>{{ tally().since ? 'seit ' + tally().since : 'gefahren' }}</dt>
-            <dd>{{ tally().totalKm | number: '1.0-0' }} <small>km</small></dd>
+            <dt>
+              @if (tally().since) {
+                <ng-container i18n>seit {{ tally().since }}</ng-container>
+              } @else {
+                <ng-container i18n>gefahren</ng-container>
+              }
+            </dt>
+            <dd>
+              {{ tally().totalKm | figure: 'distance' }} <small>{{ 'distance' | unit }}</small>
+            </dd>
           </div>
           <div class="g-stat">
-            <dt>{{ tally().marks.length === 1 ? 'Fahrt' : 'Fahrten' }}</dt>
+            <dt>
+              @if (tally().marks.length === 1) {
+                <ng-container i18n="Anzahl|Anzahl">Fahrt</ng-container>
+              } @else {
+                <ng-container i18n="Anzahl|Anzahl">Fahrten</ng-container>
+              }
+            </dt>
             <dd>{{ tally().marks.length }}</dd>
           </div>
           @if (tally().wetCount !== null) {
             <div class="g-stat">
-              <dt>davon nass</dt>
+              <dt i18n>davon nass</dt>
               <dd class="wet-count">{{ tally().wetCount }}</dd>
             </div>
           }
@@ -56,9 +71,9 @@ import { buildTally, TallyMark } from '../../models/ride-insights';
           <div class="tip" [style.left.%]="clamp(mark.x)">
             <span class="tip-name">{{ mark.name }}</span>
             <span class="tip-meta g-num">
-              {{ mark.date | date: 'd. MMM' : 'UTC' }} · {{ mark.km | number: '1.0-1' }} km
+              {{ mark.date | day: 'short' : 'UTC' }} · {{ mark.km | measure: 'distance' : 1 }}
               @if (mark.wet) {
-                · nass
+                <ng-container i18n>· nass</ng-container>
               }
             </span>
           </div>

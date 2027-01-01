@@ -15,14 +15,15 @@ import { DataField } from './data-field';
 import { PositionTile } from './position-tile';
 import { StartCheck } from './start-check';
 import {
-  FieldDef,
-  FieldSize,
-  RideFields,
   effectivePages,
+  FieldDef,
   fieldDef,
+  FieldSize,
+  fieldUnit,
   flatSpan,
   indoorPages,
   pageLayout,
+  RideFields,
 } from './fields';
 
 interface PageField {
@@ -40,10 +41,10 @@ interface RidePageDef {
 }
 
 const STATE_TEXT: Record<RideDisplayState, string> = {
-  idle: 'Bereit',
-  running: 'Aufnahme läuft',
-  auto: 'Auto-Pause',
-  paused: 'Pausiert',
+  idle: $localize`Bereit`,
+  running: $localize`Aufnahme läuft`,
+  auto: $localize`Auto-Pause`,
+  paused: $localize`Pausiert`,
 };
 
 @Component({
@@ -78,7 +79,8 @@ const STATE_TEXT: Record<RideDisplayState, string> = {
           <section
             class="grid"
             [style.--rows]="current.rows"
-            [attr.aria-label]="'Datenseite ' + current.name"
+            ariaLabel="Datenseite {{ current.name }}"
+            i18n-ariaLabel
           >
             @for (field of current.fields; track $index) {
               <div
@@ -100,7 +102,7 @@ const STATE_TEXT: Record<RideDisplayState, string> = {
                     @let r = readings()[field.def.key];
                     <rc-data-field
                       [label]="r?.label ?? field.def.label"
-                      [unit]="r?.unit ?? field.def.unit ?? ''"
+                      [unit]="r?.unit ?? fieldUnit(field.def)"
                       [value]="r?.value ?? '--'"
                       [size]="field.size"
                       [zone]="r?.zone ?? null"
@@ -115,11 +117,11 @@ const STATE_TEXT: Record<RideDisplayState, string> = {
     </div>
     <div class="meta">
       <span class="state">{{ stateText() }}</span>
-      <nav class="dots" aria-label="Seiten">
+      <nav class="dots" aria-label="Seiten" i18n-aria-label>
         @for (p of pages(); track p.key) {
           <button
             type="button"
-            [attr.aria-label]="'Seite ' + ($index + 1) + ': ' + p.name"
+            [attr.aria-label]="pageLabel($index + 1, p.name)"
             [attr.aria-current]="p.key === current.key ? 'true' : null"
             (click)="view.show(p.key)"
           ></button>
@@ -137,6 +139,11 @@ const STATE_TEXT: Record<RideDisplayState, string> = {
   },
 })
 export class RidePage {
+  protected pageLabel(no: number, name: string): string {
+    return $localize`Seite ${no}:no:: ${name}:name:`;
+  }
+
+  protected readonly fieldUnit = fieldUnit;
   protected readonly ride = inject(RideRecorder);
   protected readonly view = inject(RideView);
   private readonly settings = inject(SettingsStore);
@@ -170,10 +177,12 @@ export class RidePage {
       };
     });
     const before: RidePageDef[] =
-      !indoor && this.ride.status() === 'idle' ? [{ key: 'start', name: 'Vor der Fahrt' }] : [];
-    const extra: RidePageDef[] = indoor ? [] : [{ key: 'map', name: 'Karte' }];
-    if (this.player.workout() != null) extra.push({ key: 'workout', name: 'Training' });
-    if (this.climbs.active()) extra.push({ key: 'climb', name: 'Anstieg' });
+      !indoor && this.ride.status() === 'idle'
+        ? [{ key: 'start', name: $localize`Vor der Fahrt` }]
+        : [];
+    const extra: RidePageDef[] = indoor ? [] : [{ key: 'map', name: $localize`Karte` }];
+    if (this.player.workout() != null) extra.push({ key: 'workout', name: $localize`Training` });
+    if (this.climbs.active()) extra.push({ key: 'climb', name: $localize`Anstieg` });
     return [...before, ...data, ...extra];
   });
   protected readonly page = computed(

@@ -1,8 +1,11 @@
+import { UnitPipe } from '../../../shared/units/measure-pipe';
+import { measure } from '../../../shared/units/units';
 import { Component, computed, inject } from '@angular/core';
 import { FormField, form, max, min, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 
 import { NavigationService } from '../../../shared/services/navigation-service/navigation-service';
+import { RegionSettings } from '../../../core/i18n/region-settings';
 import { AeroLive } from '../core/aero';
 import { AeroTest, blockSeconds, testSequence } from '../core/aero-test';
 import { AudioFeedback } from '../core/audio-feedback';
@@ -11,6 +14,7 @@ import { Heading } from '../core/heading';
 import { AudioMode, MapStyle, RoutingProfile, Settings } from '../core/models';
 import { RC } from '../core/paths';
 import { effectivePositions } from '../core/positions';
+import { RideRecorder } from '../core/ride-recorder';
 import { ScreenWake } from '../core/screen-wake';
 import { Sensors } from '../core/sensors';
 import { DEFAULT_SETTINGS, SettingsStore } from '../core/settings-store';
@@ -38,7 +42,7 @@ const FTP: Range = { min: 50, max: 600, step: 5 };
 
 @Component({
   selector: 'rc-settings-page',
-  imports: [FormField, SubHeader, RouterLink],
+  imports: [FormField, SubHeader, RouterLink, UnitPipe],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.css',
 })
@@ -52,6 +56,10 @@ export class SettingsPage {
   protected readonly nav = inject(NavigationService);
   protected readonly wind = inject(Wind);
   protected readonly heading = inject(Heading);
+  protected readonly region = inject(RegionSettings);
+  /** Ein Sprachwechsel lädt die Seite neu, das wäre mitten in der Aufnahme eine Lücke. */
+  protected readonly recording = computed(() => this.ride.status() !== 'idle');
+  private readonly ride = inject(RideRecorder);
   private readonly aeroTest = inject(AeroTest);
   protected readonly aeroLocked = inject(AeroLive).locked;
   private readonly router = inject(Router);
@@ -59,31 +67,51 @@ export class SettingsPage {
 
   // Je Leiste steht nur die Erklärung der gewählten Option da, nicht alle drei auf einmal.
   protected readonly audioChoices: Choice<AudioMode>[] = [
-    { value: 'speech', label: 'Sprache', hint: 'Abbiegen, Runden und Ziele werden angesagt.' },
-    { value: 'beep', label: 'Töne', hint: 'Nur Signaltöne, keine Ansagen.' },
-    { value: 'off', label: 'Aus', hint: 'Kein Ton. Hinweise erscheinen nur auf dem Display.' },
+    {
+      value: 'speech',
+      label: $localize`:Ansagen|Ansagen:Sprache`,
+      hint: $localize`Abbiegen, Runden und Ziele werden angesagt.`,
+    },
+    { value: 'beep', label: $localize`Töne`, hint: $localize`Nur Signaltöne, keine Ansagen.` },
+    {
+      value: 'off',
+      label: $localize`Aus`,
+      hint: $localize`Kein Ton. Hinweise erscheinen nur auf dem Display.`,
+    },
   ];
   protected readonly mapStyleChoices: Choice<MapStyle>[] = [
-    { value: 'cyclosm', label: 'CyclOSM', hint: 'Zeigt Radwege, Belag und Radinfrastruktur.' },
-    { value: 'topo', label: 'Topo', hint: 'Mit Höhenlinien, für Gravel und Gelände.' },
-    { value: 'osm', label: 'OSM', hint: 'Die Standardkarte von OpenStreetMap.' },
+    {
+      value: 'cyclosm',
+      label: 'CyclOSM',
+      hint: $localize`Zeigt Radwege, Belag und Radinfrastruktur.`,
+    },
+    {
+      value: 'topo',
+      label: $localize`Topo`,
+      hint: $localize`Mit Höhenlinien, für Gravel und Gelände.`,
+    },
+    { value: 'osm', label: 'OSM', hint: $localize`Die Standardkarte von OpenStreetMap.` },
   ];
   protected readonly profileChoices: Choice<RoutingProfile>[] = [
-    { value: 'trekking', label: 'Trekking', hint: 'Ruhige Wege, auch unbefestigt.' },
-    { value: 'fastbike', label: 'Rennrad', hint: 'Schnell und auf Asphalt.' },
+    {
+      value: 'trekking',
+      label: $localize`Trekking`,
+      hint: $localize`Ruhige Wege, auch unbefestigt.`,
+    },
+    { value: 'fastbike', label: $localize`Rennrad`, hint: $localize`Schnell und auf Asphalt.` },
   ];
 
   protected readonly pagesText = computed(() => {
     const pages = effectivePages(this.settings.value().dataPages);
     const names = pages.map((p) => p.name).join(', ');
-    return this.settings.value().dataPages.length ? names : `Standard: ${names}`;
+    return this.settings.value().dataPages.length ? names : $localize`Standard: ${names}:names:`;
   });
 
   /** Das Formular schreibt direkt in die Einstellungen; der Speicher sichert jede Änderung. */
   protected readonly form = form(this.settings.value, (path) => {
-    required(path.ftp, { message: 'Bitte deine FTP eintragen.' });
-    min(path.ftp, FTP.min, { message: `Mindestens ${FTP.min} W.` });
-    max(path.ftp, FTP.max, { message: `Höchstens ${FTP.max} W.` });
+    required(path.ftp, { message: $localize`Bitte deine FTP eintragen.` });
+    min(path.ftp, FTP.min, { message: $localize`Mindestens ${FTP.min}:min: W.` });
+    max(path.ftp, FTP.max, { message: $localize`Höchstens ${FTP.max}:max: W.` });
   });
 
   protected hintFor<T extends string>(choices: Choice<T>[], value: T): string {
@@ -113,25 +141,31 @@ export class SettingsPage {
   }
 
   protected readonly autoPauseText = computed(() =>
-    (this.settings.autoPauseSpeed() * 3.6).toLocaleString('de-DE', { maximumFractionDigits: 1 }),
+    measure(this.settings.autoPauseSpeed() * 3.6, 'speed', 1),
   );
 
   /** Was man einmal festlegt, mit seinem Stand: fehlt eine Erlaubnis, soll man es hier sehen. */
   protected readonly accountLinks = computed(() => [
     {
-      name: 'Radcomputer einrichten',
-      sub: 'Klingel, Pausenschwelle, Routendienst',
+      name: $localize`Radcomputer einrichten`,
+      sub: $localize`Klingel, Pausenschwelle, Routendienst`,
       to: this.nav.to.radcomputerSettings(),
     },
-    { name: 'Fahrer', sub: 'Sitzpositionen, Gewicht', to: this.nav.to.riderSettings() },
+    {
+      name: $localize`Fahrer`,
+      sub: $localize`Sitzpositionen, Gewicht`,
+      to: this.nav.to.riderSettings(),
+    },
     {
       name: 'Strava',
-      sub: this.strava.canUpload() ? 'Hochladen erlaubt' : 'Hochladen nicht erlaubt',
+      sub: this.strava.canUpload()
+        ? $localize`Hochladen erlaubt`
+        : $localize`Hochladen nicht erlaubt`,
       to: this.nav.to.stravaSettings(),
     },
     {
-      name: 'Wetterdaten',
-      sub: this.wind.consent() ? 'Erlaubt' : 'Nicht erlaubt, kein Wind',
+      name: $localize`Wetterdaten`,
+      sub: this.wind.consent() ? $localize`Erlaubt` : $localize`Nicht erlaubt, kein Wind`,
       to: this.nav.to.dataSettings(),
     },
   ]);
@@ -150,13 +184,16 @@ export class SettingsPage {
   protected addAeroPage(): void {
     const pages = effectivePages(this.settings.value().dataPages);
     if (pages.length >= MAX_PAGES) {
-      this.toasts.show(`Es gibt schon ${MAX_PAGES} Datenseiten.`);
+      this.toasts.show($localize`Es gibt schon ${MAX_PAGES}:MAX_PAGES: Datenseiten.`);
       return;
     }
     this.settings.patch({
-      dataPages: [...pages, { name: 'Aero', fields: ['position', 'aero', 'power3s', 'speed'] }],
+      dataPages: [
+        ...pages,
+        { name: $localize`Aero`, fields: ['position', 'aero', 'power3s', 'speed'] },
+      ],
     });
-    this.toasts.show('Datenseite „Aero“ angelegt.');
+    this.toasts.show($localize`Datenseite „Aero“ angelegt.`);
   }
 
   protected startAeroTest(): void {
@@ -167,7 +204,8 @@ export class SettingsPage {
 
   protected testAudio(): void {
     this.audio.unlock();
-    if (this.settings.value().audio === 'off') this.toasts.show('Der Ton ist ausgeschaltet.');
-    else this.audio.say('So klingen die Ansagen.');
+    if (this.settings.value().audio === 'off')
+      this.toasts.show($localize`Der Ton ist ausgeschaltet.`);
+    else this.audio.say($localize`So klingen die Ansagen.`);
   }
 }

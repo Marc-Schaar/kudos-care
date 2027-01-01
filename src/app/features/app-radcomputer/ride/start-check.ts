@@ -1,3 +1,4 @@
+import { LOCALE } from '../../../core/i18n/language';
 import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -28,15 +29,15 @@ import { bikeLine, daylightLine, weatherHeadline, windSentence } from './departu
   selector: 'rc-start-check',
   imports: [RouterLink],
   template: `
-    <h2 class="sr-only">Vor der Fahrt</h2>
+    <h2 class="sr-only" i18n>Vor der Fahrt</h2>
 
     <section class="row">
-      <h3 class="label">Rad</h3>
+      <h3 class="label" i18n>Rad</h3>
       <div class="says">
         @if (bikes().length > 1) {
-          <select class="pick" aria-label="Rad wählen" (change)="pick($event)">
+          <select class="pick" aria-label="Rad wählen" i18n-aria-label (change)="pick($event)">
             @if (!bike()) {
-              <option value="" selected disabled>Welches Rad?</option>
+              <option value="" selected disabled i18n>Welches Rad?</option>
             }
             @for (b of bikes(); track b.id) {
               <option [value]="b.id" [selected]="b.id === bike()?.id">{{ b.name }}</option>
@@ -56,33 +57,33 @@ import { bikeLine, daylightLine, weatherHeadline, windSentence } from './departu
               @for (line of v.detail; track $index) {
                 <span class="detail">{{ line }}</span>
               }
-              <span class="sr-only">Zur Werkstatt</span>
+              <span class="sr-only" i18n>Zur Werkstatt</span>
             </a>
             @if (staleText(); as stale) {
               <p class="hint">{{ stale }}</p>
             }
           } @else if (check.unknown()) {
-            <p class="detail">Was ansteht, lässt sich gerade nicht laden.</p>
+            <p class="detail" i18n>Was ansteht, lässt sich gerade nicht laden.</p>
           } @else {
-            <p class="headline big wait">Sieht nach …</p>
+            <p class="headline big wait" i18n>Sieht nach …</p>
           }
         } @else if (kudos.signedOut()) {
-          <p class="headline big">Einfach losfahren</p>
-          <p class="detail">
+          <p class="headline big" i18n>Einfach losfahren</p>
+          <p class="detail" i18n>
             Ein Konto brauchst du erst, wenn du die Fahrt behalten willst. Dann zählt auch dein Rad
             mit.
           </p>
-          <button type="button" class="btn" (click)="signIn()">Ich habe ein Konto</button>
+          <button type="button" class="btn" (click)="signIn()" i18n>Ich habe ein Konto</button>
         } @else if (!bikes().length) {
           @switch (rideBike.state()) {
             @case ('ok') {
-              <p class="headline big">Noch kein Rad</p>
-              <p class="detail">
+              <p class="headline big" i18n>Noch kein Rad</p>
+              <p class="detail" i18n>
                 Aufzeichnen geht trotzdem. Mit einem Rad zählt Kudos Care den Verschleiß mit.
               </p>
             }
             @case ('failed') {
-              <p class="detail">Deine Räder lassen sich gerade nicht laden.</p>
+              <p class="detail" i18n>Deine Räder lassen sich gerade nicht laden.</p>
             }
           }
         }
@@ -91,7 +92,7 @@ import { bikeLine, daylightLine, weatherHeadline, windSentence } from './departu
 
     @if (here()) {
       <section class="row">
-        <h3 class="label">Wetter</h3>
+        <h3 class="label" i18n>Wetter</h3>
         <div class="says">
           @if (weather(); as w) {
             @if (w.headline) {
@@ -100,14 +101,16 @@ import { bikeLine, daylightLine, weatherHeadline, windSentence } from './departu
             <p class="detail">{{ w.wind }}</p>
           } @else if (wind.state() === 'consent') {
             @if (kudos.signedOut()) {
-              <p class="detail">
+              <p class="detail" i18n>
                 Wind und Regen kommen von Open-Meteo. Dorthin gehen Ort und Zeit deiner Fahrten, auf
                 etwa 1 km gerundet und ohne deinen Namen.
               </p>
-              <button type="button" class="btn" (click)="wind.agreeAsGuest()">Einverstanden</button>
+              <button type="button" class="btn" (click)="wind.agreeAsGuest()" i18n>
+                Einverstanden
+              </button>
             } @else {
-              <p class="detail">Ohne Freigabe fragt die App kein Wetter ab.</p>
-              <a class="btn" [routerLink]="nav.to.dataSettings()">Wetter freigeben</a>
+              <p class="detail" i18n>Ohne Freigabe fragt die App kein Wetter ab.</p>
+              <a class="btn" [routerLink]="nav.to.dataSettings()" i18n>Wetter freigeben</a>
             }
           } @else {
             <p class="detail">{{ weatherWait() }}</p>
@@ -116,7 +119,7 @@ import { bikeLine, daylightLine, weatherHeadline, windSentence } from './departu
       </section>
       @if (light(); as l) {
         <section class="row">
-          <h3 class="label">Licht</h3>
+          <h3 class="label" i18n>Licht</h3>
           <div class="says">
             <p class="headline">{{ l.headline }}</p>
             <p class="detail">{{ l.detail }}</p>
@@ -125,30 +128,30 @@ import { bikeLine, daylightLine, weatherHeadline, windSentence } from './departu
       }
     } @else {
       <section class="row">
-        <h3 class="label">Wetter</h3>
+        <h3 class="label" i18n>Wetter</h3>
         <div class="says">
           @if (gps.state() === 'busy' || gps.state() === 'on') {
-            <p class="detail">Standort wird gesucht …</p>
+            <p class="detail" i18n>Standort wird gesucht …</p>
           } @else {
-            <p class="detail">Mit deinem Standort stehen hier Wind, Regen und Tageslicht.</p>
-            <button type="button" class="btn" (click)="gps.start()">Standort an</button>
+            <p class="detail" i18n>Mit deinem Standort stehen hier Wind, Regen und Tageslicht.</p>
+            <button type="button" class="btn" (click)="gps.start()" i18n>Standort an</button>
           }
         </div>
       </section>
     }
 
     <section class="row">
-      <h3 class="label">Route</h3>
+      <h3 class="label" i18n>Route</h3>
       <div class="says side">
         @if (route(); as r) {
           <div>
             <p class="headline">{{ r.name }}</p>
             <p class="detail">{{ r.length }}</p>
           </div>
-          <button type="button" class="btn" (click)="view.show('map')">Karte</button>
+          <button type="button" class="btn" (click)="view.show('map')" i18n>Karte</button>
         } @else {
-          <p class="headline">Ohne Route</p>
-          <a class="btn" [routerLink]="rc.route">Wählen</a>
+          <p class="headline" i18n>Ohne Route</p>
+          <a class="btn" [routerLink]="rc.route" i18n>Wählen</a>
         }
       </div>
     </section>
@@ -179,8 +182,8 @@ export class StartCheck {
   protected readonly staleText = computed(() => {
     const at = this.check.staleSince();
     if (at == null) return null;
-    const day = new Date(at).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' });
-    return `Gerade kein Netz, Stand vom ${day}.`;
+    const day = new Date(at).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long' });
+    return $localize`Gerade kein Netz, Stand vom ${day}:day:.`;
   });
 
   /** Der letzte bekannte Standort reicht: vor dem Start steht man. */
@@ -197,8 +200,8 @@ export class StartCheck {
   protected readonly weatherWait = computed(() => {
     const state = this.wind.state();
     return state === 'offline' || state === 'error'
-      ? 'Das Wetter lässt sich gerade nicht laden.'
-      : 'Wetter wird geladen …';
+      ? $localize`Das Wetter lässt sich gerade nicht laden.`
+      : $localize`Wetter wird geladen …`;
   });
   protected readonly light = computed(() => {
     const at = this.here();

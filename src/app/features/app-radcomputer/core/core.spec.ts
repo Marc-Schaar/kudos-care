@@ -3,7 +3,8 @@ import { fmtDistance, fmtTime, num, speakDistance, speakDuration } from './forma
 import { angleDiff, bearing, haversine } from './geo';
 import { Lap, RideStats, TrackPoint } from './models';
 import { buildTcx } from './tcx';
-import { compassPoint, relativeWind, windWord } from './wind';
+import { compassPoint } from '../../../shared/units/compass';
+import { relativeWind, windWord } from './wind';
 
 describe('Bluetooth-Parser', () => {
   it('liest Leistung und Kurbeldaten hinter allen optionalen Feldern', () => {

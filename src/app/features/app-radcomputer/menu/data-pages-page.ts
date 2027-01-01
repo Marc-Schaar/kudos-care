@@ -6,6 +6,7 @@ import { SettingsStore } from '../core/settings-store';
 import {
   FIELDS,
   FIELD_GROUPS,
+  FieldGroup,
   MAX_FIELDS,
   MAX_PAGES,
   effectivePages,
@@ -29,9 +30,15 @@ function fieldLabel(key: string): string {
   imports: [SubHeader],
   template: `
     <div class="scroll">
-      <rc-sub-header title="Datenseiten" [back]="rc.settings" backLabel="Einstellungen" />
+      <rc-sub-header
+        title="Datenseiten"
+        i18n-title
+        [back]="rc.settings"
+        backLabel="Einstellungen"
+        i18n-backLabel
+      />
 
-      <p class="hint intro">
+      <p class="hint intro" i18n>
         Das erste Feld steht groß, die übrigen paarweise darunter. Bis zu {{ maxFields }} Felder je
         Seite und {{ maxPages }} Seiten; Karte und Training kommen immer dahinter.
       </p>
@@ -40,7 +47,7 @@ function fieldLabel(key: string): string {
         <section
           class="page"
           [class.open]="open() === p"
-          [attr.aria-label]="'Seite ' + (p + 1) + ': ' + page.name"
+          [attr.aria-label]="pageLabel(p + 1, page.name)"
         >
           <!-- Zugeklappt zeigt jede Seite nur Name und Vorschau; bearbeitet wird eine zur
                Zeit. So bleibt die Liste kurz genug, um die Reihenfolge zu überblicken. -->
@@ -54,11 +61,21 @@ function fieldLabel(key: string): string {
             <span class="page-no digits">{{ p + 1 }}</span>
             <span class="page-title">
               <span class="page-label">{{ page.name }}</span>
-              <span class="page-count"
-                >{{ page.fields.length }} {{ page.fields.length === 1 ? 'Feld' : 'Felder' }}</span
-              >
+              <span class="page-count">
+                @if (page.fields.length === 1) {
+                  <ng-container i18n>1 Feld</ng-container>
+                } @else {
+                  <ng-container i18n>{{ page.fields.length }} Felder</ng-container>
+                }
+              </span>
             </span>
-            <span class="page-action">{{ open() === p ? 'Fertig' : 'Bearbeiten' }}</span>
+            <span class="page-action">
+              @if (open() === p) {
+                <ng-container i18n>Fertig</ng-container>
+              } @else {
+                <ng-container i18n>Bearbeiten</ng-container>
+              }
+            </span>
           </button>
 
           <!-- Vorschau im Seitenraster: so wird die Seite auf der Fahrt aufgeteilt. -->
@@ -80,7 +97,7 @@ function fieldLabel(key: string): string {
           @if (open() === p) {
             <div class="page-body" [id]="'page-body-' + p">
               <div class="form-row">
-                <label [attr.for]="'name-' + p">Name der Seite</label>
+                <label [attr.for]="'name-' + p" i18n>Name der Seite</label>
                 <input
                   [id]="'name-' + p"
                   type="text"
@@ -98,7 +115,8 @@ function fieldLabel(key: string): string {
                       type="button"
                       class="mini"
                       [disabled]="f === 0"
-                      [attr.aria-label]="label(key) + ' nach oben'"
+                      ariaLabel="{{ label(key) }} nach oben"
+                      i18n-ariaLabel
                       (click)="moveField(p, f, -1)"
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
@@ -107,7 +125,8 @@ function fieldLabel(key: string): string {
                       type="button"
                       class="mini"
                       [disabled]="f === page.fields.length - 1"
-                      [attr.aria-label]="label(key) + ' nach unten'"
+                      ariaLabel="{{ label(key) }} nach unten"
+                      i18n-ariaLabel
                       (click)="moveField(p, f, 1)"
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
@@ -116,7 +135,8 @@ function fieldLabel(key: string): string {
                       type="button"
                       class="mini"
                       [disabled]="page.fields.length === 1"
-                      [attr.aria-label]="label(key) + ' entfernen'"
+                      ariaLabel="{{ label(key) }} entfernen"
+                      i18n-ariaLabel
                       (click)="removeField(p, f)"
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -129,12 +149,12 @@ function fieldLabel(key: string): string {
 
               @if (page.fields.length < maxFields) {
                 <div class="form-row">
-                  <label [attr.for]="'add-' + p">Feld hinzufügen</label>
+                  <label [attr.for]="'add-' + p" i18n>Feld hinzufügen</label>
                   <select [id]="'add-' + p" (change)="addField(p, $event)">
-                    <option value="" selected>Feld wählen …</option>
-                    @for (group of groups; track group) {
-                      <optgroup [label]="group">
-                        @for (field of fieldsIn(group); track field.key) {
+                    <option value="" selected i18n>Feld wählen …</option>
+                    @for (group of groups; track group.key) {
+                      <optgroup [label]="group.label">
+                        @for (field of fieldsIn(group.key); track field.key) {
                           <option [value]="field.key">
                             {{ field.label }}{{ field.hint ? ' – ' + field.hint : '' }}
                           </option>
@@ -146,7 +166,13 @@ function fieldLabel(key: string): string {
               }
 
               <div class="page-actions">
-                <button type="button" class="btn" [disabled]="p === 0" (click)="movePage(p, -1)">
+                <button
+                  type="button"
+                  class="btn"
+                  [disabled]="p === 0"
+                  (click)="movePage(p, -1)"
+                  i18n
+                >
                   Nach vorn
                 </button>
                 <button
@@ -154,6 +180,7 @@ function fieldLabel(key: string): string {
                   class="btn danger"
                   [disabled]="pages().length === 1"
                   (click)="removePage(p)"
+                  i18n
                 >
                   Seite löschen
                 </button>
@@ -165,10 +192,12 @@ function fieldLabel(key: string): string {
 
       <div class="stack end">
         @if (pages().length < maxPages) {
-          <button type="button" class="btn primary" (click)="addPage()">Seite hinzufügen</button>
+          <button type="button" class="btn primary" (click)="addPage()" i18n>
+            Seite hinzufügen
+          </button>
         }
         @if (custom()) {
-          <button type="button" class="btn" (click)="resetPages()">
+          <button type="button" class="btn" (click)="resetPages()" i18n>
             Standardseiten wiederherstellen
           </button>
         }
@@ -338,12 +367,19 @@ function fieldLabel(key: string): string {
   `,
 })
 export class DataPagesPage {
+  protected pageLabel(no: number, name: string): string {
+    return $localize`Seite ${no}:no:: ${name}:name:`;
+  }
+
   protected readonly rc = RC;
   private readonly settings = inject(SettingsStore);
 
   protected readonly maxPages = MAX_PAGES;
   protected readonly maxFields = MAX_FIELDS;
-  protected readonly groups = FIELD_GROUPS;
+  protected readonly groups = (Object.keys(FIELD_GROUPS) as FieldGroup[]).map((key) => ({
+    key,
+    label: FIELD_GROUPS[key],
+  }));
   protected readonly label = fieldLabel;
   protected readonly layout = (page: DataPageConfig) => pageLayout(page.fields.length);
 
@@ -356,7 +392,7 @@ export class DataPagesPage {
     this.open.update((o) => (o === p ? null : p));
   }
 
-  protected fieldsIn(group: string) {
+  protected fieldsIn(group: FieldGroup) {
     return FIELDS.filter((f) => f.group === group);
   }
 
@@ -373,7 +409,8 @@ export class DataPagesPage {
   }
 
   protected rename(p: number, event: Event): void {
-    const name = (event.target as HTMLInputElement).value.trim().slice(0, 20) || `Seite ${p + 1}`;
+    const name =
+      (event.target as HTMLInputElement).value.trim().slice(0, 20) || $localize`Seite ${p + 1}:p:`;
     this.save(this.pages().map((page, i) => (i === p ? { ...page, name } : page)));
   }
 
@@ -409,7 +446,10 @@ export class DataPagesPage {
   protected addPage(): void {
     const n = this.pages().length;
     if (n >= MAX_PAGES) return;
-    this.save([...this.pages(), { name: `Seite ${n + 1}`, fields: ['speed', 'distance', 'time'] }]);
+    this.save([
+      ...this.pages(),
+      { name: $localize`Seite ${n + 1}:n:`, fields: ['speed', 'distance', 'time'] },
+    ]);
     this.open.set(n);
   }
 

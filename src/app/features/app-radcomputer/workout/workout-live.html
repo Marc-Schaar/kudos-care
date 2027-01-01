@@ -2,54 +2,69 @@
 
 @if (workout && player.status() === 'running') {
   <!-- Laufendes Training: Restzeit groß, Soll und Ist nebeneinander -->
-  <section class="live" aria-label="Laufendes Training">
+  <section class="live" aria-label="Laufendes Training" i18n-aria-label>
     <header class="head">
       <h2>{{ player.step()?.label }}</h2>
       <span class="muted digits">{{ stepCount() }}</span>
     </header>
 
     <div class="cell remaining">
-      <span class="label">Noch</span>
+      <span class="label" i18n>Noch</span>
       <span class="value digits">{{ remaining() }}</span>
     </div>
 
     <div class="pair">
       <div class="cell">
-        <span class="label">Ziel <span>W</span></span>
+        <span class="label" i18n>Ziel <span>W</span></span>
         <span class="value digits small">{{ targetText() }}</span>
         <span class="sub">{{ targetNote() }}</span>
       </div>
       <div class="cell" [attr.data-c]="player.compliance()">
-        <span class="label">Leistung 3 s <span>W</span></span>
+        <span class="label" i18n>Leistung 3 s <span>W</span></span>
         <span class="value digits">{{ power() }}</span>
         <span class="verdict">{{ verdict() }}</span>
       </div>
     </div>
 
-    <div class="intensity" role="group" aria-label="Vorgabe anpassen">
-      <button type="button" class="btn" aria-label="5 % leichter" (click)="player.adjust(-1)">
+    <div class="intensity" role="group" aria-label="Vorgabe anpassen" i18n-aria-label>
+      <button
+        type="button"
+        class="btn"
+        aria-label="5 % leichter"
+        i18n-aria-label
+        (click)="player.adjust(-1)"
+      >
         −5 %
       </button>
       <span class="digits">{{ intensity() }}</span>
-      <button type="button" class="btn" aria-label="5 % schwerer" (click)="player.adjust(1)">
+      <button
+        type="button"
+        class="btn"
+        aria-label="5 % schwerer"
+        i18n-aria-label
+        (click)="player.adjust(1)"
+      >
         +5 %
       </button>
     </div>
     @if (trainerText(); as text) {
       <p class="next trainer">{{ text }}</p>
     } @else if (noTrainer()) {
-      <a class="next trainer" [routerLink]="rc.trainer">
+      <a class="next trainer" [routerLink]="rc.trainer" i18n>
         Keine Rolle verbunden. <u>Rolle verbinden</u>
       </a>
     }
 
     <p class="next">
       @if (clockStopped()) {
-        Pausiert: Die Trainingsuhr steht, bis du weiterfährst.
+        <ng-container i18n>Pausiert: Die Trainingsuhr steht, bis du weiterfährst.</ng-container>
       } @else if (player.nextStep(); as next) {
-        Danach {{ next.label }}, {{ fmtTime(next.durationS * 1000) }}, {{ describeTarget(next) }}
+        <ng-container i18n
+          >Danach {{ next.label }}, {{ fmtTime(next.durationS * 1000) }},
+          {{ describeTarget(next) }}</ng-container
+        >
       } @else {
-        Letzter Schritt.
+        <ng-container i18n>Letzter Schritt.</ng-container>
       }
     </p>
 
@@ -61,17 +76,19 @@
   </section>
 } @else if (workout) {
   <!-- Geladen, aber noch nicht gestartet -->
-  <section class="ready" aria-label="Training bereit">
+  <section class="ready" aria-label="Training bereit" i18n-aria-label>
     <h2>{{ workout.name }}</h2>
     <p class="hint">
-      {{ workout.steps.length }} Schritte, {{ fmtTime(workout.totalS * 1000) }}, FTP
-      {{ settings.ftp() }} W.
+      <ng-container i18n
+        >{{ workout.steps.length }} Schritte, {{ fmtTime(workout.totalS * 1000) }}, FTP
+        {{ settings.ftp() }} W.</ng-container
+      >
       @if (player.status() === 'done') {
-        <strong>Abgeschlossen.</strong>
+        <strong i18n>Abgeschlossen.</strong>
       }
     </p>
     <rc-workout-chart [workout]="workout" />
     <rc-workout-start />
-    <a class="btn" [routerLink]="rc.training">Anderes Training</a>
+    <a class="btn" [routerLink]="rc.training" i18n>Anderes Training</a>
   </section>
 }

@@ -79,21 +79,14 @@ export function relativeWind(fromDeg: number, speedKmh: number, headingDeg: numb
 /** Zustimmung zum Wetter ohne Konto: wann sie erteilt wurde (ms). */
 const GUEST_CONSENT_KEY = 'radcomputer.guestWeather';
 
-const COMPASS = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
-
-/** „SW“ für 225°: Himmelsrichtung, aus der der Wind kommt. */
-export function compassPoint(deg: number): string {
-  return COMPASS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
-}
-
 /** Beaufort-Wort für die Ansage auf der Kachel. */
 export function windWord(kmh: number): string {
-  if (kmh < 6) return 'still';
-  if (kmh < 12) return 'schwach';
-  if (kmh < 20) return 'mäßig';
-  if (kmh < 29) return 'frisch';
-  if (kmh < 39) return 'stark';
-  return 'stürmisch';
+  if (kmh < 6) return $localize`still`;
+  if (kmh < 12) return $localize`schwach`;
+  if (kmh < 20) return $localize`:Wind|Wind:mäßig`;
+  if (kmh < 29) return $localize`frisch`;
+  if (kmh < 39) return $localize`:Wind|Wind:stark`;
+  return $localize`stürmisch`;
 }
 
 /**

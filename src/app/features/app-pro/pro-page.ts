@@ -1,4 +1,7 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DayPipe } from '../../core/i18n/day-pipe';
+import { LOCALE } from '../../core/i18n/language';
+import { MarkPipe, PctPipe, UnitPipe } from '../../shared/units/measure-pipe';
+import { exampleDistance } from '../../shared/units/units';
 import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IS_NATIVE_APP } from '../../core/native/native';
@@ -20,16 +23,23 @@ import {
 
 /** Was nie Pro wird. Dieselbe Aufteilung wie `docs/plaene/monetarisierung.md`, Abschnitt 3. */
 export const FREE_FEATURES = [
-  'Beliebig viele Räder, Teile und Wartungsintervalle',
-  'Ampel mit Wetter-Gewichtung und Warn-Mails, wenn etwas fällig ist',
-  'Strava-Sync, Upload zu Strava, Datei-Import, Radcomputer',
-  'Verlauf, Datenexport, Konto löschen',
+  $localize`Beliebig viele Räder, Teile und Wartungsintervalle`,
+  $localize`Ampel mit Wetter-Gewichtung und Warn-Mails, wenn etwas fällig ist`,
+  $localize`Strava-Sync, Upload zu Strava, Datei-Import, Radcomputer`,
+  $localize`Verlauf, Datenexport, Konto löschen`,
 ];
+
+const euros = (value: number): string =>
+  new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'EUR' }).format(value);
 
 /** Preise wie im Plan. Abgerechnet wird mit den Preisen bei Paddle, das hier ist nur Anzeige. */
 export const PRICES: Record<ProPlan, { label: string; price: string; hint: string }> = {
-  monthly: { label: 'Monatlich', price: '2,99 €', hint: 'monatlich kündbar' },
-  yearly: { label: 'Jährlich', price: '24,99 €', hint: 'entspricht 2,08 € im Monat' },
+  monthly: { label: $localize`Monatlich`, price: euros(2.99), hint: $localize`monatlich kündbar` },
+  yearly: {
+    label: $localize`Jährlich`,
+    price: euros(24.99),
+    hint: $localize`entspricht ${euros(2.08)}:price: im Monat`,
+  },
 };
 
 /** So oft fragt die Seite nach dem Kauf nach, bis Paddles Webhook angekommen ist. */
@@ -42,7 +52,7 @@ const POLL_MS = 3000;
  */
 @Component({
   selector: 'app-pro-page',
-  imports: [DatePipe, DecimalPipe, Landscape, Stage, WearImpact],
+  imports: [DayPipe, Landscape, Stage, WearImpact, MarkPipe, PctPipe, UnitPipe],
   templateUrl: './pro-page.html',
   styleUrl: './pro-page.css',
 })
@@ -93,6 +103,8 @@ export class ProPage implements OnInit, OnDestroy {
     clearInterval(this.poll);
   }
 
+  protected readonly distance = exampleDistance;
+
   reachPct(km: number): number {
     return Math.min((km / REACH_SCALE_KM) * 100, 100);
   }
@@ -102,7 +114,7 @@ export class ProPage implements OnInit, OnDestroy {
     try {
       await this.billing.openCheckout(plan, this.kudos.user()?.email || undefined);
     } catch {
-      this.notifications.show('Die Kasse lässt sich gerade nicht öffnen.', 'error');
+      this.notifications.show($localize`Die Kasse lässt sich gerade nicht öffnen.`, 'error');
     } finally {
       this.busy.set(null);
     }

@@ -1,7 +1,9 @@
+import { clockTime } from '../../../core/i18n/day-pipe';
+import { UnitPipe } from '../../../shared/units/measure-pipe';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { DASH, fmtDistance, num } from '../core/format';
+import { DASH, fmtDistance, num, shown } from '../core/format';
 import { Gps } from '../core/gps';
 import { Heading } from '../core/heading';
 import { RideRecorder } from '../core/ride-recorder';
@@ -38,7 +40,7 @@ const RETURN_MIN_SPEED = 2;
  */
 @Component({
   selector: 'rc-map-view',
-  imports: [MapCanvas, CueSign, Compass, RouterLink, WindBadge, BellButton],
+  imports: [MapCanvas, CueSign, Compass, RouterLink, WindBadge, BellButton, UnitPipe],
   template: `
     <div class="banner">
       @if (guide.route(); as route) {
@@ -50,22 +52,25 @@ const RETURN_MIN_SPEED = 2;
               [off]="true"
               [distance]="offDistance()"
               text="Route verlassen. So weit ist sie entfernt."
+              i18n-text
             />
           } @else if (p.nextCue; as cue) {
             <rc-cue-sign
               size="large"
               [kind]="cue.kind"
               [distance]="cueDistance()"
-              [text]="p.arrived ? 'Ziel erreicht' : cue.text"
+              [text]="p.arrived ? arrivedText : cue.text"
             />
           }
         } @else {
-          <p class="banner-text">{{ route.name }}: warte auf GPS.</p>
+          <p class="banner-text" i18n>{{ route.name }}: warte auf GPS.</p>
         }
       } @else if (guide.busy()) {
-        <p class="banner-text">Route wird berechnet …</p>
+        <p class="banner-text" i18n>Route wird berechnet …</p>
       } @else {
-        <p class="banner-text">Keine Route geladen. <a [routerLink]="rc.route">Route wählen</a></p>
+        <p class="banner-text" i18n>
+          Keine Route geladen. <a [routerLink]="rc.route">Route wählen</a>
+        </p>
       }
     </div>
 
@@ -96,6 +101,7 @@ const RETURN_MIN_SPEED = 2;
           (click)="zoomBy(1)"
           [disabled]="zoom() >= maxZoom"
           aria-label="Karte vergrößern"
+          i18n-aria-label
         >
           +
         </button>
@@ -105,6 +111,7 @@ const RETURN_MIN_SPEED = 2;
           (click)="zoomBy(-1)"
           [disabled]="zoom() <= minZoom"
           aria-label="Karte verkleinern"
+          i18n-aria-label
         >
           −
         </button>
@@ -116,13 +123,14 @@ const RETURN_MIN_SPEED = 2;
           class="recenter"
           (click)="recenter()"
           aria-label="Zentrieren: zurück zum Standort, Zoom wieder nach Tempo"
+          i18n-aria-label
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M2 12h3M19 12h3M12 2v3M12 19v3" />
             <circle cx="12" cy="12" r="7" />
             <circle class="dot" cx="12" cy="12" r="3" />
           </svg>
-          Zentrieren
+          <ng-container i18n>Zentrieren</ng-container>
         </button>
       }
       @if (settings.value().mapTiles) {
@@ -138,15 +146,17 @@ const RETURN_MIN_SPEED = 2;
 
     <dl class="strip">
       <div>
-        <dt>Tempo <span>km/h</span></dt>
+        <dt i18n>
+          Tempo <span>{{ 'speed' | unit }}</span>
+        </dt>
         <dd class="digits">{{ speed() }}</dd>
       </div>
       <div>
-        <dt>Rest</dt>
+        <dt i18n>Rest</dt>
         <dd class="digits">{{ remaining() }}</dd>
       </div>
       <div>
-        <dt>Ankunft</dt>
+        <dt i18n>Ankunft</dt>
         <dd class="digits">{{ eta() }}</dd>
       </div>
     </dl>
@@ -293,6 +303,8 @@ const RETURN_MIN_SPEED = 2;
   `,
 })
 export class MapView {
+  protected readonly arrivedText = $localize`Ziel erreicht`;
+
   protected readonly rc = RC;
   protected readonly guide = inject(RouteGuide);
   protected readonly gps = inject(Gps);
@@ -342,7 +354,7 @@ export class MapView {
   });
   protected readonly speed = computed(() => {
     const v = this.gps.speed();
-    return num(v == null ? null : v * 3.6, 1);
+    return shown(v == null ? null : v * 3.6, 'speed', 1);
   });
   /** Ankunftszeit aus dem bisherigen Schnitt, ersatzweise aus dem aktuellen Tempo. */
   protected readonly eta = computed(() => {
@@ -351,10 +363,7 @@ export class MapView {
     const avg =
       stats.movingMs > 60000 ? stats.distanceM / (stats.movingMs / 1000) : this.gps.speed();
     if (!p || avg == null || avg < 1.5) return DASH;
-    return new Date(this.ticker.now() + (p.remainingM / avg) * 1000).toLocaleTimeString('de-DE', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+    return clockTime(this.ticker.now() + (p.remainingM / avg) * 1000);
   });
   protected readonly offDistance = computed(() => fmtDistance(this.guide.progress()?.offM ?? 0));
   protected readonly cueDistance = computed(() => {
@@ -363,9 +372,11 @@ export class MapView {
   });
   protected readonly mapLabel = computed(() => {
     const route = this.guide.route();
-    if (!route) return 'Karte ohne Route';
-    const wind = this.wind.current() ? ' Rot eingefärbt ist Gegenwind, grün Rückenwind.' : '';
-    return `Karte mit Route ${route.name}.${wind} Hinweise und Entfernungen stehen als Text darüber und darunter.`;
+    if (!route) return $localize`Karte ohne Route`;
+    const wind = this.wind.current()
+      ? $localize` Rot eingefärbt ist Gegenwind, grün Rückenwind.`
+      : '';
+    return $localize`Karte mit Route ${route.name}:name:.${wind}:wind: Hinweise und Entfernungen stehen als Text darüber und darunter.`;
   });
 
   constructor() {

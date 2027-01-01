@@ -1,3 +1,5 @@
+import { UnitPipe } from '../../../../shared/units/measure-pipe';
+import { exampleDistance, formatNumber, measure } from '../../../../shared/units/units';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -99,29 +101,47 @@ const METERS_ON = 6.25;
 const CONTROL_WEATHER_FROM = 5.9;
 
 const CATEGORY_LABELS: readonly { label: string; category: WearCategory }[] = [
-  { label: 'Kette', category: 'drivetrain' },
-  { label: 'Federung', category: 'suspension' },
-  { label: 'Bremsen', category: 'brakes' },
-  { label: 'Reifen', category: 'wheels' },
-  { label: 'Griffe', category: 'cockpit' },
+  { label: $localize`Kette`, category: 'drivetrain' },
+  { label: $localize`Federung`, category: 'suspension' },
+  { label: $localize`Bremsen`, category: 'brakes' },
+  { label: $localize`Reifen`, category: 'wheels' },
+  { label: $localize`Griffe`, category: 'cockpit' },
 ];
 
 const DRIVER_LABELS: Record<WeatherDriver, string> = {
-  rain: 'Regen',
-  heat: 'Hitze',
-  cold: 'Kälte',
-  wind: 'Wind',
+  rain: $localize`Regen`,
+  heat: $localize`Hitze`,
+  cold: $localize`Kälte`,
+  wind: $localize`Wind`,
 };
 
 /** Die Regenstufen der Formel in Worten: mm/h sagt kaum jemandem etwas. */
-const rainWord = (precipitation: number): 'leicht' | 'mäßig' | 'stark' | null => {
+const RAIN_WORDS = {
+  1: {
+    bare: $localize`leicht`,
+    ride: $localize`leichter Regen`,
+    at: $localize`Bei leichtem Regen`,
+  },
+  1.5: { bare: $localize`mäßig`, ride: $localize`mäßiger Regen`, at: $localize`Bei mäßigem Regen` },
+  2: { bare: $localize`stark`, ride: $localize`starker Regen`, at: $localize`Bei starkem Regen` },
+} as const;
+const rainWords = (precipitation: number) => {
   const tier = rainTier(precipitation);
-  if (tier === 0) return null;
-  return tier === 1 ? 'leicht' : tier === 1.5 ? 'mäßig' : 'stark';
+  return tier === 0
+    ? null
+    : tier === 1
+      ? RAIN_WORDS[1]
+      : tier === 1.5
+        ? RAIN_WORDS[1.5]
+        : RAIN_WORDS[2];
 };
 
 /** Dieselben Wörter wie `WarnLabelPipe` in der App. */
-const STATUS_LABELS = { ok: 'In Ordnung', warn: 'Bald fällig', critical: 'Überfällig' } as const;
+const STATUS_LABELS = {
+  ok: $localize`In Ordnung`,
+  warn: $localize`Bald fällig`,
+  critical: $localize`Überfällig`,
+} as const;
 const STATUS_COLORS = { ok: '#c8f060', warn: '#f59e0b', critical: '#f43f5e' } as const;
 
 /** Dieselbe Breite wie in `landingpage.responsive.css`: dieselben zwei Spalten, nur schmal. */
@@ -140,9 +160,6 @@ const STILL_QUERY =
 const PHOTO_PATIENCE = 350;
 /** Bis hier gibt es noch etwas zu scrollen. Danach schrumpft das Papier, auf dem der Hinweis steht. */
 const HINT_END = 9.0;
-
-const de = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
-const de1 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 interface Cue {
   el: HTMLElement;
@@ -276,7 +293,7 @@ function sample(keys: readonly Key[], t: number): number {
  */
 @Component({
   selector: 'app-landingpage',
-  imports: [LandingScene, LegalLinks, RouterLink],
+  imports: [LandingScene, LegalLinks, RouterLink, UnitPipe],
   templateUrl: './landingpage.html',
   styleUrls: [
     './landingpage.css',
@@ -294,7 +311,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   private readonly pan = inject(CameraPan);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  readonly ctaLabel = 'Kostenlos starten';
+  readonly ctaLabel = $localize`Kostenlos starten`;
   readonly registerUrl = this.router.serializeUrl(
     this.router.createUrlTree(this.nav.to.register()),
   );
@@ -304,12 +321,12 @@ export class Landingpage implements AfterViewInit, OnDestroy {
   private readonly seasonEnd = seasonAt(SEASON_KM);
   private readonly chainWarnKm = TRACKED_PARTS[0].warnKm;
 
-  readonly wearAtEnd = de.format(this.seasonEnd.wear.drivetrain);
-  readonly kmAtEnd = de.format(SEASON_KM);
-  readonly kmLeft = de.format(this.chainWarnKm - SEASON_KM);
-  readonly chainOver = de.format(this.seasonEnd.wear.drivetrain - this.chainWarnKm);
-  readonly warnKm = de.format(this.chainWarnKm * WARN_RATIO);
-  readonly limitKm = de.format(this.chainWarnKm);
+  readonly wearAtEnd = formatNumber(this.seasonEnd.wear.drivetrain);
+  readonly kmAtEnd = formatNumber(SEASON_KM);
+  readonly kmLeft = formatNumber(this.chainWarnKm - SEASON_KM);
+  readonly chainOver = formatNumber(this.seasonEnd.wear.drivetrain - this.chainWarnKm);
+  readonly warnKm = formatNumber(this.chainWarnKm * WARN_RATIO);
+  readonly limitKm = formatNumber(this.chainWarnKm);
 
   /** Zählwerk des Tachos: Tausender bis Einer, jede Rolle mit einer zweiten Null zum Weiterrollen. */
   readonly odometer = [1000, 100, 10, 1];
@@ -317,30 +334,29 @@ export class Landingpage implements AfterViewInit, OnDestroy {
 
   readonly comparisons = [
     {
-      head: 'Kennt jedes Teil einzeln.',
-      detail: 'Jedes zählt ab dem Tag, an dem du es einbaust.',
-      right: 'Eine Zahl fürs ganze Rad.',
+      head: $localize`Kennt jedes Teil einzeln.`,
+      detail: $localize`Jedes zählt ab dem Tag, an dem du es einbaust.`,
+      right: $localize`Eine Zahl fürs ganze Rad.`,
     },
     {
-      head: 'Zählt auch die Zeit.',
-      detail:
-        'Dichtmilch im Reifen trocknet in etwa vier Monaten ein, auch wenn das Rad nur steht.',
-      right: 'Steht das Rad, steht der Tacho.',
+      head: $localize`Zählt auch die Zeit.`,
+      detail: $localize`Dichtmilch im Reifen trocknet in etwa vier Monaten ein, auch wenn das Rad nur steht.`,
+      right: $localize`Steht das Rad, steht der Tacho.`,
     },
     {
-      head: 'Kennt deine Laufräder.',
-      detail: 'Zwei Laufradsätze? Nur der am Rad sammelt Kilometer.',
-      right: 'Weiß nicht, welche dran sind.',
+      head: $localize`Kennt deine Laufräder.`,
+      detail: $localize`Zwei Laufradsätze? Nur der am Rad sammelt Kilometer.`,
+      right: $localize`Weiß nicht, welche dran sind.`,
     },
     {
-      head: 'Schreibt dir rechtzeitig.',
-      detail: 'Per E-Mail, bevor ein Teil fällig wird.',
-      right: 'Schweigt.',
+      head: $localize`Schreibt dir rechtzeitig.`,
+      detail: $localize`Per E-Mail, bevor ein Teil fällig wird.`,
+      right: $localize`Schweigt.`,
     },
     {
-      head: 'Denkt an deine nächste Fahrt.',
-      detail: 'Und sagt dir, was du vorher prüfen solltest.',
-      right: 'Weiß nicht, wann du wieder fährst.',
+      head: $localize`Denkt an deine nächste Fahrt.`,
+      detail: $localize`Und sagt dir, was du vorher prüfen solltest.`,
+      right: $localize`Weiß nicht, wann du wieder fährst.`,
     },
   ].map((row, i, all) => {
     const start = COMPARE_START + 0.08 + (i * (COMPARE_END - COMPARE_START - 0.2)) / all.length;
@@ -360,18 +376,20 @@ export class Landingpage implements AfterViewInit, OnDestroy {
       name: part.name,
       status: warnStatus(ratio),
       ratio,
-      percent: de.format(ratio * 100),
+      percent: formatNumber(ratio * 100),
       lamps: Math.min(PART_LAMPS, Math.round(ratio * PART_LAMPS)),
-      left: `noch ${de.format(left)}\u00a0km`,
+      left: $localize`noch ${exampleDistance(left)}:left:`,
     };
   });
 
   readonly weather = signal<Weather>({ precipitation: 4, temperature: 9, windSpeed: 18 });
   private readonly weatherTouched = signal(false);
 
-  readonly rainLabel = computed(() => rainWord(this.weather().precipitation) ?? 'keiner');
-  readonly tempLabel = computed(() => `${this.weather().temperature} °C`);
-  readonly windLabel = computed(() => `${this.weather().windSpeed} km/h`);
+  readonly rainLabel = computed(
+    () => rainWords(this.weather().precipitation)?.bare ?? $localize`keiner`,
+  );
+  readonly tempLabel = computed(() => measure(this.weather().temperature, 'temperature'));
+  readonly windLabel = computed(() => measure(this.weather().windSpeed, 'speed'));
 
   readonly multipliers = computed(() =>
     CATEGORY_LABELS.map(({ label, category }) => {
@@ -379,7 +397,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
       return {
         label,
         driver: driver ? DRIVER_LABELS[driver] : '',
-        factor: `×${de1.format(multiplier)}`,
+        factor: `×${formatNumber(multiplier, 1, 1)}`,
         fill: (multiplier - 1) / (MAX_MULTIPLIER - 1),
       };
     }),
@@ -390,10 +408,10 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     const weather = this.weather();
     const { multiplier } = rideMultiplier(weather, 'drivetrain');
     const lead = this.weatherTouched()
-      ? 'Bei deinem Wetter'
-      : `Bei ${rainWord(weather.precipitation)}em Regen`;
-    if (multiplier <= 1) return `${lead} zählt jeder Kilometer nur einmal.`;
-    return `${lead} zählen 100\u00a0km für die Kette wie ${de.format(100 * multiplier)}\u00a0km.`;
+      ? $localize`Bei deinem Wetter`
+      : (rainWords(weather.precipitation)?.at ?? $localize`Bei Trockenheit`);
+    if (multiplier <= 1) return $localize`${lead}:lead: zählt jeder Kilometer nur einmal.`;
+    return $localize`${lead}:lead: zählen ${exampleDistance(100)}:x: für die Kette wie ${exampleDistance(100 * multiplier)}:multiplier:.`;
   });
 
   private stage!: HTMLElement;
@@ -1173,10 +1191,10 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     const ride = SAMPLE_RIDES[point.ride];
     const factor = rideMultiplier(ride, 'drivetrain').multiplier;
 
-    this.write('wear', de.format(wear));
-    this.write('extra', `+${de.format(Math.max(0, wear - km))} km`);
+    this.write('wear', formatNumber(wear));
+    this.write('extra', `+${exampleDistance(Math.max(0, wear - km))}`);
     this.rollOdometer(km);
-    this.write('factor', t < RAIN_START ? '×1,0' : `×${de1.format(factor)}`);
+    this.write('factor', `×${formatNumber(t < RAIN_START ? 1 : factor, 1, 1)}`);
     this.fillBars(wear, km);
 
     if (status !== this.lastStatus) {
@@ -1196,8 +1214,8 @@ export class Landingpage implements AfterViewInit, OnDestroy {
       t < ROLL_START
         ? ''
         : ride.precipitation > 0
-          ? `Fahrt ${point.ride + 1}: ${de.format(ride.km)} km, ${rainWord(ride.precipitation)}er Regen`
-          : `Fahrt ${point.ride + 1}: ${de.format(ride.km)} km, trocken`;
+          ? $localize`Fahrt ${point.ride + 1}:ride:: ${exampleDistance(ride.km)}:km:, ${rainWords(ride.precipitation)?.ride}:ride2:`
+          : $localize`Fahrt ${point.ride + 1}:ride:: ${exampleDistance(ride.km)}:km:, trocken`;
     this.write('ride', label);
 
     const seen = t < ROLL_START ? -1 : point.ride;
@@ -1239,7 +1257,7 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     for (const { el, scale, count, ratio } of this.partEls) {
       const isChain = el.dataset['part'] === 'chain';
       const now = isChain ? ratio * (this.tCurrent > CHAIN_NEW_AT ? 0 : 1) : ratio * shown;
-      if (count) count.textContent = de.format(now * 100);
+      if (count) count.textContent = formatNumber(now * 100);
       this.lamp(scale, '--lit', Math.min(PART_LAMPS, Math.round(now * PART_LAMPS)));
     }
   }
@@ -1327,13 +1345,15 @@ export class Landingpage implements AfterViewInit, OnDestroy {
     this.stage.style.setProperty('--chain-live', STATUS_COLORS.critical);
     this.stage.dataset['chain'] = 'critical';
     this.out['wear'].textContent = this.wearAtEnd;
-    this.out['extra'].textContent = `+${de.format(this.seasonEnd.wear.drivetrain - SEASON_KM)} km`;
+    this.out['extra'].textContent =
+      `+${exampleDistance(this.seasonEnd.wear.drivetrain - SEASON_KM)}`;
     this.rollOdometer(SEASON_KM);
     this.out['status'].textContent = STATUS_LABELS.critical;
     const lastRide = SAMPLE_RIDES[SAMPLE_RIDES.length - 1];
     this.out['factor'].textContent =
-      `×${de1.format(rideMultiplier(lastRide, 'drivetrain').multiplier)}`;
-    this.out['ride'].textContent = `${SAMPLE_RIDES.length} Beispielfahrten`;
+      `×${formatNumber(rideMultiplier(lastRide, 'drivetrain').multiplier, 1, 1)}`;
+    this.out['ride'].textContent =
+      $localize`${SAMPLE_RIDES.length}:SAMPLE_RIDESCount: Beispielfahrten`;
     this.fillBars(this.seasonEnd.wear.drivetrain, SEASON_KM);
     this.phoneNow = this.phoneQuery.matches;
     this.runMeters(Infinity, true);

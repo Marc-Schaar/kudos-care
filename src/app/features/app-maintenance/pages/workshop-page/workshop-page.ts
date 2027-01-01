@@ -1,4 +1,4 @@
-import { DecimalPipe } from '@angular/common';
+import { MeasurePipe } from '../../../../shared/units/measure-pipe';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/components/icon/icon';
@@ -57,7 +57,6 @@ interface PlaceTile {
     BikeCloseup,
     BikeHeader,
     BikeSetupStepperComponent,
-    DecimalPipe,
     GarageSheets,
     Icon,
     LoadError,
@@ -69,6 +68,7 @@ interface PlaceTile {
     TodoList,
     WarnClassPipe,
     WarnLabelPipe,
+    MeasurePipe,
   ],
   providers: [BikeGarage],
   templateUrl: './workshop-page.html',
@@ -171,11 +171,16 @@ export class WorkshopPage {
     const items = this.g.allDue().filter((item) => item.assembly && mounted.has(item.assembly.id));
     const onBike = board.rad.filter((entry) => entry.kind === 'wheelset');
     const label =
-      onBike.length > 0 ? `${onBike.map((e) => e.name).join(', ')} am Rad` : 'Nichts am Rad';
+      onBike.length > 0
+        ? $localize`${onBike.map((e) => e.name).join(', ')}:x: am Rad`
+        : $localize`Nichts am Rad`;
     return {
       id: 'wheels',
-      title: 'Laufräder',
-      sub: board.keller.length > 0 ? `${label}, ${board.keller.length} im Keller` : label,
+      title: $localize`Laufräder`,
+      sub:
+        board.keller.length > 0
+          ? $localize`${label}:label:, ${board.keller.length}:kellerCount: im Keller`
+          : label,
       at: closeupFor('wheels', 'rear', this.g.bike()?.bike_type ?? 'other'),
       statuses: items.map((item) => item.status),
       status: worstStatus(board.rad.map((entry) => entry.status)),
@@ -191,9 +196,11 @@ export class WorkshopPage {
     const sets = this.g.board().keller.length;
     const spares = this.g.spares().length;
     const retired = this.g.retired().length + this.g.retiredParts().length;
-    if (sets > 0) parts.push(sets === 1 ? '1 Satz wartet' : `${sets} Sätze warten`);
-    if (spares > 0) parts.push(spares === 1 ? '1 Teil' : `${spares} Teile`);
-    if (retired > 0) parts.push(`${retired} ausgemustert`);
-    return parts.length > 0 ? parts.join(', ') : 'Leer';
+    if (sets > 0)
+      parts.push(sets === 1 ? $localize`1 Satz wartet` : $localize`${sets}:sets: Sätze warten`);
+    if (spares > 0)
+      parts.push(spares === 1 ? $localize`1 Teil` : $localize`${spares}:spares: Teile`);
+    if (retired > 0) parts.push($localize`${retired}:retired: ausgemustert`);
+    return parts.length > 0 ? parts.join(', ') : $localize`Leer`;
   });
 }

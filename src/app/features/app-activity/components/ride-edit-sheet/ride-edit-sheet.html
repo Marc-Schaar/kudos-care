@@ -1,45 +1,47 @@
-<app-bottom-sheet title="Fahrt bearbeiten" (closed)="closed.emit()">
+<app-bottom-sheet title="Fahrt bearbeiten" i18n-title (closed)="closed.emit()">
   <div class="g-form">
     <form class="g-form" (ngSubmit)="save()">
       <label class="g-field">
-        <span class="g-label">Name</span>
+        <span class="g-label" i18n>Name</span>
         <input class="g-input" name="name" autocomplete="off" [(ngModel)]="name" />
       </label>
 
       <label class="g-field">
-        <span class="g-label">Rad</span>
+        <span class="g-label" i18n>Rad</span>
         <select class="g-input" name="bike" [(ngModel)]="bike">
           @for (b of bikes(); track b.id) {
             <option [ngValue]="b.id">{{ b.name }}</option>
           }
-          <option [ngValue]="null">Kein Rad</option>
+          <option [ngValue]="null" i18n>Kein Rad</option>
         </select>
         @if (bike() === null) {
-          <span class="g-hint">Bei „Kein Rad“ zählt die Fahrt bei keinem Teil.</span>
+          <span class="g-hint" i18n>Bei „Kein Rad“ zählt die Fahrt bei keinem Teil.</span>
         }
       </label>
       @if (bikesFailed()) {
         <p class="g-hint">
-          Deine Räder ließen sich nicht laden.
-          <button type="button" class="g-link-btn" (click)="loadBikes()">Nochmal versuchen</button>
+          <ng-container i18n>Deine Räder ließen sich nicht laden.</ng-container>
+          <button type="button" class="g-link-btn" (click)="loadBikes()" i18n>
+            Nochmal versuchen
+          </button>
         </p>
       }
 
       <label class="g-field">
-        <span class="g-label">Gefahren</span>
+        <span class="g-label" i18n="Ort|Ort">Gefahren</span>
         <select class="g-input" name="indoor" [(ngModel)]="indoor">
-          <option value="">draußen</option>
-          <option value="direct">auf der Rolle, Direktantrieb</option>
-          <option value="wheel_on">auf der Rolle, mit Hinterrad</option>
+          <option value="" i18n>draußen</option>
+          <option value="direct" i18n>auf der Rolle, Direktantrieb</option>
+          <option value="wheel_on" i18n>auf der Rolle, mit Hinterrad</option>
         </select>
         @switch (indoor()) {
           @case ('direct') {
-            <span class="g-hint">
+            <span class="g-hint" i18n>
               Laufräder, Bremsen und Federung verschleißen dabei nicht, der Antrieb schon.
             </span>
           }
           @case ('wheel_on') {
-            <span class="g-hint">
+            <span class="g-hint" i18n>
               Vorderrad, Bremsen und Federung verschleißen dabei nicht, Antrieb und Hinterrad schon.
             </span>
           }
@@ -48,16 +50,16 @@
 
       @if (onStrava()) {
         @if (canChangeStrava()) {
-          <p class="g-hint">Änderungen gehen auch zu Strava.</p>
+          <p class="g-hint" i18n>Änderungen gehen auch zu Strava.</p>
         } @else {
-          <p class="g-hint">
+          <p class="g-hint" i18n>
             Änderungen bleiben hier. Damit sie auch auf Strava ankommen, erlaube den Upload
             <a [routerLink]="nav.to.stravaSettings()">im Konto</a>.
           </p>
         }
       }
 
-      <button class="g-btn primary wide" type="submit" [disabled]="busy() || !name().trim()">
+      <button class="g-btn primary wide" type="submit" [disabled]="busy() || !name().trim()" i18n>
         Speichern
       </button>
     </form>
@@ -67,17 +69,21 @@
     @if (deletable()) {
       <app-confirm-action
         label="Fahrt löschen"
+        i18n-label
         confirmLabel="Löschen"
+        i18n-confirmLabel
         [busy]="busy()"
         (confirmed)="remove()"
       >
-        Die Kilometer verschwinden von den Teilen, die sie gefahren haben.
+        <ng-container i18n
+          >Die Kilometer verschwinden von den Teilen, die sie gefahren haben.</ng-container
+        >&ngsp;
         @if (onStrava()) {
-          Auf Strava bleibt sie liegen.
+          <ng-container i18n>Auf Strava bleibt sie liegen.</ng-container>
         }
       </app-confirm-action>
     } @else {
-      <p class="g-hint">
+      <p class="g-hint" i18n>
         Diese Fahrt kommt aus Strava. Lösche sie dort, dann verschwindet sie auch hier.
       </p>
     }

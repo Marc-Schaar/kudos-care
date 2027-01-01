@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { DueRow } from '../due-row/due-row';
+import { describeDue } from '../../shared/utils/utils';
 import { Todo, TodoEntry } from './todo';
 
 /** So viele Posten stehen sofort da. Einer mehr wird nicht versteckt, der Knopf wäre ebenso hoch. */
@@ -17,7 +18,7 @@ const COLLAPSED = 5;
   template: `
     <section class="g-panel" aria-labelledby="todo-title">
       <div class="g-section-head">
-        <h2 class="g-section-title" id="todo-title">Zu tun</h2>
+        <h2 class="g-section-title" id="todo-title" i18n>Zu tun</h2>
       </div>
       @if (todo().entries.length > 0) {
         <div class="board">
@@ -38,19 +39,28 @@ const COLLAPSED = 5;
               [attr.aria-expanded]="expanded()"
               (click)="expanded.set(!expanded())"
             >
-              {{ expanded() ? 'Weniger anzeigen' : 'Alle ' + todo().entries.length + ' anzeigen' }}
+              @if (expanded()) {
+                <ng-container i18n>Weniger anzeigen</ng-container>
+              } @else {
+                <ng-container i18n>Alle {{ todo().entries.length }} anzeigen</ng-container>
+              }
             </button>
           }
         </div>
       } @else {
-        <p class="g-verdict nothing">Nichts zu tun.</p>
+        <p class="g-verdict nothing" i18n>Nichts zu tun.</p>
         @if (todo().pastNextRide) {
-          <p class="g-lead">Auch nicht nach der nächsten Fahrt.</p>
+          <p class="g-lead" i18n>Auch nicht nach der nächsten Fahrt.</p>
         }
         @if (todo().next; as next) {
           <p class="g-sub next">
-            Als Nächstes{{ todo().nameBikes ? ' am ' + next.bike.name : '' }}: {{ next.item.title
-            }}{{ next.item.remaining ? ', ' + next.item.remaining : '' }}.
+            @if (todo().nameBikes) {
+              <ng-container i18n
+                >Als Nächstes am {{ next.bike.name }}: {{ nextText(next.item) }}.</ng-container
+              >
+            } @else {
+              <ng-container i18n>Als Nächstes: {{ nextText(next.item) }}.</ng-container>
+            }
           </p>
         }
       }
@@ -111,6 +121,7 @@ export class TodoList {
   acted = output<TodoEntry>();
 
   expanded = signal(false);
+  protected readonly nextText = describeDue;
   collapsible = computed(() => this.todo().entries.length > COLLAPSED + 1);
   visible = computed(() =>
     this.collapsible() && !this.expanded()

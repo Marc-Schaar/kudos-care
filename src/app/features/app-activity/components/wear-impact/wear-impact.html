@@ -1,17 +1,19 @@
 @if (view() === 'top') {
   @if (worst(); as top) {
-    <p class="finding">
-      Durch {{ cause() }} zählt diese Fahrt für den Bereich {{ top.label }} wie
-      <b class="counts">{{ top.weightedKm | number: '1.0-1' }}&nbsp;km</b>.
+    <p class="finding" i18n>
+      Durch {{ midSentence(cause()) }} zählt diese Fahrt für den Bereich
+      {{ midSentence(top.label) }} wie
+      <b class="counts">{{ top.weightedKm | measure: 'distance' : 1 }}</b
+      >.
     </p>
   } @else if (indoor()) {
-    <p class="finding">Auf der Rolle zählen nur die Kilometer, kein Wetter.</p>
+    <p class="finding" i18n>Auf der Rolle zählen nur die Kilometer, kein Wetter.</p>
   } @else if (!hasWeather()) {
-    <p class="finding">
+    <p class="finding" i18n>
       Für diese Fahrt fehlt das Wetter, der Verschleiß ist nur nach Kilometern gerechnet.
     </p>
   } @else {
-    <p class="finding">Das Wetter hat bei dieser Fahrt nichts zusätzlich gekostet.</p>
+    <p class="finding" i18n>Das Wetter hat bei dieser Fahrt nichts zusätzlich gekostet.</p>
   }
 
   @if (topParts().length) {
@@ -26,13 +28,13 @@
         </li>
       }
     </ul>
-    <p class="g-hint key">Prozent der Lebensdauer, die diese Fahrt verbraucht hat.</p>
+    <p class="g-hint key" i18n>Prozent der Lebensdauer, die diese Fahrt verbraucht hat.</p>
   }
 } @else {
   @if (rows().length) {
     <div class="scale" [style.--base.%]="baseWidth()">
       <p class="ridden" aria-hidden="true">
-        <span>gefahren</span>
+        <span i18n>gefahren</span>
       </p>
 
       <ul class="areas">
@@ -41,9 +43,11 @@
             <div class="area-head">
               <h3 class="area-name">{{ row.label }}</h3>
               @if (row.extraPct > 0) {
-                <span class="area-extra g-num">+{{ row.extraPct }} % {{ row.driverLabel }}</span>
+                <span class="area-extra g-num"
+                  >+{{ row.extraPct | pct }} {{ row.driverLabel }}</span
+                >
               } @else if (hasWeather()) {
-                <span class="area-extra none">kein Aufschlag</span>
+                <span class="area-extra none" i18n>kein Aufschlag</span>
               }
             </div>
 
@@ -61,7 +65,11 @@
             <!-- Nur der teuerste Bereich ist offen, sonst wird die Spalte länger als die Karte. -->
             <details class="more" [open]="i === 0">
               <summary>
-                {{ row.parts.length }} {{ row.parts.length === 1 ? 'Teil' : 'Teile' }}
+                @if (row.parts.length === 1) {
+                  <ng-container i18n>1 Teil</ng-container>
+                } @else {
+                  <ng-container i18n>{{ row.parts.length }} Teile</ng-container>
+                }
               </summary>
               <ul class="parts">
                 @for (part of row.parts; track part.id) {
@@ -69,9 +77,11 @@
                     <span class="part-name">{{ part.name }}</span>
                     @if (part.sharePct != null) {
                       <span class="part-life">{{ part.lifeInRides }}</span>
-                      <span class="part-share g-num">{{ part.sharePct | number: '1.1-1' }} %</span>
+                      <span class="part-share g-num">{{
+                        part.sharePct | number: '1.1-1' | pct
+                      }}</span>
                     } @else {
-                      <span class="part-life">keine Lebensdauer hinterlegt</span>
+                      <span class="part-life" i18n>keine Lebensdauer hinterlegt</span>
                     }
                   </li>
                 }
@@ -82,11 +92,11 @@
       </ul>
     </div>
 
-    <p class="g-hint key">
+    <p class="g-hint key" i18n>
       Der volle Balken sind die gefahrenen Kilometer, der schraffierte Teil kommt durchs Wetter
       dazu. Prozent je Teil: so viel seiner empfohlenen Lebensdauer hat diese Fahrt verbraucht.
     </p>
   } @else {
-    <p class="g-empty">Zum Zeitpunkt dieser Fahrt war kein Teil an diesem Rad erfasst.</p>
+    <p class="g-empty" i18n>Zum Zeitpunkt dieser Fahrt war kein Teil an diesem Rad erfasst.</p>
   }
 }

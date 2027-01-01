@@ -1,3 +1,5 @@
+import { LOCALE } from '../../../../core/i18n/language';
+import { measure } from '../../../../shared/units/units';
 import { HistoryEvent, HistoryEventKind } from '../../models/maintenance.models';
 
 /** Die drei Fragen, mit denen man im Verlauf sucht. */
@@ -21,24 +23,26 @@ export interface HistoryEntry extends HistoryEvent {
   replaced?: string;
 }
 
-const SIDE = /\s+(vorne|hinten)$/i;
+/** In jeder Sprache: die Namen stehen so im Konto, wie sie einmal angelegt wurden. */
+const SIDE = /\s+(vorne|hinten|front|rear|anteriore|posteriore)$|^(front|rear)\s+/i;
+
+const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /**
  * "Alu vorne" + "Alu hinten" heißen zusammen "Alu". Ist nur eine Seite dabei, bleibt sie stehen:
  * dann wurde auch nur dieses eine Laufrad gewechselt.
  */
-function setNames(events: HistoryEvent[]): string[] {
-  const titles = [...new Set(events.map((event) => event.title))];
-  const base = (title: string) => title.replace(SIDE, '');
-  return [
-    ...new Set(
-      titles.map((title) =>
-        titles.some((other) => other !== title && base(other) === base(title))
-          ? base(title)
-          : title,
-      ),
-    ),
-  ];
+function wheelSets(events: HistoryEvent[]): HistoryEvent[] {
+  // „Front wheel“ + „Rear wheel“ heißen zusammen „Wheel“, im Satz steht das Wort vorn.
+  const base = (title: string) => capitalized(title.replace(SIDE, ''));
+  const sets = new Map<string, HistoryEvent>();
+  for (const event of events) {
+    const name = base(event.title);
+    const pair = events.some((other) => other.title !== event.title && base(other.title) === name);
+    const title = pair ? name : event.title;
+    if (!sets.has(title)) sets.set(title, { ...event, title });
+  }
+  return [...sets.values()];
 }
 
 /**
@@ -63,16 +67,11 @@ export function collapseSwitches(events: HistoryEvent[]): HistoryEntry[] {
     const day = byDay.get(event.date)!;
     const mounted = day.filter((entry) => entry.kind === 'mounted');
     const parked = day.filter((entry) => entry.kind === 'parked');
-    const [on, off] = [setNames(mounted), setNames(parked)];
-    if (on.length === 1 && off.length === 1 && on[0] !== off[0]) {
-      return [{ ...mounted[0], title: on[0], replaced: off[0] }];
+    const [on, off] = [wheelSets(mounted), wheelSets(parked)];
+    if (on.length === 1 && off.length === 1 && on[0].title !== off[0].title) {
+      return [{ ...on[0], replaced: off[0].title }];
     }
-    const entries = (names: string[], source: HistoryEvent[]) =>
-      names.map((title) => ({
-        ...source.find((entry) => entry.title.startsWith(title))!,
-        title,
-      }));
-    return [...entries(off, parked), ...entries(on, mounted)];
+    return [...off, ...on];
   });
 }
 
@@ -82,22 +81,22 @@ export function describeEvent(event: HistoryEntry): string {
   const name = event.part || event.title;
   switch (event.kind) {
     case 'installed':
-      return event.replaces ? `${name} ersetzt` : `${name} eingebaut`;
+      return event.replaces ? $localize`${name}:name: ersetzt` : $localize`${name}:name: eingebaut`;
     case 'retired':
     case 'assembly_retired':
-      return `${name} ausgemustert`;
+      return $localize`${name}:name: ausgemustert`;
     case 'checked':
       return event.condition_pct != null
-        ? `${name} geprüft, noch ${event.condition_pct} %`
-        : `${name} geprüft und freigegeben`;
+        ? $localize`${name}:name: geprüft, noch ${event.condition_pct}:condition_pct: %`
+        : $localize`${name}:name: geprüft und freigegeben`;
     case 'done':
-      return `${name} erledigt`;
+      return $localize`${name}:name: erledigt`;
     case 'mounted':
       return event.replaced
-        ? `${event.replaced} → ${event.title} gewechselt`
-        : `${event.title} aufgezogen`;
+        ? $localize`${event.replaced}:replaced: → ${event.title}:title: gewechselt`
+        : $localize`${event.title}:title: aufgezogen`;
     case 'parked':
-      return `${event.title} in den Keller`;
+      return $localize`${event.title}:title: in den Keller`;
   }
 }
 
@@ -106,7 +105,7 @@ export function eventDetail(event: HistoryEntry): string {
   return [event.where, event.product, event.note && `„${event.note}“`].filter(Boolean).join(' · ');
 }
 
-const km = (value: number): string => `${Math.round(value).toLocaleString('de-DE')} km`;
+const km = (value: number): string => measure(value, 'distance');
 
 /** Näher beieinander als das ist kein Unterschied, sondern eine Fahrt mehr oder weniger. */
 const SAME_LIFE = 0.03;
@@ -118,17 +117,22 @@ const SAME_LIFE = 0.03;
  */
 export function eventLifetime(event: HistoryEntry): string {
   if (event.kind === 'retired') {
-    return event.km && event.km >= 1 ? `Hielt ${km(event.km)}.` : '';
+    return event.km && event.km >= 1 ? $localize`Hielt ${km(event.km)}:km:.` : '';
   }
   const old = event.replaces;
   if (!old || old.km < 1) return '';
-  const lasted = `Das alte Teil hielt ${km(old.km)}`;
-  if (!old.previous_km || old.previous_km < 1) return `${lasted}.`;
+  const lasted = km(old.km);
+  if (!old.previous_km || old.previous_km < 1) {
+    return $localize`Das alte Teil hielt ${lasted}:lasted:.`;
+  }
   const difference = Math.round(old.km) - Math.round(old.previous_km);
   if (Math.abs(difference) <= old.previous_km * SAME_LIFE) {
-    return `${lasted}, etwa so viel wie das davor.`;
+    return $localize`Das alte Teil hielt ${lasted}:lasted:, etwa so viel wie das davor.`;
   }
-  return `${lasted}, ${km(Math.abs(difference))} ${difference > 0 ? 'mehr' : 'weniger'} als das davor.`;
+  const by = km(Math.abs(difference));
+  return difference > 0
+    ? $localize`Das alte Teil hielt ${lasted}:lasted:, ${by}:difference: mehr als das davor.`
+    : $localize`Das alte Teil hielt ${lasted}:lasted:, ${by}:difference: weniger als das davor.`;
 }
 
 export interface HistoryMonth {
@@ -137,7 +141,7 @@ export interface HistoryMonth {
   events: HistoryEvent[];
 }
 
-const MONTH = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric' });
+const MONTH = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' });
 
 /**
  * Nach Monat gruppiert, in der Reihenfolge des Servers (neueste zuerst). Das Datum kommt als

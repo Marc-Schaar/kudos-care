@@ -31,11 +31,11 @@ interface StoredWorkout {
 const round5 = (watts: number): number => Math.round(watts / 5) * 5;
 
 export function describeTarget(step: WorkoutStep, spoken = false): string {
-  const unit = spoken ? ' Watt' : ' W';
-  if (step.fromW == null || step.toW == null) return 'frei fahren';
-  if (step.fromW === step.toW) return `${step.fromW}${unit}`;
+  if (step.fromW == null || step.toW == null) return $localize`frei fahren`;
+  if (step.fromW === step.toW)
+    return spoken ? $localize`${step.fromW}:watts: Watt` : `${step.fromW} W`;
   // Gesprochen auf 5 W gerundet: „von 143 auf 187“ kann sich auf dem Rad keiner merken.
-  if (spoken) return `von ${round5(step.fromW)} auf ${round5(step.toW)} Watt`;
+  if (spoken) return $localize`von ${round5(step.fromW)}:fromW: auf ${round5(step.toW)}:toW: Watt`;
   return `${step.fromW} → ${step.toW} W`;
 }
 
@@ -124,7 +124,7 @@ export class WorkoutPlayer {
       return true;
     } catch (err) {
       this.toasts.show(
-        err instanceof Error ? err.message : 'Die Datei konnte nicht gelesen werden.',
+        err instanceof Error ? err.message : $localize`Die Datei konnte nicht gelesen werden.`,
       );
       return false;
     }
@@ -138,7 +138,7 @@ export class WorkoutPlayer {
       return true;
     } catch (err) {
       this.toasts.show(
-        err instanceof Error ? err.message : 'Das Training konnte nicht gelesen werden.',
+        err instanceof Error ? err.message : $localize`Das Training konnte nicht gelesen werden.`,
       );
       return false;
     }
@@ -200,8 +200,8 @@ export class WorkoutPlayer {
     this.status.set(this.workout() ? 'ready' : 'none');
     this.persist();
     if (wasRunning && this.ride.status() !== 'idle') {
-      this.ride.lap('Nach dem Training', false);
-      this.audio.say('Training beendet');
+      this.ride.lap($localize`Nach dem Training`, false);
+      this.audio.say($localize`Training beendet`);
     }
   }
 
@@ -232,8 +232,8 @@ export class WorkoutPlayer {
       this.ride.workoutActive.set(false);
       this.status.set('done');
       this.persist();
-      this.ride.lap('Nach dem Training', false);
-      this.audio.say('Training abgeschlossen', { tone: 'go', urgent: true });
+      this.ride.lap($localize`Nach dem Training`, false);
+      this.audio.say($localize`Training abgeschlossen`, { tone: 'go', urgent: true });
       return;
     }
     this.stepIndex.set(index);
@@ -308,9 +308,12 @@ export class WorkoutPlayer {
       now - this.lastAlertAt >= ALERT_EVERY_MS
     ) {
       this.lastAlertAt = now;
-      this.audio.say(compliance === 'low' ? 'Leistung zu niedrig' : 'Leistung zu hoch', {
-        tone: 'alert',
-      });
+      this.audio.say(
+        compliance === 'low' ? $localize`Leistung zu niedrig` : $localize`Leistung zu hoch`,
+        {
+          tone: 'alert',
+        },
+      );
     }
   }
 }

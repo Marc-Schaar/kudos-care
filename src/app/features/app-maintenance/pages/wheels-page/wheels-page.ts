@@ -23,11 +23,13 @@ import { BikeGarage } from '../../services/bike-garage/bike-garage';
       <div class="g-page on-stage">
         <a class="g-back" [routerLink]="nav.to.workshop(g.bikeId())">
           <app-icon name="chevron-left" [size]="16" />
-          Werkstatt
+          <ng-container i18n>Werkstatt</ng-container>
         </a>
         <header class="head">
-          <h1 class="g-stage-title">Laufräder</h1>
-          <p class="g-lead">Ein Satz ist am Rad. Was im Keller liegt, sammelt keine Kilometer.</p>
+          <h1 class="g-stage-title" i18n>Laufräder</h1>
+          <p class="g-lead" i18n>
+            Ein Satz ist am Rad. Was im Keller liegt, sammelt keine Kilometer.
+          </p>
         </header>
 
         @if (g.garage()) {

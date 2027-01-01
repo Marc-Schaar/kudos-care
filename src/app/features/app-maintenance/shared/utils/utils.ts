@@ -1,3 +1,4 @@
+import { figure, formatNumber, measure } from '../../../../shared/units/units';
 import {
   AssembliesResponse,
   BikeAssembly,
@@ -34,7 +35,7 @@ export function ratioPercent(ratio: number | null | undefined): number {
 }
 
 export function partsLabel(count: number): string {
-  return `${count} ${count === 1 ? 'Teil' : 'Teile'}`;
+  return `${count} ${count === 1 ? $localize`Teil` : $localize`Teile`}`;
 }
 
 // ── Laufradsätze ─────────────────────────────────────────────────────────────
@@ -58,7 +59,7 @@ function setName(wheels: BikeAssembly[]): string {
   if (wheels.length === 1) return wheels[0].display_name;
   const firstWords = wheels.map((wheel) => wheel.name.trim().split(/\s+/)[0] ?? '');
   if (firstWords[0] && firstWords.every((word) => word === firstWords[0])) return firstWords[0];
-  if (wheels.every((wheel) => !wheel.name.trim())) return 'Laufradsatz';
+  if (wheels.every((wheel) => !wheel.name.trim())) return $localize`Laufradsatz`;
   return wheels.map((wheel) => wheel.display_name).join(' + ');
 }
 
@@ -194,7 +195,15 @@ export interface DueItem {
   interval?: MaintenanceInterval;
 }
 
-const formatCount = (value: number): string => Math.round(value).toLocaleString('de-DE');
+/** „Kette, noch 709 km“ oder nur „Kette“, wenn es keine Grenze gibt, gegen die man misst. */
+export const describeDue = (item: DueItem): string =>
+  item.remaining ? `${item.title}, ${item.remaining}` : item.title;
+
+const formatCount = (value: number): string => formatNumber(value);
+
+const hard = (text: string): string => text.replace(' ', '\u00a0');
+const days = (count: number): string =>
+  hard(count === 1 ? $localize`1 Tag` : $localize`${formatCount(count)}:count: Tage`);
 
 /**
  * Abstand zur Grenze in Worten. Über der Grenze zählt die Zahl weiter, statt bei 100 % zu enden.
@@ -202,12 +211,9 @@ const formatCount = (value: number): string => Math.round(value).toLocaleString(
  */
 function distanceToLimit(used: number, limit: number, unit: 'km' | 'days'): string {
   const left = Math.round(limit - used);
-  const label = (count: number): string =>
-    unit === 'km'
-      ? `${formatCount(count)}\u00a0km`
-      : `${formatCount(count)}\u00a0${count === 1 ? 'Tag' : 'Tage'}`;
-  if (left === 0) return 'jetzt fällig';
-  return left > 0 ? `noch ${label(left)}` : `${label(-left)} drüber`;
+  if (left === 0) return $localize`jetzt fällig`;
+  const amount = unit === 'km' ? hard(measure(Math.abs(left), 'distance')) : days(Math.abs(left));
+  return left > 0 ? $localize`noch ${amount}:amount:` : $localize`${amount}:amount: drüber`;
 }
 
 /**
@@ -273,24 +279,34 @@ export function tachoRatio(component: BikeComponent): number | null {
   return tacho === null ? null : tacho / component.wear_basis!.limit;
 }
 
+/** „3.312 von 5.000 km“ */
+export const kmOf = (used: number, limit: number): string =>
+  $localize`${figure(used, 'distance')}:used: von ${measure(limit, 'distance')}:limit:`;
+export const daysOf = (used: number, limit: number): string =>
+  $localize`${formatCount(used)}:used: von ${formatCount(limit)}:limit: Tagen`;
+
 /** Die Herleitung zu `partRemaining()`: „3.312 von 5.000 km seit der Prüfung“. */
 export function partDetail(component: BikeComponent): string {
   const basis = component.wear_basis;
-  if (!basis) return `${formatCount(component.wear_km)}\u00a0km`;
-  const unit = basis.unit === 'km' ? 'km' : 'Tagen';
-  const text = `${formatCount(basis.used)} von ${formatCount(basis.limit)} ${unit}`;
-  const weather = basis.weather ? ' mit Wetter' : '';
-  return `${text}${weather}${basis.since_check ? ' seit der Prüfung' : ''}`;
+  if (!basis) return hard(measure(component.wear_km, 'distance'));
+  const text =
+    basis.unit === 'km' ? kmOf(basis.used, basis.limit) : daysOf(basis.used, basis.limit);
+  if (basis.weather) {
+    return basis.since_check
+      ? $localize`${text}:text: mit Wetter seit der Prüfung`
+      : $localize`${text}:text: mit Wetter`;
+  }
+  return basis.since_check ? $localize`${text}:text: seit der Prüfung` : text;
 }
 
 function intervalDetail(interval: MaintenanceInterval): string {
   if (interval.interval_km) {
-    return `${Math.round(interval.km_since).toLocaleString('de-DE')} von ${interval.interval_km.toLocaleString('de-DE')} km`;
+    return kmOf(interval.km_since, interval.interval_km);
   }
   if (interval.interval_days && interval.days_since != null) {
-    return `${interval.days_since} von ${interval.interval_days} Tagen`;
+    return daysOf(interval.days_since, interval.interval_days);
   }
-  return 'Pflege';
+  return $localize`Pflege`;
 }
 
 /**
@@ -337,7 +353,7 @@ function addPart(items: DueItem[], slot: ComponentSlot, assembly: BikeAssembly |
     ratio: component.wear_ratio,
     status: component.warn_status_overall,
     title: slot.display_name,
-    where: assembly?.display_name ?? 'Ohne Baugruppe',
+    where: assembly?.display_name ?? $localize`Ohne Baugruppe`,
     detail: partDetail(component),
     remaining: partRemaining(component),
     left: leftOf(component.wear_basis),
@@ -407,15 +423,19 @@ export function sortByUrgency(items: DueItem[], kmPerDay: number): DueItem[] {
 
 // ── Kettenpflege ─────────────────────────────────────────────────────────────
 
+const CHAIN = /kette|chain|catena/i;
+const WAX = /wachs|wax|cera/i;
+const OIL = /öl|schmier|\b(oil|lube)|lubrific|olio/i;
+
 /**
  * Womit eine Pflege die Kette schmiert, null wenn sie es nicht tut. Am Namen erkannt wie im
- * Backend (`views.py::_interval_kind_for_template`), der Katalog hat dafür kein Feld.
+ * Backend (`views.py::_interval_kind_for_template`), der Katalog hat dafür kein Feld. Der Name
+ * kommt in der Sprache der Oberfläche an, ein selbst getippter in irgendeiner.
  */
 export function chainLube(name: string): 'wax' | 'oil' | null {
-  const text = name.toLowerCase();
-  if (!text.includes('kette')) return null;
-  if (text.includes('wachs')) return 'wax';
-  return text.includes('öl') || text.includes('schmier') ? 'oil' : null;
+  if (!CHAIN.test(name)) return null;
+  if (WAX.test(name)) return 'wax';
+  return OIL.test(name) ? 'oil' : null;
 }
 
 /**

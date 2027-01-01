@@ -64,11 +64,11 @@ export interface TrackedPart {
 }
 
 export const TRACKED_PARTS: readonly TrackedPart[] = [
-  { id: 'chain', name: 'Kette', category: 'drivetrain', warnKm: 2000 },
-  { id: 'cassette', name: 'Kassette', category: 'drivetrain', warnKm: 8000 },
-  { id: 'rear-tyre', name: 'Reifen hinten', category: 'wheels', warnKm: 4000 },
-  { id: 'pads', name: 'Bremsbeläge', category: 'brakes', warnKm: 3000 },
-  { id: 'front-tyre', name: 'Reifen vorne', category: 'wheels', warnKm: 5000 },
+  { id: 'chain', name: $localize`Kette`, category: 'drivetrain', warnKm: 2000 },
+  { id: 'cassette', name: $localize`Kassette`, category: 'drivetrain', warnKm: 8000 },
+  { id: 'rear-tyre', name: $localize`Reifen hinten`, category: 'wheels', warnKm: 4000 },
+  { id: 'pads', name: $localize`Bremsbeläge`, category: 'brakes', warnKm: 3000 },
+  { id: 'front-tyre', name: $localize`Reifen vorne`, category: 'wheels', warnKm: 5000 },
 ];
 
 export interface SeasonPoint {

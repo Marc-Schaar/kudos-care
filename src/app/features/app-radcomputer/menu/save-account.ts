@@ -37,14 +37,20 @@ const CODE_LENGTH = 6;
   imports: [FormField],
   template: `
     @if (!sentTo()) {
-      <h3 class="title">{{ count() > 1 ? 'Fahrten behalten' : 'Fahrt behalten' }}</h3>
-      <p class="why">
+      <h3 class="title">
+        @if (count() > 1) {
+          <ng-container i18n>Fahrten behalten</ng-container>
+        } @else {
+          <ng-container i18n>Fahrt behalten</ng-container>
+        }
+      </h3>
+      <p class="why" i18n>
         Mit einem Konto ist sie sicher und auf jedem Gerät da. Und dein Rad weiß, wann die Kette
         fällig ist.
       </p>
       <form class="stack" (submit)="send($event)">
         <div class="form-row">
-          <label for="acc-email">E-Mail</label>
+          <label for="acc-email" i18n>E-Mail</label>
           <input
             id="acc-email"
             type="email"
@@ -53,6 +59,7 @@ const CODE_LENGTH = 6;
             autocapitalize="none"
             enterkeyhint="send"
             placeholder="du@example.de"
+            i18n-placeholder
             [formField]="fields.email"
             [attr.aria-describedby]="error() ? 'acc-error' : 'acc-hint'"
           />
@@ -61,9 +68,13 @@ const CODE_LENGTH = 6;
           }
         </div>
         <button type="submit" class="btn primary" [disabled]="busy()">
-          {{ busy() ? 'Wird verschickt …' : 'Code schicken' }}
+          @if (busy()) {
+            <ng-container i18n>Wird verschickt …</ng-container>
+          } @else {
+            <ng-container i18n>Code schicken</ng-container>
+          }
         </button>
-        <p class="hint" id="acc-hint">
+        <p class="hint" id="acc-hint" i18n>
           Ohne Passwort. Mit demselben Code meldest du dich an, wenn du schon ein Konto hast.
         </p>
       </form>
@@ -72,22 +83,25 @@ const CODE_LENGTH = 6;
           <img
             src="strava/btn_strava_connect_with_orange.svg"
             alt="Connect with Strava"
+            i18n-alt
             width="237"
             height="48"
           />
         </button>
-        <button type="button" class="link" (click)="withPassword()">Mit Passwort anmelden</button>
+        <button type="button" class="link" (click)="withPassword()" i18n>
+          Mit Passwort anmelden
+        </button>
       </div>
     } @else {
-      <h3 class="title">Schau ins Postfach</h3>
+      <h3 class="title" i18n>Schau ins Postfach</h3>
       @if (request()) {
-        <p class="why">
+        <p class="why" i18n>
           Sechs Ziffern sind unterwegs an <strong>{{ sentTo() }}</strong
           >. Die Mail heißt „Konto bei Kudos Care anlegen“ oder „Dein Anmeldelink“.
         </p>
         <form class="stack" (submit)="confirm($event)">
           <div class="form-row">
-            <label for="acc-code">Code aus der Mail</label>
+            <label for="acc-code" i18n>Code aus der Mail</label>
             <input
               #codeInput
               id="acc-code"
@@ -110,20 +124,28 @@ const CODE_LENGTH = 6;
             class="btn primary"
             [disabled]="busy() || code().length < codeLength"
           >
-            {{ busy() ? 'Einen Moment …' : 'Fahrt ins Konto' }}
+            @if (busy()) {
+              <ng-container i18n>Einen Moment …</ng-container>
+            } @else {
+              <ng-container i18n>Fahrt ins Konto</ng-container>
+            }
           </button>
         </form>
       } @else {
-        <p class="why">
+        <p class="why" i18n>
           Ein Link ist unterwegs an <strong>{{ sentTo() }}</strong
           >. Öffne ihn auf diesem Gerät und komm dann hierher zurück.
         </p>
       }
       <div class="other row">
         <button type="button" class="link" (click)="send()" [disabled]="wait() > 0 || busy()">
-          {{ wait() > 0 ? 'Neuer Code in ' + wait() + ' s' : 'Neuen Code schicken' }}
+          @if (wait() > 0) {
+            <ng-container i18n>Neuer Code in {{ wait() }} s</ng-container>
+          } @else {
+            <ng-container i18n>Neuen Code schicken</ng-container>
+          }
         </button>
-        <button type="button" class="link" (click)="otherAddress()">Andere Adresse</button>
+        <button type="button" class="link" (click)="otherAddress()" i18n>Andere Adresse</button>
       </div>
     }
   `,
@@ -188,7 +210,9 @@ export class SaveAccount {
       this.startWait();
       afterNextRender(() => this.codeInput()?.nativeElement.focus(), { injector: this.injector });
     } catch (err) {
-      this.error.set(message(err, 'Die Mail ging nicht raus. Versuch es gleich noch einmal.'));
+      this.error.set(
+        message(err, $localize`Die Mail ging nicht raus. Versuch es gleich noch einmal.`),
+      );
     } finally {
       this.busy.set(false);
     }
@@ -215,7 +239,9 @@ export class SaveAccount {
       await firstValueFrom(this.kudos.confirmEmailCode(request, this.code()));
     } catch (err) {
       this.code.set('');
-      this.error.set(message(err, 'Der Code ließ sich nicht prüfen. Versuch es noch einmal.'));
+      this.error.set(
+        message(err, $localize`Der Code ließ sich nicht prüfen. Versuch es noch einmal.`),
+      );
       this.codeInput()?.nativeElement.focus();
     } finally {
       this.busy.set(false);
@@ -255,8 +281,8 @@ export class SaveAccount {
 
 function message(err: unknown, fallback: string): string {
   if (!(err instanceof HttpErrorResponse)) return fallback;
-  if (err.status === 0) return 'Keine Verbindung. Die Fahrt bleibt auf dem Handy.';
-  if (err.status === 429) return 'Zu viele Versuche. Bitte warte eine Minute.';
+  if (err.status === 0) return $localize`Keine Verbindung. Die Fahrt bleibt auf dem Handy.`;
+  if (err.status === 429) return $localize`Zu viele Versuche. Bitte warte eine Minute.`;
   const body = err.error as { error?: string } | null;
   return body?.error ?? fallback;
 }

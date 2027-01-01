@@ -1,16 +1,19 @@
+import { UnitPipe } from '../../../shared/units/measure-pipe';
+import { figure } from '../../../shared/units/units';
+import { compassPoint } from '../../../shared/units/compass';
 import { Component, computed, inject } from '@angular/core';
 
 import { DASH } from '../core/format';
-import { Wind, WindState, compassPoint, windWord } from '../core/wind';
+import { Wind, WindState, windWord } from '../core/wind';
 import { WindArrow } from './wind-arrow';
 
 const STATE_HINT: Record<WindState, string> = {
-  off: 'warte auf GPS',
-  consent: 'Wetterdaten nicht freigegeben',
-  loading: 'wird geladen …',
+  off: $localize`warte auf GPS`,
+  consent: $localize`Wetterdaten nicht freigegeben`,
+  loading: $localize`wird geladen …`,
   ok: '',
-  offline: 'kein Netz',
-  error: 'Wetterdienst nicht erreichbar',
+  offline: $localize`kein Netz`,
+  error: $localize`Wetterdienst nicht erreichbar`,
 };
 
 /**
@@ -19,7 +22,7 @@ const STATE_HINT: Record<WindState, string> = {
  */
 @Component({
   selector: 'rc-wind-tile',
-  imports: [WindArrow],
+  imports: [WindArrow, UnitPipe],
   template: `
     <span class="label">{{ title() }}</span>
     <span class="value digits">
@@ -28,7 +31,7 @@ const STATE_HINT: Record<WindState, string> = {
       }
       <span class="num">{{ value() }}</span>
       @if (value() !== dash) {
-        <span class="unit">km/h</span>
+        <span class="unit">{{ 'speed' | unit }}</span>
       }
     </span>
     <span class="sub">{{ sub() }}</span>
@@ -107,10 +110,10 @@ export class WindTile {
 
   protected readonly title = computed(() => {
     const rel = this.wind.relative();
-    if (!rel) return 'Wind';
-    if (rel.kind === 'head') return 'Gegenwind';
-    if (rel.kind === 'tail') return 'Rückenwind';
-    return rel.cross > 0 ? 'Seitenwind rechts' : 'Seitenwind links';
+    if (!rel) return $localize`Wind`;
+    if (rel.kind === 'head') return $localize`Gegenwind`;
+    if (rel.kind === 'tail') return $localize`Rückenwind`;
+    return rel.cross > 0 ? $localize`Seitenwind rechts` : $localize`Seitenwind links`;
   });
 
   /** Gegen-/Rückenanteil, bei Seitenwind der Queranteil, ohne Kurs die Windstärke. */
@@ -118,8 +121,8 @@ export class WindTile {
     const wind = this.wind.current();
     if (!wind) return DASH;
     const rel = this.wind.relative();
-    if (!rel) return String(Math.round(wind.speed_kmh));
-    return String(Math.round(Math.abs(rel.kind === 'cross' ? rel.cross : rel.head)));
+    if (!rel) return figure(wind.speed_kmh, 'speed');
+    return figure(Math.abs(rel.kind === 'cross' ? rel.cross : rel.head), 'speed');
   });
 
   /** Pfeilrichtung in Fahrtrichtung, ohne Kurs mit Norden oben. */
@@ -134,10 +137,10 @@ export class WindTile {
     const wind = this.wind.current();
     if (!wind) return STATE_HINT[this.wind.state()] || STATE_HINT.off;
     const parts = [
-      `${Math.round(wind.speed_kmh)} ${windWord(wind.speed_kmh)} aus ${compassPoint(wind.direction_deg)}`,
+      $localize`${figure(wind.speed_kmh, 'speed')}:speed_kmh: ${windWord(wind.speed_kmh)}:windWord: aus ${compassPoint(wind.direction_deg)}:compassPoint:`,
     ];
     if (wind.gusts_kmh != null && wind.gusts_kmh > wind.speed_kmh + 5)
-      parts.push(`Böen ${Math.round(wind.gusts_kmh)}`);
+      parts.push($localize`Böen ${figure(wind.gusts_kmh, 'speed')}:gusts_kmh:`);
     if (this.wind.state() === 'offline') parts.push('alt');
     return parts.join(' · ');
   });

@@ -23,10 +23,16 @@ export function isFullscreenRoute(url: string): boolean {
   return FULLSCREEN_ROUTES.some((route) => path.startsWith(route));
 }
 
+/** Die Landing-Page, auch unter `/de`, `/en` und `/it`. */
+export function isLandingRoute(url: string): boolean {
+  const path = url.split(/[?#]/)[0];
+  return path === '/' || path === '/landingpage' || /^\/[a-z]{2}$/.test(path);
+}
+
 /** Gehört diese Adresse zum Bereich nach dem Login? Entscheidet über Navigation und Layout. */
 export function isAppRoute(url: string): boolean {
   const path = url.split(/[?#]/)[0];
-  if (path === '/' || path === '/landingpage' || isFullscreenRoute(path)) return false;
+  if (isLandingRoute(path) || isFullscreenRoute(path)) return false;
   return !PUBLIC_ROUTES.some((route) => path.startsWith(route));
 }
 

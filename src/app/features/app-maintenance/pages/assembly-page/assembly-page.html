@@ -11,17 +11,18 @@
     <div class="g-top">
       <a class="g-back" [routerLink]="nav.to.workshop(bikeId())">
         <app-icon name="chevron-left" [size]="16" />
-        Werkstatt
+        <ng-container i18n>Werkstatt</ng-container>
       </a>
       @if (assembly()) {
         <button
           type="button"
           class="g-btn small edit"
           aria-label="Baugruppe bearbeiten"
+          i18n-aria-label
           (click)="settingsOpen.set(true)"
         >
           <app-icon name="pencil" [size]="16" />
-          Bearbeiten
+          <ng-container i18n>Bearbeiten</ng-container>
         </button>
       }
     </div>
@@ -32,9 +33,12 @@
           @if (asm.display_name !== asm.group_detail.name) {
             {{ asm.group_detail.name }} ·
           }
-          <span class="g-num">{{ asm.assembly_km | number: '1.0-0' }} km</span> gefahren
+          <ng-container i18n
+            ><span class="g-num">{{ asm.assembly_km | measure: 'distance' }}</span>
+            gefahren</ng-container
+          >&ngsp;
           @if (onBikeSince(); as since) {
-            · am Rad seit {{ since | date: 'dd.MM.yyyy' : 'UTC' }}
+            <ng-container i18n>· am Rad seit {{ since | day: 'medium' : 'UTC' }}</ng-container>
           }
         </p>
       </header>
@@ -53,9 +57,7 @@
   } @else if (failed(); as reason) {
     <app-load-error
       class="first"
-      [title]="
-        reason === 'missing' ? 'Dieses Rad gibt es nicht.' : 'Die Baugruppe ließ sich nicht laden.'
-      "
+      [title]="failureTitle[reason]"
       [failure]="reason"
       [busy]="loading()"
       (retry)="reload()"
@@ -63,26 +65,26 @@
   } @else if (assembly(); as asm) {
     <!-- Wo sie gerade ist, und was auf der anderen Seite der Linie liegt -->
     @if (!asm.is_retired && (asm.is_parked || siblings().length > 0)) {
-      <section class="lage" aria-label="Wo diese Baugruppe gerade ist">
+      <section class="lage" aria-label="Wo diese Baugruppe gerade ist" i18n-aria-label>
         <div class="lage-side">
-          <span class="g-label">Am Rad</span>
+          <span class="g-label" i18n>Am Rad</span>
           @if (asm.is_active) {
             <div class="g-tag lage-tag here">
               <span class="g-tag-name">{{ asm.display_name }}</span>
               <span class="g-row-sub">
-                diese hier
+                <ng-container i18n>diese hier</ng-container>&ngsp;
                 @if (onBikeSince(); as since) {
-                  · seit {{ since | date: 'dd.MM.yyyy' : 'UTC' }}
+                  <ng-container i18n>· seit {{ since | day: 'medium' : 'UTC' }}</ng-container>
                 }
               </span>
             </div>
           } @else if (onBikeAlt(); as alt) {
             <a class="g-tag lage-tag" [routerLink]="nav.to.assembly(bikeId(), alt.id)">
               <span class="g-tag-name">{{ alt.display_name }}</span>
-              <span class="g-row-sub g-num">{{ alt.assembly_km | number: '1.0-0' }} km</span>
+              <span class="g-row-sub g-num">{{ alt.assembly_km | measure: 'distance' }}</span>
             </a>
           } @else {
-            <p class="g-hint lage-none">Gerade nichts an dieser Stelle.</p>
+            <p class="g-hint lage-none" i18n>Gerade nichts an dieser Stelle.</p>
           }
         </div>
 
@@ -91,14 +93,14 @@
         </div>
 
         <div class="lage-side">
-          <span class="g-label">Im Keller</span>
+          <span class="g-label" i18n>Im Keller</span>
           @if (asm.is_parked) {
             <div class="g-tag keller lage-tag here">
               <span class="g-tag-name">{{ asm.display_name }}</span>
-              <span class="g-row-sub"> diese hier · sammelt keine km </span>
+              <span class="g-row-sub" i18n> diese hier · sammelt keine km </span>
               <button type="button" class="g-btn primary small" (click)="switching.set(asm)">
                 <app-icon name="arrow-left-right" [size]="15" />
-                Aufziehen
+                <ng-container i18n>Aufziehen</ng-container>
               </button>
             </div>
           }
@@ -106,11 +108,11 @@
             <div class="g-tag keller lage-tag">
               <a class="lage-link" [routerLink]="nav.to.assembly(bikeId(), alt.id)">
                 <span class="g-tag-name">{{ alt.display_name }}</span>
-                <span class="g-row-sub g-num">{{ alt.assembly_km | number: '1.0-0' }} km</span>
+                <span class="g-row-sub g-num">{{ alt.assembly_km | measure: 'distance' }}</span>
               </a>
               <button type="button" class="g-btn small" (click)="switching.set(alt)">
                 <app-icon name="arrow-left-right" [size]="15" />
-                Aufziehen
+                <ng-container i18n>Aufziehen</ng-container>
               </button>
             </div>
           }
@@ -119,8 +121,8 @@
     }
     @if (asm.is_retired) {
       <div class="g-note state">
-        <span>Ausgemustert am {{ asm.retired_at | date: 'dd.MM.yyyy' }}.</span>
-        <button type="button" class="g-btn small" (click)="restore()">Zurückholen</button>
+        <span i18n>Ausgemustert am {{ asm.retired_at | day: 'medium' }}.</span>
+        <button type="button" class="g-btn small" (click)="restore()" i18n>Zurückholen</button>
       </div>
     }
 
@@ -141,12 +143,15 @@
     @if (isWheel() && !asm.is_retired) {
       <button type="button" class="g-card g-row links" (click)="linking.set(true)">
         <span class="g-row-main">
-          <span class="g-row-title">Wechselt mit</span>
+          <span class="g-row-title" i18n>Wechselt mit</span>
           <span class="g-row-sub">
             @if (linkedParts().length > 0) {
               {{ linkedParts().join(', ') }}
             } @else {
-              Noch nichts. Zum Beispiel die Bremsbeläge, die zu diesem Laufrad passen.
+              <ng-container i18n
+                >Noch nichts. Zum Beispiel die Bremsbeläge, die zu diesem Laufrad
+                passen.</ng-container
+              >
             }
           </span>
         </span>
@@ -158,7 +163,7 @@
       <!-- Plätze -->
       <section class="g-section">
         <div class="g-section-head">
-          <h2 class="g-section-title">Teile</h2>
+          <h2 class="g-section-title" i18n>Teile</h2>
         </div>
         @if (asm.slots.length > 0) {
           <div class="g-card g-rows">
@@ -196,13 +201,14 @@
                       <span class="g-dot dot"></span>
                       <span class="g-row-main">
                         <span class="g-row-title">{{ slot.display_name }}</span>
-                        <span class="g-row-sub">Gerade nichts montiert.</span>
+                        <span class="g-row-sub" i18n>Gerade nichts montiert.</span>
                       </span>
                       @if (!asm.is_retired) {
                         <button
                           type="button"
                           class="g-btn small"
                           (click)="addingPartTo.set({ slot: slot, mount: true })"
+                          i18n
                         >
                           Teil eintragen
                         </button>
@@ -212,7 +218,8 @@
                   <button
                     type="button"
                     class="g-icon-btn"
-                    [attr.aria-label]="slot.display_name + ' bearbeiten'"
+                    ariaLabel="{{ slot.display_name }} bearbeiten"
+                    i18n-ariaLabel
                     (click)="editingSlot.set(slot)"
                   >
                     <app-icon name="ellipsis" />
@@ -229,9 +236,9 @@
                     >
                       <span class="g-row-main">
                         <span class="g-row-title">{{ spare.label }}</span>
-                        <span class="g-row-sub">
+                        <span class="g-row-sub" i18n>
                           Im Keller ·
-                          <span class="g-num">{{ spare.wear_km | number: '1.0-0' }} km</span>
+                          <span class="g-num">{{ spare.wear_km | measure: 'distance' }}</span>
                         </span>
                       </span>
                     </button>
@@ -241,6 +248,7 @@
                         class="g-btn small mount"
                         [disabled]="busy()"
                         (click)="mount(spare)"
+                        i18n
                       >
                         Aufziehen
                       </button>
@@ -253,6 +261,7 @@
                     type="button"
                     class="g-link-btn quiet retired-toggle"
                     (click)="toggleRetired(slot.id)"
+                    i18n
                   >
                     Ausgemustert ({{ slot.retired_components.length }})
                   </button>
@@ -267,9 +276,9 @@
                     >
                       <span class="g-row-main">
                         <span class="g-row-title">{{ old.label }}</span>
-                        <span class="g-row-sub">
-                          <span class="g-num">{{ old.wear_km | number: '1.0-0' }} km</span> ·
-                          ausgemustert {{ old.retired_at | date: 'dd.MM.yyyy' }}
+                        <span class="g-row-sub" i18n>
+                          <span class="g-num">{{ old.wear_km | measure: 'distance' }}</span> ·
+                          ausgemustert {{ old.retired_at | day: 'medium' }}
                         </span>
                       </span>
                     </button>
@@ -280,12 +289,12 @@
           </div>
           <app-wear-legend class="legend" />
         } @else {
-          <p class="g-empty">Noch keine Teile eingetragen.</p>
+          <p class="g-empty" i18n>Noch keine Teile eingetragen.</p>
         }
         @if (!asm.is_retired) {
           <button type="button" class="g-btn wide ghost add" (click)="addingItem.set(true)">
             <app-icon name="plus" [size]="16" />
-            Teil oder Pflege hinzufügen
+            <ng-container i18n>Teil oder Pflege hinzufügen</ng-container>
           </button>
         }
       </section>
@@ -293,9 +302,9 @@
       <!-- Pflege -->
       <section class="g-section">
         <div class="g-section-head">
-          <h2 class="g-section-title">Pflege</h2>
+          <h2 class="g-section-title" i18n>Pflege</h2>
           @if (!asm.is_retired) {
-            <button type="button" class="g-link-btn" (click)="addingInterval.set(true)">
+            <button type="button" class="g-link-btn" (click)="addingInterval.set(true)" i18n>
               Eigene Pflege eintragen
             </button>
           }
@@ -323,11 +332,11 @@
                   </span>
                 </button>
                 @if (justDone() === interval.id) {
-                  <button type="button" class="g-btn small mount" (click)="undoDone(interval)">
+                  <button type="button" class="g-btn small mount" (click)="undoDone(interval)" i18n>
                     Rückgängig
                   </button>
                 } @else if (!asm.is_retired) {
-                  <button type="button" class="g-btn small mount" (click)="markDone(interval)">
+                  <button type="button" class="g-btn small mount" (click)="markDone(interval)" i18n>
                     Erledigt
                   </button>
                 }
@@ -335,12 +344,12 @@
             }
           </div>
         } @else {
-          <p class="g-empty">Für diese Baugruppe ist keine Pflege eingetragen.</p>
+          <p class="g-empty" i18n>Für diese Baugruppe ist keine Pflege eingetragen.</p>
         }
       </section>
     </div>
   } @else {
-    <p class="g-empty first">Diese Baugruppe gibt es nicht mehr.</p>
+    <p class="g-empty first" i18n>Diese Baugruppe gibt es nicht mehr.</p>
   }
 </div>
 
@@ -407,7 +416,8 @@
     @if (switching(); as target) {
       <app-switch-sheet
         [target]="target"
-        [title]="target.display_name + ' aufziehen'"
+        title="{{ target.display_name }} aufziehen"
+        i18n-title
         (closed)="switching.set(null)"
         (switched)="afterChange()"
         (editLinks)="switching.set(null); linking.set(true)"

@@ -1,7 +1,7 @@
+import { compassPoint } from '../../../shared/units/compass';
 import { describe, expect, it } from 'vitest';
 import { WindSegmentCollection, WindSegmentProperties } from './wind-segments';
 import {
-  compass,
   idleSentence,
   profileSegments,
   rulerTicks,
@@ -82,19 +82,19 @@ describe('Sätze zum Profil', () => {
   );
 
   it('nennt ohne Auswahl die stärkste Stelle', () => {
-    expect(idleSentence(rows, 'wind')).toBe('Am stärksten gegen dich ab km 1: 12,4 km/h.');
-    expect(idleSentence(rows, 'rain')).toBe('Am meisten Regen ab km 1: 0,8 mm/h.');
+    expect(idleSentence(rows, 'wind')).toBe('Am stärksten gegen dich ab km\u00a01: 12,4 km/h.');
+    expect(idleSentence(rows, 'rain')).toBe('Am meisten Regen ab km\u00a01: 0,8 mm/h.');
   });
 
   it('beschreibt einen Abschnitt mit Richtung von Wind und Fahrt', () => {
     expect(segmentSentence(rows[1], 'wind')).toBe(
-      'km 1 bis 2: 12,4 km/h Gegenwind. Wind aus SW, du fuhrst nach NO.',
+      'km\u00a01 bis 2: 12,4 km/h Gegenwind. Wind aus SW, du fuhrst nach NO.',
     );
   });
 
   it('nennt kaum spürbaren Gegenwind Seitenwind statt Rückenwind', () => {
-    expect(segmentSentence(rows[2], 'wind')).toBe('km 2 bis 3: Wind von der Seite, 9 km/h.');
-    expect(segmentSentence(rows[2], 'rain')).toBe('km 2 bis 3: trocken.');
+    expect(segmentSentence(rows[2], 'wind')).toBe('km\u00a02 bis 3: Wind von der Seite, 9 km/h.');
+    expect(segmentSentence(rows[2], 'rain')).toBe('km\u00a02 bis 3: trocken.');
   });
 
   it('sagt trocken, wenn es nirgends geregnet hat', () => {
@@ -105,9 +105,11 @@ describe('Sätze zum Profil', () => {
 
 describe('Hilfsfunktionen', () => {
   it('wählt runde Lineal-Abstände', () => {
-    expect(rulerTicks(16.8)).toEqual([0, 5, 10, 15]);
-    expect(rulerTicks(4)).toEqual([0, 1, 2, 3, 4]);
-    expect(rulerTicks(142)).toEqual([0, 25, 50, 75, 100, 125]);
+    const labels = (km: number) => rulerTicks(km).map((tick) => tick.label);
+    expect(labels(16.8)).toEqual([0, 5, 10, 15]);
+    expect(labels(4)).toEqual([0, 1, 2, 3, 4]);
+    expect(labels(142)).toEqual([0, 25, 50, 75, 100, 125]);
+    expect(rulerTicks(20)[1].x).toBe(25);
   });
 
   it('findet den Abschnitt unter dem Zeiger und klemmt an den Rändern', () => {
@@ -118,9 +120,9 @@ describe('Hilfsfunktionen', () => {
   });
 
   it('rechnet auch negative und volle Kreise in Himmelsrichtungen um', () => {
-    expect(compass(0)).toBe('N');
-    expect(compass(359)).toBe('N');
-    expect(compass(-90)).toBe('W');
-    expect(compass(135)).toBe('SO');
+    expect(compassPoint(0)).toBe('N');
+    expect(compassPoint(359)).toBe('N');
+    expect(compassPoint(-90)).toBe('W');
+    expect(compassPoint(135)).toBe('SO');
   });
 });

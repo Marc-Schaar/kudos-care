@@ -2,8 +2,8 @@
   <div class="kudo-head">
     <app-icon class="kudo-mark" name="sparkles" [size]="22" />
     <div>
-      <h2 class="kudo-title">Kudo hilft dir beim Anlegen</h2>
-      <p class="kudo-sub">
+      <h2 class="kudo-title" i18n>Kudo hilft dir beim Anlegen</h2>
+      <p class="kudo-sub" i18n>
         Sag mir Hersteller und Baujahr. Kennst du auch das Modell, gib es gleich mit an, das macht
         den Vorschlag treffsicherer. Du kannst danach alles korrigieren.
       </p>
@@ -14,7 +14,7 @@
     <form class="kudo-form" (ngSubmit)="submitAsk()">
       <div class="kudo-fields">
         <div class="field">
-          <label class="label" for="kudo-manufacturer">Hersteller</label>
+          <label class="label" for="kudo-manufacturer" i18n>Hersteller</label>
           <input
             id="kudo-manufacturer"
             class="input"
@@ -22,11 +22,12 @@
             [(ngModel)]="manufacturer"
             name="manufacturer"
             placeholder="z.B. Canyon"
+            i18n-placeholder
             autocomplete="off"
           />
         </div>
         <div class="field">
-          <label class="label" for="kudo-model">Modell (optional)</label>
+          <label class="label" for="kudo-model" i18n>Modell (optional)</label>
           <input
             id="kudo-model"
             class="input"
@@ -34,11 +35,12 @@
             [(ngModel)]="model"
             name="model"
             placeholder="z.B. Grail CF SL 7"
+            i18n-placeholder
             autocomplete="off"
           />
         </div>
         <div class="field narrow">
-          <label class="label" for="kudo-year">Baujahr</label>
+          <label class="label" for="kudo-year" i18n>Baujahr</label>
           <input
             id="kudo-year"
             class="input"
@@ -50,7 +52,7 @@
         </div>
       </div>
       @if (model.trim()) {
-        <p class="kudo-hint">
+        <p class="kudo-hint" i18n>
           Mit Modell überspringt Kudo die Modellsuche und schlägt direkt Komponenten dafür vor.
         </p>
       }
@@ -60,11 +62,15 @@
       }
 
       <div class="kudo-actions">
-        <button type="button" class="g-btn ghost" (click)="skipped.emit()">
+        <button type="button" class="g-btn ghost" (click)="skipped.emit()" i18n>
           Selbst einrichten
         </button>
         <button type="submit" class="g-btn primary" [disabled]="loading()">
-          {{ loading() ? 'Kudo denkt nach …' : "Los geht's" }}
+          @if (loading()) {
+            <ng-container i18n>Kudo denkt nach …</ng-container>
+          } @else {
+            <ng-container i18n>Los geht's</ng-container>
+          }
         </button>
       </div>
     </form>
@@ -75,7 +81,7 @@
       }
 
       @if (models().length) {
-        <p class="label">Welches Modell ist es?</p>
+        <p class="label" i18n>Welches Modell ist es?</p>
         <div class="model-list">
           @for (candidate of models(); track candidate.model) {
             <button
@@ -102,7 +108,7 @@
       }
 
       <div class="field">
-        <label class="label" for="kudo-custom">Nicht dabei? Modell selbst eintippen</label>
+        <label class="label" for="kudo-custom" i18n>Nicht dabei? Modell selbst eintippen</label>
         <div class="kudo-custom-row">
           <input
             id="kudo-custom"
@@ -111,6 +117,7 @@
             [(ngModel)]="customModel"
             name="customModel"
             placeholder="Modellname"
+            i18n-placeholder
             autocomplete="off"
           />
           <button
@@ -118,6 +125,7 @@
             class="g-btn primary"
             [disabled]="loading()"
             (click)="chooseCustomModel()"
+            i18n
           >
             Übernehmen
           </button>
@@ -125,8 +133,8 @@
       </div>
 
       <div class="kudo-actions">
-        <button type="button" class="g-btn ghost" (click)="back()">Zurück</button>
-        <button type="button" class="g-btn ghost" (click)="skipped.emit()">
+        <button type="button" class="g-btn ghost" (click)="back()" i18n>Zurück</button>
+        <button type="button" class="g-btn ghost" (click)="skipped.emit()" i18n>
           Selbst einrichten
         </button>
       </div>
@@ -134,7 +142,7 @@
   } @else {
     <div class="kudo-building">
       <div class="kudo-pulse"></div>
-      <p class="kudo-sub">Kudo stellt dein Bike zusammen …</p>
+      <p class="kudo-sub" i18n>Kudo stellt dein Bike zusammen …</p>
     </div>
   }
 </div>

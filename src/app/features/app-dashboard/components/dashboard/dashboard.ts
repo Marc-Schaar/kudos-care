@@ -1,4 +1,5 @@
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { DayPipe } from '../../../../core/i18n/day-pipe';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -59,9 +60,9 @@ interface BikeRow {
 @Component({
   selector: 'app-dashboard',
   imports: [
+    DayPipe,
     BikeArt,
     BikeTile,
-    DatePipe,
     FirstSteps,
     Icon,
     IntervalSheet,
@@ -196,9 +197,16 @@ export class Dashboard implements OnInit {
       const critical = statuses.filter((status) => status === 'critical').length;
       const warn = statuses.filter((status) => status === 'warn').length;
       if (due.length === 0) return { bike, open: null, status: 'unknown', statuses };
-      if (critical) return { bike, open: `${critical} überfällig`, status: 'critical', statuses };
-      if (warn) return { bike, open: `${warn} bald fällig`, status: 'warn', statuses };
-      return { bike, open: 'in Ordnung', status: 'ok', statuses };
+      if (critical)
+        return {
+          bike,
+          open: $localize`${critical}:critical: überfällig`,
+          status: 'critical',
+          statuses,
+        };
+      if (warn)
+        return { bike, open: $localize`${warn}:warn: bald fällig`, status: 'warn', statuses };
+      return { bike, open: $localize`in Ordnung`, status: 'ok', statuses };
     }),
   );
 
@@ -286,7 +294,7 @@ export class Dashboard implements OnInit {
           this.reloading.set(false);
           // Nach einer Aktion steht der alte Stand noch da: dann nur sagen, dass er alt ist.
           if (this.garages()) {
-            this.notifications.show('Der neue Stand ließ sich nicht laden.', 'error');
+            this.notifications.show($localize`Der neue Stand ließ sich nicht laden.`, 'error');
           } else {
             this.bikesFailed.set(true);
           }

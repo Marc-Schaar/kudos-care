@@ -15,17 +15,22 @@ import { AeroPosition } from '../core/models';
       type="button"
       class="tile"
       [class.base]="aero.current().key === aero.base().key"
-      [attr.aria-label]="'Position: ' + aero.current().name + '. Tippen zum Umsitzen'"
+      ariaLabel="Position: {{ aero.current().name }}. Tippen zum Umsitzen"
+      i18n-ariaLabel
       (click)="tap()"
     >
-      <span class="label">Position</span>
+      <span class="label" i18n>Position</span>
       <span class="name">{{ aero.current().name }}</span>
-      <span class="hint">{{
-        aero.positions().length > 2 ? 'Tippen: wählen' : 'Tippen: wechseln'
-      }}</span>
+      <span class="hint">
+        @if (aero.positions().length > 2) {
+          <ng-container i18n>Tippen: wählen</ng-container>
+        } @else {
+          <ng-container i18n>Tippen: wechseln</ng-container>
+        }
+      </span>
     </button>
     @if (choosing()) {
-      <div class="chooser" role="dialog" aria-label="Position wählen">
+      <div class="chooser" role="dialog" aria-label="Position wählen" i18n-aria-label>
         @for (position of aero.positions(); track position.key) {
           <button
             type="button"
@@ -34,11 +39,11 @@ import { AeroPosition } from '../core/models';
           >
             {{ position.name }}
             @if ($first) {
-              <small>Grundposition</small>
+              <small i18n>Grundposition</small>
             }
           </button>
         }
-        <button type="button" class="cancel" (click)="choosing.set(false)">Abbrechen</button>
+        <button type="button" class="cancel" (click)="choosing.set(false)" i18n>Abbrechen</button>
       </div>
     }
   `,

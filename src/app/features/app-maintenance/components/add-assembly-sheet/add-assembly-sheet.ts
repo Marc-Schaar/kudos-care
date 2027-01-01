@@ -44,11 +44,14 @@ export class AddAssemblySheet {
     );
   }
 
-  title = computed(() => this.picked()?.name ?? 'Baugruppe hinzufügen');
+  title = computed(() => this.picked()?.name ?? $localize`Baugruppe hinzufügen`);
 
   onCreated(assembly: BikeAssembly) {
-    const where = assembly.is_parked ? ' Sie liegt im Keller.' : '';
-    this.notifications.show(`${assembly.display_name} ist angelegt.${where}`, 'success');
+    const where = assembly.is_parked ? $localize` Sie liegt im Keller.` : '';
+    this.notifications.show(
+      $localize`${assembly.display_name}:display_name: ist angelegt.${where}:where:`,
+      'success',
+    );
     this.created.emit(assembly);
   }
 }

@@ -1,41 +1,48 @@
 <div class="scroll" [attr.inert]="pending() ? '' : null">
-  <rc-sub-header title="Routenplanung" />
+  <rc-sub-header title="Routenplanung" i18n-title />
 
   @if (guide.route(); as route) {
     <div class="stack current-block">
       <div class="current">
         <span class="name">{{ route.name }}</span>
-        <span class="hint">{{ fmtDistance(route.lengthM) }}, {{ route.cues.length }} Hinweise</span>
+        <span class="hint" i18n
+          >{{ fmtDistance(route.lengthM) }}, {{ route.cues.length }} Hinweise</span
+        >
       </div>
       <div class="pair">
-        <button type="button" class="btn" (click)="viewCurrent()">Ganze Route</button>
-        <button type="button" class="btn" (click)="guide.clear()">Route beenden</button>
+        <button type="button" class="btn" (click)="viewCurrent()" i18n>Ganze Route</button>
+        <button type="button" class="btn" (click)="guide.clear()" i18n>Route beenden</button>
       </div>
     </div>
   } @else if (guide.busy()) {
-    <p class="hint current-block">Route wird berechnet …</p>
+    <p class="hint current-block" i18n>Route wird berechnet …</p>
   }
 
   <!-- Häufigster Weg zuerst: ein Ziel eintippen -->
   <form class="where" (submit)="search($event)">
-    <label for="nav-query" class="where-label">Wohin?</label>
+    <label for="nav-query" class="where-label" i18n>Wohin?</label>
     <div class="search">
       <input
         id="nav-query"
         type="text"
         [formField]="searchForm.query"
         placeholder="Adresse oder Ort"
+        i18n-placeholder
         autocomplete="off"
         enterkeyhint="search"
       />
       <button type="submit" class="btn" [disabled]="searching() || guide.busy()">
-        {{ searching() ? 'Suche …' : 'Suchen' }}
+        @if (searching()) {
+          <ng-container i18n>Suche …</ng-container>
+        } @else {
+          <ng-container i18n>Suchen</ng-container>
+        }
       </button>
     </div>
   </form>
   @if (results(); as list) {
     @if (list.length) {
-      <ul class="places results" aria-label="Suchergebnisse">
+      <ul class="places results" aria-label="Suchergebnisse" i18n-aria-label>
         @for (place of list; track $index) {
           <li>
             <button type="button" class="place" (click)="goTo(place)" [disabled]="guide.busy()">
@@ -46,7 +53,9 @@
                 type="button"
                 class="place-side"
                 (click)="save(place)"
-                [attr.aria-label]="place.name + ' als festes Ziel merken'"
+                ariaLabel="{{ place.name }} als festes Ziel merken"
+                i18n-ariaLabel
+                i18n
               >
                 Merken
               </button>
@@ -55,18 +64,18 @@
         }
       </ul>
     } @else {
-      <p class="hint results">Nichts gefunden. Versuch es mit Straße und Ort.</p>
+      <p class="hint results" i18n>Nichts gefunden. Versuch es mit Straße und Ort.</p>
     }
   }
 
   @if (strava.guest()) {
-    <p class="hint guest">
+    <p class="hint guest" i18n>
       Mit einem Konto merkst du dir hier feste Ziele wie „Zuhause“ und fährst deine Strava-Routen
       nach.
     </p>
   } @else {
     <div class="section-head">
-      <h3 id="places-title" class="section-line">Feste Ziele</h3>
+      <h3 id="places-title" class="section-line" i18n>Feste Ziele</h3>
       @if (places.list().length) {
         <button
           type="button"
@@ -74,7 +83,11 @@
           (click)="toggleEditing()"
           [attr.aria-pressed]="editing()"
         >
-          {{ editing() ? 'Fertig' : 'Bearbeiten' }}
+          @if (editing()) {
+            <ng-container i18n>Fertig</ng-container>
+          } @else {
+            <ng-container i18n>Bearbeiten</ng-container>
+          }
         </button>
       }
     </div>
@@ -88,9 +101,7 @@
               class="sign"
               (click)="goTo(sign.place)"
               [disabled]="guide.busy() || editing()"
-              [attr.aria-label]="
-                sign.place.name + (sign.distance ? ', ' + sign.distance + ' Luftlinie' : '')
-              "
+              [attr.aria-label]="signLabel(sign)"
             >
               <span class="sign-name">{{ sign.place.name }}</span>
               @if (sign.distance) {
@@ -102,7 +113,9 @@
                 type="button"
                 class="place-side danger"
                 (click)="removePlace(sign.place)"
-                [attr.aria-label]="sign.place.name + ' löschen'"
+                ariaLabel="{{ sign.place.name }} löschen"
+                i18n-ariaLabel
+                i18n
               >
                 Löschen
               </button>
@@ -112,7 +125,7 @@
         <li>
           @if (adding()) {
             <form class="add-form" (submit)="saveCurrent($event)">
-              <label for="nav-place" class="sr-only">Name für den Standort</label>
+              <label for="nav-place" class="sr-only" i18n>Name für den Standort</label>
               <input
                 #placeInput
                 id="nav-place"
@@ -121,17 +134,22 @@
                 autocomplete="off"
                 enterkeyhint="done"
                 placeholder="Name, z. B. Zuhause"
+                i18n-placeholder
               />
               <div class="pair">
-                <button type="button" class="btn" (click)="cancelAdd()">Abbrechen</button>
-                <button type="submit" class="btn primary">Merken</button>
+                <button type="button" class="btn" (click)="cancelAdd()" i18n>Abbrechen</button>
+                <button type="submit" class="btn primary" i18n>Merken</button>
               </div>
             </form>
           } @else {
             <button type="button" class="sign add" (click)="openAdd()" [disabled]="!gps.fix()">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
               <span class="sign-name">
-                {{ gps.fix() ? 'Standort hier merken' : 'Standort merken: warte auf GPS' }}
+                @if (gps.fix()) {
+                  <ng-container i18n>Standort hier merken</ng-container>
+                } @else {
+                  <ng-container i18n>Standort merken: warte auf GPS</ng-container>
+                }
               </span>
             </button>
           }
@@ -139,15 +157,17 @@
       </ul>
     </div>
     @if (places.unavailable()) {
-      <p class="hint mast-hint">
+      <p class="hint mast-hint" i18n>
         Keine Verbindung zu Kudos Care. Deine Ziele erscheinen, sobald du online bist.
       </p>
     } @else if (!places.list().length && !adding()) {
-      <p class="hint mast-hint">Merke dir deinen Standort oder ein Suchergebnis als festes Ziel.</p>
+      <p class="hint mast-hint" i18n>
+        Merke dir deinen Standort oder ein Suchergebnis als festes Ziel.
+      </p>
     }
 
     <div class="section-head">
-      <h3 id="strava-title" class="section-line">Deine Strava-Routen</h3>
+      <h3 id="strava-title" class="section-line" i18n>Deine Strava-Routen</h3>
     </div>
     @if (stravaRoutes(); as list) {
       @if (list.length) {
@@ -171,15 +191,15 @@
                 <span class="route-text">
                   <span class="route-name">{{ route.name }}</span>
                   <span class="route-meta digits">
-                    {{
-                      stravaLoading() === route.id
-                        ? 'lädt …'
-                        : fmtDistance(route.distance_m) +
-                          ', ' +
-                          num(route.elevation_m) +
-                          ' hm' +
-                          (route.ride ? '' : ', keine Radroute')
-                    }}
+                    @if (stravaLoading() === route.id) {
+                      <ng-container i18n>lädt …</ng-container>
+                    } @else {
+                      {{ fmtDistance(route.distance_m) }},
+                      {{ route.elevation_m | measure: 'height' }} ↑
+                      @if (!route.ride) {
+                        <ng-container i18n>keine Radroute</ng-container>
+                      }
+                    }
                   </span>
                 </span>
               </button>
@@ -187,15 +207,15 @@
           }
         </ul>
       } @else {
-        <p class="hint">Keine gespeicherten Routen auf Strava.</p>
+        <p class="hint" i18n>Keine gespeicherten Routen auf Strava.</p>
       }
     } @else if (stravaFailed()) {
       <div class="stack">
-        <p class="hint">Die Strava-Routen ließen sich nicht laden.</p>
-        <button type="button" class="btn" (click)="loadStravaList()">Nochmal versuchen</button>
+        <p class="hint" i18n>Die Strava-Routen ließen sich nicht laden.</p>
+        <button type="button" class="btn" (click)="loadStravaList()" i18n>Nochmal versuchen</button>
       </div>
     } @else {
-      <p class="hint">Routen werden geladen …</p>
+      <p class="hint" i18n>Routen werden geladen …</p>
     }
   }
 
@@ -206,20 +226,21 @@
         class="btn"
         (click)="loadStravaList(true)"
         [disabled]="stravaLoading() !== null"
+        i18n
       >
         Weitere Routen
       </button>
     }
     <label class="btn file">
       <input type="file" class="sr-only" (change)="onGpxSelected($event)" />
-      GPX-Datei laden
+      <ng-container i18n>GPX-Datei laden</ng-container>
     </label>
     @if (demo.active) {
-      <button type="button" class="btn" (click)="loadDemoRoute()">Beispielroute (Demo)</button>
+      <button type="button" class="btn" (click)="loadDemoRoute()" i18n>Beispielroute (Demo)</button>
     }
   </div>
 
-  <p class="hint footnote">
+  <p class="hint footnote" i18n>
     Routenberechnung, Suche und Kartenbild brauchen Internet. Eine geladene Route funktioniert
     danach auch ohne.
   </p>
@@ -233,12 +254,16 @@
       <h2 id="preview-name" class="preview-name">{{ p.route.name }}</h2>
       <p class="preview-meta">
         {{ fmtDistance(p.route.lengthM) }} ·
-        {{ p.route.cues.length === 1 ? '1 Hinweis' : p.route.cues.length + ' Hinweise' }}
+        @if (p.route.cues.length === 1) {
+          <ng-container i18n>1 Hinweis</ng-container>
+        } @else {
+          <ng-container i18n>{{ p.route.cues.length }} Hinweise</ng-container>
+        }
         @for (word of terrainText(); track word) {
           · {{ word }}
         }
         @if (startDistance(); as d) {
-          <span class="away">· Start {{ d }} entfernt</span>
+          <span class="away" i18n>· Start {{ d }} entfernt</span>
         }
       </p>
     </header>
@@ -251,10 +276,13 @@
         [showTiles]="settings.value().mapTiles"
         [tileStyle]="settings.value().mapStyle"
         [theme]="settings.value().theme"
-        [label]="'Ganze Route ' + p.route.name + ', ' + fmtDistance(p.route.lengthM)"
+        label="Ganze Route {{ p.route.name }}, {{ fmtDistance(p.route.lengthM) }}"
+        i18n-label
       />
       @if (previewCamera()) {
-        <button type="button" class="fit" (click)="previewCamera.set(null)">Ganze Route</button>
+        <button type="button" class="fit" (click)="previewCamera.set(null)" i18n>
+          Ganze Route
+        </button>
       }
       @if (settings.value().mapTiles) {
         <a
@@ -275,9 +303,13 @@
       </div>
     }
     <div class="preview-actions">
-      <button type="button" class="btn" (click)="closePreview()">Zurück</button>
+      <button type="button" class="btn" (click)="closePreview()" i18n>Zurück</button>
       <button type="button" class="btn primary" (click)="startPending()">
-        {{ p.source === 'current' ? 'Zur Karte' : 'Route starten' }}
+        @if (p.source === 'current') {
+          <ng-container i18n>Zur Karte</ng-container>
+        } @else {
+          <ng-container i18n>Route starten</ng-container>
+        }
       </button>
     </div>
   </section>

@@ -1,19 +1,20 @@
 @if (visible()) {
-  <app-bottom-sheet title="Wohin sollen wir dich warnen?" (closed)="dismiss()">
+  <app-bottom-sheet title="Wohin sollen wir dich warnen?" i18n-title (closed)="dismiss()">
     <form class="g-form" (ngSubmit)="save()">
-      <p class="g-text">
+      <p class="g-text" i18n>
         Kudos Care meldet sich, sobald eine Komponente Aufmerksamkeit braucht, dafür fehlt nur noch
         deine <span class="whitespace-nowrap">E-Mail-Adresse</span>. Du kannst das jederzeit im
         Konto ändern oder abschalten.
       </p>
       <label class="g-field">
-        <span class="g-label">E-Mail-Adresse</span>
+        <span class="g-label" i18n>E-Mail-Adresse</span>
         <input
           class="g-input"
           type="email"
           [(ngModel)]="email"
           name="email"
           placeholder="du@example.de"
+          i18n-placeholder
           autocomplete="email"
         />
       </label>
@@ -21,9 +22,13 @@
         <p class="g-note" role="alert">{{ error() }}</p>
       }
       <div class="g-actions">
-        <button type="button" class="g-btn ghost" (click)="dismiss()">Später</button>
+        <button type="button" class="g-btn ghost" (click)="dismiss()" i18n>Später</button>
         <button type="submit" class="g-btn primary" [disabled]="saving()">
-          {{ saving() ? 'Speichert …' : 'Speichern' }}
+          @if (saving()) {
+            <ng-container i18n>Speichert …</ng-container>
+          } @else {
+            <ng-container i18n>Speichern</ng-container>
+          }
         </button>
       </div>
     </form>

@@ -1,3 +1,5 @@
+import { midSentence } from '../../../../core/i18n/language';
+import { MeasurePipe, PctPipe } from '../../../../shared/units/measure-pipe';
 import { Component, computed, input } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import {
@@ -41,7 +43,7 @@ interface CategoryRow {
  */
 @Component({
   selector: 'app-wear-impact',
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, MeasurePipe, PctPipe],
   templateUrl: './wear-impact.html',
   styleUrl: './wear-impact.css',
 })
@@ -95,11 +97,13 @@ export class WearImpact {
    * Der Verschleiß rechnet mit nasser Straße, nicht mit Regen: nach einem Guss vor dem Start steht
    * in der Wetterzeile „Kaum Regen“, und „durch Regen“ widerspräche ihr.
    */
+  protected readonly midSentence = midSentence;
+
   readonly cause = computed(() => {
     const top = this.worst();
     const rain = this.breakdown().conditions?.precipitation;
     return top?.driver === 'rain' && rain != null && rain < WET_MM_PER_HOUR
-      ? 'die nasse Straße'
+      ? $localize`die nasse Straße`
       : (top?.driverLabel ?? '');
   });
 
@@ -141,11 +145,11 @@ function partLine(comp: WearImpactComponent): PartLine {
  * diese" ist dieselbe Zahl, umgedreht, und die, nach der man sich richten kann.
  */
 export function lifeInRides(sharePct: number): string {
-  if (sharePct >= 100) return 'diese Fahrt allein war länger als seine Lebensdauer';
+  if (sharePct >= 100) return $localize`diese Fahrt allein war länger als seine Lebensdauer`;
   const rides = 100 / sharePct;
-  if (rides >= 1000) return 'hält über 1.000 Fahrten wie diese';
+  if (rides >= 1000) return $localize`hält über 1.000 Fahrten wie diese`;
   const rounded = rides >= 20 ? Math.round(rides / 5) * 5 : Math.round(rides);
   return rounded === 1
-    ? 'hält etwa eine Fahrt wie diese'
-    : `hält etwa ${rounded} Fahrten wie diese`;
+    ? $localize`hält etwa eine Fahrt wie diese`
+    : $localize`hält etwa ${rounded}:rounded: Fahrten wie diese`;
 }

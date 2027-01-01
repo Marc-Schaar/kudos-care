@@ -15,6 +15,22 @@ describe('lubesConflict', () => {
     expect(lubesConflict(OIL, 'Schaltung Akku (Di2/AXS) laden')).toBe(false);
     expect(lubesConflict('Gabelöl wechseln', HOT_WAX)).toBe(false);
   });
+
+  it('erkennt die Namen auch auf Englisch und Italienisch', () => {
+    for (const [hotWax, dripWax, oil] of [
+      ['Refresh chain wax (hot wax)', 'Refresh chain wax (drip wax)', 'Oil / lube the chain'],
+      [
+        'Rinnova la cera catena (a caldo)',
+        'Rinnova la cera catena (a gocce)',
+        'Lubrifica la catena con olio',
+      ],
+    ]) {
+      expect(lubesConflict(hotWax, oil)).toBe(true);
+      expect(lubesConflict(oil, dripWax)).toBe(true);
+      expect(lubesConflict(hotWax, dripWax)).toBe(false);
+    }
+    expect(lubesConflict('Fork oil / lower leg service', HOT_WAX)).toBe(false);
+  });
 });
 
 describe('needsAttention', () => {

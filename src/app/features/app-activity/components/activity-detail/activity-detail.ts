@@ -1,3 +1,6 @@
+import { DayPipe, clockTime } from '../../../../core/i18n/day-pipe';
+import { MeasurePipe } from '../../../../shared/units/measure-pipe';
+import { convert, measureRain, unitOf } from '../../../../shared/units/units';
 import {
   afterNextRender,
   Component,
@@ -45,7 +48,7 @@ import { WindProfile } from '../wind-profile/wind-profile';
 import { WearImpact } from '../wear-impact/wear-impact';
 import { WearTrace } from '../wear-trace/wear-trace';
 import { AeroCard } from '../aero-card/aero-card';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { NavigationService } from '../../../../shared/services/navigation-service/navigation-service';
 import { StravaService } from '../../../../shared/services/strava-service/strava-service';
 import {
@@ -61,10 +64,10 @@ Chart.register(LineController, LineElement, PointElement, LinearScale, CategoryS
 type MapMode = 'wind' | 'rain';
 
 const SOURCE_TEXT: Record<string, string> = {
-  strava: 'von Strava',
-  recorder: 'mit dem Radcomputer aufgezeichnet',
-  file: 'aus einer Datei importiert',
-  manual: 'von Hand eingetragen',
+  strava: $localize`von Strava`,
+  recorder: $localize`mit dem Radcomputer aufgezeichnet`,
+  file: $localize`aus einer Datei importiert`,
+  manual: $localize`von Hand eingetragen`,
 };
 
 /** Warum statt der Zahlen zum Verschleiß etwas anderes dasteht. */
@@ -73,6 +76,7 @@ type WearProblem = 'pro' | 'no_parts' | 'failed';
 @Component({
   selector: 'app-activity-detail',
   imports: [
+    DayPipe,
     RideEditSheet,
     LoadError,
     Map,
@@ -80,21 +84,24 @@ type WearProblem = 'pro' | 'no_parts' | 'failed';
     WearImpact,
     WearTrace,
     AeroCard,
-    DatePipe,
     DecimalPipe,
     Icon,
     RouterLink,
     Stage,
+    MeasurePipe,
   ],
-  providers: [DatePipe],
   templateUrl: './activity-detail.html',
   styleUrl: './activity-detail.css',
 })
 export class ActivityDetail implements OnInit {
+  protected readonly failureTitle = {
+    missing: $localize`Diese Fahrt gibt es nicht.`,
+    error: $localize`Die Fahrt ließ sich nicht laden.`,
+  };
+
   readonly nav = inject(NavigationService);
   private route = inject(ActivatedRoute);
   private injector = inject(Injector);
-  private datePipe = inject(DatePipe);
   public activityService = inject(ActivityService);
 
   @ViewChild('climateChart') climateChartRef?: ElementRef;
@@ -242,13 +249,11 @@ export class ActivityDetail implements OnInit {
   public uploadBusy = signal(false);
 
   public sourceText(source: string | undefined): string {
-    return SOURCE_TEXT[source ?? 'strava'] ?? 'von Strava';
+    return SOURCE_TEXT[source ?? 'strava'] ?? $localize`von Strava`;
   }
 
   /** Stravas API Policy §5.3: keine KI auf Strava-Daten, auch nicht mit Einwilligung. */
-  public readonly stravaNoAi =
-    'Für Fahrten aus Strava schreibt Kudo keine Texte: Stravas Regeln erlauben keine KI auf ' +
-    'Strava-Daten. Die Zahlen rechnet die App selbst, die bleiben.';
+  public readonly stravaNoAi = $localize`Für Fahrten aus Strava schreibt Kudo keine Texte: Stravas Regeln erlauben keine KI auf Strava-Daten. Die Zahlen rechnet die App selbst, die bleiben.`;
 
   /** Stravas API Policy §4.4: Daten von Garmin-Geräten als solche kennzeichnen. */
   public garminDevice(data: ActivityDetailModel): string | null {
@@ -360,7 +365,7 @@ export class ActivityDetail implements OnInit {
   }
 
   private timeLabels(times: string[] | undefined): string[] {
-    return (times ?? []).map((t) => this.datePipe.transform(t, 'HH:mm') ?? t);
+    return (times ?? []).map((t) => clockTime(t));
   }
 
   public setMapMode(mode: MapMode) {
@@ -380,8 +385,8 @@ export class ActivityDetail implements OnInit {
         labels: this.timeLabels(weatherData.time),
         datasets: [
           {
-            label: 'Temperatur (°C)',
-            data: weatherData.temperature_2m ?? [],
+            label: $localize`Temperatur (${unitOf('temperature')}:unitOf:)`,
+            data: (weatherData.temperature_2m ?? []).map((t) => convert(t, 'temperature')),
             borderColor: this.text,
             backgroundColor: this.text,
             borderWidth: 2,
@@ -430,8 +435,11 @@ export class ActivityDetail implements OnInit {
   }
 
   public allPartsLabel(count: number): string {
-    return count === 1 ? 'Das eine Teil im Einzelnen' : `Alle ${count} Teile`;
+    return count === 1
+      ? $localize`Das eine Teil im Einzelnen`
+      : $localize`Alle ${count}:count: Teile`;
   }
 
   public formatDuration = formatDuration;
+  protected readonly measureRain = measureRain;
 }

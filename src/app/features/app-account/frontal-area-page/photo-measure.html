@@ -1,10 +1,16 @@
 @if (state() === 'failed') {
-  <p class="g-note warn" role="alert">
+  <p class="g-note warn" role="alert" i18n>
     Das Bild ließ sich nicht öffnen. Sichere es als PNG oder JPEG und wähl es noch einmal.
   </p>
-  <button type="button" class="g-btn" (click)="cancelled.emit()">Schließen</button>
+  <button type="button" class="g-btn" (click)="cancelled.emit()" i18n>Schließen</button>
 } @else {
-  <p class="g-text" role="status">{{ state() === 'loading' ? 'Foto lädt …' : found() }}</p>
+  <p class="g-text" role="status">
+    @if (state() === 'loading') {
+      <ng-container i18n>Foto lädt …</ng-container>
+    } @else {
+      {{ found() }}
+    }
+  </p>
 }
 
 <div class="measure" [hidden]="state() !== 'ready'">
@@ -13,6 +19,7 @@
     tabindex="0"
     role="application"
     aria-label="Foto ausmessen. Beim Maßstab verschieben die Pfeiltasten die aktive Marke, die Eingabetaste wechselt zur anderen."
+    i18n-aria-label
     (pointerdown)="down($event)"
     (pointermove)="move($event)"
     (pointerup)="up($event)"
@@ -21,7 +28,7 @@
   ></canvas>
 
   <form class="g-form" (submit)="$event.preventDefault(); save()">
-    <div class="g-switch" role="group" aria-label="Werkzeug">
+    <div class="g-switch" role="group" aria-label="Werkzeug" i18n-aria-label>
       @for (t of tools; track t.key) {
         <button type="button" [attr.aria-pressed]="tool() === t.key" (click)="choose(t.key)">
           {{ t.name }}
@@ -32,7 +39,7 @@
 
     @if (tool() === 'add' || tool() === 'erase') {
       <label class="g-field">
-        <span class="g-label">Pinselgröße</span>
+        <span class="g-label" i18n>Pinselgröße</span>
         <input
           type="range"
           min="4"
@@ -44,14 +51,20 @@
     }
 
     <div class="g-actions">
-      <button type="button" class="g-btn small" [disabled]="undoSteps() === 0" (click)="undo()">
+      <button
+        type="button"
+        class="g-btn small"
+        [disabled]="undoSteps() === 0"
+        (click)="undo()"
+        i18n
+      >
         Rückgängig
       </button>
-      <button type="button" class="g-btn small" (click)="clearMask()">Fläche leeren</button>
+      <button type="button" class="g-btn small" (click)="clearMask()" i18n>Fläche leeren</button>
     </div>
 
     <label class="g-field">
-      <span class="g-label">Durchmesser des Vorderrads (mm)</span>
+      <span class="g-label" i18n>Durchmesser des Vorderrads (mm)</span>
       <input
         class="g-input"
         inputmode="numeric"
@@ -59,11 +72,13 @@
         [value]="defaultWheel"
         (input)="wheelText.set(valueOf($event))"
       />
-      <span class="g-hint">Mit Reifen. 28 Zoll mit 25 mm sind 672, mit 28 mm sind es 678.</span>
+      <span class="g-hint" i18n
+        >Mit Reifen. 28 Zoll mit 25 mm sind 672, mit 28 mm sind es 678.</span
+      >
     </label>
 
     <label class="g-field">
-      <span class="g-label">Position</span>
+      <span class="g-label" i18n>Position</span>
       <input
         class="g-input"
         list="frontal-area-names"
@@ -72,7 +87,7 @@
         [value]="position()"
         (input)="position.set(valueOf($event))"
       />
-      <span class="g-hint">Zum Beispiel „Aufleger“ oder „Pads 2 cm enger“.</span>
+      <span class="g-hint" i18n>Zum Beispiel „Aufleger“ oder „Pads 2 cm enger“.</span>
     </label>
     <datalist id="frontal-area-names">
       @for (name of names(); track name) {
@@ -82,12 +97,19 @@
 
     <p class="g-figure" aria-live="polite">{{ areaText() }}&nbsp;<small>m²</small></p>
     @if (!plausible()) {
-      <p class="g-hint">Das passt zu keinem Menschen auf einem Rad. Prüf Maßstab und Fläche.</p>
+      <p class="g-hint" i18n>
+        Das passt zu keinem Menschen auf einem Rad. Prüf Maßstab und Fläche.
+      </p>
     }
 
     <div class="g-actions">
-      <button type="button" class="g-btn ghost" (click)="cancelled.emit()">Verwerfen</button>
-      <button type="submit" class="g-btn primary" [disabled]="!plausible() || !position().trim()">
+      <button type="button" class="g-btn ghost" (click)="cancelled.emit()" i18n>Verwerfen</button>
+      <button
+        type="submit"
+        class="g-btn primary"
+        [disabled]="!plausible() || !position().trim()"
+        i18n
+      >
         Speichern
       </button>
     </div>

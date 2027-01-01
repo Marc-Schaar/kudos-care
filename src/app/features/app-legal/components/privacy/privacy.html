@@ -1,9 +1,9 @@
 <main class="legal">
-  <a class="legal__back" [routerLink]="nav.to.landing()">Kudos Care</a>
-  <h1>Datenschutz</h1>
-  <p>Stand: November 2026</p>
+  <a class="legal__back" [routerLink]="nav.to.landing()" i18n>Kudos Care</a>
+  <h1 i18n>Datenschutz</h1>
+  <p i18n>Stand: November 2026</p>
 
-  <h2>Verantwortlich</h2>
+  <h2 i18n>Verantwortlich</h2>
   <address>
     {{ contact.name }}<br />
     {{ contact.street }}<br />
@@ -11,45 +11,49 @@
     {{ contact.email }}
   </address>
 
-  <h2>Beim Aufruf der Seite</h2>
-  <p>
+  <h2 i18n>Beim Aufruf der Seite</h2>
+  <p i18n>
     Der Webserver verarbeitet deine IP-Adresse und technische Angaben zur Anfrage, damit die Seite
     ausgeliefert werden kann und sicher läuft (Art. 6 Abs. 1 lit. f DSGVO). Server-Protokolle:
     {{ contact.serverLogRetention }}. Hosting: {{ contact.hostingProvider }}.
   </p>
 
-  <h2>Cookies und Speicher im Browser</h2>
+  <h2 i18n>Cookies und Speicher im Browser</h2>
   <ul>
-    <li><b>sessionid</b>: hält dich angemeldet, bis zu 90 Tage.</li>
-    <li><b>csrftoken</b>: schützt Formulare vor Missbrauch.</li>
-    <li><b>Local Storage</b>: dein Vorname für die Begrüßung. Er bleibt in deinem Browser.</li>
-    <li>
+    <li i18n><b>sessionid</b>: hält dich angemeldet, bis zu 90 Tage.</li>
+    <li i18n><b>csrftoken</b>: schützt Formulare vor Missbrauch.</li>
+    <li i18n><b>Local Storage</b>: dein Vorname für die Begrüßung. Er bleibt in deinem Browser.</li>
+    <li i18n>
+      <b>Local Storage</b>: stellst du Sprache oder Einheiten um, bleibt deine Wahl auf diesem
+      Gerät. Mit Konto speichern wir beides auch dort, damit Mails dazu passen.
+    </li>
+    <li i18n>
       <b>Local Storage</b>: vergleichst du deine Stirnfläche mit Fotos, bleiben Umriss und Fläche
       jeder Messung auf diesem Gerät. Das Foto wird weder gespeichert noch übertragen.
     </li>
-    <li>
+    <li i18n>
       <b>Local Storage und IndexedDB</b>: der Radcomputer hält die laufende Fahrt, seine
       Einstellungen und fertige Fahrten, die noch nicht im Konto sind, auf diesem Gerät. Sie gehen
       erst an unseren Server, wenn du dich anmeldest.
     </li>
-    <li>
+    <li i18n>
       <b>Session Storage</b>: merkt sich, dass du die Frage nach der E-Mail-Adresse verschoben hast.
     </li>
   </ul>
-  <p>
+  <p i18n>
     Alle sind für die Funktion nötig (§ 25 Abs. 2 TDDDG). Es gibt kein Tracking und keine Werbung.
   </p>
 
-  <h2>Radcomputer ohne Konto</h2>
-  <p>
+  <h2 i18n>Radcomputer ohne Konto</h2>
+  <p i18n>
     Du kannst ohne Konto fahren. Dein Standort und die Aufzeichnung bleiben dann auf dem Gerät. Nur
     wenn du das Wetter einschaltest (Art. 6 Abs. 1 lit. a DSGVO), fragt es über unseren Server bei
     Open-Meteo nach, mit deinem Standort auf etwa 1 km gerundet; gespeichert wird er nicht. Die
     Zustimmung liegt auf dem Gerät. Legst du danach ein Konto an, gilt sie auch dort.
   </p>
 
-  <h2>Anmeldung und Daten von Strava</h2>
-  <p>
+  <h2 i18n>Anmeldung und Daten von Strava</h2>
+  <p i18n>
     Du meldest dich über dein Strava-Konto an und erlaubst den Zugriff auf Profil und Aktivitäten,
     auch private. Wir speichern deine Athleten-ID, die Zugriffsschlüssel, deine Räder und deine
     Fahrten samt GPS-Strecke, Zeitpunkt, Distanz und Dauer. Rechtsgrundlage ist die Bereitstellung
@@ -57,30 +61,30 @@
     wir speichern ihn aber nicht auf dem Server. Für Strava selbst gilt dessen Datenschutzerklärung.
   </p>
 
-  <h2>Deine Angaben in Kudos Care</h2>
-  <p>
+  <h2 i18n>Deine Angaben in Kudos Care</h2>
+  <p i18n>
     Wir speichern, was du anlegst: Baugruppen, Teile, Einbaudaten, Prüfungen und erledigte
     Wartungen. Daraus berechnen wir den Verschleiß (Art. 6 Abs. 1 lit. b DSGVO).
   </p>
 
-  <h2>E-Mail</h2>
-  <p>
+  <h2 i18n>E-Mail</h2>
+  <p i18n>
     Deine E-Mail-Adresse nutzen wir für die Willkommens-Mail und für Wartungshinweise. Die Hinweise
     kannst du jederzeit abschalten. Der Versand läuft über Brevo (Frankreich), das dabei Adresse und
     Inhalt der Mail erhält.
   </p>
 
-  <h2>Verschleiß-Rechnung verbessern</h2>
-  <p>
+  <h2 i18n>Verschleiß-Rechnung verbessern</h2>
+  <p i18n>
     Nur mit deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) werten wir deine Prüfungen zusammen mit
     Distanz, Datum und Wetter deiner Fahrten aus, um die Verschleiß-Rechnung für alle Nutzer genauer
     zu machen. Das geschieht auf unserem Server, nichts davon geht an Dritte. Fahrten von Strava
     sind ausgenommen. Gespeichert werden als Ergebnis nur Summen über viele Nutzer.
   </p>
 
-  <h2>Weitere Dienste</h2>
+  <h2 i18n>Weitere Dienste</h2>
   <ul>
-    <li>
+    <li i18n>
       <b>Open-Meteo</b>: Nur mit deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) sendet unser
       Server die Startkoordinaten und das Datum jeder Fahrt an den Dienst, um das historische Wetter
       abzurufen, nach dem Zustimmen auch für Fahrten, die schon da sind. Schaltest du zusätzlich
@@ -89,36 +93,36 @@
       Fahrten, deren Wetter wir neu berechnen. Ein Bezug zu deinem Namen oder Konto wird nicht
       übermittelt.
     </li>
-    <li>
+    <li i18n>
       <b>OpenFreeMap</b>: Auf der Karte einer Fahrt lädt dein Browser die Kartenbilder von diesem
       Dienst, der dabei deine IP-Adresse sieht.
     </li>
-    <li>
+    <li i18n>
       <b>Karte und Route im Radcomputer</b>: Kartenbilder lädt dein Gerät von CyclOSM (OpenStreetMap
       Frankreich), OpenTopoMap oder OpenStreetMap, je nachdem, was du einstellst. Suchst du ein
       Ziel, geht der Suchtext mit deinem Standort an Photon (Komoot), für die Strecke gehen Start
       und Ziel an BRouter oder OSRM. Alle sehen dabei deine IP-Adresse, aber weder Namen noch Konto.
     </li>
-    <li>
+    <li i18n>
       <b>Google Gemini und Groq (USA)</b>: Nur mit deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO)
       und nur wenn du einen KI-Text oder den Assistenten anforderst, senden wir die dafür nötigen
       Angaben an einen dieser Anbieter, zum Beispiel Name und Datum einer Fahrt, Distanz, Dauer,
       Wetter, Rad- und Teilenamen. GPS-Strecken und deine E-Mail-Adresse werden nicht übermittelt.
     </li>
   </ul>
-  <p>
+  <p i18n>
     Alle Einwilligungen kannst du jederzeit im Konto widerrufen. Das gilt für die Zukunft; bis dahin
     abgerufene Wetterdaten und erzeugte Texte bleiben gespeichert, bis du dein Konto löschst.
   </p>
 
-  <h2>Speicherdauer und Löschen</h2>
-  <p>
+  <h2 i18n>Speicherdauer und Löschen</h2>
+  <p i18n>
     Wir speichern deine Daten, solange dein Konto besteht. Im Konto kannst du es jederzeit löschen.
     Dabei werden Profil, Räder, Fahrten und Verschleiß-Historie entfernt.
   </p>
 
-  <h2>Deine Rechte</h2>
-  <p>
+  <h2 i18n>Deine Rechte</h2>
+  <p i18n>
     Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung,
     Datenübertragbarkeit und Widerspruch. Schreib dafür an {{ contact.email }}. Außerdem kannst du
     dich bei einer Datenschutz-Aufsichtsbehörde beschweren.

@@ -47,7 +47,7 @@ export class StravaPage {
         this.confirmingDisconnect.set(false);
         this.kudos.fetchActivities().subscribe({ error: () => undefined });
         this.notifications.show(
-          `Strava getrennt. ${res.deleted_rides} Fahrten von Strava gelöscht, der Verschleiß bleibt.`,
+          $localize`Strava getrennt. ${res.deleted_rides}:deleted_rides: Fahrten von Strava gelöscht, der Verschleiß bleibt.`,
           'success',
         );
       },

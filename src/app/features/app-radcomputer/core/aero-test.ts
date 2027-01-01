@@ -56,13 +56,13 @@ export class AeroTest {
   start(): boolean {
     if (this.aero.locked()) {
       this.toasts.show(
-        'Der Positionstest gehört zu Kudos Pro. Mehr im Benutzermenü unter Kudos Pro.',
+        $localize`Der Positionstest gehört zu Kudos Pro. Mehr im Benutzermenü unter Kudos Pro.`,
       );
       return false;
     }
     const positions = this.aero.positions();
     if (positions.length < 2) {
-      this.toasts.show('Für den Test braucht es mindestens zwei Positionen.');
+      this.toasts.show($localize`Für den Test braucht es mindestens zwei Positionen.`);
       return false;
     }
     this.ride.start();
@@ -74,8 +74,8 @@ export class AeroTest {
     this.aero.choose(this.sequence()[0]);
     const minutes = Math.round((this.sequence().length * this.blockS()) / 60);
     this.audio.say(
-      `Positionstest, ${minutes} Minuten. Gleichmäßig treten, auf flacher Strecke. ` +
-        `Zur Halbzeit umdrehen. Zuerst ${this.sequence()[0].name}.`,
+      $localize`Positionstest, ${minutes}:minutes: Minuten. Gleichmäßig treten, auf flacher Strecke. ` +
+        $localize`Zur Halbzeit umdrehen. Zuerst ${this.sequence()[0].name}:name:.`,
     );
     return true;
   }
@@ -84,12 +84,14 @@ export class AeroTest {
     if (!this.active()) return;
     this.active.set(false);
     this.audio.say(
-      finished ? 'Positionstest fertig. Auswertung nach dem Speichern.' : 'Positionstest beendet.',
+      finished
+        ? $localize`Positionstest fertig. Auswertung nach dem Speichern.`
+        : $localize`Positionstest beendet.`,
     );
     this.toasts.show(
       finished
-        ? 'Positionstest fertig. Nach dem Speichern zeigt die Fahrt-Seite den Vergleich.'
-        : 'Positionstest beendet.',
+        ? $localize`Positionstest fertig. Nach dem Speichern zeigt die Fahrt-Seite den Vergleich.`
+        : $localize`Positionstest beendet.`,
       5000,
     );
   }
@@ -108,7 +110,9 @@ export class AeroTest {
     this.aero.choose(position);
     const halfway = next === this.sequence().length / 2;
     this.audio.say(
-      halfway ? `Halbzeit, jetzt umdrehen. ${position.name}.` : `Jetzt ${position.name}.`,
+      halfway
+        ? $localize`Halbzeit, jetzt umdrehen. ${position.name}:name:.`
+        : $localize`Jetzt ${position.name}:name:.`,
       {
         tone: 'go',
       },

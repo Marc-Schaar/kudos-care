@@ -19,14 +19,14 @@ import { BrakeFields } from '../brake-fields/brake-fields';
   imports: [BottomSheet, BrakeFields],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-bottom-sheet title="Welche Bremsen hat das Rad?" (closed)="closed.emit()">
+    <app-bottom-sheet title="Welche Bremsen hat das Rad?" i18n-title (closed)="closed.emit()">
       <div class="g-form">
         <app-brake-fields [type]="bike().bike_type" [(brakes)]="brakes" />
-        <p class="g-hint">
+        <p class="g-hint" i18n>
           Danach richten sich das Bild und die Bremsteile, die du eintragen kannst. Schon
           eingetragene Teile bleiben, wie sie sind.
         </p>
-        <button type="button" class="g-btn primary" [disabled]="busy()" (click)="save()">
+        <button type="button" class="g-btn primary" [disabled]="busy()" (click)="save()" i18n>
           Speichern
         </button>
       </div>
@@ -53,7 +53,7 @@ export class BrakeSheet {
       .updateBike(this.bike().id, { front_brake: front, rear_brake: rear })
       .subscribe({
         next: () => {
-          this.notifications.show('Bremsen gespeichert.', 'success');
+          this.notifications.show($localize`Bremsen gespeichert.`, 'success');
           this.saved.emit();
         },
         error: () => this.busy.set(false),

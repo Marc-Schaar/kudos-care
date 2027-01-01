@@ -113,14 +113,14 @@ export class Trainer {
       await this.open(device);
       this.toasts.show(
         this.controllable()
-          ? `Rolle verbunden: ${device.name || 'ohne Namen'}`
-          : 'Rolle verbunden. Sie sendet nur Messwerte, steuern lässt sie sich nicht.',
+          ? $localize`Rolle verbunden: ${device.name || $localize`ohne Namen`}:name:`
+          : $localize`Rolle verbunden. Sie sendet nur Messwerte, steuern lässt sie sich nicht.`,
       );
     } catch (err) {
       await this.disconnect();
       if (!isCancelled(err)) {
         this.toasts.show(
-          `Rolle nicht verbunden: ${err instanceof Error ? err.message : 'unbekannter Fehler'}`,
+          $localize`Rolle nicht verbunden: ${err instanceof Error ? err.message : $localize`unbekannter Fehler`}:message:`,
         );
       }
     }
@@ -227,7 +227,7 @@ export class Trainer {
       const reader = new PowerServiceReader();
       await link.subscribe(POWER.service, POWER.measurement, (v) => this.feed(reader.read(v)));
     } else {
-      throw new Error('Das Gerät sendet keine Trainingsdaten.');
+      throw new Error($localize`Das Gerät sendet keine Trainingsdaten.`);
     }
     this.kind.set(kind ?? 'power');
     this.controllable.set(this.writer != null);
@@ -254,7 +254,7 @@ export class Trainer {
     const command = (value: DataView): Promise<number> => this.ftmsCommand(link, value);
     const takeControl = async (): Promise<void> => {
       const result = await command(ftmsRequestControl());
-      if (result !== FTMS_OK) throw new Error('Eine andere App steuert die Rolle gerade.');
+      if (result !== FTMS_OK) throw new Error($localize`Eine andere App steuert die Rolle gerade.`);
       await command(ftmsStart()); // manche Rollen kennen den Befehl nicht, das ist egal
     };
     await takeControl();
@@ -284,7 +284,10 @@ export class Trainer {
       this.onResponse = (r) => {
         if (r.op === op) resolve(r.result);
       };
-      timer = setTimeout(() => reject(new Error('Die Rolle antwortet nicht.')), RESPONSE_MS);
+      timer = setTimeout(
+        () => reject(new Error($localize`Die Rolle antwortet nicht.`)),
+        RESPONSE_MS,
+      );
     });
     // Scheitert schon das Schreiben, wartet niemand mehr auf die Antwort.
     answer.catch(() => undefined);
@@ -341,10 +344,11 @@ export class Trainer {
     if (this.retries >= MAX_RETRIES) {
       void this.disconnect();
       this.lost.set(true);
-      this.toasts.show('Rolle getrennt. Im Menü unter „Rollentrainer“ neu verbinden.');
+      this.toasts.show($localize`Rolle getrennt. Im Menü unter „Rollentrainer“ neu verbinden.`);
       return;
     }
-    if (this.retries === 0) this.toasts.show('Verbindung zur Rolle verloren, verbinde neu …');
+    if (this.retries === 0)
+      this.toasts.show($localize`Verbindung zur Rolle verloren, verbinde neu …`);
     this.state.set('busy');
     this.retries += 1;
     clearTimeout(this.retryTimer);

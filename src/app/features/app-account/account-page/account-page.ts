@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RegionSettings } from '../../../core/i18n/region-settings';
 import { ConfirmAction } from '../../../shared/components/confirm-action/confirm-action';
 import { Icon } from '../../../shared/components/icon/icon';
 import { PasswordReveal } from '../../../shared/components/password-reveal/password-reveal';
@@ -9,7 +10,7 @@ import { AccountSettings } from '../account-settings';
 import { SettingSwitch } from '../components/setting-switch/setting-switch';
 
 /**
- * Konto: Anmeldung (Adresse, Passwort), Mails, Konto löschen. Abgemeldet wird im Benutzermenü.
+ * Konto: Anmeldung (Adresse, Passwort), Mails, Sprache und Einheiten, Konto löschen. Abgemeldet wird im Benutzermenü.
  *
  * Die übrigen Einstellungen liegen auf eigenen Seiten darunter (Fahrer, Radcomputer, Strava,
  * Daten). Auf einer Seite standen sieben Themen untereinander, und jeder Link „im Konto“ landete
@@ -25,6 +26,7 @@ export class AccountPage {
   private readonly kudos = inject(StravaService);
   private readonly notifications = inject(NotificationService);
   readonly settings = inject(AccountSettings);
+  readonly region = inject(RegionSettings);
 
   readonly user = this.kudos.user;
   /** Bestätigungslink oder Passwort unterwegs. */
@@ -48,15 +50,15 @@ export class AccountPage {
   saveEmail() {
     const email = this.emailDraft.trim();
     if (!email) {
-      this.notifications.show('Bitte eine E-Mail-Adresse eingeben.', 'error');
+      this.notifications.show($localize`Bitte eine E-Mail-Adresse eingeben.`, 'error');
       return;
     }
     this.settings.patch({ email }, () => {
       this.editingEmail.set(false);
       this.notifications.show(
         this.user()?.email_verified
-          ? 'E-Mail-Adresse gespeichert.'
-          : 'Gespeichert. Wir haben dir einen Link zum Bestätigen geschickt.',
+          ? $localize`E-Mail-Adresse gespeichert.`
+          : $localize`Gespeichert. Wir haben dir einen Link zum Bestätigen geschickt.`,
         'success',
       );
     });
@@ -67,7 +69,7 @@ export class AccountPage {
     this.kudos.resendVerification().subscribe({
       next: () => {
         this.saving.set(false);
-        this.notifications.show('Link zum Bestätigen ist unterwegs.', 'success');
+        this.notifications.show($localize`Link zum Bestätigen ist unterwegs.`, 'success');
       },
       error: () => this.saving.set(false),
     });
@@ -92,12 +94,12 @@ export class AccountPage {
         this.editingPassword.set(false);
         this.password = '';
         this.currentPassword = '';
-        this.notifications.show('Passwort gespeichert.', 'success');
+        this.notifications.show($localize`Passwort gespeichert.`, 'success');
       },
       error: (err) => {
         this.saving.set(false);
         this.passwordError.set(
-          err?.error?.error ?? 'Das Passwort konnte nicht gespeichert werden.',
+          err?.error?.error ?? $localize`Das Passwort konnte nicht gespeichert werden.`,
         );
       },
     });
@@ -111,13 +113,13 @@ export class AccountPage {
     this.kudos.deleteAccount().subscribe({
       next: () => {
         this.deleting.set(false);
-        this.notifications.show('Konto und alle Daten gelöscht.', 'success');
+        this.notifications.show($localize`Konto und alle Daten gelöscht.`, 'success');
         // Die Session ist serverseitig weg — den lokalen Zustand mitnehmen.
         this.kudos.logout();
       },
       error: (err) => {
         this.deleting.set(false);
-        this.notifications.show(err?.error?.error ?? 'Löschen fehlgeschlagen.', 'error');
+        this.notifications.show(err?.error?.error ?? $localize`Löschen fehlgeschlagen.`, 'error');
       },
     });
   }

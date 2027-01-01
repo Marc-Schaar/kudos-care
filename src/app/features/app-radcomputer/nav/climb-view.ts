@@ -1,6 +1,7 @@
+import { measure, unitOf } from '../../../shared/units/units';
 import { Component, computed, inject } from '@angular/core';
 
-import { DASH, num } from '../core/format';
+import { DASH, num, shown, splitDistance } from '../core/format';
 import { DataField } from '../ride/data-field';
 import { RideFields } from '../ride/fields';
 import { ClimbGuide } from './climb-guide';
@@ -20,12 +21,12 @@ const DRAWN = 60;
   template: `
     @if (climb(); as c) {
       <h2 class="title">
-        <span>Anstieg {{ c.number }} von {{ total() }}</span>
+        <span i18n>Anstieg {{ c.number }} von {{ total() }}</span>
         <span class="sum">{{ sum() }}</span>
       </h2>
       <div class="pair">
-        <rc-data-field label="Noch" [unit]="dist().unit" [value]="dist().value" />
-        <rc-data-field label="Bis oben" unit="m" [value]="up()" />
+        <rc-data-field label="Noch" i18n-label [unit]="dist().unit" [value]="dist().value" />
+        <rc-data-field label="Bis oben" i18n-label unit="m" [value]="up()" />
       </div>
       <div class="hill">
         <rc-elevation-profile
@@ -34,7 +35,7 @@ const DRAWN = 60;
           [position]="done()"
           [label]="profileLabel()"
         />
-        <ol class="grades" aria-label="Steigung je Abschnitt">
+        <ol class="grades" aria-label="Steigung je Abschnitt" i18n-aria-label>
           @for (s of segments(); track s.fromM) {
             <li
               class="digits"
@@ -48,7 +49,7 @@ const DRAWN = 60;
         </ol>
       </div>
       <div class="pair">
-        <rc-data-field label="Steigung jetzt" unit="%" [value]="grade()" />
+        <rc-data-field label="Steigung jetzt" i18n-label unit="%" [value]="grade()" />
         <rc-data-field
           [label]="effort().label"
           [unit]="effort().unit"
@@ -148,19 +149,16 @@ export class ClimbView {
   protected readonly sum = computed(() => {
     const c = this.climb();
     return c
-      ? `${num((c.endM - c.startM) / 1000, 1)} km, ${num(c.gainM)} m hoch, Ø ${num(c.grade)} %`
+      ? $localize`${measure((c.endM - c.startM) / 1000, 'distance', 1, 1)}:endM:, ${measure(c.gainM, 'height')}:gainM: hoch, Ø ${num(c.grade)}:grade: %`
       : '';
   });
 
   /** Unter einem Kilometer in Metern: oben zählt man die Kurven. */
   protected readonly dist = computed(() => {
     const m = this.guide.rest()?.distM;
-    if (m == null) return { value: DASH, unit: 'km' };
-    return m >= 1000
-      ? { value: num(m / 1000, 1), unit: 'km' }
-      : { value: num(Math.round(m / 10) * 10), unit: 'm' };
+    return m == null ? { value: DASH, unit: '' } : splitDistance(m);
   });
-  protected readonly up = computed(() => num(this.guide.rest()?.upM));
+  protected readonly up = computed(() => shown(this.guide.rest()?.upM, 'height'));
   protected readonly grade = computed(() => num(this.guide.rest()?.grade));
   protected readonly done = computed(() => Math.max(0.001, this.guide.rest()?.done ?? 0));
 
@@ -193,14 +191,14 @@ export class ClimbView {
       value: r[key]?.value ?? DASH,
       zone: r[key]?.zone ?? null,
     });
-    const power = pick('power3s', 'Leistung 3 s', 'W');
+    const power = pick('power3s', $localize`Leistung 3 s`, 'W');
     if (power.value !== DASH) return power;
-    const hr = pick('hr', 'Puls', 'bpm');
-    return hr.value !== DASH ? hr : pick('speed', 'Geschwindigkeit', 'km/h');
+    const hr = pick('hr', $localize`Puls`, 'bpm');
+    return hr.value !== DASH ? hr : pick('speed', $localize`Geschwindigkeit`, unitOf('speed'));
   });
 
   protected readonly profileLabel = computed(
     () =>
-      `Profil des Anstiegs, ${Math.round(this.done() * 100)} % geschafft. Noch ${this.dist().value} ${this.dist().unit}.`,
+      $localize`Profil des Anstiegs, ${Math.round(this.done() * 100)}:done: % geschafft. Noch ${this.dist().value}:value: ${this.dist().unit}:unit:.`,
   );
 }

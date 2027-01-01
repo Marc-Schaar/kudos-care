@@ -8,11 +8,11 @@ import { WarnStatus } from '../../models/maintenance.models';
 export class WarnLabelPipe implements PipeTransform {
   transform(status: WarnStatus): string {
     const map: Record<WarnStatus, string> = {
-      ok: 'In Ordnung',
-      warn: 'Bald fällig',
-      critical: 'Überfällig',
-      unknown: 'Keine Daten',
+      ok: $localize`In Ordnung`,
+      warn: $localize`Bald fällig`,
+      critical: $localize`Überfällig`,
+      unknown: $localize`Keine Daten`,
     };
-    return map[status] ?? 'Keine Daten';
+    return map[status] ?? $localize`Keine Daten`;
   }
 }

@@ -57,7 +57,7 @@ describe('bikeVerdict', () => {
       item('warn', 0.9, 'B'),
       item('warn', 0.85, 'C'),
     ]);
-    expect(verdict.lead).toBe('150 km drüber. Dazu bald fällig: A, B und 1 weiteres.');
+    expect(verdict.lead).toBe('150 km drüber. Dazu bald fällig: A, B und ein weiteres.');
   });
 
   it('kündigt an, was bald fällig wird', () => {

@@ -104,6 +104,9 @@ export class TrainerControl {
   private reportFailure(): void {
     this.failTicks = this.trainer.failing() ? this.failTicks + 1 : 0;
     if (this.failTicks === FAIL_TICKS)
-      this.toasts.show('Die Rolle nimmt die Vorgabe nicht an. Fahr nach der Anzeige weiter.', 6000);
+      this.toasts.show(
+        $localize`Die Rolle nimmt die Vorgabe nicht an. Fahr nach der Anzeige weiter.`,
+        6000,
+      );
   }
 }

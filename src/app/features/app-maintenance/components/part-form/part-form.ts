@@ -1,3 +1,5 @@
+import { UnitPipe } from '../../../../shared/units/measure-pipe';
+import { fromField, toField } from '../../../../shared/units/units';
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -17,7 +19,7 @@ import { dayParam, todayIso } from '../../shared/utils/utils';
  */
 @Component({
   selector: 'app-part-form',
-  imports: [FormsModule, NgTemplateOutlet],
+  imports: [FormsModule, NgTemplateOutlet, UnitPipe],
   templateUrl: './part-form.html',
 })
 export class PartForm implements OnInit {
@@ -43,6 +45,7 @@ export class PartForm implements OnInit {
   mount = signal(true);
   retireOld = signal(true);
   installedAt = signal<string>(this.today);
+  protected readonly toField = toField;
   priorKm = signal<number | null>(null);
   customWarnKm = signal<number | null>(null);
   customWarnDays = signal<number | null>(null);
@@ -63,7 +66,7 @@ export class PartForm implements OnInit {
       // Meist kommt dasselbe Teil wieder drauf; ändern geht schneller als neu tippen.
       this.brand.set(old.brand);
       this.modelName.set(old.model_name);
-      this.customWarnKm.set(old.custom_warn_km);
+      this.customWarnKm.set(toField(old.custom_warn_km));
       this.customWarnDays.set(old.custom_warn_days);
     }
     if (component) {
@@ -71,8 +74,8 @@ export class PartForm implements OnInit {
       this.modelName.set(component.model_name);
       this.notes.set(component.notes);
       this.installedAt.set(component.installed_at ?? this.today);
-      this.priorKm.set(component.prior_km);
-      this.customWarnKm.set(component.custom_warn_km);
+      this.priorKm.set(toField(component.prior_km));
+      this.customWarnKm.set(toField(component.custom_warn_km));
       this.customWarnDays.set(component.custom_warn_days);
     }
   }
@@ -83,8 +86,8 @@ export class PartForm implements OnInit {
       brand: this.brand().trim(),
       model_name: this.modelName().trim(),
       notes: this.notes().trim(),
-      prior_km: this.priorKm(),
-      custom_warn_km: this.customWarnKm(),
+      prior_km: fromField(this.priorKm()),
+      custom_warn_km: fromField(this.customWarnKm()),
       custom_warn_days: this.customWarnDays(),
     };
     const component = this.component();

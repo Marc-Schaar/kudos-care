@@ -72,7 +72,7 @@ export class Gps {
     }
     if (!('geolocation' in navigator)) {
       this.state.set('err');
-      this.toasts.show('Dieser Browser liefert keinen Standort.');
+      this.toasts.show($localize`Dieser Browser liefert keinen Standort.`);
       return;
     }
     this.state.set('busy');
@@ -94,7 +94,7 @@ export class Gps {
           this.watchId = null;
           this.state.set('err');
           this.toasts.show(
-            'Standortzugriff abgelehnt. In den Einstellungen des Geräts erlauben, dann GPS antippen.',
+            $localize`Standortzugriff abgelehnt. In den Einstellungen des Geräts erlauben, dann GPS antippen.`,
           );
         } else if (Date.now() - this.lastAnyAt > 10000) {
           this.state.set('busy');
@@ -139,8 +139,8 @@ export class Gps {
     this.state.set('busy');
     this.nativeWatch = BackgroundGeolocation.addWatcher(
       {
-        backgroundTitle: 'Kudos Care zeichnet auf',
-        backgroundMessage: 'Der Radcomputer nimmt deine Fahrt auf.',
+        backgroundTitle: $localize`Kudos Care zeichnet auf`,
+        backgroundMessage: $localize`Der Radcomputer nimmt deine Fahrt auf.`,
         requestPermissions: true,
         stale: false,
         distanceFilter: 0,
@@ -151,7 +151,7 @@ export class Gps {
             this.stopNative();
             this.state.set('err');
             this.toasts.show(
-              'Standortzugriff abgelehnt. In den Android-Einstellungen für Kudos Care erlauben, dann GPS antippen.',
+              $localize`Standortzugriff abgelehnt. In den Android-Einstellungen für Kudos Care erlauben, dann GPS antippen.`,
             );
           } else if (Date.now() - this.lastAnyAt > 10000) {
             this.state.set('busy');

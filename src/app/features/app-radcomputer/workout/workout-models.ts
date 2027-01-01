@@ -17,6 +17,6 @@ export type Compliance = 'none' | 'low' | 'ok' | 'high';
 
 export function makeWorkout(name: string, steps: WorkoutStep[]): Workout {
   const usable = steps.filter((s) => s.durationS > 0);
-  if (!usable.length) throw new Error('In der Datei stehen keine Trainingsschritte.');
+  if (!usable.length) throw new Error($localize`In der Datei stehen keine Trainingsschritte.`);
   return { name, steps: usable, totalS: usable.reduce((sum, s) => sum + s.durationS, 0) };
 }

@@ -1,3 +1,5 @@
+import { measure } from '../../../shared/units/units';
+
 /**
  * Fahrtprofile: Pendeln, Training, Ausfahrt, … Ein Tipp auf der Speichern-Seite setzt
  * Titel, Strava-Tags und eine Beschreibung, die mit der Fahrt zu Strava geht.
@@ -38,93 +40,101 @@ export interface ProfileStats {
 
 const NO_TAGS: ProfileTags = { commute: false, trainer: false, hideFromHome: false };
 
-const WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const WEEKDAY_RIDES = [
+  $localize`Sonntagsausfahrt`,
+  $localize`Montagsausfahrt`,
+  $localize`Dienstagsausfahrt`,
+  $localize`Mittwochsausfahrt`,
+  $localize`Donnerstagsausfahrt`,
+  $localize`Freitagsausfahrt`,
+  $localize`Samstagsausfahrt`,
+];
 
 /** „Morgen“, „Mittag“, … wie `defaultRideName()`, nur als Wort für „am …“. */
 export function daypart(start: Date): string {
   const h = start.getHours();
-  if (h >= 5 && h < 11) return 'Morgen';
-  if (h >= 11 && h < 14) return 'Mittag';
-  if (h >= 14 && h < 18) return 'Nachmittag';
-  if (h >= 18 && h < 22) return 'Abend';
-  return 'späten Abend';
+  if (h >= 5 && h < 11) return $localize`Morgen`;
+  if (h >= 11 && h < 14) return $localize`Mittag`;
+  if (h >= 14 && h < 18) return $localize`Nachmittag`;
+  if (h >= 18 && h < 22) return $localize`Abend`;
+  return $localize`späten Abend`;
 }
 
 export const RIDE_PROFILES: readonly RideProfile[] = [
   {
     key: 'commute',
-    label: 'Pendeln',
+    label: $localize`Pendeln`,
     emoji: '🚲',
     tags: { ...NO_TAGS, commute: true },
-    title: (start) => (start.getHours() < 12 ? 'Weg zur Arbeit' : 'Heimweg'),
+    title: (start) => (start.getHours() < 12 ? $localize`Weg zur Arbeit` : $localize`Heimweg`),
     lines: [
-      'Stau? Kenn ich nur aus dem Radio.',
-      'Pünktlich wie die Bahn. Also pünktlicher.',
-      'CO₂ gespart, Kaffee verdient.',
-      'Parkplatzsuche: 0 Minuten.',
-      'Der schnellste Weg ins Büro hat zwei Räder.',
+      $localize`Stau? Kenn ich nur aus dem Radio.`,
+      $localize`Pünktlich wie die Bahn. Also pünktlicher.`,
+      $localize`CO₂ gespart, Kaffee verdient.`,
+      $localize`Parkplatzsuche: 0 Minuten.`,
+      $localize`Der schnellste Weg ins Büro hat zwei Räder.`,
     ],
   },
   {
     key: 'training',
-    label: 'Training',
+    label: $localize`:Fahrtprofil|Fahrtprofil:Training`,
     emoji: '🔥',
     tags: NO_TAGS,
-    title: (start) => `Training am ${daypart(start)}`,
+    title: (start) => $localize`Training am ${daypart(start)}:daypart:`,
     lines: [
-      'Die Beine haben protestiert und wurden überstimmt.',
-      'Intervalle erledigt, Sofa verdient.',
-      'Heute investiert, morgen schneller.',
-      'Schmerz ist nur Schwäche, die den Körper verlässt. Sagt man.',
+      $localize`Die Beine haben protestiert und wurden überstimmt.`,
+      $localize`Intervalle erledigt, Sofa verdient.`,
+      $localize`Heute investiert, morgen schneller.`,
+      $localize`Schmerz ist nur Schwäche, die den Körper verlässt. Sagt man.`,
     ],
   },
   {
     key: 'endurance',
-    label: 'Ausfahrt',
+    label: $localize`Ausfahrt`,
     emoji: '🌄',
     tags: NO_TAGS,
-    title: (start) => `${WEEKDAYS[start.getDay()]}sausfahrt`,
+    title: (start) => WEEKDAY_RIDES[start.getDay()],
     lines: [
-      'Kilometer gesammelt, Kopf geleert.',
-      'Kein Ziel, nur Strecke.',
-      'Die besten Gedanken kommen ab Kilometer 40.',
-      'Wer bremst, verliert. Wer genießt, gewinnt.',
+      $localize`Kilometer gesammelt, Kopf geleert.`,
+      $localize`Kein Ziel, nur Strecke.`,
+      $localize`Die besten Gedanken kommen ab Kilometer 40.`,
+      $localize`Wer bremst, verliert. Wer genießt, gewinnt.`,
     ],
   },
   {
     key: 'recovery',
-    label: 'Locker',
+    label: $localize`Locker`,
     emoji: '☕',
     tags: NO_TAGS,
-    title: () => 'Lockere Runde',
+    title: () => $localize`Lockere Runde`,
     lines: [
-      'Locker bleiben ist auch Training.',
-      'Puls im Keller, Laune auf dem Dach.',
-      'Heute nur zum Bäcker. Mit Umweg.',
+      $localize`Locker bleiben ist auch Training.`,
+      $localize`Puls im Keller, Laune auf dem Dach.`,
+      $localize`Heute nur zum Bäcker. Mit Umweg.`,
     ],
   },
   {
     key: 'indoor',
-    label: 'Rolle',
+    label: $localize`Rolle`,
     emoji: '🏠',
     tags: { ...NO_TAGS, trainer: true },
-    title: (start) => `Rolle am ${daypart(start)}`,
+    title: (start) => $localize`Rolle am ${daypart(start)}:daypart:`,
     lines: [
-      'Kein Wind, kein Regen, nur Schweiß.',
-      'Viele Kilometer, null Meter vom Fleck.',
-      'Ventilator auf Stufe drei.',
+      $localize`Kein Wind, kein Regen, nur Schweiß.`,
+      $localize`Viele Kilometer, null Meter vom Fleck.`,
+      $localize`Ventilator auf Stufe drei.`,
     ],
   },
   {
     key: 'race',
-    label: 'Rennen',
+    label: $localize`Rennen`,
     emoji: '🏁',
     tags: NO_TAGS,
-    title: () => 'Rennen',
+    title: () => $localize`Rennen`,
     lines: [
-      'Startnummer ab, Grinsen bleibt.',
-      'Alles gegeben. Wirklich alles.',
-      'Am Ende zählt, wer gefahren ist.',
+      $localize`Startnummer ab, Grinsen bleibt.`,
+      $localize`Alles gegeben. Wirklich alles.`,
+      $localize`Am Ende zählt, wer gefahren ist.`,
     ],
   },
 ];
@@ -137,9 +147,6 @@ export function rideProfile(key: RideProfileKey | null | undefined): RideProfile
 export function profileTitle(profile: RideProfile, startedAt: number | null): string {
   return profile.title(new Date(startedAt ?? Date.now()));
 }
-
-const de = (value: number, digits: number) =>
-  value.toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
 function duration(ms: number): string {
   const total = Math.round(ms / 1000);
@@ -160,17 +167,17 @@ function duration(ms: number): string {
 export function profileDescription(profile: RideProfile, stats: ProfileStats): string {
   const facts: string[] = [];
   const km = stats.distanceM / 1000;
-  if (km >= 0.1) facts.push(`${de(km, 1)} km`);
+  if (km >= 0.1) facts.push(measure(km, 'distance', 1, 1));
   if (stats.movingMs >= 60_000) facts.push(duration(stats.movingMs));
   if (km >= 0.1 && stats.movingMs >= 60_000) {
-    facts.push(`Ø ${de(km / (stats.movingMs / 3_600_000), 1)} km/h`);
+    facts.push(`Ø ${measure(km / (stats.movingMs / 3_600_000), 'speed', 1, 1)}`);
   }
-  if (stats.ascentM >= 10) facts.push(`↑ ${de(stats.ascentM, 0)} hm`);
+  if (stats.ascentM >= 10) facts.push(`↑ ${measure(stats.ascentM, 'height')}`);
   if (stats.pwrN > 0) facts.push(`Ø ${Math.round(stats.pwrSum / stats.pwrN)} W`);
 
   const seed = Math.floor((stats.startedAt ?? 0) / 60_000);
   const line = profile.lines[seed % profile.lines.length];
 
   const head = [`${profile.emoji} ${profile.label}`, ...facts].join(' · ');
-  return [head, line, 'Verschleiß im Blick mit Kudos Care'].join('\n');
+  return [head, line, $localize`Verschleiß im Blick mit Kudos Care`].join('\n');
 }

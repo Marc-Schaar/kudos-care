@@ -24,7 +24,10 @@ export class AccountSettings {
   toggle(key: Flag) {
     const enabled = !this.kudos.user()?.[key];
     this.patch({ [key]: enabled }, () =>
-      this.notifications.show(enabled ? 'Eingeschaltet.' : 'Ausgeschaltet.', 'info'),
+      this.notifications.show(
+        enabled ? $localize`Eingeschaltet.` : $localize`Ausgeschaltet.`,
+        'info',
+      ),
     );
   }
 
@@ -37,7 +40,7 @@ export class AccountSettings {
       },
       error: () => {
         this.saving.set(false);
-        this.notifications.show('Einstellung konnte nicht gespeichert werden.', 'error');
+        this.notifications.show($localize`Einstellung konnte nicht gespeichert werden.`, 'error');
       },
     });
   }

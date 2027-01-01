@@ -5,17 +5,19 @@
   <div class="g-page on-stage">
     <a class="g-back" [routerLink]="nav.to.workshop(g.bikeId())">
       <app-icon name="chevron-left" [size]="16" />
-      Werkstatt
+      <ng-container i18n>Werkstatt</ng-container>
     </a>
     <header class="head">
-      <h1 class="g-stage-title">Keller</h1>
+      <h1 class="g-stage-title" i18n>Keller</h1>
       @if (g.garage() && isEmpty()) {
-        <p class="g-lead">
+        <p class="g-lead" i18n>
           Hier liegt noch nichts. Teile, die du abnimmst, landen hier; einen zweiten Laufradsatz
           legst du unter <a [routerLink]="nav.to.wheels(g.bikeId())">Laufräder</a> an.
         </p>
       } @else {
-        <p class="g-lead">Alles, was gerade nicht am Rad ist. Hier sammelt nichts Kilometer.</p>
+        <p class="g-lead" i18n>
+          Alles, was gerade nicht am Rad ist. Hier sammelt nichts Kilometer.
+        </p>
       }
     </header>
   </div>
@@ -39,8 +41,10 @@
     @if (g.board().keller.length > 0) {
       <section class="g-section">
         <div class="g-section-head">
-          <h2 class="g-section-title">Laufradsätze</h2>
-          <a class="g-section-link" [routerLink]="nav.to.wheels(g.bikeId())">Zu den Laufrädern</a>
+          <h2 class="g-section-title" i18n>Laufradsätze</h2>
+          <a class="g-section-link" [routerLink]="nav.to.wheels(g.bikeId())" i18n
+            >Zu den Laufrädern</a
+          >
         </div>
         <div class="g-shelf g-rows">
           @for (entry of g.board().keller; track entry.key) {
@@ -50,14 +54,14 @@
                 <span class="g-row-title">{{ entry.name }}</span>
                 <span class="g-row-sub">
                   @if (entry.instead) {
-                    statt {{ entry.instead }} ·
+                    <ng-container i18n>statt {{ entry.instead }} ·</ng-container>
                   }
-                  <span class="g-num">{{ entry.target.assembly_km | number: '1.0-0' }} km</span>
+                  <span class="g-num">{{ entry.target.assembly_km | measure: 'distance' }}</span>
                 </span>
               </span>
               <button type="button" class="g-btn primary small" (click)="g.switching.set(entry)">
                 <app-icon name="arrow-left-right" [size]="15" />
-                Aufziehen
+                <ng-container i18n>Aufziehen</ng-container>
               </button>
             </div>
           }
@@ -69,7 +73,7 @@
     @if (g.spares().length > 0) {
       <section class="g-section">
         <div class="g-section-head">
-          <h2 class="g-section-title">Einzelne Teile</h2>
+          <h2 class="g-section-title" i18n>Einzelne Teile</h2>
         </div>
         <div class="g-shelf g-rows">
           @for (part of g.spares(); track part.component.id) {
@@ -81,21 +85,27 @@
                     @if (part.product) {
                       {{ part.product }} ·
                     }
-                    <span class="g-num">{{ part.component.wear_km | number: '1.0-0' }} km</span>
+                    <span class="g-num">{{ part.component.wear_km | measure: 'distance' }}</span
+                    >&ngsp;
                   </span>
                   @if (part.homeless) {
-                    <span class="g-row-sub"
+                    <span class="g-row-sub" i18n
                       >{{ part.assembly?.display_name }} ist ausgemustert</span
                     >
                   }
                 </span>
               </button>
               @if (part.homeless) {
-                <button type="button" class="g-btn small" (click)="g.openCellarPart(part, 'move')">
+                <button
+                  type="button"
+                  class="g-btn small"
+                  (click)="g.openCellarPart(part, 'move')"
+                  i18n
+                >
                   Platz wählen
                 </button>
               } @else {
-                <button type="button" class="g-btn small" (click)="g.mountPart(part)">
+                <button type="button" class="g-btn small" (click)="g.mountPart(part)" i18n>
                   Aufziehen
                 </button>
               }
@@ -114,9 +124,11 @@
           [attr.aria-expanded]="showRetired()"
           (click)="showRetired.set(!showRetired())"
         >
-          {{
-            showRetired() ? 'Ausgemustertes ausblenden' : 'Ausgemustert (' + retiredCount() + ')'
-          }}
+          @if (showRetired()) {
+            <ng-container i18n>Ausgemustertes ausblenden</ng-container>
+          } @else {
+            <ng-container i18n>Ausgemustert ({{ retiredCount() }})</ng-container>
+          }
         </button>
         @if (showRetired()) {
           <div class="g-shelf g-rows">
@@ -125,13 +137,13 @@
                 <a class="g-row" [routerLink]="nav.to.assembly(g.bikeId(), assembly.id)">
                   <span class="g-row-main">
                     <span class="g-row-title">{{ assembly.display_name }}</span>
-                    <span class="g-row-sub">
-                      <span class="g-num">{{ assembly.assembly_km | number: '1.0-0' }} km</span>
-                      · ausgemustert {{ assembly.retired_at | date: 'dd.MM.yyyy' }}
+                    <span class="g-row-sub" i18n>
+                      <span class="g-num">{{ assembly.assembly_km | measure: 'distance' }}</span>
+                      · ausgemustert {{ assembly.retired_at | day: 'medium' }}
                     </span>
                   </span>
                 </a>
-                <button type="button" class="g-btn small" (click)="g.restore(assembly)">
+                <button type="button" class="g-btn small" (click)="g.restore(assembly)" i18n>
                   Zurückholen
                 </button>
               </div>
@@ -145,14 +157,14 @@
                       @if (part.product) {
                         {{ part.product }} ·
                       }
-                      <span class="g-num">{{ part.component.wear_km | number: '1.0-0' }} km</span>
+                      <span class="g-num">{{ part.component.wear_km | measure: 'distance' }}</span>
                       @if (part.component.retired_at; as day) {
-                        · ausgemustert {{ day | date: 'dd.MM.yyyy' }}
+                        <ng-container i18n>· ausgemustert {{ day | day: 'medium' }}</ng-container>
                       }
                     </span>
                   </span>
                 </button>
-                <button type="button" class="g-btn small" (click)="g.restorePart(part)">
+                <button type="button" class="g-btn small" (click)="g.restorePart(part)" i18n>
                   Zurückholen
                 </button>
               </div>

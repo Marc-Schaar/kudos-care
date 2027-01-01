@@ -2,16 +2,16 @@
   <div class="g-page on-stage">
     <header class="head">
       <div>
-        <h1 class="g-stage-title">Kudos Pro</h1>
-        <p class="g-lead">
-          Eine Beispielfahrt: {{ rideKm }} km, ab km {{ rainFromKm }} Regen. An vier Stellen rechnet
-          Pro für dich mit.
+        <h1 class="g-stage-title" i18n>Kudos Pro</h1>
+        <p class="g-lead" i18n>
+          Eine Beispielfahrt: {{ rideKm }} {{ 'distance' | unit }}, ab
+          {{ rainFromKm | mark }} Regen. An vier Stellen rechnet Pro für dich mit.
         </p>
       </div>
       @if (showPrices()) {
         <p class="head-price">
-          <span class="g-figure">{{ prices.yearly.price }} <small>im Jahr</small></span>
-          <span class="g-sub">oder {{ prices.monthly.price }} im Monat</span>
+          <span class="g-figure">{{ prices.yearly.price }} <small i18n>im Jahr</small></span>
+          <span class="g-sub" i18n>oder {{ prices.monthly.price }} im Monat</span>
         </p>
       }
     </header>
@@ -20,7 +20,9 @@
 
 <div class="g-page below-stage pro">
   @if (waitingForPayment()) {
-    <p class="g-hint notice">Danke! Die Zahlung wird bestätigt, das dauert ein paar Sekunden …</p>
+    <p class="g-hint notice" i18n>
+      Danke! Die Zahlung wird bestätigt, das dauert ein paar Sekunden …
+    </p>
   }
 
   @if (entitlement(); as e) {
@@ -29,33 +31,50 @@
         <p class="g-row-title">
           @switch (e.source) {
             @case ('grant') {
-              Pro ist dir geschenkt
+              <ng-container i18n>Pro ist dir geschenkt</ng-container>
             }
             @case ('web') {
-              Pro {{ e.plan === 'yearly' ? 'jährlich' : 'monatlich' }}
+              @if (e.plan === 'yearly') {
+                <ng-container i18n>Pro jährlich</ng-container>
+              } @else {
+                <ng-container i18n>Pro monatlich</ng-container>
+              }
             }
             @default {
-              Pro über den App-Store
+              <ng-container i18n>Pro über den App-Store</ng-container>
             }
           }
         </p>
         @if (e.expires_at) {
           <p class="g-hint">
-            {{
-              e.status === 'canceled' || e.source === 'grant' ? 'Läuft bis' : 'Verlängert sich am'
-            }}
-            {{ e.expires_at | date: 'dd.MM.yyyy' }}
+            @if (e.status === 'canceled' || e.source === 'grant') {
+              <ng-container i18n>Läuft bis {{ e.expires_at | day: 'medium' }}</ng-container>
+            } @else {
+              <ng-container i18n
+                >Verlängert sich am {{ e.expires_at | day: 'medium' }}</ng-container
+              >
+            }
           </p>
         }
         @if (e.source === 'web') {
           <div class="g-actions">
             @if (e.update_payment_url) {
-              <a class="g-link-btn" [href]="e.update_payment_url" target="_blank" rel="noopener"
+              <a
+                class="g-link-btn"
+                [href]="e.update_payment_url"
+                target="_blank"
+                rel="noopener"
+                i18n
                 >Zahlungsmittel ändern</a
               >
             }
             @if (e.cancel_url && e.status !== 'canceled') {
-              <a class="g-link-btn danger-text" [href]="e.cancel_url" target="_blank" rel="noopener"
+              <a
+                class="g-link-btn danger-text"
+                [href]="e.cancel_url"
+                target="_blank"
+                rel="noopener"
+                i18n
                 >Kündigen</a
               >
             }
@@ -68,7 +87,9 @@
   <!-- Die Strecke: jede Funktion steht dort, wo man sie auf der Fahrt braucht. -->
   <ol class="ride">
     <li class="stop">
-      <p class="place">Vorher <span class="g-num">km 0</span></p>
+      <p class="place" i18n>
+        Vorher <span class="g-num">{{ 0 | mark }}</span>
+      </p>
       <div class="rail" aria-hidden="true">
         <span class="point"></span>
         <svg class="road" viewBox="0 0 40 100" preserveAspectRatio="none">
@@ -76,8 +97,8 @@
         </svg>
       </div>
       <div class="say">
-        <h2 class="g-section-title">Du weißt, was die Fahrt nicht durchhält</h2>
-        <p>
+        <h2 class="g-section-title" i18n>Du weißt, was die Fahrt nicht durchhält</h2>
+        <p i18n>
           Pro schätzt aus deinem Rhythmus, wann und wie weit du als Nächstes fährst. Hält etwas
           nicht so lange, kommt vorher eine Mail. Das Wetter für den Fahrtag steht dabei, wenn du es
           erlaubt hast.
@@ -91,7 +112,7 @@
                 <span class="g-dot" [class]="'status-' + item.status" aria-hidden="true"></span>
                 {{ item.name }}
               </span>
-              <span class="reach-km g-num">noch {{ item.km | number }} km</span>
+              <span class="reach-km g-num" i18n>noch {{ distance(item.km) }}</span>
               <span class="reach-track" aria-hidden="true">
                 <span
                   class="reach-bar"
@@ -104,39 +125,41 @@
           }
         </ul>
         <p class="reach-mark" [style.--ride.%]="ridePct">
-          <span>diese Fahrt, {{ rideKm }} km</span>
+          <span i18n>diese Fahrt, {{ distance(rideKm) }}</span>
         </p>
       </div>
     </li>
 
     <li class="stop">
-      <p class="place">Unterwegs <span class="g-num">km 20</span></p>
+      <p class="place" i18n>
+        Unterwegs <span class="g-num">{{ 20 | mark }}</span>
+      </p>
       <div class="rail" aria-hidden="true">
         <span class="point"></span>
         <svg class="road" viewBox="0 0 40 100" preserveAspectRatio="none">
           <path d="M20 0C20 30 6 30 8 60S20 80 20 100" />
         </svg>
-        <span class="rain-start g-num">km {{ rainFromKm }}</span>
+        <span class="rain-start g-num">{{ rainFromKm | mark }}</span>
         <svg class="road wet" viewBox="0 0 40 100" preserveAspectRatio="none">
           <path d="M20 0C20 25 33 25 31 50S20 72 20 100" />
         </svg>
       </div>
       <div class="say">
-        <h2 class="g-section-title">Du siehst, welche Haltung schneller ist</h2>
-        <p>
+        <h2 class="g-section-title" i18n>Du siehst, welche Haltung schneller ist</h2>
+        <p i18n>
           Beim Umgreifen zeigt ein Balken im Radcomputer, ob du gerade besser im Wind liegst. Nach
           der Fahrt steht der Vergleich in Watt da. Dafür brauchst du einen Leistungsmesser.
         </p>
       </div>
       <div class="show">
         <p class="aero-axis" aria-hidden="true">
-          <span>schneller</span><span>Bremsgriffe</span><span>langsamer</span>
+          <span i18n>schneller</span><span i18n>Bremsgriffe</span><span i18n>langsamer</span>
         </p>
         <ul class="aero">
           @for (pos of positions; track pos.name) {
             <li>
               <span class="aero-name">{{ pos.name }}</span>
-              <span class="g-num">{{ pos.pct < 0 ? '−' : '+' }}{{ abs(pos.pct) }} %</span>
+              <span class="g-num">{{ pos.pct < 0 ? '−' : '+' }}{{ abs(pos.pct) | pct }}</span>
               <span class="aero-track" aria-hidden="true">
                 <span
                   class="aero-bar"
@@ -152,8 +175,8 @@
     </li>
 
     <li class="stop">
-      <p class="place">
-        Danach <span class="g-num">km {{ rideKm }}</span>
+      <p class="place" i18n>
+        Danach <span class="g-num">{{ rideKm | mark }}</span>
       </p>
       <div class="rail" aria-hidden="true">
         <span class="point"></span>
@@ -162,8 +185,8 @@
         </svg>
       </div>
       <div class="say">
-        <h2 class="g-section-title">Du siehst, was der Regen gekostet hat</h2>
-        <p>
+        <h2 class="g-section-title" i18n>Du siehst, was der Regen gekostet hat</h2>
+        <p i18n>
           Jede Fahrt bekommt ihre Rechnung: je Bereich, je Teil und entlang der Strecke. Am Rad
           steht die Bilanz des Jahres. Kudo erklärt die Zahlen in Worten, nur nicht bei Fahrten aus
           Strava, das untersagt Strava.
@@ -175,13 +198,13 @@
     </li>
 
     <li class="stop">
-      <p class="place">Zu Hause</p>
+      <p class="place" i18n>Zu Hause</p>
       <div class="rail" aria-hidden="true"><span class="point"></span></div>
       <div class="say">
-        <h2 class="g-section-title">Du wechselst den Laufradsatz am Stück</h2>
-        <p>
+        <h2 class="g-section-title" i18n>Du wechselst den Laufradsatz am Stück</h2>
+        <p i18n>
           Carbon runter, Alu rauf: Reifen, Kassette und die passenden Bremsbeläge wechseln in der
-          App mit. Jeder Satz behält seine eigenen Kilometer.
+          App mit. Jeder Satz behält seinen eigenen Stand.
         </p>
       </div>
       <div class="show">
@@ -189,16 +212,16 @@
           <thead>
             <tr>
               <td></td>
-              <th scope="col">Carbon <span>in den Keller</span></th>
-              <th scope="col" class="on">Alu <span>ans Rad</span></th>
+              <th scope="col" i18n>Carbon <span>in den Keller</span></th>
+              <th scope="col" class="on" i18n>Alu <span>ans Rad</span></th>
             </tr>
           </thead>
           <tbody>
             @for (row of wheels; track row.part) {
               <tr>
                 <th scope="row">{{ row.part }}</th>
-                <td class="g-num">{{ row.off | number }} km</td>
-                <td class="g-num on">{{ row.on | number }} km</td>
+                <td class="g-num">{{ distance(row.off) }}</td>
+                <td class="g-num on">{{ distance(row.on) }}</td>
               </tr>
             }
           </tbody>
@@ -212,7 +235,11 @@
       <section class="offer g-dark g-photo" aria-labelledby="offer-title">
         <app-landscape class="view" [wet]="true" />
         <h2 class="g-section-title" id="offer-title">
-          {{ entitlement() ? 'Danach weiter mit Pro' : 'Pro holen' }}
+          @if (entitlement()) {
+            <ng-container i18n>Danach weiter mit Pro</ng-container>
+          } @else {
+            <ng-container i18n>Pro holen</ng-container>
+          }
         </h2>
         @if (showPrices()) {
           <ul class="plans">
@@ -229,7 +256,13 @@
                     [disabled]="busy() !== null"
                     (click)="buy(plan)"
                   >
-                    {{ busy() === plan ? 'Öffnet …' : prices[plan].label + ' holen' }}
+                    @if (busy() === plan) {
+                      <ng-container i18n>Öffnet …</ng-container>
+                    } @else if (plan === 'yearly') {
+                      <ng-container i18n>Jährlich holen</ng-container>
+                    } @else {
+                      <ng-container i18n>Monatlich holen</ng-container>
+                    }
                   </button>
                 }
               </li>
@@ -237,18 +270,18 @@
           </ul>
         }
         @if (status()?.checkout?.available) {
-          <p class="g-hint">
+          <p class="g-hint" i18n>
             Bezahlt wird bei Paddle, unserem Verkaufspartner. Paddle stellt die Rechnung aus und
             kümmert sich um Umsatzsteuer und Widerruf.
           </p>
         } @else {
-          <p class="soon">Der Kauf öffnet in Kürze. Bis dahin ist alles frei.</p>
+          <p class="soon" i18n>Der Kauf öffnet in Kürze. Bis dahin ist alles frei.</p>
         }
       </section>
     }
 
     <section class="free" aria-labelledby="free-title">
-      <h2 class="g-section-title" id="free-title">Das bleibt kostenlos</h2>
+      <h2 class="g-section-title" id="free-title" i18n>Das bleibt kostenlos</h2>
       <ul>
         @for (f of freeFeatures; track f) {
           <li>{{ f }}</li>

@@ -1,7 +1,10 @@
+import { clockTime } from '../../../core/i18n/day-pipe';
+import { compassPoint } from '../../../shared/units/compass';
+import { Quantity, rainDigits, unitOf } from '../../../shared/units/units';
 import { Injectable, computed, inject } from '@angular/core';
 
 import { AeroLive } from '../core/aero';
-import { DASH, fmtDistance, fmtTime, kmh, num } from '../core/format';
+import { DASH, fmtDistance, fmtTime, kmh, num, shown } from '../core/format';
 import { Gps } from '../core/gps';
 import { Heading } from '../core/heading';
 import { DataPageConfig } from '../core/models';
@@ -11,36 +14,26 @@ import { Sensors } from '../core/sensors';
 import { SettingsStore } from '../core/settings-store';
 import { sunTimes } from '../core/sun';
 import { Ticker } from '../core/ticker';
-import { Wind, compassPoint } from '../core/wind';
+import { Wind } from '../core/wind';
 import { RouteGuide } from '../nav/route-guide';
 import { WorkoutPlayer, describeTarget } from '../workout/workout-player';
 
-export type FieldGroup =
-  | 'Tempo und Strecke'
-  | 'Leistung'
-  | 'Puls und Kadenz'
-  | 'Höhe'
-  | 'Zeit'
-  | 'Runde'
-  | 'Navigation'
-  | 'Training'
-  | 'Wetter'
-  | 'Aerodynamik'
-  | 'Extras';
+export type FieldGroup = keyof typeof FIELD_GROUPS;
 
-export const FIELD_GROUPS: readonly FieldGroup[] = [
-  'Tempo und Strecke',
-  'Leistung',
-  'Puls und Kadenz',
-  'Höhe',
-  'Zeit',
-  'Runde',
-  'Navigation',
-  'Training',
-  'Wetter',
-  'Aerodynamik',
-  'Extras',
-];
+/** Die Gruppen in der Auswahl der Felder, in dieser Reihenfolge. */
+export const FIELD_GROUPS = {
+  speed: $localize`Tempo und Strecke`,
+  power: $localize`Leistung`,
+  heart: $localize`Puls und Kadenz`,
+  altitude: $localize`Höhe`,
+  time: $localize`Zeit`,
+  lap: $localize`Runde`,
+  nav: $localize`Navigation`,
+  workout: $localize`Training`,
+  weather: $localize`Wetter`,
+  aero: $localize`Aerodynamik`,
+  extras: $localize`Extras`,
+};
 
 /**
  * Ein Datenfeld. `kind` unterscheidet Zahlenfelder von den beiden Kacheln mit eigener
@@ -49,7 +42,10 @@ export const FIELD_GROUPS: readonly FieldGroup[] = [
 export interface FieldDef {
   key: string;
   label: string;
+  /** Feste Einheit. Was von der Einstellung abhängt, nennt stattdessen die Größe. */
   unit?: string;
+  quantity?: Quantity;
+  perHour?: boolean;
   group: FieldGroup;
   /** Ein Satz für die Auswahl in den Einstellungen */
   hint?: string;
@@ -69,138 +65,185 @@ export interface FieldReading {
 }
 
 export const FIELDS: readonly FieldDef[] = [
-  { key: 'speed', label: 'Geschwindigkeit', unit: 'km/h', group: 'Tempo und Strecke' },
-  { key: 'avgSpeed', label: 'Ø Geschwindigkeit', unit: 'km/h', group: 'Tempo und Strecke' },
-  { key: 'maxSpeed', label: 'Max. Geschwindigkeit', unit: 'km/h', group: 'Tempo und Strecke' },
-  { key: 'distance', label: 'Distanz', unit: 'km', group: 'Tempo und Strecke' },
+  { key: 'speed', label: $localize`Geschwindigkeit`, quantity: 'speed', group: 'speed' },
+  { key: 'avgSpeed', label: $localize`Ø Geschwindigkeit`, quantity: 'speed', group: 'speed' },
+  { key: 'maxSpeed', label: $localize`Max. Geschwindigkeit`, quantity: 'speed', group: 'speed' },
+  { key: 'distance', label: $localize`Distanz`, quantity: 'distance', group: 'speed' },
 
-  { key: 'power', label: 'Leistung', unit: 'W', group: 'Leistung', hint: 'Jede Sekunde neu' },
-  { key: 'power3s', label: 'Leistung 3 s', unit: 'W', group: 'Leistung' },
-  { key: 'power10s', label: 'Leistung 10 s', unit: 'W', group: 'Leistung' },
-  { key: 'power30s', label: 'Leistung 30 s', unit: 'W', group: 'Leistung' },
-  { key: 'avgPower', label: 'Ø Leistung', unit: 'W', group: 'Leistung' },
-  { key: 'maxPower', label: 'Max. Leistung', unit: 'W', group: 'Leistung' },
+  {
+    key: 'power',
+    label: $localize`Leistung`,
+    unit: 'W',
+    group: 'power',
+    hint: $localize`Jede Sekunde neu`,
+  },
+  { key: 'power3s', label: $localize`Leistung 3 s`, unit: 'W', group: 'power' },
+  { key: 'power10s', label: $localize`Leistung 10 s`, unit: 'W', group: 'power' },
+  { key: 'power30s', label: $localize`Leistung 30 s`, unit: 'W', group: 'power' },
+  { key: 'avgPower', label: $localize`Ø Leistung`, unit: 'W', group: 'power' },
+  { key: 'maxPower', label: $localize`Max. Leistung`, unit: 'W', group: 'power' },
   {
     key: 'np',
-    label: 'Normalized Power',
+    label: $localize`Normalized Power`,
     unit: 'W',
-    group: 'Leistung',
-    hint: 'Gewichtet Spitzen stärker, wie anstrengend die Fahrt war',
+    group: 'power',
+    hint: $localize`Gewichtet Spitzen stärker, wie anstrengend die Fahrt war`,
   },
-  { key: 'ftpPct', label: '% FTP', unit: '%', group: 'Leistung', hint: 'Leistung 3 s zur FTP' },
+  {
+    key: 'ftpPct',
+    label: $localize`% FTP`,
+    unit: '%',
+    group: 'power',
+    hint: $localize`Leistung 3 s zur FTP`,
+  },
   {
     key: 'powerZone',
-    label: 'Leistungszone',
-    group: 'Leistung',
-    hint: 'Z1 bis Z7 nach Coggan, aus Leistung 3 s',
+    label: $localize`Leistungszone`,
+    group: 'power',
+    hint: $localize`Z1 bis Z7 nach Coggan, aus Leistung 3 s`,
   },
-  { key: 'intensity', label: 'Intensität (IF)', group: 'Leistung', hint: 'NP geteilt durch FTP' },
-  { key: 'tss', label: 'TSS', group: 'Leistung', hint: 'Trainingsbelastung bis jetzt' },
-  { key: 'work', label: 'Arbeit', unit: 'kJ', group: 'Leistung' },
+  {
+    key: 'intensity',
+    label: $localize`Intensität (IF)`,
+    group: 'power',
+    hint: $localize`NP geteilt durch FTP`,
+  },
+  { key: 'tss', label: 'TSS', group: 'power', hint: $localize`Trainingsbelastung bis jetzt` },
+  { key: 'work', label: $localize`Arbeit`, unit: 'kJ', group: 'power' },
   {
     key: 'kcal',
-    label: 'Kalorien',
+    label: $localize`Kalorien`,
     unit: 'kcal',
-    group: 'Leistung',
-    hint: 'Aus der Arbeit: 1 kJ am Pedal kostet rund 1 kcal',
+    group: 'power',
+    hint: $localize`Aus der Arbeit: 1 kJ am Pedal kostet rund 1 kcal`,
   },
 
-  { key: 'hr', label: 'Puls', unit: 'bpm', group: 'Puls und Kadenz' },
-  { key: 'avgHr', label: 'Ø Puls', unit: 'bpm', group: 'Puls und Kadenz' },
-  { key: 'maxHr', label: 'Max. Puls', unit: 'bpm', group: 'Puls und Kadenz' },
-  { key: 'cadence', label: 'Kadenz', unit: 'rpm', group: 'Puls und Kadenz' },
+  { key: 'hr', label: $localize`Puls`, unit: 'bpm', group: 'heart' },
+  { key: 'avgHr', label: $localize`Ø Puls`, unit: 'bpm', group: 'heart' },
+  { key: 'maxHr', label: $localize`Max. Puls`, unit: 'bpm', group: 'heart' },
+  { key: 'cadence', label: $localize`Kadenz`, unit: 'rpm', group: 'heart' },
   {
     key: 'avgCadence',
-    label: 'Ø Kadenz',
+    label: $localize`Ø Kadenz`,
     unit: 'rpm',
-    group: 'Puls und Kadenz',
-    hint: 'Ohne Rollphasen',
+    group: 'heart',
+    hint: $localize`Ohne Rollphasen`,
   },
 
-  { key: 'altitude', label: 'Höhe', unit: 'm', group: 'Höhe' },
-  { key: 'ascent', label: 'Anstieg', unit: 'm', group: 'Höhe' },
-  { key: 'descent', label: 'Abstieg', unit: 'm', group: 'Höhe' },
-  { key: 'grade', label: 'Steigung', unit: '%', group: 'Höhe', hint: 'Über die letzten 150 m' },
+  { key: 'altitude', label: $localize`Höhe`, quantity: 'height', group: 'altitude' },
+  { key: 'ascent', label: $localize`:Höhenmeter|Höhenmeter:Anstieg`, quantity: 'height', group: 'altitude' },
+  { key: 'descent', label: $localize`Abstieg`, quantity: 'height', group: 'altitude' },
+  {
+    key: 'grade',
+    label: $localize`Steigung`,
+    unit: '%',
+    group: 'altitude',
+    hint: $localize`Über die letzten 150 m`,
+  },
   {
     key: 'vam',
-    label: 'Steigrate',
-    unit: 'm/h',
-    group: 'Höhe',
-    hint: 'Höhenmeter je Stunde, über die letzte Minute',
+    label: $localize`Steigrate`,
+    quantity: 'height',
+    perHour: true,
+    group: 'altitude',
+    hint: $localize`Höhenmeter je Stunde, über die letzte Minute`,
   },
 
-  { key: 'time', label: 'Fahrzeit', group: 'Zeit' },
-  { key: 'elapsed', label: 'Gesamtzeit', group: 'Zeit', hint: 'Seit dem Start, mit Pausen' },
-  { key: 'clock', label: 'Uhrzeit', group: 'Zeit' },
+  { key: 'time', label: $localize`Fahrzeit`, group: 'time' },
+  {
+    key: 'elapsed',
+    label: $localize`Gesamtzeit`,
+    group: 'time',
+    hint: $localize`Seit dem Start, mit Pausen`,
+  },
+  { key: 'clock', label: $localize`Uhrzeit`, group: 'time' },
   {
     key: 'daylight',
-    label: 'Noch hell',
-    group: 'Zeit',
-    hint: 'Zeit bis Sonnenuntergang, ohne Netz berechnet',
+    label: $localize`Noch hell`,
+    group: 'time',
+    hint: $localize`Zeit bis Sonnenuntergang, ohne Netz berechnet`,
   },
-  { key: 'sunset', label: 'Sonnenuntergang', group: 'Zeit' },
+  { key: 'sunset', label: $localize`Sonnenuntergang`, group: 'time' },
 
-  { key: 'lapTime', label: 'Rundenzeit', group: 'Runde' },
-  { key: 'lapDist', label: 'Rundendistanz', unit: 'km', group: 'Runde' },
-  { key: 'lapSpeed', label: 'Runde Ø', unit: 'km/h', group: 'Runde' },
-  { key: 'lapPower', label: 'Runde Ø Leistung', unit: 'W', group: 'Runde' },
-  { key: 'lastLapTime', label: 'Letzte Runde', group: 'Runde' },
-  { key: 'lapCount', label: 'Runde Nr.', group: 'Runde' },
+  { key: 'lapTime', label: $localize`Rundenzeit`, group: 'lap' },
+  { key: 'lapDist', label: $localize`Rundendistanz`, quantity: 'distance', group: 'lap' },
+  { key: 'lapSpeed', label: $localize`Runde Ø`, quantity: 'speed', group: 'lap' },
+  { key: 'lapPower', label: $localize`Runde Ø Leistung`, unit: 'W', group: 'lap' },
+  { key: 'lastLapTime', label: $localize`Letzte Runde`, group: 'lap' },
+  { key: 'lapCount', label: $localize`Runde Nr.`, group: 'lap' },
 
-  { key: 'navNext', label: 'Abbiegen in', group: 'Navigation', hint: 'Mit der Richtung im Titel' },
-  { key: 'navRemaining', label: 'Rest bis Ziel', group: 'Navigation' },
-  { key: 'navEta', label: 'Ankunft', group: 'Navigation' },
+  {
+    key: 'navNext',
+    label: $localize`Abbiegen in`,
+    group: 'nav',
+    hint: $localize`Mit der Richtung im Titel`,
+  },
+  { key: 'navRemaining', label: $localize`Rest bis Ziel`, group: 'nav' },
+  { key: 'navEta', label: $localize`Ankunft`, group: 'nav' },
   {
     key: 'heading',
-    label: 'Richtung',
-    group: 'Navigation',
-    hint: 'Himmelsrichtung, im Stand per Kompass',
+    label: $localize`Richtung`,
+    group: 'nav',
+    hint: $localize`Himmelsrichtung, im Stand per Kompass`,
   },
 
-  { key: 'woTarget', label: 'Zielleistung', unit: 'W', group: 'Training' },
-  { key: 'woRemaining', label: 'Schritt endet in', group: 'Training' },
-  { key: 'woStep', label: 'Trainingsschritt', group: 'Training' },
+  { key: 'woTarget', label: $localize`Zielleistung`, unit: 'W', group: 'workout' },
+  { key: 'woRemaining', label: $localize`Schritt endet in`, group: 'workout' },
+  { key: 'woStep', label: $localize`Trainingsschritt`, group: 'workout' },
 
   {
     key: 'wind',
-    label: 'Wind',
-    group: 'Wetter',
+    label: $localize`Wind`,
+    group: 'weather',
     kind: 'wind',
-    hint: 'Gegen- oder Rückenwind mit Pfeil',
+    hint: $localize`Gegen- oder Rückenwind mit Pfeil`,
   },
   {
     key: 'temperature',
-    label: 'Temperatur',
-    unit: '°C',
-    group: 'Wetter',
-    hint: 'Braucht die Wetter-Freigabe',
+    label: $localize`Temperatur`,
+    quantity: 'temperature',
+    group: 'weather',
+    hint: $localize`Braucht die Wetter-Freigabe`,
   },
   {
     key: 'rainNow',
-    label: 'Regen jetzt',
-    unit: 'mm/h',
-    group: 'Wetter',
-    hint: 'Niederschlag der letzten Viertelstunde',
+    label: $localize`Regen jetzt`,
+    quantity: 'rain',
+    perHour: true,
+    group: 'weather',
+    hint: $localize`Niederschlag der letzten Viertelstunde`,
   },
 
   {
     key: 'position',
-    label: 'Position',
-    group: 'Aerodynamik',
+    label: $localize`Position`,
+    group: 'aero',
     kind: 'position',
-    hint: 'Taste zum Umsitzen: Bremsgriffe, Unterlenker, …',
+    hint: $localize`Taste zum Umsitzen: Bremsgriffe, Unterlenker, …`,
   },
   {
     key: 'aero',
-    label: 'Aero',
+    label: $localize`Aero`,
     unit: '%',
-    group: 'Aerodynamik',
-    hint: 'Abweichung zur Grundposition, in derselben Richtung (braucht Leistungsmesser)',
+    group: 'aero',
+    hint: $localize`Abweichung zur Grundposition, in derselben Richtung (braucht Leistungsmesser)`,
   },
 
-  { key: 'bell', label: 'Klingel', group: 'Extras', kind: 'bell', hint: 'Tippen klingelt' },
-  { key: 'gpsAccuracy', label: 'GPS-Genauigkeit', unit: 'm', group: 'Extras' },
+  {
+    key: 'bell',
+    label: $localize`Klingel`,
+    group: 'extras',
+    kind: 'bell',
+    hint: $localize`Tippen klingelt`,
+  },
+  { key: 'gpsAccuracy', label: $localize`GPS-Genauigkeit`, quantity: 'height', group: 'extras' },
 ];
+
+/** Die Einheit, die im Feld steht: „km/h“ oder „mph“. */
+export function fieldUnit(def: FieldDef): string {
+  if (!def.quantity) return def.unit ?? '';
+  return def.perHour ? `${unitOf(def.quantity)}/h` : unitOf(def.quantity);
+}
 
 const BY_KEY = new Map(FIELDS.map((f) => [f.key, f]));
 
@@ -210,9 +253,15 @@ export function fieldDef(key: string): FieldDef | null {
 
 /** Die bisherigen drei Datenseiten: wer nichts einstellt, sieht keinen Unterschied. */
 export const DEFAULT_PAGES: readonly DataPageConfig[] = [
-  { name: 'Fahrt', fields: ['speed', 'power3s', 'hr', 'cadence', 'distance', 'time'] },
-  { name: 'Schnitt', fields: ['avgSpeed', 'avgPower', 'maxPower', 'ascent', 'wind', 'elapsed'] },
-  { name: 'Runde', fields: ['lapPower', 'lapTime', 'lapDist', 'lapSpeed', 'hr', 'power3s'] },
+  { name: $localize`Fahrt`, fields: ['speed', 'power3s', 'hr', 'cadence', 'distance', 'time'] },
+  {
+    name: $localize`Schnitt`,
+    fields: ['avgSpeed', 'avgPower', 'maxPower', 'ascent', 'wind', 'elapsed'],
+  },
+  {
+    name: $localize`Runde`,
+    fields: ['lapPower', 'lapTime', 'lapDist', 'lapSpeed', 'hr', 'power3s'],
+  },
 ];
 
 export const MAX_PAGES = 8;
@@ -232,7 +281,7 @@ export function effectivePages(
 }
 
 /** Diese Gruppen brauchen Standort, Straße oder Wetter. */
-const OUTDOOR_GROUPS: readonly FieldGroup[] = ['Höhe', 'Navigation', 'Wetter', 'Aerodynamik'];
+const OUTDOOR_GROUPS: readonly FieldGroup[] = ['altitude', 'nav', 'weather', 'aero'];
 const OUTDOOR_KEYS: readonly string[] = ['daylight', 'sunset', 'gpsAccuracy', 'bell'];
 
 export function worksIndoor(def: FieldDef): boolean {
@@ -313,15 +362,21 @@ export function aeroReading(
   };
   switch (state) {
     case 'base':
-      return { value: 'Basis', label: name, unit: '' };
+      return { value: $localize`Basis`, label: name, unit: '' };
     case 'no-ref':
-      return { value: DASH, label: `Erst kurz in ${baseName}` };
+      return { value: DASH, label: $localize`Erst kurz in ${baseName}:baseName:` };
     case 'settling':
-      return { value: pct == null ? '…' : signed(pct), label: `${name} (wartet)` };
+      return {
+        value: pct == null ? '…' : signed(pct),
+        label: $localize`${name}:position: (wartet)`,
+      };
     case 'ok':
-      return { value: pct == null ? DASH : signed(pct), label: `${name} ggü. ${baseName}` };
+      return {
+        value: pct == null ? DASH : signed(pct),
+        label: $localize`${name}:name: ggü. ${baseName}:baseName:`,
+      };
     default:
-      return { value: DASH, label: 'Aero' };
+      return { value: DASH, label: $localize`Aero` };
   }
 }
 
@@ -330,9 +385,6 @@ const hoursMinutes = (ms: number): string => {
   const minutes = Math.floor(ms / 60_000);
   return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
 };
-
-const clockTime = (ms: number): string =>
-  new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
 /** Werte aller Felder, einmal je Sekunde gerechnet und von jeder Datenseite geteilt. */
 @Injectable({ providedIn: 'root' })
@@ -397,10 +449,10 @@ export class RideFields {
 
     const v = (value: string): FieldReading => ({ value });
     return {
-      speed: v(num(speed == null ? null : speed * 3.6, 1)),
-      avgSpeed: v(num(kmh(stats.distanceM, stats.movingMs), 1)),
-      maxSpeed: v(num(totals.maxSpeed == null ? null : totals.maxSpeed * 3.6, 1)),
-      distance: v(num(stats.distanceM / 1000, 2)),
+      speed: v(shown(speed == null ? null : speed * 3.6, 'speed', 1)),
+      avgSpeed: v(shown(kmh(stats.distanceM, stats.movingMs), 'speed', 1)),
+      maxSpeed: v(shown(totals.maxSpeed == null ? null : totals.maxSpeed * 3.6, 'speed', 1)),
+      distance: v(shown(stats.distanceM / 1000, 'distance', 2)),
 
       power: powerReading(this.sensors.power(), ftp),
       power3s: powerReading(power3s, ftp),
@@ -422,11 +474,11 @@ export class RideFields {
       cadence: v(num(this.sensors.cadence())),
       avgCadence: v(num(totals.avgCadence)),
 
-      altitude: v(num(this.gps.position()?.alt ?? null)),
-      ascent: v(num(stats.ascentM)),
-      descent: v(num(totals.descentM)),
+      altitude: v(shown(this.gps.position()?.alt, 'height')),
+      ascent: v(shown(stats.ascentM, 'height')),
+      descent: v(shown(totals.descentM, 'height')),
       grade: v(num(live.grade)),
-      vam: v(num(live.vam)),
+      vam: v(shown(live.vam, 'height')),
 
       time: v(fmtTime(stats.movingMs)),
       elapsed: v(fmtTime(stats.startedAt ? now - stats.startedAt : 0)),
@@ -436,12 +488,12 @@ export class RideFields {
           ? v(DASH)
           : sunsetMs > now
             ? { value: hoursMinutes(sunsetMs - now), unit: 'h' }
-            : { value: 'dunkel', label: 'Sonne ist unter' },
+            : { value: $localize`dunkel`, label: $localize`Sonne ist unter` },
       sunset: v(sunsetMs == null ? DASH : clockTime(sunsetMs)),
 
       lapTime: v(fmtTime(lapMs)),
-      lapDist: v(num(lapM / 1000, 2)),
-      lapSpeed: v(num(kmh(lapM, lapMs), 1)),
+      lapDist: v(shown(lapM / 1000, 'distance', 2)),
+      lapSpeed: v(shown(kmh(lapM, lapMs), 'speed', 1)),
       lapPower: powerReading(lap.pwrN ? lap.pwrSum / lap.pwrN : null, ftp),
       lastLapTime: v(prev ? fmtTime(lap.t0 - prev.t0) : DASH),
       lapCount: v(String(laps.length)),
@@ -450,7 +502,7 @@ export class RideFields {
         progress?.nextCue && progress.cueDistM != null && !progress.offRoute
           ? { value: fmtDistance(progress.cueDistM), label: progress.nextCue.text }
           : progress?.offRoute
-            ? { value: fmtDistance(progress.offM), label: 'Route verlassen' }
+            ? { value: fmtDistance(progress.offM), label: $localize`Route verlassen` }
             : v(DASH),
       navRemaining: v(progress ? fmtDistance(progress.remainingM) : DASH),
       navEta: v(eta),
@@ -463,11 +515,17 @@ export class RideFields {
       woRemaining: v(woRunning ? fmtTime(this.player.stepRemainingS() * 1000) : DASH),
       woStep: woRunning ? { value: describeTarget(step), label: step.label } : v(DASH),
 
-      temperature: v(num(reading?.temperature_c ?? null, 1)),
+      temperature: v(shown(reading?.temperature_c, 'temperature', 1)),
       // Open-Meteo liefert die Summe der letzten 15 Minuten; mal vier ist die Stundenrate.
-      rainNow: v(num(reading?.precipitation_mm == null ? null : reading.precipitation_mm * 4, 1)),
+      rainNow: v(
+        shown(
+          reading?.precipitation_mm == null ? null : reading.precipitation_mm * 4,
+          'rain',
+          rainDigits(),
+        ),
+      ),
 
-      gpsAccuracy: v(num(this.gps.accuracy())),
+      gpsAccuracy: v(shown(this.gps.accuracy(), 'height')),
 
       position: v(position.name),
       aero: aeroReading(aeroState, aeroPct, position.name, base.name),

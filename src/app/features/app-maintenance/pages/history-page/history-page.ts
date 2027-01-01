@@ -1,4 +1,5 @@
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { DayPipe } from '../../../../core/i18n/day-pipe';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -38,7 +39,7 @@ const ICONS: Record<HistoryEventKind, IconName> = {
  */
 @Component({
   selector: 'app-history-page',
-  imports: [DatePipe, Icon, LoadError, NgTemplateOutlet, RouterLink, Skeleton, Stage],
+  imports: [DayPipe, Icon, LoadError, NgTemplateOutlet, RouterLink, Skeleton, Stage],
   templateUrl: './history-page.html',
   styleUrl: './history-page.css',
 })
@@ -48,10 +49,10 @@ export class HistoryPage {
   private readonly bikeService = inject(BikeService);
 
   readonly filters: { value: HistoryFilter; label: string }[] = [
-    { value: 'all', label: 'Alle' },
-    { value: 'swap', label: 'Tausch' },
-    { value: 'check', label: 'Prüfung' },
-    { value: 'care', label: 'Pflege' },
+    { value: 'all', label: $localize`Alle` },
+    { value: 'swap', label: $localize`:Filter|Filter:Tausch` },
+    { value: 'check', label: $localize`:Filter|Filter:Prüfung` },
+    { value: 'care', label: $localize`:Filter|Filter:Pflege` },
   ];
 
   bikeId = signal(0);
@@ -74,7 +75,7 @@ export class HistoryPage {
   readonly lifetime = eventLifetime;
 
   constructor() {
-    pageTitle(this.bikeName, 'Verlauf');
+    pageTitle(this.bikeName, $localize`Verlauf`);
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       this.bikeId.set(Number(params.get('id')));
       this.load();

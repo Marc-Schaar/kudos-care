@@ -180,17 +180,17 @@ export class RideOutbox {
 
 function uploadError(err: unknown): UploadError {
   if (!(err instanceof HttpErrorResponse) || err.status === 0 || err.status >= 502) {
-    return new UploadError('Keine Verbindung zu Kudos Care.', 'offline');
+    return new UploadError($localize`Keine Verbindung zu Kudos Care.`, 'offline');
   }
   const body = err.error as { error?: string; code?: string } | null;
   if (body?.code === 'duplicate_ride') {
     return new UploadError(
-      'Diese Fahrt ist schon in Kudos Care, etwa weil dein Gerät sie zu Strava geschickt hat.',
+      $localize`Diese Fahrt ist schon in Kudos Care, etwa weil dein Gerät sie zu Strava geschickt hat.`,
       'duplicate',
     );
   }
   if (err.status === 401 || err.status === 403) {
-    return new UploadError('Bitte bei Kudos Care neu anmelden.', 'signed-out');
+    return new UploadError($localize`Bitte bei Kudos Care neu anmelden.`, 'signed-out');
   }
-  return new UploadError(body?.error ?? 'Speichern fehlgeschlagen.', 'refused');
+  return new UploadError(body?.error ?? $localize`Speichern fehlgeschlagen.`, 'refused');
 }

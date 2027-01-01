@@ -1,13 +1,18 @@
+import { MeasurePipe } from '../../../../shared/units/measure-pipe';
+import { midSentence } from '../../../../core/i18n/language';
+import {
+  distanceMark,
+  figure,
+  formatNumber,
+  markAt,
+  measure,
+  measureRain,
+} from '../../../../shared/units/units';
 import { Component, computed, input, linkedSignal, model } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 import { WearImpactBreakdown, WearImpactCategory } from '../../models/wear-impact';
 import { rulerTicks } from '../../models/wind-profile';
 import { WindSegmentCollection } from '../../models/wind-segments';
 import { densestSpan, TracePoint, traceCategories, wearTrace } from '../../models/wear-trace';
-
-const one = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const two = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const whole = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
 
 /** Oberkante des Vollausschlags in Prozent der Höhe, wie `.guide.top` im Windprofil. */
 const TOP = 4;
@@ -23,7 +28,7 @@ const TOP = 4;
  */
 @Component({
   selector: 'app-wear-trace',
-  imports: [DecimalPipe],
+  imports: [MeasurePipe],
   templateUrl: './wear-trace.html',
   styleUrl: './wear-trace.css',
 })
@@ -85,11 +90,7 @@ export class WearTrace {
     return `polygon(${upper.join(', ')}, 100% ${this.riddenEndY().toFixed(2)}%, 0% 100%)`;
   });
 
-  readonly ticks = computed(() =>
-    rulerTicks(this.totalKm())
-      .map((km) => ({ km, x: this.x(km) }))
-      .filter((tick) => tick.x <= 86),
-  );
+  readonly ticks = computed(() => rulerTicks(this.totalKm()).filter((tick) => tick.x <= 86));
 
   readonly activePoint = computed<TracePoint | null>(() => {
     const index = this.active();
@@ -162,21 +163,29 @@ function condition(point: TracePoint, cat: WearImpactCategory): string {
   const p = point.props;
   switch (cat.dominant_driver) {
     case 'rain':
-      return p.precipitation ? `, bei ${one.format(p.precipitation)} mm/h Regen` : '';
+      return p.precipitation
+        ? $localize`, bei ${measureRain(p.precipitation, true)}:precipitation: Regen`
+        : '';
     case 'wind':
-      return p.wind_speed != null ? `, bei ${whole.format(p.wind_speed)} km/h Wind` : '';
+      return p.wind_speed != null
+        ? $localize`, bei ${measure(p.wind_speed, 'speed')}:wind_speed: Wind`
+        : '';
     case 'cold':
     case 'heat':
-      return p.temperature != null ? `, bei ${whole.format(p.temperature)} °C` : '';
+      return p.temperature != null
+        ? $localize`, bei ${measure(p.temperature, 'temperature')}:temperature:`
+        : '';
     default:
       return '';
   }
 }
 
 export function pointSentence(point: TracePoint, cat: WearImpactCategory): string {
-  const head = `Bis km ${one.format(point.endKm)}: ${one.format(point.wearKm)} km verschlissen.`;
-  if (point.factor < 1.005) return `${head} Hier kam nichts dazu.`;
-  return `${head} Hier zählte jeder Kilometer ${two.format(point.factor)}-fach${condition(point, cat)}.`;
+  const end = markAt(figure(point.endKm, 'distance', 1, 1));
+  const worn = measure(point.wearKm, 'distance', 1, 1);
+  const head = $localize`Bis ${end}:end:: ${worn}:worn: verschlissen.`;
+  if (point.factor < 1.005) return $localize`${head}:head: Hier kam nichts dazu.`;
+  return $localize`${head}:head: Hier zählte die Strecke ${formatNumber(point.factor, 2, 2)}:factor:-fach${condition(point, cat)}:condition:.`;
 }
 
 export function idleSentence(points: readonly TracePoint[], cat: WearImpactCategory): string {
@@ -186,11 +195,10 @@ export function idleSentence(points: readonly TracePoint[], cat: WearImpactCateg
   const length = span.endKm - span.startKm;
   // Liegt die Hälfte auf der halben Strecke, gibt es keine Stelle, auf die es ankam.
   if (length >= total * 0.4) {
-    return `Der Aufschlag für ${cat.category_display} verteilt sich über die ganze Strecke.`;
+    return $localize`Der Aufschlag für ${midSentence(cat.category_display)}:category_display: verteilt sich über die ganze Strecke.`;
   }
-  return (
-    `Die Hälfte des Aufschlags für ${cat.category_display} entstand auf ` +
-    `${whole.format(Math.max(1, length))} von ${whole.format(total)} km, ` +
-    `zwischen km ${whole.format(span.startKm)} und ${whole.format(span.endKm)}.`
-  );
+  const on = figure(Math.max(1, length), 'distance');
+  const from = distanceMark(span.startKm);
+  const to = figure(span.endKm, 'distance');
+  return $localize`Die Hälfte des Aufschlags für ${midSentence(cat.category_display)}:category_display: entstand auf ${on}:on: von ${measure(total, 'distance')}:total:, zwischen ${from}:from: und ${to}:to:.`;
 }

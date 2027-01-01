@@ -1,10 +1,10 @@
 <app-stage class="stage" scene="road">
   <div class="g-page on-stage">
     <header class="list-head">
-      <h1 class="g-stage-title">Fahrten</h1>
+      <h1 class="g-stage-title" i18n>Fahrten</h1>
       <a class="g-btn primary" [routerLink]="nav.to.addRide()">
         <app-icon name="plus" [size]="16" />
-        Fahrt hinzufügen
+        <ng-container i18n>Fahrt hinzufügen</ng-container>
       </a>
     </header>
     @if (loading()) {
@@ -13,8 +13,8 @@
       <app-ride-tally class="tally" [activities]="shown()" />
     } @else if (!failed() && activities().length === 0) {
       <div class="none">
-        <p class="g-verdict">Noch keine Fahrten.</p>
-        <p class="g-lead">
+        <p class="g-verdict" i18n>Noch keine Fahrten.</p>
+        <p class="g-lead" i18n>
           Zeichne eine mit dem Radcomputer auf, lade eine GPX-, FIT- oder TCX-Datei hoch oder trag
           sie von Hand ein. Ist Strava verbunden, kommen sie von dort.
         </p>
@@ -28,6 +28,7 @@
     <app-load-error
       class="first"
       title="Deine Fahrten ließen sich nicht laden."
+      i18n-title
       [busy]="loading()"
       (retry)="load()"
     />
@@ -36,21 +37,21 @@
   } @else if (activities().length > 0) {
     @if (canFilter()) {
       <label class="g-field filter">
-        <span class="g-label">Rad</span>
+        <span class="g-label" i18n>Rad</span>
         <select class="g-input" name="rad" [ngModel]="filter()" (ngModelChange)="select($event)">
-          <option ngValue="all">Alle Räder</option>
+          <option ngValue="all" i18n>Alle Räder</option>
           @for (bike of choices(); track bike.id) {
             <option [ngValue]="bike.id">{{ bike.name }}</option>
           }
           @if (hasUnassigned() || filter() === 'none') {
-            <option ngValue="none">Ohne Rad</option>
+            <option ngValue="none" i18n>Ohne Rad</option>
           }
         </select>
       </label>
     }
 
     @if (filter() === 'none' && shown().length > 0) {
-      <p class="g-hint note">
+      <p class="g-hint note" i18n>
         Diese Fahrten zählen bei keinem Teil als Verschleiß. Öffne eine Fahrt, um ihr ein Rad zu
         geben.
       </p>
@@ -61,8 +62,12 @@
         <div class="g-section-head month-head">
           <h2 class="g-section-title">{{ month.label }}</h2>
           <span class="month-sum">
-            {{ month.rides.length }} {{ month.rides.length === 1 ? 'Fahrt' : 'Fahrten' }} ·
-            {{ month.km | number: '1.0-0' }} km
+            @if (month.rides.length === 1) {
+              <ng-container i18n>1 Fahrt</ng-container>
+            } @else {
+              <ng-container i18n>{{ month.rides.length }} Fahrten</ng-container>
+            }
+            · {{ month.km | measure: 'distance' }}
           </span>
         </div>
         <div class="g-card g-rows">
@@ -73,11 +78,11 @@
       </section>
     } @empty {
       <p class="g-empty empty">
-        {{
-          filter() === 'none'
-            ? 'Jede Fahrt hat ein Rad.'
-            : 'Mit diesem Rad gibt es noch keine Fahrten.'
-        }}
+        @if (filter() === 'none') {
+          <ng-container i18n>Jede Fahrt hat ein Rad.</ng-container>
+        } @else {
+          <ng-container i18n>Mit diesem Rad gibt es noch keine Fahrten.</ng-container>
+        }
       </p>
     }
   }

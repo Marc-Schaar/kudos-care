@@ -1,3 +1,5 @@
+import { UnitPipe } from '../../../shared/units/measure-pipe';
+import { LOCALE } from '../../../core/i18n/language';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { HttpContext } from '@angular/common/http';
@@ -8,7 +10,7 @@ import { SKIP_ERROR_TOAST } from '../../../core/interceptors/error-interceptor/e
 import { NavigationService } from '../../../shared/services/navigation-service/navigation-service';
 import { RideOutbox } from '../../../shared/services/ride-outbox/ride-outbox';
 import { StravaService } from '../../../shared/services/strava-service/strava-service';
-import { fmtTime, num } from '../core/format';
+import { fmtTime, num, shown } from '../core/format';
 import { RC } from '../core/paths';
 import { RideBike } from '../core/ride-bike';
 import { RideRecorder } from '../core/ride-recorder';
@@ -46,12 +48,12 @@ const UPLOAD_POLL_MS = 4000;
 export type UploadView = 'off' | 'pending' | 'done' | 'failed' | 'scope_missing';
 
 export const SPORT_TYPES: readonly { value: RideSportType; label: string }[] = [
-  { value: 'Ride', label: 'Radfahrt' },
-  { value: 'GravelRide', label: 'Gravel' },
-  { value: 'MountainBikeRide', label: 'Mountainbike' },
-  { value: 'EBikeRide', label: 'E-Bike' },
-  { value: 'EMountainBikeRide', label: 'E-Mountainbike' },
-  { value: 'VirtualRide', label: 'Virtuell (Rolle mit App)' },
+  { value: 'Ride', label: $localize`Radfahrt` },
+  { value: 'GravelRide', label: $localize`Gravel` },
+  { value: 'MountainBikeRide', label: $localize`Mountainbike` },
+  { value: 'EBikeRide', label: $localize`E-Bike` },
+  { value: 'EMountainBikeRide', label: $localize`E-Mountainbike` },
+  { value: 'VirtualRide', label: $localize`Virtuell (Rolle mit App)` },
 ];
 
 /** Radtyp aus Kudos Care → passende Strava-Art, solange man sie nicht selbst wählt. */
@@ -67,9 +69,9 @@ const SPORT_BY_BIKE_TYPE: Record<string, RideSportType> = {
 type TagKey = 'commute' | 'trainer' | 'hideFromHome';
 
 const TAG_OPTIONS: readonly { key: TagKey; label: string }[] = [
-  { key: 'commute', label: 'Pendelfahrt' },
-  { key: 'trainer', label: 'Rolle' },
-  { key: 'hideFromHome', label: 'Nicht im Feed' },
+  { key: 'commute', label: $localize`Pendelfahrt` },
+  { key: 'trainer', label: $localize`Rolle` },
+  { key: 'hideFromHome', label: $localize`Nicht im Feed` },
 ];
 
 interface Facts {
@@ -110,11 +112,15 @@ interface DoneSummary {
  */
 @Component({
   selector: 'rc-save-page',
-  imports: [SubHeader, RouterLink, NgTemplateOutlet, KeptRides, SaveAccount],
+  imports: [SubHeader, RouterLink, NgTemplateOutlet, KeptRides, SaveAccount, UnitPipe],
   templateUrl: './save-page.html',
   styleUrl: './save-page.css',
 })
 export class SavePage {
+  protected readonly title = computed(() =>
+    this.ride.status() === 'idle' ? $localize`Fahrt speichern` : $localize`Fahrt abschließen`,
+  );
+
   protected readonly ride = inject(RideRecorder);
   protected readonly sync = inject(RideSync);
   protected readonly strava = inject(Strava);
@@ -171,7 +177,7 @@ export class SavePage {
     return kept && !this.arrived() ? kept.why : null;
   });
   protected readonly headline = computed(() =>
-    this.arrived() ? 'In Kudos Care gespeichert' : (this.done()?.headline ?? ''),
+    this.arrived() ? $localize`In Kudos Care gespeichert` : (this.done()?.headline ?? ''),
   );
   /** Gerade gespeichert, aber ohne Rad: dann zählt nichts mit. */
   protected readonly needsBike = computed(
@@ -214,8 +220,8 @@ export class SavePage {
     const bike = this.bikes().find((b) => b.id === d.bikeId);
     const parts = this.detailLabels(d);
     if (bike) parts.unshift(bike.name);
-    else if (this.bikes().length) parts.unshift('Kein Rad');
-    if (this.uploadOn()) parts.push('auch zu Strava');
+    else if (this.bikes().length) parts.unshift($localize`Kein Rad`);
+    if (this.uploadOn()) parts.push($localize`auch zu Strava`);
     return parts.join(' · ');
   });
 
@@ -223,18 +229,18 @@ export class SavePage {
     const stats = this.ride.stats();
     const laps = this.ride.laps().length;
     const extra: string[] = [];
-    if (laps > 1) extra.push(`${laps} Runden`);
+    if (laps > 1) extra.push($localize`${laps}:laps: Runden`);
     if (stats.pwrN > 0) extra.push(`Ø ${Math.round(stats.pwrSum / stats.pwrN)} W`);
     return {
       time: fmtTime(stats.movingMs),
-      km: num(stats.distanceM / 1000, 2),
-      ascent: this.ride.indoor() ? null : num(stats.ascentM, 0),
+      km: shown(stats.distanceM / 1000, 'distance', 2),
+      ascent: this.ride.indoor() ? null : shown(stats.ascentM, 'height'),
       extra: extra.join(', '),
     };
   });
 
   protected readonly sendLabel = computed(() =>
-    this.sync.saving() ? 'Speichert …' : 'Fahrt speichern',
+    this.sync.saving() ? $localize`Speichert …` : $localize`Fahrt speichern`,
   );
 
   constructor() {
@@ -352,8 +358,8 @@ export class SavePage {
 
   protected async exportFile(): Promise<void> {
     const result = await this.sync.share();
-    if (result === 'empty') this.toasts.show('Noch nichts aufgezeichnet.');
-    if (result === 'downloaded') this.toasts.show('Fahrt als TCX-Datei gespeichert.');
+    if (result === 'empty') this.toasts.show($localize`Noch nichts aufgezeichnet.`);
+    if (result === 'downloaded') this.toasts.show($localize`Fahrt als TCX-Datei gespeichert.`);
     // Nach einem Export nicht sofort beenden: Wer will, lädt dieselbe Fahrt noch zu Strava.
     if (result === 'downloaded' || result === 'shared') this.exported.set(true);
   }
@@ -380,7 +386,7 @@ export class SavePage {
       this.sync.forgetRideId();
       if (result.kind === 'kept') {
         this.complete(true, {
-          headline: 'Auf diesem Handy gespeichert',
+          headline: $localize`Auf diesem Handy gespeichert`,
           name,
           rideId: null,
           kept: { id: result.id, why: result.why },
@@ -392,7 +398,9 @@ export class SavePage {
       const view = uploadView(res.strava_upload.status);
       this.upload.set({ view, stravaId: res.strava_id, error: null });
       this.complete(true, {
-        headline: res.created ? 'In Kudos Care gespeichert' : 'War schon gespeichert',
+        headline: res.created
+          ? $localize`In Kudos Care gespeichert`
+          : $localize`War schon gespeichert`,
         name: res.name || name,
         rideId: res.id,
         kept: null,
@@ -400,7 +408,9 @@ export class SavePage {
       });
       if (view === 'pending') this.pollUpload(res.id, UPLOAD_POLLS);
     } catch (err) {
-      this.uploadError.set(err instanceof Error ? err.message : 'Speichern fehlgeschlagen.');
+      this.uploadError.set(
+        err instanceof Error ? err.message : $localize`Speichern fehlgeschlagen.`,
+      );
     }
   }
 
@@ -444,7 +454,7 @@ export class SavePage {
   /** Nach dem Export ohne Strava abschließen. */
   protected finishLocal(): void {
     this.complete(false, {
-      headline: 'Als Datei gesichert',
+      headline: $localize`Als Datei gesichert`,
       name: this.rideName(),
       rideId: null,
       kept: null,
@@ -462,7 +472,7 @@ export class SavePage {
     this.done.set({
       ...result,
       when: startedAt
-        ? new Date(startedAt).toLocaleString('de-DE', {
+        ? new Date(startedAt).toLocaleString(LOCALE, {
             weekday: 'long',
             day: 'numeric',
             month: 'long',
@@ -520,7 +530,7 @@ export class SavePage {
     if (this.discardTimer) clearTimeout(this.discardTimer);
     this.discardArmed.set(false);
     this.clear();
-    this.toasts.show('Fahrt verworfen.');
+    this.toasts.show($localize`Fahrt verworfen.`);
   }
 }
 

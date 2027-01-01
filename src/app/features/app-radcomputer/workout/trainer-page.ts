@@ -43,11 +43,11 @@ export class TrainerPage {
 
   protected readonly stateText = computed(() => {
     const state = this.trainer.state();
-    if (state === 'busy') return 'Verbindet …';
-    if (state !== 'on') return 'Nicht verbunden';
+    if (state === 'busy') return $localize`Verbindet …`;
+    if (state !== 'on') return $localize`Nicht verbunden`;
     const power = this.sensors.power();
     const values = power == null ? '' : `, ${num(power)} W`;
-    return `${this.trainer.name() || 'Rolle'} verbunden${values}`;
+    return $localize`${this.trainer.name() || $localize`Rolle`}:name: verbunden${values}:values:`;
   });
   /** Drinnen/draußen lässt sich nur wechseln, solange noch keine Strecke da ist. */
   protected readonly canSwitch = computed(() => this.ride.canSwitchIndoor());

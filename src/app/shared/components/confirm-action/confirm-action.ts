@@ -12,7 +12,9 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
       <div class="g-form" role="group" [attr.aria-label]="label()">
         <p class="g-text"><ng-content /></p>
         <div class="g-actions">
-          <button type="button" class="g-btn ghost" (click)="asking.set(false)">Abbrechen</button>
+          <button type="button" class="g-btn ghost" (click)="asking.set(false)" i18n>
+            Abbrechen
+          </button>
           <button
             type="button"
             class="g-btn danger-solid"
@@ -38,7 +40,7 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
 export class ConfirmAction {
   /** Beschriftung des ersten Knopfs, z. B. „Rad löschen“. */
   label = input.required<string>();
-  confirmLabel = input('Endgültig löschen');
+  confirmLabel = input($localize`Endgültig löschen`);
   busy = input(false);
   confirmed = output<void>();
 

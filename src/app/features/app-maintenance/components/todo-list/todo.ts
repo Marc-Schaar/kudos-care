@@ -35,9 +35,14 @@ function rideNotes(source: TodoSource): Map<string, string> {
   const notes = new Map<string, string>();
   const view = source.forecast && buildForecast(source.forecast, source.due);
   if (view?.kind !== 'ready') return notes;
-  const when = view.day ? `nach der Fahrt am ${view.day}` : 'nach der nächsten Fahrt';
+  const when = view.day
+    ? $localize`nach der Fahrt am ${view.day}:day:`
+    : $localize`nach der nächsten Fahrt`;
   for (const { item, then } of view.checks) {
-    notes.set(item.key, `${when} ${then === 'critical' ? 'überfällig' : 'bald fällig'}`);
+    notes.set(
+      item.key,
+      `${when} ${then === 'critical' ? $localize`überfällig` : $localize`bald fällig`}`,
+    );
   }
   return notes;
 }

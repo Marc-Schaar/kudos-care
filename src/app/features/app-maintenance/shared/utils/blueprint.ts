@@ -231,7 +231,7 @@ export interface Callout {
 
 function noteFor(assembly: BikeAssembly): string {
   const worst = buildDueList([assembly])[0];
-  if (!worst) return 'Keine Teile eingetragen';
+  if (!worst) return $localize`Keine Teile eingetragen`;
   if (!worst.remaining) return worst.title;
   // Die Zahl zuerst: wird die Zeile abgeschnitten, fällt der Name weg und nicht die Aussage.
   return `${worst.remaining} · ${worst.title}`;

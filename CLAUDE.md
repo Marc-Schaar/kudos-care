@@ -5,8 +5,9 @@
 Wartungs-Tracking-App für Fahrräder/Motorräder, **mit oder ohne Strava**. Login per
 E-Mail-Link, Passwort oder Strava-OAuth; Fahrten aus dem Radcomputer, als GPX/FIT/TCX, von
 Hand oder per Strava-Sync, selbst erfasste auf Wunsch zu Strava hochgeladen, Verschleiß-Tracking von Bike-Komponenten
-(Status `ok`/`warn`/`critical`/`unknown`). UI-Sprache ist **Deutsch**
-(`LOCALE_ID: 'de'`, deutsche Fehlermeldungen/Toasts). Zugehöriges Backend:
+(Status `ok`/`warn`/`critical`/`unknown`). Quellsprache
+der Oberfläche ist **Deutsch**, dazu Englisch und Italienisch (siehe „Sprachen und Einheiten").
+Zugehöriges Backend:
 `kudos_care_backend` (Django/DRF), Port 8000 in Dev, siehe dessen `claude.md`.
 
 ## Tech Stack
@@ -59,6 +60,27 @@ Hand oder per Strava-Sync, selbst erfasste auf Wunsch zu Strava hochgeladen, Ver
   ihre Styles deshalb auf drei Dateien in `styleUrls`, die Reihenfolge zählt)
 - Watch-Build: `npm run watch`
 - Tests: `npm test` (Vitest via `ng test`)
+- Texte: `npm run i18n` (neue Texte in `tools/i18n/texts.json` eintragen, Sprachdateien bauen)
+
+## Sprachen und Einheiten
+
+- **Eine App, Sprache zur Laufzeit.** `core/i18n/language.ts` bestimmt `LANGUAGE` einmal beim Start:
+  Adresse (`/de`, `/en`, `/it`, gilt für den Tab), dann eigene Wahl (`kudos.language` im
+  `localStorage`), dann Gerätesprache, sonst Englisch. `main.ts` lädt erst die Texte und dann
+  `bootstrap.ts`, weil viele `$localize`-Texte in Konstanten stehen. Ein Wechsel lädt die Seite neu.
+- **Neue Texte** immer markieren und übersetzen, Ablauf und Stolperfallen in `tools/i18n/README.md`.
+  Kein deutscher Text ohne `i18n`/`$localize`, auch nicht in `aria-label` und Toasts.
+- **Einheiten** (`shared/units/units.ts`): gerechnet, gespeichert und mit dem Server gesprochen wird
+  nur metrisch, umgerechnet erst bei der Anzeige (`measure`, `figure`, `unitOf` und die Pipes) und bei
+  der Eingabe (`toMetric`, `fromField`). Vorgabe ist die Region des Geräts: USA Meilen, Fuß, °F und
+  Pfund, Großbritannien Meilen und Fuß, sonst metrisch. Ein Wechsel wirkt sofort, die Pipes sind
+  deshalb unrein.
+- **Zahlen und Datum** schreibt `LOCALE` (Sprache plus Region): `formatNumber()`, `percent()`, Pipe
+  `day`. Ein Datum ohne Uhrzeit bleibt in jeder Zeitzone derselbe Tag.
+- **Server:** `authInterceptor` schickt `Accept-Language`, damit kommen Teilenamen und Meldungen in
+  der richtigen Sprache. `core/i18n/region-sync.ts` merkt Sprache und Einheiten im Konto für Mails.
+- Umgestellt wird unter Konto, im Radcomputer (nicht während der Aufnahme) und in der Fußzeile, alle
+  über `RegionSettings`. Ansagen in anderen Sprachen spricht die Systemstimme.
 
 ## Projektstruktur (`src/app/`)
 
@@ -182,7 +204,7 @@ features/
     Passwort vergessen, Anmelden und Konto anlegen liegen in dieser Reihenfolge nebeneinander und
     verdrängen sich seitlich.
   core/seo/                     — Beschreibung, Canonical und `robots` je Seite (von `PageTitle`
-    aufgerufen). Nur `/`, `/impressum`, `/datenschutz` sind öffentlich; eine neue öffentliche Seite
+    aufgerufen). Nur `/` (dazu `/de`, `/en`, `/it` mit `hreflang`), `/impressum`, `/datenschutz` sind öffentlich; eine neue öffentliche Seite
     gehört dort und in `public/sitemap.xml` hinein. Link-Vorschau (Open Graph) und JSON-LD stehen
     fest in `index.html`, Icons und `og-image.png` in `public/`. **Bis zum Launch** sperren
     `noindex` in `index.html` und `public/robots.txt` die ganze Seite.
@@ -867,7 +889,8 @@ dazu und ist bewusst ein abgeschlossener Bereich mit eigener Bedienung:
 
 - `''` → die öffentliche Landing-Page (lazy, `loadComponent`, ungeschützt) — das ist die
   Startseite von `kudoscare.marc-schaar.com`. `landingpage` bleibt als reiner
-  Redirect auf `''` bestehen (alte Url).
+  Redirect auf `''` bestehen (alte Url). `/de`, `/en` und `/it` zeigen dieselbe Seite in dieser
+  Sprache (`isLandingRoute()`).
 - Die eigentliche App liegt komplett unter **`app/`** (eigene Zeile in
   `app.routes.ts`, `children:`): `''` → redirect `login`, `login`/`strava-callback` → eager,
   `login/link` → lazy, alle drei ungeschützt, `dashboard` → eager, `authGuard`, `activities`/`activities/neu`/`activity/:id`/`konto`

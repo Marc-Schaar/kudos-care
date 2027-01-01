@@ -1,6 +1,6 @@
 <form class="checklist" (ngSubmit)="save()">
   @if (hasPrefill()) {
-    <p class="kudo-hint">
+    <p class="kudo-hint" i18n>
       <span class="kudo-badge">Kudo</span>
       Vorschlag aus Hersteller und Baujahr. Bitte prüfen und korrigieren, wo es nicht passt.
     </p>
@@ -8,7 +8,7 @@
 
   @if (showName()) {
     <div class="field">
-      <label class="label">Name der Baugruppe (optional)</label>
+      <label class="label" i18n>Name der Baugruppe (optional)</label>
       <input
         class="input"
         type="text"
@@ -21,13 +21,13 @@
   }
 
   <div class="field">
-    <label class="label">Einbaudatum (gemeinsam)</label>
+    <label class="label" i18n>Einbaudatum (gemeinsam)</label>
     <input class="input" type="date" [(ngModel)]="installedAt" name="installedAt" />
   </div>
 
   @if (partRows.length > 0) {
     <div class="field">
-      <label class="label">Teile</label>
+      <label class="label" i18n>Teile</label>
       <div class="row-list">
         @for (row of partRows; track row.template.id) {
           <label class="row-option" [class.selected]="row.include">
@@ -50,11 +50,13 @@
                     [disabled]="!row.include"
                   />
                   <span class="reuse-text">
-                    Vorhandene Komponente übernehmen:
-                    <strong>{{ existingLabel(existing) }}</strong>
+                    <ng-container i18n
+                      >Vorhandene Komponente übernehmen:
+                      <strong>{{ existingLabel(existing) }}</strong></ng-container
+                    >
                     @if (existing.mounted_component?.wear_km != null) {
                       <span class="reuse-meta">
-                        · {{ existing.mounted_component!.wear_km }} km
+                        · {{ existing.mounted_component!.wear_km | measure: 'distance' }}
                       </span>
                     }
                   </span>
@@ -69,15 +71,17 @@
                     [disabled]="!row.include"
                   />
                   <span class="reuse-text">
-                    Ausgebautes Teil reaktivieren:
-                    <strong>{{ spareLabel(row.spareCandidates[0]) }}</strong>
+                    <ng-container i18n
+                      >Ausgebautes Teil reaktivieren:
+                      <strong>{{ spareLabel(row.spareCandidates[0]) }}</strong></ng-container
+                    >
                     @if (row.spareCandidates[0].prior_wear_km != null) {
                       <span class="reuse-meta">
-                        · {{ row.spareCandidates[0].prior_wear_km }} km</span
+                        · {{ row.spareCandidates[0].prior_wear_km | measure: 'distance' }}</span
                       >
                     }
                     @if (row.spareCandidates[0].retired_at) {
-                      <span class="reuse-meta">
+                      <span class="reuse-meta" i18n>
                         · ausgebaut {{ row.spareCandidates[0].retired_at }}</span
                       >
                     }
@@ -92,7 +96,7 @@
                       [name]="'p-reuse-spare-' + row.template.id"
                       [disabled]="!row.include"
                     />
-                    <span class="reuse-text">Ausgebautes Teil reaktivieren:</span>
+                    <span class="reuse-text" i18n>Ausgebautes Teil reaktivieren:</span>
                   </label>
                   <select
                     class="input reuse-select"
@@ -117,6 +121,7 @@
                     [(ngModel)]="row.brand"
                     [name]="'p-brand-' + row.template.id"
                     placeholder="Hersteller"
+                    i18n-placeholder
                     autocomplete="off"
                     [disabled]="!row.include"
                   />
@@ -126,6 +131,7 @@
                     [(ngModel)]="row.modelName"
                     [name]="'p-model-' + row.template.id"
                     placeholder="Modell"
+                    i18n-placeholder
                     autocomplete="off"
                     [disabled]="!row.include"
                   />
@@ -134,7 +140,11 @@
                     type="number"
                     [(ngModel)]="row.customWarnKm"
                     [name]="'p-km-' + row.template.id"
-                    [placeholder]="row.template.warn_km ? row.template.warn_km + ' km' : 'km'"
+                    [placeholder]="
+                      row.template.warn_km
+                        ? (row.template.warn_km | measure: 'distance')
+                        : ('distance' | unit)
+                    "
                     [disabled]="!row.include"
                   />
                 </div>
@@ -148,7 +158,7 @@
 
   @if (intervalRows.length > 0) {
     <div class="field">
-      <label class="label">Pflege &amp; Verbrauchsmaterial</label>
+      <label class="label" i18n>Pflege &amp; Verbrauchsmaterial</label>
       <div class="row-list">
         @for (row of intervalRows; track row.template.id) {
           <label class="row-option" [class.selected]="row.include">
@@ -173,7 +183,7 @@
                   type="number"
                   [(ngModel)]="row.intervalKm"
                   [name]="'i-km-' + row.template.id"
-                  placeholder="km"
+                  [placeholder]="'distance' | unit"
                   [disabled]="!row.include"
                 />
                 <input
@@ -182,6 +192,7 @@
                   [(ngModel)]="row.intervalDays"
                   [name]="'i-days-' + row.template.id"
                   placeholder="Tage"
+                  i18n-placeholder
                   [disabled]="!row.include"
                 />
               </div>
@@ -198,10 +209,14 @@
 
   <div class="checklist-actions">
     @if (showSkip()) {
-      <button type="button" class="g-btn ghost" (click)="skipped.emit()">Überspringen</button>
+      <button type="button" class="g-btn ghost" (click)="skipped.emit()" i18n>Überspringen</button>
     }
     <button type="submit" class="g-btn primary" [disabled]="saving() || selectedCount() === 0">
-      {{ saving() ? 'Wird angelegt …' : saveLabel() + ' (' + selectedCount() + ')' }}
+      @if (saving()) {
+        <ng-container i18n>Wird angelegt …</ng-container>
+      } @else {
+        {{ saveLabel() }} ({{ selectedCount() }})
+      }
     </button>
   </div>
 </form>

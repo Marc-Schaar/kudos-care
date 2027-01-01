@@ -69,7 +69,7 @@ export class AssemblySettingsSheet implements OnInit {
   rename() {
     this.act(
       this.bikeService.renameAssembly(this.assembly().id, this.name().trim()),
-      'Gespeichert.',
+      $localize`Gespeichert.`,
       'changed',
     );
   }
@@ -78,7 +78,7 @@ export class AssemblySettingsSheet implements OnInit {
     const assembly = this.assembly();
     this.act(
       this.bikeService.setInstalledAtForAll(assembly.bike, this.installedAt(), assembly.id),
-      'Einbaudatum gesetzt. Die km zählen jetzt ab diesem Tag.',
+      $localize`Einbaudatum gesetzt. Ab diesem Tag zählen die Fahrten.`,
       'changed',
     );
   }
@@ -88,7 +88,7 @@ export class AssemblySettingsSheet implements OnInit {
     const on = this.retireOn() !== this.today ? this.retireOn() : null;
     this.act(
       this.bikeService.retireAssembly(assembly.id, this.hasPartner() && this.withLinked(), on),
-      `${assembly.display_name} ist ausgemustert.`,
+      $localize`${assembly.display_name}:display_name: ist ausgemustert.`,
       'changed',
     );
   }
@@ -97,7 +97,7 @@ export class AssemblySettingsSheet implements OnInit {
     const assembly = this.assembly();
     this.act(
       this.bikeService.deleteAssembly(assembly.id),
-      `${assembly.display_name} ist gelöscht.`,
+      $localize`${assembly.display_name}:display_name: ist gelöscht.`,
       'deleted',
     );
   }

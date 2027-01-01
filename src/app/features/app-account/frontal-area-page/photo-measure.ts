@@ -1,3 +1,4 @@
+import { formatNumber } from '../../../shared/units/units';
 import {
   Component,
   ElementRef,
@@ -33,26 +34,30 @@ type Tool = 'scale' | 'lasso' | 'add' | 'erase';
 const TOOLS: { key: Tool; name: string; help: string }[] = [
   {
     key: 'scale',
-    name: 'Maßstab',
-    help: 'Zieh die zwei Marken genau an die Ober- und die Unterkante des Vorderrads. Die Lupe zeigt die Stelle vergrößert.',
+    name: $localize`Maßstab`,
+    help: $localize`Zieh die zwei Marken genau an die Ober- und die Unterkante des Vorderrads. Die Lupe zeigt die Stelle vergrößert.`,
   },
   {
     key: 'lasso',
-    name: 'Umfahren',
-    help: 'Fahr einmal um dich und das Rad. Was innen liegt, zählt zur Fläche.',
+    name: $localize`Umfahren`,
+    help: $localize`Fahr einmal um dich und das Rad. Was innen liegt, zählt zur Fläche.`,
   },
-  { key: 'add', name: 'Dazu', help: 'Male dazu, was fehlt, etwa einen Arm oder das Rad.' },
+  {
+    key: 'add',
+    name: $localize`Dazu`,
+    help: $localize`Male dazu, was fehlt, etwa einen Arm oder das Rad.`,
+  },
   {
     key: 'erase',
-    name: 'Weg',
-    help: 'Radiere, was nicht dazugehört, etwa Rolle, Schatten oder Stativ.',
+    name: $localize`Weg`,
+    help: $localize`Radiere, was nicht dazugehört, etwa Rolle, Schatten oder Stativ.`,
   },
 ];
 
 const FOUND: Record<MaskSource, string> = {
-  alpha: 'Ausschnitt erkannt. Setz jetzt den Maßstab.',
-  background: 'Einfarbigen Hintergrund entfernt. Prüf, ob am Rand etwas fehlt.',
-  none: 'Kein Ausschnitt im Bild. Umfahre dich mit dem Finger.',
+  alpha: $localize`Ausschnitt erkannt. Setz jetzt den Maßstab.`,
+  background: $localize`Einfarbigen Hintergrund entfernt. Prüf, ob am Rand etwas fehlt.`,
+  none: $localize`Kein Ausschnitt im Bild. Umfahre dich mit dem Finger.`,
 };
 
 /** Längste Seite, mit der gerechnet wird: darüber geht dem iPhone der Speicher aus. */
@@ -113,9 +118,7 @@ export class PhotoMeasure {
   protected readonly plausible = computed(
     () => this.areaM2() > PLAUSIBLE_AREA_M2.min && this.areaM2() < PLAUSIBLE_AREA_M2.max,
   );
-  protected readonly areaText = computed(() =>
-    this.areaM2().toLocaleString('de-DE', { minimumFractionDigits: 3, maximumFractionDigits: 3 }),
-  );
+  protected readonly areaText = computed(() => formatNumber(this.areaM2(), 3, 3));
 
   private readonly view = viewChild.required<ElementRef<HTMLCanvasElement>>('view');
   private photo: HTMLCanvasElement | null = null;

@@ -53,10 +53,13 @@ export class SlotSheet implements OnInit {
   }
 
   rename() {
-    this.act(this.bikeService.renameSlot(this.slot().id, this.name().trim()), 'Gespeichert.');
+    this.act(
+      this.bikeService.renameSlot(this.slot().id, this.name().trim()),
+      $localize`Gespeichert.`,
+    );
   }
 
   delete() {
-    this.act(this.bikeService.deleteSlot(this.slot().id), 'Platz entfernt.');
+    this.act(this.bikeService.deleteSlot(this.slot().id), $localize`Platz entfernt.`);
   }
 }

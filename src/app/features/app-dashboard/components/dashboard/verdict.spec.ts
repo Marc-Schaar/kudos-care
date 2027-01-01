@@ -90,7 +90,7 @@ describe('buildVerdict', () => {
   it('spricht nicht für Räder, die nicht geladen haben', () => {
     const ok = [entry('Renner', item('ok', 0.1)), entry('Gravel', item('ok', 0.2))];
     expect(buildVerdict(ok).headline).toBe('An deinen Rädern ist alles in Ordnung.');
-    expect(buildVerdict(ok, 1).headline).toBe('Am Renner und am Gravel ist alles in Ordnung.');
+    expect(buildVerdict(ok, 1).headline).toBe('Alles in Ordnung an Renner und Gravel.');
     expect(buildVerdict([entry('Renner'), entry('Gravel')], 1).headline).toBe(
       'Renner und Gravel sind noch nicht eingerichtet.',
     );

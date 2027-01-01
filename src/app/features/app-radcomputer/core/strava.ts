@@ -118,15 +118,15 @@ export class Strava {
         typeof err.error === 'object' && err.error
           ? (err.error as { detail?: string; code?: string })
           : null;
-      if (err.status === 0) return 'Keine Verbindung zu Kudos Care. Netz prüfen.';
+      if (err.status === 0) return $localize`Keine Verbindung zu Kudos Care. Netz prüfen.`;
       if (body?.code === 'scope_missing') {
         this.check();
-        return 'Upload noch nicht freigeschaltet. Unter Konto → Strava freigeben.';
+        return $localize`Upload noch nicht freigeschaltet. Unter Konto → Strava freigeben.`;
       }
       if (err.status === 401 || err.status === 403)
-        return body?.detail ?? 'Bitte bei Kudos Care neu anmelden.';
-      return body?.detail ?? `Anfrage fehlgeschlagen (HTTP ${err.status}).`;
+        return body?.detail ?? $localize`Bitte bei Kudos Care neu anmelden.`;
+      return body?.detail ?? $localize`Anfrage fehlgeschlagen (HTTP ${err.status}:status:).`;
     }
-    return err instanceof Error ? err.message : 'Anfrage fehlgeschlagen.';
+    return err instanceof Error ? err.message : $localize`Anfrage fehlgeschlagen.`;
   }
 }

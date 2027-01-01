@@ -6,7 +6,7 @@ import { Gps } from '../core/gps';
 import { GpsFix, Place } from '../core/models';
 import { Toasts } from '../core/toasts';
 import { parseGpx } from './gpx';
-import { NavProgress, NavRoute } from './nav-models';
+import { CUE_TEXT, Cue, NavProgress, NavRoute } from './nav-models';
 import { buildRoute, matchRoute } from './route-builder';
 import { RoutePlanner } from './route-planner';
 
@@ -17,8 +17,9 @@ const OFF_ROUTE_FIXES = 5;
 const REROUTE_EVERY_MS = 30000;
 
 const lowerFirst = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
-/** „Rechts abbiegen auf Hauptstraße“ → „rechts abbiegen“ (Straßennamen: `route-planner.ts`) */
-const withoutStreet = (s: string): string => lowerFirst(s.replace(/ auf .*$/, ''));
+/** Ansage ohne Straßennamen: die kann das Sprachpaket nicht sprechen. Beim Kreisverkehr steht keiner. */
+const withoutStreet = (cue: Cue): string =>
+  lowerFirst(cue.kind === 'roundabout' ? cue.text : CUE_TEXT[cue.kind]);
 
 /** Führt entlang einer Route: Fortschritt, nächster Hinweis, Ansagen, Neuberechnung. */
 @Injectable({ providedIn: 'root' })
@@ -80,7 +81,7 @@ export class RouteGuide {
       return buildRoute(gpx.name, gpx.coords);
     } catch (err) {
       this.toasts.show(
-        err instanceof Error ? err.message : 'Die GPX-Datei konnte nicht gelesen werden.',
+        err instanceof Error ? err.message : $localize`Die GPX-Datei konnte nicht gelesen werden.`,
       );
       return null;
     }
@@ -91,11 +92,11 @@ export class RouteGuide {
     const from = this.gps.position() ?? this.gps.fix();
     if (!from) {
       if (this.gps.blocked) {
-        this.toasts.show('Auf der Rolle ist der Standort aus.');
+        this.toasts.show($localize`Auf der Rolle ist der Standort aus.`);
         return null;
       }
       this.gps.start();
-      this.toasts.show('Noch kein Standort. Warte auf GPS und versuche es dann erneut.');
+      this.toasts.show($localize`Noch kein Standort. Warte auf GPS und versuche es dann erneut.`);
       return null;
     }
     this.busy.set(true);
@@ -103,7 +104,7 @@ export class RouteGuide {
       return await this.planner.plan(from, place);
     } catch (err) {
       this.toasts.show(
-        err instanceof Error ? err.message : 'Die Route konnte nicht berechnet werden.',
+        err instanceof Error ? err.message : $localize`Die Route konnte nicht berechnet werden.`,
       );
       return null;
     } finally {
@@ -117,9 +118,9 @@ export class RouteGuide {
     const to = route.destination;
     this.audio.say(
       to
-        ? `Route berechnet: ${speakDistance(route.lengthM, false)} bis ${to.name.split(',')[0]}`
-        : `Route geladen: ${route.name}`,
-      { short: to ? 'Route berechnet' : 'Route geladen' },
+        ? $localize`Route berechnet: ${speakDistance(route.lengthM, false)}:lengthM: bis ${to.name.split(',')[0]}:split:`
+        : $localize`Route geladen: ${route.name}:name:`,
+      { short: to ? $localize`Route berechnet` : $localize`Route geladen` },
     );
   }
 
@@ -163,14 +164,14 @@ export class RouteGuide {
     if (p.offRoute) {
       if (!this.offAnnounced) {
         this.offAnnounced = true;
-        this.audio.say('Route verlassen', { tone: 'alert', urgent: true });
+        this.audio.say($localize`Route verlassen`, { tone: 'alert', urgent: true });
       }
       void this.maybeReroute(route);
       return;
     }
     if (this.offAnnounced && p.offM < OFF_ROUTE_M / 2) {
       this.offAnnounced = false;
-      this.audio.say('Wieder auf der Route');
+      this.audio.say($localize`Wieder auf der Route`);
     }
 
     const cue = p.nextCue;
@@ -181,17 +182,24 @@ export class RouteGuide {
     const state = this.said.get(cue.index) ?? 0;
     if (state < 2 && p.cueDistM <= near) {
       this.said.set(cue.index, 2);
-      this.audio.say(cue.kind === 'arrive' ? 'Ziel erreicht' : `Jetzt ${lowerFirst(cue.text)}`, {
-        short: `Jetzt ${withoutStreet(cue.text)}`,
-        tone: 'go',
-        urgent: true,
-      });
+      this.audio.say(
+        cue.kind === 'arrive'
+          ? $localize`Ziel erreicht`
+          : $localize`Jetzt ${lowerFirst(cue.text)}:text:`,
+        {
+          short: $localize`Jetzt ${withoutStreet(cue)}:withoutStreet:`,
+          tone: 'go',
+          urgent: true,
+        },
+      );
     } else if (state < 1 && p.cueDistM <= far && p.cueDistM > near * 1.5) {
       this.said.set(cue.index, 1);
       const dist = speakDistance(p.cueDistM);
       this.audio.say(
-        cue.kind === 'arrive' ? `Ziel in ${dist}` : `In ${dist} ${lowerFirst(cue.text)}`,
-        { short: `In ${dist} ${withoutStreet(cue.text)}` },
+        cue.kind === 'arrive'
+          ? $localize`Ziel in ${dist}:dist:`
+          : $localize`In ${dist}:dist: ${lowerFirst(cue.text)}:text:`,
+        { short: $localize`In ${dist}:dist: ${withoutStreet(cue)}:withoutStreet:` },
       );
     }
   }
@@ -207,6 +215,6 @@ export class RouteGuide {
     )
       return;
     this.lastRerouteAt = now;
-    if (await this.reroute(route.destination)) this.audio.say('Route neu berechnet');
+    if (await this.reroute(route.destination)) this.audio.say($localize`Route neu berechnet`);
   }
 }

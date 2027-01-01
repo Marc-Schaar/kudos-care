@@ -1,4 +1,6 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DayPipe } from '../../../../core/i18n/day-pipe';
+import { MeasurePipe, UnitPipe } from '../../../../shared/units/measure-pipe';
+import { formatNumber, fromField, percent } from '../../../../shared/units/units';
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -33,18 +35,18 @@ import { WearMeter } from '../wear-meter/wear-meter';
  * Angaben lernt die Verschleiß-Rechnung.
  */
 const CONDITION_STAGES = [
-  { pct: 95, label: 'Wie neu' },
-  { pct: 70, label: 'Leicht benutzt' },
-  { pct: 40, label: 'Deutlich abgenutzt' },
-  { pct: 15, label: 'Fast am Ende' },
-  { pct: 0, label: 'Verschlissen' },
+  { pct: 95, label: $localize`Wie neu` },
+  { pct: 70, label: $localize`Leicht benutzt` },
+  { pct: 40, label: $localize`Deutlich abgenutzt` },
+  { pct: 15, label: $localize`Fast am Ende` },
+  { pct: 0, label: $localize`Verschlissen` },
 ] as const;
 
 const CHAIN_READINGS = [
-  { value: 0, label: 'Unter 0,5 %' },
-  { value: 0.5, label: '0,5 %' },
-  { value: 0.75, label: '0,75 %' },
-  { value: 1, label: '1,0 % oder mehr' },
+  { value: 0, label: $localize`Unter 0,5 %` },
+  { value: 0.5, label: percent(formatNumber(0.5, 2)) },
+  { value: 0.75, label: percent(formatNumber(0.75, 2)) },
+  { value: 1, label: $localize`1,0 % oder mehr` },
 ] as const;
 
 type DayStep = 'mount' | 'unmount' | 'retire';
@@ -59,19 +61,19 @@ export type PartSheetStart = 'main' | 'check' | 'move';
 /** Schritte, die nur den Tag wissen müssen. */
 const DAY_STEPS: Record<DayStep, { verb: string; date: string; text: string }> = {
   mount: {
-    verb: 'Aufziehen',
-    date: 'Aufgezogen am',
-    text: 'Fahrten ab diesem Tag zählen für dieses Teil.',
+    verb: $localize`Aufziehen`,
+    date: $localize`Aufgezogen am`,
+    text: $localize`Fahrten ab diesem Tag zählen für dieses Teil.`,
   },
   unmount: {
-    verb: 'Abnehmen',
-    date: 'Abgenommen am',
-    text: 'Kommt in den Keller und behält seine Kilometer.',
+    verb: $localize`Abnehmen`,
+    date: $localize`Abgenommen am`,
+    text: $localize`Kommt in den Keller und behält seine Kilometer.`,
   },
   retire: {
-    verb: 'Ausmustern',
-    date: 'Ausgemustert am',
-    text: 'Verschlissen oder verkauft. Der Verlauf bleibt.',
+    verb: $localize`Ausmustern`,
+    date: $localize`Ausgemustert am`,
+    text: $localize`Verschlissen oder verkauft. Der Verlauf bleibt.`,
   },
 };
 
@@ -84,14 +86,15 @@ const DAY_STEPS: Record<DayStep, { verb: string; date: string; text: string }> =
 @Component({
   selector: 'app-part-sheet',
   imports: [
+    DayPipe,
     BottomSheet,
-    DatePipe,
-    DecimalPipe,
     FormsModule,
     PartForm,
     WarnClassPipe,
     WarnLabelPipe,
     WearMeter,
+    MeasurePipe,
+    UnitPipe,
   ],
   templateUrl: './part-sheet.html',
   styleUrl: './part-sheet.css',
@@ -145,15 +148,15 @@ export class PartSheet implements OnInit {
     const view = this.view();
     switch (view) {
       case 'replace':
-        return `${this.name()} ersetzen`;
+        return $localize`${this.name()}:name: ersetzen`;
       case 'check':
-        return `${this.name()} prüfen`;
+        return $localize`${this.name()}:name: prüfen`;
       case 'edit':
-        return `${this.name()} bearbeiten`;
+        return $localize`${this.name()}:name: bearbeiten`;
       case 'move':
-        return `${this.name()} umziehen`;
+        return $localize`${this.name()}:name: umziehen`;
       case 'delete':
-        return `${this.name()} löschen`;
+        return $localize`${this.name()}:name: löschen`;
       case 'main':
         return this.name();
       default:
@@ -181,11 +184,13 @@ export class PartSheet implements OnInit {
   private statusLabel = computed(() => {
     switch (this.component().status) {
       case 'mounted':
-        return this.assembly()?.is_active === false ? 'auf dem Laufrad im Keller' : 'montiert';
+        return this.assembly()?.is_active === false
+          ? $localize`auf dem Laufrad im Keller`
+          : $localize`montiert`;
       case 'spare':
-        return 'im Keller';
+        return $localize`im Keller`;
       case 'retired':
-        return 'ausgemustert';
+        return $localize`ausgemustert`;
     }
   });
 
@@ -254,7 +259,7 @@ export class PartSheet implements OnInit {
   adoptLife(km: number) {
     this.act(
       this.bikeService.updateComponent(this.component().id, { custom_warn_km: km }),
-      'Lebensdauer übernommen.',
+      $localize`Lebensdauer übernommen.`,
     );
   }
 
@@ -294,33 +299,36 @@ export class PartSheet implements OnInit {
   private mount() {
     this.act(
       this.bikeService.mountComponent(this.component().id, this.on()),
-      `${this.name()} aufgezogen.`,
+      $localize`${this.name()}:name: aufgezogen.`,
     );
   }
 
   private unmount() {
     this.act(
       this.bikeService.unmountComponent(this.component().id, this.on()),
-      `${this.name()} abgenommen.`,
+      $localize`${this.name()}:name: abgenommen.`,
     );
   }
 
   private retire() {
     this.act(
       this.bikeService.retireComponent(this.component().id, this.on()),
-      `${this.name()} ausgemustert.`,
+      $localize`${this.name()}:name: ausgemustert.`,
     );
   }
 
   restore() {
     this.act(
       this.bikeService.restoreComponent(this.component().id),
-      `${this.name()} wiederhergestellt.`,
+      $localize`${this.name()}:name: wiederhergestellt.`,
     );
   }
 
   delete() {
-    this.act(this.bikeService.deleteComponent(this.component().id), `${this.name()} gelöscht.`);
+    this.act(
+      this.bikeService.deleteComponent(this.component().id),
+      $localize`${this.name()}:name: gelöscht.`,
+    );
   }
 
   startMove() {
@@ -333,7 +341,7 @@ export class PartSheet implements OnInit {
     if (slotId == null) return;
     this.act(
       this.bikeService.moveComponent(this.component().id, slotId, this.moveMount(), this.on()),
-      `${this.name()} umgezogen.`,
+      $localize`${this.name()}:name: umgezogen.`,
     );
   }
 
@@ -352,16 +360,16 @@ export class PartSheet implements OnInit {
     this.act(
       this.bikeService.checkComponent(this.component().id, {
         ...this.measured(),
-        snooze_km: this.snoozeKm(),
+        snooze_km: fromField(this.snoozeKm()),
         snooze_days: this.snoozeDays(),
         note: this.checkNote().trim(),
       }),
-      `${this.name()} geprüft.`,
+      $localize`${this.name()}:name: geprüft.`,
     );
   }
 
   undoCheck() {
-    this.act(this.bikeService.undoCheck(this.component().id), 'Prüfung zurückgenommen.');
+    this.act(this.bikeService.undoCheck(this.component().id), $localize`Prüfung zurückgenommen.`);
   }
 
   loadInstructions() {
@@ -400,7 +408,7 @@ export class PartSheet implements OnInit {
   }
 
   onEdited() {
-    this.notifications.show('Gespeichert.', 'success');
+    this.notifications.show($localize`Gespeichert.`, 'success');
     this.changed.emit();
   }
 }
