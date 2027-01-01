@@ -85,14 +85,6 @@ jobs:
           name: watch-pictures
           path: ${{ runner.temp }}/watch
 
-      - name: Pictures into the log
-        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.upload }}
-        run: |
-          for f in "$RUNNER_TEMP"/watch/*.png; do
-            sips -s format jpeg -s formatOptions 70 "$f" --out "${f%.png}.jpg" > /dev/null
-            echo "PICTURE $(basename "${f%.png}") $(base64 -i "${f%.png}.jpg" | tr -d '\n')"
-          done
-
       - name: Archive and upload to TestFlight
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload }}
         env:
