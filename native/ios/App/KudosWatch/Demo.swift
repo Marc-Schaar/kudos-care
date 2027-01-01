@@ -1,7 +1,7 @@
 #if DEBUG
 import Foundation
 
-/// Gestellte Zustände für Bilder aus dem Simulator: `-demo ride|turn|off|paused|keys|lost|ready|phone`.
+/// Gestellte Zustände für Bilder aus dem Simulator: `-demo ride|turn|off|auto|paused|keys|lost|ready|phone`.
 /// Der Workflow „iOS App“ macht sie. Im Store-Build fehlt diese Datei.
 struct Demo {
     let face: Face?
@@ -19,6 +19,7 @@ struct Demo {
         case "off":
             return Demo(face: face(sign: Face.Sign(
                 kind: .uturn, off: true, near: true, distance: "60 m", text: "Route verlassen")))
+        case "auto": return Demo(face: face(.auto))
         case "paused": return Demo(face: face(.paused), keys: true)
         case "keys": return Demo(face: face(), keys: true)
         case "lost": return Demo(face: face(), lost: true)

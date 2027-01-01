@@ -65,14 +65,15 @@ jobs:
           APP="$RUNNER_TEMP/build/Build/Products/Debug-watchsimulator/KudosWatch.app"
           mkdir -p "$RUNNER_TEMP/watch"
           for size in 40mm 46mm; do
+            if [ $size = 40mm ]; then LANG_=it; else LANG_=de; fi
             WATCH=$(xcrun simctl list devices available -j \
               | jq -r --arg size "$size" '[.devices[][] | select(.name | test("Apple Watch.*" + $size))][0].udid // empty')
             if [ -z "$WATCH" ]; then echo "Kein Simulator mit $size"; continue; fi
             xcrun simctl bootstatus "$WATCH" -b > /dev/null
             xcrun simctl install "$WATCH" "$APP"
-            for state in ride turn off paused keys lost ready phone; do
+            for state in ride turn off auto paused keys lost ready phone; do
               xcrun simctl launch --terminate-running-process "$WATCH" \
-                com.marcschaar.kudoscare.watchkitapp -demo "$state" -AppleLanguages '(de)'
+                com.marcschaar.kudoscare.watchkitapp -demo "$state" -AppleLanguages "($LANG_)"
               sleep 4
               xcrun simctl io "$WATCH" screenshot "$RUNNER_TEMP/watch/$size-$state.png"
             done
@@ -92,6 +93,18 @@ jobs:
             sips -s format jpeg -s formatOptions 70 "$f" --out "${f%.png}.jpg" > /dev/null
             echo "PICTURE $(basename "${f%.png}") $(base64 -i "${f%.png}.jpg" | tr -d '\n')"
           done
+
+      - name: Release build for devices (unsigned)
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.upload }}
+        run: |
+          set -euo pipefail
+          xcodebuild -project native/ios/App/App.xcodeproj -scheme App \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/release" \
+            CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/release.log" \
+            || { grep -E 'error:|FAILED' "$RUNNER_TEMP/release.log" | sort -u; exit 1; }
+          grep -E 'warning:|BUILD' "$RUNNER_TEMP/release.log" | sort -u | head -40
+          find "$RUNNER_TEMP/release/Build/Products/Release-iphoneos/App.app/Watch" -maxdepth 2
 
       - name: Archive and upload to TestFlight
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload }}

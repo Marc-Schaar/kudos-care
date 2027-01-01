@@ -93,25 +93,25 @@
         }
       }
     },
-    "Dann zeigt die Uhr deine Fahrt, misst den Puls und tippt dich vor dem Abbiegen an.": {
+    "Dann misst die Uhr deinen Puls und tippt dich vor dem Abbiegen an.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dann zeigt die Uhr deine Fahrt, misst den Puls und tippt dich vor dem Abbiegen an."
+            "value": "Dann misst die Uhr deinen Puls und tippt dich vor dem Abbiegen an."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your watch then shows your ride, measures your heart rate and taps you before each turn."
+            "value": "The watch then measures your heart rate and taps you before each turn."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’orologio mostra l’uscita, misura il battito e ti avvisa con un tocco prima di ogni svolta."
+            "value": "L’orologio misura il battito e ti avvisa con un tocco prima di ogni svolta."
           }
         }
       }

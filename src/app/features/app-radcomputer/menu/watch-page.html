@@ -21,17 +21,17 @@
         <rc-cue-arrow [kind]="rhythm.kind" />
         <span class="words">
           <span class="name">{{ rhythm.name }}</span>
-          <span class="sub">{{ rhythm.text }}</span>
-        </span>
-        <span class="taps" aria-hidden="true">
-          @for (group of rhythm.taps; track $index) {
-            <span class="group">
-              <i></i>
-              @if (group === 2) {
+          <span class="taps" aria-hidden="true">
+            @for (group of rhythm.taps; track $index) {
+              <span class="group">
                 <i></i>
-              }
-            </span>
-          }
+                @if (group === 2) {
+                  <i></i>
+                }
+              </span>
+            }
+          </span>
+          <span class="sub">{{ rhythm.text }}</span>
         </span>
         @if (watch.connected()) {
           <button

@@ -31,6 +31,8 @@ Anleitung: [`einrichtung/ios-app.md`](einrichtung/ios-app.md)
 - [ ] Team-ID notieren.
 - [ ] Bundle-ID `com.marcschaar.kudoscare` registrieren und dabei **HealthKit** anhaken (Fahrten aus
       Apple Health). Gibt es sie schon: dort nachträglich anhaken.
+- [ ] Für die Apple Watch eine zweite Bundle-ID registrieren: `com.marcschaar.kudoscare.watchkitapp`,
+      ebenfalls mit **HealthKit**. Ohne sie bricht „iOS App“ beim Hochladen ab.
 - [ ] App „Kudos Care“ in App Store Connect anlegen.
 - [ ] API-Schlüssel (Rolle Admin) anlegen, die `.p8`-Datei **ins Backup**.
 - [ ] Vier Secrets im GitHub-Repo `kudos-care` eintragen: `APPLE_TEAM_ID`, `ASC_KEY_ID`,
@@ -39,6 +41,8 @@ Anleitung: [`einrichtung/ios-app.md`](einrichtung/ios-app.md)
 - [ ] In TestFlight eine interne Testgruppe mit dir anlegen, App per TestFlight installieren.
 - [ ] Testen nach der Liste in der Anleitung, vor allem: Strecke mit gesperrtem Bildschirm
       und Leistungsmesser per Bluetooth. Was nicht klappt, mir schreiben.
+- [ ] Mit einer Apple Watch: die Liste „Auf der Apple Watch prüfen“ durchgehen. Hast du keine, leih
+      dir eine für eine Ausfahrt. Ob das Abbiegen bei gesenktem Arm ankommt, zeigt nur eine echte Uhr.
 
 Bricht der Workflow ab, schick mir den Link zum Lauf. Den ersten Upload zu TestFlight
 konnte ich ohne die Schlüssel nicht ausprobieren.

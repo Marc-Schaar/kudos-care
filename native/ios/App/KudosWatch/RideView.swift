@@ -43,7 +43,11 @@ struct RideView: View {
             if let sign = face.sign, sign.near, face.phase != .paused, !lost {
                 turn(sign, height)
             } else {
-                numbers(height)
+                // Die Uhrzeit steht rechts oben, links daneben ist Platz für das Tempo.
+                let beside = space.safeAreaInsets.top * 0.6
+                numbers(height + beside)
+                    .frame(height: height + beside)
+                    .offset(y: -beside)
             }
         }
         .padding(.horizontal, 4)
@@ -74,20 +78,20 @@ struct RideView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text(face.speed)
-                    .font(.digits(height * 0.52))
+                    .font(.digits(height * 0.56))
                     .monospacedDigit()
                 Text(face.speedUnit)
-                    .font(.digits(height * 0.14))
+                    .font(.digits(height * 0.13))
                     .foregroundStyle(Color.muted)
                 Spacer(minLength: 0)
             }
-            .frame(height: height * 0.42)
+            .frame(height: height * 0.44)
             HStack(spacing: 6) {
                 pulse
                 Spacer(minLength: 4)
                 Text(verbatim: "\(face.distance) \(face.distanceUnit)")
             }
-            .font(.digits(height * 0.18))
+            .font(.digits(height * 0.17))
             .monospacedDigit()
             .frame(maxHeight: .infinity)
             HStack(spacing: 6) {
@@ -95,13 +99,13 @@ struct RideView: View {
                     .monospacedDigit()
                 Spacer(minLength: 4)
                 if let sign = face.sign, !lost {
-                    CueArrow(kind: sign.kind).frame(width: height * 0.14, height: height * 0.14)
+                    CueArrow(kind: sign.kind).frame(width: height * 0.13, height: height * 0.13)
                     Text(sign.distance)
                 }
             }
-            .font(.digits(height * 0.18))
+            .font(.digits(height * 0.17))
             .frame(maxHeight: .infinity)
-            note(height * 0.12)
+            note(height * 0.11)
         }
         .lineLimit(1)
         .minimumScaleFactor(0.6)

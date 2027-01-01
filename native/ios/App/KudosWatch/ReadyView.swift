@@ -26,7 +26,7 @@ struct ReadyView: View {
                     }
                 } else {
                     title("Öffne am iPhone den Radcomputer")
-                    sentence("Dann zeigt die Uhr deine Fahrt, misst den Puls und tippt dich vor dem Abbiegen an.")
+                    sentence("Dann misst die Uhr deinen Puls und tippt dich vor dem Abbiegen an.")
                         .foregroundStyle(Color.muted)
                 }
             }

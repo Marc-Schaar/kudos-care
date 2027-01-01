@@ -18,6 +18,9 @@ installierst du sie auf deinem iPhone.
    - Capability **HealthKit** anhaken (Fahrten aus Apple Health). „Clinical Health Records“ und
      „Background Delivery“ bleiben aus. Gibt es die Bundle-ID schon: dort anklicken, HealthKit
      anhaken, speichern. Fehlt der Haken, scheitert das Archivieren mit einer Meldung zum Profil.
+   - Auf demselben Weg eine **zweite Bundle-ID für die Uhr**: `com.marcschaar.kudoscare.watchkitapp`,
+     explizit, ebenfalls mit **HealthKit**. Die App für die Apple Watch steckt in der iPhone-App und
+     braucht in App Store Connect keinen eigenen Eintrag.
 4. **App in App Store Connect anlegen:** https://appstoreconnect.apple.com → Apps → „+“ → Neue
    App.
    - Plattform: iOS
@@ -83,11 +86,36 @@ Dieselbe Liste wie in `android-app.md`, „Auf dem Handy prüfen“. Speziell f�
   alles erlauben. Prüfen: Stimmen Zahl und Kilometer, haben Fahrten der Apple Watch eine Karte? Danach
   eine neue Fahrt mit der Uhr aufzeichnen und die App öffnen: Sie kommt von selbst.
 
+## Auf der Apple Watch prüfen
+
+Braucht eine Uhr mit watchOS 9 oder neuer. Die App kommt mit der iPhone-App: Auf dem iPhone die App
+„Watch“ öffnen, unten bei den verfügbaren Apps Kudos Care installieren. Der Simulator kann weder
+Puls noch Tippen, deshalb ist das hier noch nie echt gelaufen. Der Reihe nach:
+
+1. Kudos Care auf der Uhr öffnen. Sie fragt nach Apple Health: alles erlauben. Danach steht dort
+   „Bereit“, solange der Radcomputer auf dem iPhone offen ist.
+2. Radcomputer → Menü → „Apple Watch“: Bei „Links“ und „Rechts“ auf „Spüren“ tippen. Lassen sich die
+   beiden am Lenker unterscheiden, ohne hinzusehen?
+3. Losfahren am iPhone. Die Uhr soll von selbst aufgehen und nach ein paar Sekunden den Puls zeigen,
+   auf beiden Geräten denselben. Oben im Radcomputer steht dabei „Uhr“.
+4. **Der wichtigste Test:** eine Route starten, das iPhone mit gesperrtem Bildschirm in die
+   Trikottasche, den Arm unten lassen. Kommt jedes Abbiegen an, und rechtzeitig? Bleibt der Puls in
+   der Aufzeichnung ohne Lücken?
+5. Runde, Pause und Weiter auf der Uhr drücken (die Tasten liegen links, also nach rechts wischen). Jede Taste soll in höchstens
+   einer Sekunde quittiert sein.
+6. Fahrt speichern. In der App „Fitness“ steht sie als Radfahren, in Kudos Care nur einmal. Holt sich
+   Strava deine Trainings aus Apple Health: Steht sie dort doppelt, im Radcomputer unter „Apple Watch“
+   „Fahrt auch in Apple Health sichern“ ausschalten.
+
+Bleibt bei 4 etwas aus, schreib mir dazu, ob die Uhr „iPhone antwortet nicht“ gezeigt hat.
+
 ## Noch offen
 
+- **Bilder der Uhr für den Store:** hat eine App eine Uhr-App, will App Store Connect auch davon
+  Bilder. Der Workflow „iOS App“ macht sie bei jedem Lauf im Simulator (Artefakt `watch-pictures`).
 - **App-Datenschutz in App Store Connect** (vor dem Eintrag im Store): unter „Gesundheit und
-  Fitness“ die Fitnessdaten angeben, verknüpft mit dem Konto, nur für die Funktion der App, kein
-  Tracking.
+  Fitness“ die Fitnessdaten und wegen des Pulses auch die Gesundheitsdaten angeben, verknüpft mit dem
+  Konto, nur für die Funktion der App, kein Tracking.
 - **Universal Links** (Strava-Login, Wahoo und Mail-Links öffnen die App). Dafür braucht es die
   Capability „Associated Domains“ an der Bundle-ID, die Datei
   `/.well-known/apple-app-site-association` auf der Domain (mit Team-ID) und eine
@@ -95,5 +123,5 @@ Dieselbe Liste wie in `android-app.md`, „Auf dem Handy prüfen“. Speziell f�
   Passwort anmelden, Strava und Wahoo im Browser verbinden.
 - **Sign in with Apple:** Pflicht vor dem App-Store-Eintrag, weil es einen Strava-Login
   gibt (Guideline 4.8). Für TestFlight intern nicht nötig.
-- **App-Icon und Startbild:** bisher die Vorgaben von Capacitor.
+- **Startbild:** bisher die Vorgabe von Capacitor. Das Icon ist das K von Kudos Care, auch auf der Uhr.
 - **Kauf in der App** (StoreKit über RevenueCat) statt Paddle, vor dem App-Store-Eintrag.
