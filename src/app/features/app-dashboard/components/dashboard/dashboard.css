@@ -158,6 +158,16 @@
   gap: 0.75rem;
 }
 
+/* Zwei Räder untereinander neben „Heute fahren?“ ließen dort ein Loch: dann steht die Karte quer
+   darüber und die Räder nebeneinander. */
+.g-split.stacked {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stacked .bikes {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
 /* ── Gefahren ──────────────────────────────────────────────────────────────
    Bilanz und letzte Fahrten nebeneinander: die Zahl fasst zusammen, die Zeilen belegen sie. */
 

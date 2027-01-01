@@ -78,7 +78,8 @@ Zugehöriges Backend:
 - **Zahlen und Datum** schreibt `LOCALE` (Sprache plus Region): `formatNumber()`, `percent()`, Pipe
   `day`. Ein Datum ohne Uhrzeit bleibt in jeder Zeitzone derselbe Tag.
 - **Server:** `authInterceptor` schickt `Accept-Language`, damit kommen Teilenamen und Meldungen in
-  der richtigen Sprache. `core/i18n/region-sync.ts` merkt Sprache und Einheiten im Konto für Mails.
+  der richtigen Sprache. `core/i18n/region-sync.ts` merkt Sprache, Einheiten und Zeitzone im Konto für Mails und
+  Nachrichten.
 - Umgestellt wird unter Konto, im Radcomputer (nicht während der Aufnahme) und in der Fußzeile, alle
   über `RegionSettings`. Ansagen in anderen Sprachen spricht die Systemstimme.
 
@@ -254,8 +255,8 @@ features/
     (`verdict.ts::buildVerdict`, getestet): zählt überfällige *Dinge*, nicht Räder (vorher
     "1 überfällig" neben "6 überfällig" auf der Rad-Seite). Darunter die **Tafel „Zu tun"
     über alle Räder** (`app-todo-list`, siehe Werkstatt; der Radname steht nur dabei, wenn
-    mehrere Räder etwas haben), dann „Räder" (je Rad eine Kachel, `app-bike-tile`, ohne Teile
-    „Einrichten"), „Nächste Fahrt" und „Gefahren" mit Strichliste, drei Fahrten, „Fahrt
+    mehrere Räder etwas haben), dann „Heute fahren?", „Räder" (je Rad eine Kachel,
+    `app-bike-tile`, ohne Teile „Einrichten") und „Gefahren" mit Strichliste, drei Fahrten, „Fahrt
     hinzufügen" und Strava-Abgleich. Teil- und Pflegeblatt gehen hier direkt auf. Die
     Werkstattzeichnung steht nur im Showroom. Lädt `assemblies/` je aktivem Rad; ein Rad, das
     nicht lädt, blendet die übrigen nicht aus: der Satz nennt dann die geladenen beim Namen
@@ -265,6 +266,14 @@ features/
     **Wetterfrage:** `components/weather-question`, sobald eine Fahrt da ist und das Backend
     `ask_for_weather` meldet; „Nicht jetzt" ist `PATCH me/ {weather_prompt_declined: true}`,
     beide Knöpfe sind gleich (Einwilligung, kein bevorzugter Weg).
+    **Heute fahren?** (`components/ride-today`, Sätze in `today.ts`, getestet): bestes Zeitfenster
+    aus Regen, nasser Straße, Wind, Licht, Kälte und der üblichen Startzeit. Gerechnet wird nur im
+    Backend (`GET ride-window/`, `ride_window.py`), dieselbe Rechnung schreibt die Nachricht am
+    Morgen. Zeiten kommen als Ortszeit ohne Zone und bleiben so; Stunden im Satz schreibt
+    `core/i18n/hours.ts`. Heute, solange noch eine Fahrt hineinpasst, sonst morgen. `app-hour-strip`
+    zeigt den Tag als Lampenreihe (nur Bild, `aria-hidden`). Lädt neu, wenn die App nach 30 min
+    wieder sichtbar wird. Ohne Antwort (keine Zustimmung, kein Ort, Ausfall) steht dort wie früher
+    „Nächste Fahrt".
     **Nächste Fahrt** (`components/next-ride`, Logik in `forecast.ts`, getestet) ist **eine
     Karte mit wenigen Zeilen für das Rad, das als Nächstes fährt**: wann und wie weit, Wetter,
     „Danach überfällig: Kette." Daten aus `GET bikes/<id>/next-ride/`, getrennt von
@@ -636,6 +645,14 @@ shared/
     trennt 404 (`missing`, ohne Knopf) von allem anderen. Rezept in `docs/design.md`.
   components/skeleton                — Loading-Skeleton (variant: block/row/bar, count, height/width)
   pipes/abs
+  services/device-notices            — Nachrichten auf dem Gerät (Web Push), höchstens eine am Tag.
+                                       Meldet nur das Gerät an und ab, Inhalt und Uhrzeit macht das
+                                       Backend (`app_notifications`). `public/sw.js` zeigt sie an
+                                       und wird erst beim Einschalten angemeldet. `status()` kennt
+                                       auch `needs-install` (iPhone: erst auf den Home-Bildschirm)
+                                       und `blocked`; die Store-Apps können es noch nicht. Beim
+                                       Abmelden geht erst das Gerät, dann das Konto (`forget()`).
+                                       Eine angetippte Nachricht wechselt nie aus dem Radcomputer.
   services/notification-service, strava-service
 ```
 

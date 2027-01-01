@@ -11,6 +11,7 @@ describe('RegionSync', () => {
   let http: HttpTestingController;
   let strava: StravaService;
   const user = (region: Partial<CurrentUser>) => ({ ...region }) as CurrentUser;
+  const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const patches = () => http.match((req) => req.method === 'PATCH');
 
   beforeEach(() => {
@@ -24,7 +25,7 @@ describe('RegionSync', () => {
   });
 
   it('meldet dem Konto Sprache und Einheiten, wenn sie anders sind', () => {
-    strava.user.set(user({ language: 'en', units: 'us' }));
+    strava.user.set(user({ language: 'en', units: 'us', timezone: here }));
     TestBed.tick();
     const sent = patches();
     expect(sent.map((request) => request.request.body)).toEqual([
@@ -41,6 +42,12 @@ describe('RegionSync', () => {
     strava.user.set(user({}));
     TestBed.tick();
     expect(patches()).toEqual([]);
+  });
+
+  it('merkt sich, in welcher Zeitzone der Morgen liegt', () => {
+    strava.user.set(user({ language: 'de', units: 'metric', timezone: 'Mars/Olympus' }));
+    TestBed.tick();
+    expect(patches().map((request) => request.request.body)).toEqual([{ timezone: here }]);
   });
 
   it('versucht es nach einem Fehler nicht in einer Schleife', () => {

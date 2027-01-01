@@ -155,17 +155,67 @@
     </section>
 
     <section class="g-section">
-      <h2 class="group" i18n>Mails</h2>
+      <h2 class="group" i18n>Nachrichten</h2>
+      <p class="g-hint group-hint" i18n>
+        Höchstens eine am Tag, und nur wenn am Rad etwas ansteht oder sich das Fahren lohnt.
+      </p>
       <div class="g-card g-rows">
+        @if (notices.switchable()) {
+          <app-setting-switch
+            label="Auf diesem Gerät"
+            i18n-label
+            [on]="notices.status() === 'on'"
+            [disabled]="notices.busy()"
+            (toggled)="toggleNotices()"
+            i18n
+          >
+            Kommt morgens, auch wenn Kudos Care zu ist.
+          </app-setting-switch>
+        } @else if (notices.status() === 'blocked') {
+          <div class="g-row">
+            <div class="g-row-main">
+              <span class="g-row-title" i18n>Auf diesem Gerät</span>
+              <span class="g-row-sub" i18n>
+                Dein Browser lässt keine Nachrichten zu. Erlaube sie in seinen Einstellungen für
+                diese Seite.
+              </span>
+            </div>
+          </div>
+        } @else if (notices.status() === 'needs-install') {
+          <div class="g-row">
+            <div class="g-row-main">
+              <span class="g-row-title" i18n>Auf diesem Gerät</span>
+              <span class="g-row-sub" i18n>
+                Geht, sobald Kudos Care auf dem Home-Bildschirm liegt: in Safari auf Teilen tippen,
+                dann „Zum Home-Bildschirm“.
+              </span>
+            </div>
+          </div>
+        }
+        @if (notices.status() === 'on') {
+          <app-setting-switch
+            label="Gutes Radwetter"
+            i18n-label
+            [on]="u.ride_tips_enabled !== false"
+            [disabled]="settings.saving()"
+            (toggled)="settings.toggle('ride_tips_enabled')"
+            i18n
+          >
+            Sagt Bescheid, wenn sich eine Fahrt lohnt. Nie per Mail.
+          </app-setting-switch>
+        }
         <app-setting-switch
-          label="Benachrichtigungen"
+          label="Per Mail"
           i18n-label
           [on]="!!u.email_notifications_enabled"
           [disabled]="settings.saving()"
           (toggled)="settings.toggle('email_notifications_enabled')"
-          i18n
         >
-          Warnungen und Vorhersagen per Mail.
+          @if (notices.status() === 'on') {
+            <ng-container i18n>Springt ein, wenn dein Gerät nicht erreichbar ist.</ng-container>
+          } @else {
+            <ng-container i18n>Was am Rad fällig ist oder es bald wird.</ng-container>
+          }
         </app-setting-switch>
       </div>
     </section>

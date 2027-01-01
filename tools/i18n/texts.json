@@ -280,19 +280,59 @@
   "it": "Imposta"
  },
  {
-  "de": "Mails",
-  "en": "Emails",
-  "it": "Email"
- },
- {
-  "de": "Benachrichtigungen",
+  "de": "Nachrichten",
   "en": "Notifications",
   "it": "Notifiche"
  },
  {
-  "de": "Warnungen und Vorhersagen per Mail.",
-  "en": "Alerts and forecasts by email.",
-  "it": "Avvisi e previsioni via email."
+  "de": "Höchstens eine am Tag, und nur wenn am Rad etwas ansteht oder sich das Fahren lohnt.",
+  "en": "One a day at most, and only when your bike needs something or it’s worth riding.",
+  "it": "Al massimo una al giorno, e solo se la bici ha bisogno di qualcosa o vale la pena uscire."
+ },
+ {
+  "de": "Auf diesem Gerät",
+  "en": "On this device",
+  "it": "Su questo dispositivo"
+ },
+ {
+  "de": "Kommt morgens, auch wenn Kudos Care zu ist.",
+  "en": "Arrives in the morning, even when Kudos Care is closed.",
+  "it": "Arriva al mattino, anche se Kudos Care è chiusa."
+ },
+ {
+  "de": "Dein Browser lässt keine Nachrichten zu. Erlaube sie in seinen Einstellungen für diese Seite.",
+  "en": "Your browser blocks notifications. Allow them for this site in its settings.",
+  "it": "Il tuo browser blocca le notifiche. Consentile per questo sito nelle sue impostazioni."
+ },
+ {
+  "de": "Geht, sobald Kudos Care auf dem Home-Bildschirm liegt: in Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.",
+  "en": "Works once Kudos Care is on your Home Screen: in Safari tap Share, then “Add to Home Screen”.",
+  "it": "Funziona quando Kudos Care è nella schermata Home: in Safari tocca Condividi, poi «Aggiungi alla schermata Home»."
+ },
+ {
+  "de": "Gutes Radwetter",
+  "en": "Good riding weather",
+  "it": "Tempo ideale per la bici"
+ },
+ {
+  "de": "Sagt Bescheid, wenn sich eine Fahrt lohnt. Nie per Mail.",
+  "en": "Lets you know when it’s worth going for a ride. Never by email.",
+  "it": "Ti avvisa quando vale la pena uscire. Mai per e-mail."
+ },
+ {
+  "de": "Per Mail",
+  "en": "By email",
+  "it": "Per e-mail"
+ },
+ {
+  "de": "Springt ein, wenn dein Gerät nicht erreichbar ist.",
+  "en": "Steps in when your device can’t be reached.",
+  "it": "Subentra quando il dispositivo non è raggiungibile."
+ },
+ {
+  "de": "Was am Rad fällig ist oder es bald wird.",
+  "en": "What’s due on your bike, or about to be.",
+  "it": "Cosa c’è da fare sulla bici, adesso o a breve."
  },
  {
   "de": "Sprache und Einheiten",
@@ -348,6 +388,11 @@
   "de": "Link zum Bestätigen ist unterwegs.",
   "en": "The confirmation link is on its way.",
   "it": "Il link di conferma è in arrivo."
+ },
+ {
+  "de": "Das hat nicht geklappt. Versuch es später noch mal.",
+  "en": "That didn’t work. Please try again later.",
+  "it": "Non ha funzionato. Riprova più tardi."
  },
  {
   "de": "Passwort gespeichert.",
@@ -2635,14 +2680,209 @@
   "it": "Raffiche {gusts_kmh}"
  },
  {
+  "de": "Soll Kudos Care sich an guten Tagen melden? Höchstens eine Nachricht am Tag.",
+  "en": "Want Kudos Care to let you know on good days? One notification a day at most.",
+  "it": "Vuoi che Kudos Care ti avvisi nelle giornate buone? Al massimo una notifica al giorno."
+ },
+ {
+  "de": "Ja, morgens melden",
+  "en": "Yes, in the morning",
+  "it": "Sì, al mattino"
+ },
+ {
+  "de": "Nein danke",
+  "en": "No thanks",
+  "it": "No, grazie"
+ },
+ {
+  "de": "Kudos Care meldet sich morgens, wenn es sich lohnt.",
+  "en": "Kudos Care will let you know in the morning when it’s worth it.",
+  "it": "Kudos Care ti avvisa al mattino, quando ne vale la pena."
+ },
+ {
+  "de": "Radcomputer öffnen",
+  "en": "Open bike computer",
+  "it": "Apri il ciclocomputer"
+ },
+ {
+  "de": "Wetter am Start deiner letzten Fahrt, von Open-Meteo",
+  "en": "Weather where your last ride started, by Open-Meteo",
+  "it": "Meteo alla partenza della tua ultima uscita, da Open-Meteo"
+ },
+ {
+  "de": "Fahr zuerst nach Norden, dann schiebt dich der Wind nach Hause.",
+  "en": "Head north first and the wind will push you home.",
+  "it": "Parti verso nord: al ritorno il vento ti spinge."
+ },
+ {
+  "de": "Fahr zuerst nach Nordosten, dann schiebt dich der Wind nach Hause.",
+  "en": "Head northeast first and the wind will push you home.",
+  "it": "Parti verso nord-est: al ritorno il vento ti spinge."
+ },
+ {
+  "de": "Fahr zuerst nach Osten, dann schiebt dich der Wind nach Hause.",
+  "en": "Head east first and the wind will push you home.",
+  "it": "Parti verso est: al ritorno il vento ti spinge."
+ },
+ {
+  "de": "Fahr zuerst nach Südosten, dann schiebt dich der Wind nach Hause.",
+  "en": "Head southeast first and the wind will push you home.",
+  "it": "Parti verso sud-est: al ritorno il vento ti spinge."
+ },
+ {
+  "de": "Fahr zuerst nach Süden, dann schiebt dich der Wind nach Hause.",
+  "en": "Head south first and the wind will push you home.",
+  "it": "Parti verso sud: al ritorno il vento ti spinge."
+ },
+ {
+  "de": "Fahr zuerst nach Südwesten, dann schiebt dich der Wind nach Hause.",
+  "en": "Head southwest first and the wind will push you home.",
+  "it": "Parti verso sud-ovest: al ritorno il vento ti spinge."
+ },
+ {
+  "de": "Fahr zuerst nach Westen, dann schiebt dich der Wind nach Hause.",
+  "en": "Head west first and the wind will push you home.",
+  "it": "Parti verso ovest: al ritorno il vento ti spinge."
+ },
+ {
+  "de": "Fahr zuerst nach Nordwesten, dann schiebt dich der Wind nach Hause.",
+  "en": "Head northwest first and the wind will push you home.",
+  "it": "Parti verso nord-ovest: al ritorno il vento ti spinge."
+ },
+ {
+  "de": "Lieber nicht",
+  "en": "Better not",
+  "it": "Meglio di no"
+ },
+ {
+  "de": "Ja, jetzt {until}",
+  "en": "Yes, from now {until}",
+  "it": "Sì, da adesso {until}"
+ },
+ {
+  "de": "Geht, jetzt {until}",
+  "en": "It’s OK, from now {until}",
+  "it": "Si può, da adesso {until}"
+ },
+ {
+  "de": "Ja, {span}",
+  "en": "Yes, {span}",
+  "it": "Sì, {span}"
+ },
+ {
+  "de": "Geht, {span}",
+  "en": "It’s OK, {span}",
+  "it": "Si può, {span}"
+ },
+ {
+  "de": "Schnee",
+  "en": "Snow",
+  "it": "Neve"
+ },
+ {
+  "de": "Gewitter",
+  "en": "Thunderstorms",
+  "it": "Temporali"
+ },
+ {
+  "de": "Leichter Regen",
+  "en": "Light rain",
+  "it": "Pioggia leggera"
+ },
+ {
+  "de": "Wohl trocken",
+  "en": "Probably dry",
+  "it": "Probabilmente asciutto"
+ },
+ {
+  "de": "Die Straße ist noch nass.",
+  "en": "The road is still wet.",
+  "it": "La strada è ancora bagnata."
+ },
+ {
+  "de": "Zieh dich warm an.",
+  "en": "Dress warmly.",
+  "it": "Copriti bene."
+ },
+ {
+  "de": "Nimm genug zu trinken mit.",
+  "en": "Take plenty to drink.",
+  "it": "Porta abbastanza da bere."
+ },
+ {
+  "de": "Windig, in Böen bis {gusts}.",
+  "en": "Windy, gusts up to {gusts}.",
+  "it": "Ventoso, raffiche fino a {gusts}."
+ },
+ {
+  "de": "Es stürmt, in Böen bis {gusts}.",
+  "en": "Stormy, gusts up to {gusts}.",
+  "it": "Tempesta, raffiche fino a {gusts}."
+ },
+ {
+  "de": "Die Straße kann glatt sein.",
+  "en": "The road may be icy.",
+  "it": "La strada può essere ghiacciata."
+ },
+ {
+  "de": "Nimm Licht mit.",
+  "en": "Take lights.",
+  "it": "Porta le luci."
+ },
+ {
+  "de": "{until} regnet es.",
+  "en": "{until} it’s raining.",
+  "it": "{until} piove."
+ },
+ {
+  "de": "{from} regnet es.",
+  "en": "{from} it’s raining.",
+  "it": "{from} piove."
+ },
+ {
+  "de": "Sonnenuntergang um {sunset}.",
+  "en": "Sunset at {sunset}.",
+  "it": "Tramonto alle {sunset}."
+ },
+ {
+  "de": "Die Tage danach werden schlechter.",
+  "en": "The days after that get worse.",
+  "it": "Nei giorni dopo il tempo peggiora."
+ },
+ {
+  "de": "Besser morgen {hours}.",
+  "en": "Better tomorrow {hours}.",
+  "it": "Meglio domani {hours}."
+ },
+ {
+  "de": "Besser am {weekday} {hours}.",
+  "en": "Better on {weekday} {hours}.",
+  "it": "Meglio {weekday} {hours}."
+ },
+ {
+  "de": "Heute fahren?",
+  "en": "Ride today?",
+  "it": "Si esce oggi?"
+ },
+ {
+  "de": "Morgen wieder fahren?",
+  "en": "Ride again tomorrow?",
+  "it": "Si esce di nuovo domani?"
+ },
+ {
+  "de": "Morgen fahren?",
+  "en": "Ride tomorrow?",
+  "it": "Si esce domani?"
+ },
+ {
   "de": "Soll das Wetter mitzählen?",
   "en": "Should the weather count?",
   "it": "Il meteo deve contare?"
  },
  {
-  "de": "Bei Regen verschleißen Kette und Beläge schneller. Um das einzurechnen, schicken wir Startpunkt und Datum jeder Fahrt an Open-Meteo, auch die deiner bisherigen. Im Konto kannst du das jederzeit wieder ausschalten. <a>Mehr dazu</a>",
-  "en": "In the rain, chain and pads wear faster. To include that, we send the start point and date of every ride to Open-Meteo, those of your past rides too. You can turn this off in your account at any time. <a>More about this</a>",
-  "it": "Con la pioggia catena e pastiglie si usurano più in fretta. Per tenerne conto inviamo a Open-Meteo punto di partenza e data di ogni uscita, anche di quelle passate. Puoi disattivarlo in qualsiasi momento nell’account. <a>Maggiori informazioni</a>"
+  "de": "Bei Regen verschleißen Kette und Beläge schneller. Um das einzurechnen und dir zu sagen, wann sich das Fahren lohnt, schicken wir Startpunkt und Datum jeder Fahrt an Open-Meteo, auch die deiner bisherigen. Im Konto kannst du das jederzeit wieder ausschalten. <a>Mehr dazu</a>",
+  "en": "In the rain, chain and pads wear faster. To include that, and to tell you when it’s worth riding, we send the start point and date of every ride to Open-Meteo, those of your past rides too. You can turn this off in your account at any time. <a>More about this</a>",
+  "it": "Con la pioggia catena e pastiglie si usurano più in fretta. Per tenerne conto e dirti quando vale la pena uscire, inviamo a Open-Meteo punto di partenza e data di ogni uscita, anche di quelle passate. Puoi disattivarlo in qualsiasi momento nell’account. <a>Maggiori informazioni</a>"
  },
  {
   "de": "Nicht jetzt",
@@ -3270,9 +3510,14 @@
   "it": "Altri servizi"
  },
  {
-  "de": "<b>Open-Meteo</b>: Nur mit deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) sendet unser Server die Startkoordinaten und das Datum jeder Fahrt an den Dienst, um das historische Wetter abzurufen, nach dem Zustimmen auch für Fahrten, die schon da sind. Schaltest du zusätzlich „Regen entlang der Strecke“ ein (ebenfalls Art. 6 Abs. 1 lit. a DSGVO), sendet er außerdem bis zu zwölf Punkte deiner GPS-Strecke je Fahrt, auf etwa 1 km gerundet. Das gilt auch für frühere Fahrten, deren Wetter wir neu berechnen. Ein Bezug zu deinem Namen oder Konto wird nicht übermittelt.",
-  "en": "<b>Open-Meteo</b>: Only with your consent (Art. 6(1)(a) GDPR) does our server send the start coordinates and date of each ride to the service to look up the historical weather, and after you agree also for rides that already exist. If you also turn on “Rain along the route” (likewise Art. 6(1)(a) GDPR), it additionally sends up to twelve points of your GPS route per ride, rounded to about 1 km. This also applies to earlier rides whose weather we recalculate. No link to your name or account is transmitted.",
-  "it": "<b>Open-Meteo</b>: solo con il tuo consenso (art. 6, par. 1, lett. a GDPR) il nostro server invia al servizio le coordinate di partenza e la data di ogni uscita per recuperare il meteo storico, dopo il consenso anche per le uscite già presenti. Se attivi anche «Pioggia lungo il percorso» (sempre art. 6, par. 1, lett. a GDPR), invia inoltre fino a dodici punti del tuo percorso GPS per uscita, arrotondati a circa 1 km. Vale anche per le uscite precedenti di cui ricalcoliamo il meteo. Non viene trasmesso alcun riferimento al tuo nome o account."
+  "de": "<b>Open-Meteo</b>: Nur mit deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) sendet unser Server die Startkoordinaten und das Datum jeder Fahrt an den Dienst, um das historische Wetter abzurufen, nach dem Zustimmen auch für Fahrten, die schon da sind. Schaltest du zusätzlich „Regen entlang der Strecke“ ein (ebenfalls Art. 6 Abs. 1 lit. a DSGVO), sendet er außerdem bis zu zwölf Punkte deiner GPS-Strecke je Fahrt, auf etwa 1 km gerundet. Das gilt auch für frühere Fahrten, deren Wetter wir neu berechnen. Für „Heute fahren?“ fragt er mit dem Start deiner letzten Fahrt, auf etwa 1 km gerundet, nach der Vorhersage. Ein Bezug zu deinem Namen oder Konto wird nicht übermittelt.",
+  "en": "<b>Open-Meteo</b>: Only with your consent (Art. 6(1)(a) GDPR) does our server send the start coordinates and date of each ride to the service to look up the historical weather, and after you agree also for rides that already exist. If you also turn on “Rain along the route” (likewise Art. 6(1)(a) GDPR), it additionally sends up to twelve points of your GPS route per ride, rounded to about 1 km. This also applies to earlier rides whose weather we recalculate. For “Ride today?” it asks for the forecast at the start of your last ride, rounded to about 1 km. No link to your name or account is transmitted.",
+  "it": "<b>Open-Meteo</b>: solo con il tuo consenso (art. 6, par. 1, lett. a GDPR) il nostro server invia al servizio le coordinate di partenza e la data di ogni uscita per recuperare il meteo storico, dopo il consenso anche per le uscite già presenti. Se attivi anche «Pioggia lungo il percorso» (sempre art. 6, par. 1, lett. a GDPR), invia inoltre fino a dodici punti del tuo percorso GPS per uscita, arrotondati a circa 1 km. Vale anche per le uscite precedenti di cui ricalcoliamo il meteo. Per «Si esce oggi?» chiede le previsioni alla partenza della tua ultima uscita, arrotondata a circa 1 km. Non viene trasmesso alcun riferimento al tuo nome o account."
+ },
+ {
+  "de": "<b>Nachrichten auf dem Gerät</b>: Nur wenn du sie einschaltest (Art. 6 Abs. 1 lit. a DSGVO), speichern wir die Adresse, unter der dein Browser Nachrichten annimmt, und deine Zeitzone. Die Nachricht läuft über den Dienst des Browserherstellers (Google, Apple, Mozilla oder Microsoft). Sie ist verschlüsselt, er sieht nur, dass und wann eine kommt. Schaltest du sie aus oder meldest dich ab, löschen wir die Adresse.",
+  "en": "<b>Notifications on your device</b>: Only if you turn them on (Art. 6(1)(a) GDPR) do we store the address at which your browser accepts notifications, and your time zone. The notification travels through the browser maker’s service (Google, Apple, Mozilla or Microsoft). It is encrypted; the service only sees that one arrives and when. If you turn them off or sign out, we delete the address.",
+  "it": "<b>Notifiche sul dispositivo</b>: solo se le attivi (art. 6, par. 1, lett. a GDPR) salviamo l’indirizzo a cui il tuo browser accetta le notifiche e il tuo fuso orario. La notifica passa dal servizio del produttore del browser (Google, Apple, Mozilla o Microsoft). È cifrata: il servizio vede solo che ne arriva una e quando. Se le disattivi o esci dall’account, cancelliamo l’indirizzo."
  },
  {
   "de": "<b>OpenFreeMap</b>: Auf der Karte einer Fahrt lädt dein Browser die Kartenbilder von diesem Dienst, der dabei deine IP-Adresse sieht.",
@@ -8853,11 +9098,6 @@
   "de": "Sonnenuntergang war um {sunset}.",
   "en": "Sunset was at {sunset}.",
   "it": "Il tramonto era alle {sunset}."
- },
- {
-  "de": "Nimm Licht mit.",
-  "en": "Take lights.",
-  "it": "Porta le luci."
  },
  {
   "de": "Noch {left} hell",

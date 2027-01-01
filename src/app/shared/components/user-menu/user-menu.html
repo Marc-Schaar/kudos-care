@@ -16,13 +16,7 @@
           <app-icon name="user" [size]="18" />
         }
       </span>
-      <span class="avatar-name">
-        @if (currentUser.firstname?.trim()) {
-          {{ currentUser.firstname?.trim() }}
-        } @else {
-          <ng-container i18n>Konto</ng-container>
-        }
-      </span>
+      <span class="avatar-name">{{ name() }}</span>
       @if (attention()) {
         <span class="dot avatar-dot" aria-hidden="true"></span>
       }

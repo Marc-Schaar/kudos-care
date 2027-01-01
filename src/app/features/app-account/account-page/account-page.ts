@@ -5,12 +5,13 @@ import { ConfirmAction } from '../../../shared/components/confirm-action/confirm
 import { Icon } from '../../../shared/components/icon/icon';
 import { PasswordReveal } from '../../../shared/components/password-reveal/password-reveal';
 import { NotificationService } from '../../../shared/services/notification-service/notification-service';
+import { DeviceNotices } from '../../../shared/services/device-notices/device-notices';
 import { StravaService } from '../../../shared/services/strava-service/strava-service';
 import { AccountSettings } from '../account-settings';
 import { SettingSwitch } from '../components/setting-switch/setting-switch';
 
 /**
- * Konto: Anmeldung (Adresse, Passwort), Mails, Sprache und Einheiten, Konto löschen. Abgemeldet wird im Benutzermenü.
+ * Konto: Anmeldung (Adresse, Passwort), Nachrichten, Sprache und Einheiten, Konto löschen. Abgemeldet wird im Benutzermenü.
  *
  * Die übrigen Einstellungen liegen auf eigenen Seiten darunter (Fahrer, Radcomputer, Strava,
  * Daten). Auf einer Seite standen sieben Themen untereinander, und jeder Link „im Konto“ landete
@@ -27,6 +28,7 @@ export class AccountPage {
   private readonly notifications = inject(NotificationService);
   readonly settings = inject(AccountSettings);
   readonly region = inject(RegionSettings);
+  readonly notices = inject(DeviceNotices);
 
   readonly user = this.kudos.user;
   /** Bestätigungslink oder Passwort unterwegs. */
@@ -75,6 +77,18 @@ export class AccountPage {
     });
   }
 
+  // ── Nachrichten ────────────────────────────────────────────────────────────
+  async toggleNotices() {
+    if (this.notices.status() === 'on') {
+      await this.notices.disable();
+    } else if (!(await this.notices.enable()) && this.notices.status() === 'off') {
+      this.notifications.show(
+        $localize`Das hat nicht geklappt. Versuch es später noch mal.`,
+        'error',
+      );
+    }
+  }
+
   // ── Passwort ───────────────────────────────────────────────────────────────
   readonly editingPassword = signal(false);
   readonly passwordError = signal<string | null>(null);
@@ -114,6 +128,7 @@ export class AccountPage {
       next: () => {
         this.deleting.set(false);
         this.notifications.show($localize`Konto und alle Daten gelöscht.`, 'success');
+        void this.notices.forget();
         // Die Session ist serverseitig weg — den lokalen Zustand mitnehmen.
         this.kudos.logout();
       },

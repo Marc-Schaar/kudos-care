@@ -12,6 +12,7 @@ import {
   NavigationService,
   RouteCommands,
 } from '../../services/navigation-service/navigation-service';
+import { DeviceNotices } from '../../services/device-notices/device-notices';
 import { StravaService } from '../../services/strava-service/strava-service';
 import { lockScroll, unlockScroll } from '../bottom-sheet/scroll-lock';
 import { Icon } from '../icon/icon';
@@ -45,12 +46,19 @@ const SWIPE_CLOSE_PX = 70;
   styleUrl: './user-menu.css',
 })
 export class UserMenu implements OnDestroy {
-  protected readonly menuLabel = computed(() =>
-    this.attention() ? $localize`Benutzermenü, etwas ist zu erledigen` : $localize`Benutzermenü`,
-  );
+  /** So heißt der Knopf ab Tablet sichtbar. */
+  protected readonly name = computed(() => this.user()?.firstname?.trim() || $localize`Konto`);
+  /** Beginnt mit dem sichtbaren Namen, sonst findet ihn die Sprachsteuerung nicht. */
+  protected readonly menuLabel = computed(() => {
+    const menu = this.attention()
+      ? $localize`Benutzermenü, etwas ist zu erledigen`
+      : $localize`Benutzermenü`;
+    return `${this.name()}, ${menu}`;
+  });
 
   readonly nav = inject(NavigationService);
   private readonly stravaService = inject(StravaService);
+  private readonly notices = inject(DeviceNotices);
   private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
 
   readonly user = this.stravaService.user;
@@ -161,7 +169,7 @@ export class UserMenu implements OnDestroy {
 
   logout() {
     void this.close();
-    this.stravaService.logout();
+    void this.notices.forget().then(() => this.stravaService.logout());
   }
 
   // ── Wegwischen ─────────────────────────────────────────────────────────────

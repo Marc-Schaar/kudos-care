@@ -15,6 +15,8 @@ const STYLES = {
   full: { dateStyle: 'full', timeStyle: 'short' },
   /** Freitag, 1. Januar */
   weekday: { weekday: 'long', day: 'numeric', month: 'long' },
+  /** Freitag */
+  weekdayName: { weekday: 'long' },
   /** Fr., 1. Jan. */
   weekdayShort: { weekday: 'short', day: 'numeric', month: 'short' },
   /** 1. Januar */
